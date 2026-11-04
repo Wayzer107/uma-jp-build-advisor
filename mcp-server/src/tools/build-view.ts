@@ -5,6 +5,8 @@ import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from "@model
 import { z } from "zod";
 import { loadConfig } from "../config.js";
 import { getRecord } from "../repositories/catalog-reader.js";
+import { readProfile } from "../repositories/profile-reader.js";
+import { validateOwnedSupports } from "./ownership-validation.js";
 import { BuildRecommendationSchema, recommendationText, type BuildRecommendation } from "../types/recommendation.js";
 
 import { loadGameImages, type ImageRequest } from "./game-images.js";
@@ -85,6 +87,12 @@ export function registerBuildView(server: McpServer): void {
       },
     },
     async (recommendation: BuildRecommendation) => {
+      const { config } = await loadConfig();
+      const ownershipErrors = validateOwnedSupports(recommendation, await readProfile(config, recommendation.server));
+      if (ownershipErrors.length) return {
+        isError: true,
+        content: [{ type: "text" as const, text: `Build not presented because ownership claims conflict with the saved profile:\n${ownershipErrors.join("\n")}\nQuery inventory by exact support_id; limit breaks do not transfer between cards of the same character.` }],
+      };
       const response = {
         content: [{ type: "text" as const, text: recommendationText(recommendation) }],
         structuredContent: recommendation,
