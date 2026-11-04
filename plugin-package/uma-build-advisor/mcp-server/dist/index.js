@@ -36823,6 +36823,140 @@ function recordKinds() {
   return Object.keys(ENTITY_LAYOUT);
 }
 
+// src/repositories/profile-reader.ts
+import path4 from "node:path";
+
+// src/tools/response-budget.ts
+var MCP_REPLY_BUDGET = 900 * 1024;
+function replyBytes(data) {
+  const text = JSON.stringify(data);
+  return Buffer.byteLength(JSON.stringify({ content: [{ type: "text", text }], structuredContent: data }));
+}
+function boundedPage(items, response) {
+  const full = response([...items]);
+  if (replyBytes(full) <= MCP_REPLY_BUDGET) return full;
+  let best = response([]);
+  if (replyBytes(best) > MCP_REPLY_BUDGET) throw new Error("The response metadata exceeds the safe MCP reply budget. Stored data is unchanged.");
+  let low = 1;
+  let high = items.length - 1;
+  let fitted = 0;
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+    const candidate = response(items.slice(0, middle));
+    if (replyBytes(candidate) <= MCP_REPLY_BUDGET) {
+      best = candidate;
+      fitted = middle;
+      low = middle + 1;
+    } else {
+      high = middle - 1;
+    }
+  }
+  if (items.length && !fitted) throw new Error("One record exceeds the safe MCP reply budget. Stored data is unchanged; ownership is not empty.");
+  return best;
+}
+
+// src/repositories/profile-reader.ts
+async function readProfile(config2, server2) {
+  const root = assertPathWithin(config2.privateRepoRoot, path4.join(config2.privateRepoRoot, "profiles", server2));
+  const currentPath = assertPathWithin(root, path4.join(root, "current.json"));
+  let profile;
+  try {
+    profile = await readJsonCached(currentPath);
+  } catch (error62) {
+    if (error62.code === "ENOENT") {
+      return { status: "missing", server: server2, message: `No ${server2} inventory profile is stored. Ownership is unknown, not empty.` };
+    }
+    if (error62 instanceof SyntaxError) return { status: "invalid", server: server2, message: `The saved ${server2} profile is not valid JSON.` };
+    throw error62;
+  }
+  try {
+    if (profile.server !== server2 || profile.schema_version !== 1) {
+      return { status: "invalid", server: server2, message: `The saved ${server2} profile has an unexpected server or schema version.` };
+    }
+    return { status: "available", server: server2, profile };
+  } catch {
+    return { status: "invalid", server: server2, message: `The saved ${server2} profile is not valid JSON.` };
+  }
+}
+var projections = /* @__PURE__ */ new WeakMap();
+function compactProfile(profile) {
+  const cached2 = projections.get(profile);
+  if (cached2) return cached2;
+  const { source_unknown_fields, unknown_server_fields, raw_source_reference, ...fields } = profile;
+  const compact = (entry) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return entry;
+    const { raw_value, ...normalized } = entry;
+    return normalized;
+  };
+  const value = {
+    ...fields,
+    supports: profile.supports?.map(compact) ?? null,
+    trainees: profile.trainees?.map(compact) ?? null,
+    veterans: profile.veterans?.map(compact) ?? null
+  };
+  projections.set(profile, value);
+  return value;
+}
+async function readMcpProfile(config2, server2, options = {}) {
+  const result2 = await readProfile(config2, server2);
+  if (result2.status !== "available") return result2;
+  const profile = compactProfile(result2.profile);
+  const offset = options.veteranOffset ?? 0;
+  const limit = options.veteranLimit ?? 25;
+  const allVeterans = profile.veterans;
+  try {
+    return boundedPage(allVeterans?.slice(offset, offset + limit) ?? [], (veterans) => ({
+      status: "available",
+      server: server2,
+      profile_projection: "compact_v1",
+      profile: {
+        ...profile,
+        veterans: allVeterans === null ? null : veterans
+      },
+      raw_fields_omitted: ["raw_value", "source_unknown_fields", "unknown_server_fields", "raw_source_reference"],
+      pagination: {
+        veterans: {
+          offset,
+          requested_limit: limit,
+          total: allVeterans?.length ?? null,
+          returned: veterans.length,
+          next_offset: allVeterans && offset + veterans.length < allVeterans.length ? offset + veterans.length : null,
+          complete: allVeterans !== null && offset + veterans.length >= allVeterans.length
+        }
+      }
+    }));
+  } catch (error62) {
+    return { status: "unavailable", server: server2, message: String(error62) };
+  }
+}
+
+// src/tools/ownership-validation.ts
+function validateOwnedSupports(value, result2) {
+  const supports = result2.status === "available" ? result2.profile.supports : null;
+  const errors = [];
+  for (const slot of value.deck) {
+    if (slot.owned !== true) continue;
+    if (slot.borrowed_from?.trim()) {
+      errors.push(`Support ${slot.support_id}: a rental must not be labelled owned.`);
+      continue;
+    }
+    if (supports === null) {
+      errors.push(`Support ${slot.support_id}: saved ownership is unknown; use owned: null.`);
+      continue;
+    }
+    const matches = supports.filter((item) => item && typeof item === "object" && String(item.support_id) === slot.support_id);
+    if (matches.length !== 1 || matches[0].owned !== true) {
+      errors.push(`Support ${slot.support_id}: no unique owned copy exists in the selected server's saved profile. Query this exact ID and revise the deck.`);
+      continue;
+    }
+    const stored = matches[0].limit_break;
+    if (slot.limit_break !== null && (typeof stored !== "number" || stored !== slot.limit_break)) {
+      errors.push(`Support ${slot.support_id}: claimed limit break ${slot.limit_break}, saved limit break ${typeof stored === "number" ? stored : "unknown"}. Use the saved value (or null when unknown), or explicitly select a rental.`);
+    }
+  }
+  return errors;
+}
+
 // src/types/recommendation.ts
 var LinkedItem = external_exports.object({
   id: external_exports.string(),
@@ -36918,38 +37052,7 @@ function recommendationText(value) {
 // src/tools/game-images.ts
 import { createHash } from "node:crypto";
 import { readFile as readFile2, realpath, stat as stat2 } from "node:fs/promises";
-import path4 from "node:path";
-
-// src/tools/response-budget.ts
-var MCP_REPLY_BUDGET = 900 * 1024;
-function replyBytes(data) {
-  const text = JSON.stringify(data);
-  return Buffer.byteLength(JSON.stringify({ content: [{ type: "text", text }], structuredContent: data }));
-}
-function boundedPage(items, response) {
-  const full = response([...items]);
-  if (replyBytes(full) <= MCP_REPLY_BUDGET) return full;
-  let best = response([]);
-  if (replyBytes(best) > MCP_REPLY_BUDGET) throw new Error("The response metadata exceeds the safe MCP reply budget. Stored data is unchanged.");
-  let low = 1;
-  let high = items.length - 1;
-  let fitted = 0;
-  while (low <= high) {
-    const middle = Math.floor((low + high) / 2);
-    const candidate = response(items.slice(0, middle));
-    if (replyBytes(candidate) <= MCP_REPLY_BUDGET) {
-      best = candidate;
-      fitted = middle;
-      low = middle + 1;
-    } else {
-      high = middle - 1;
-    }
-  }
-  if (items.length && !fitted) throw new Error("One record exceeds the safe MCP reply budget. Stored data is unchanged; ownership is not empty.");
-  return best;
-}
-
-// src/tools/game-images.ts
+import path5 from "node:path";
 var MAX_REQUESTS = 12;
 var MAX_IMAGE_BYTES = 240 * 1024;
 var MAX_IMAGE_DIMENSION = 1024;
@@ -37015,12 +37118,12 @@ function safeAssetPath(assetRoot, relativePath) {
   if (!normalized || normalized.startsWith("/") || segments.some((segment) => segment === ".." || segment === "")) {
     throw new Error("The image manifest contains an unsafe relative path.");
   }
-  const candidate = path4.resolve(assetRoot, ...segments);
+  const candidate = path5.resolve(assetRoot, ...segments);
   if (!isPathWithin(assetRoot, candidate)) throw new Error("The image path escapes the configured asset directory.");
   return candidate;
 }
 async function readManifest2(assetRoot) {
-  const manifest = await readJsonCached(path4.join(assetRoot, "manifest.json"));
+  const manifest = await readJsonCached(path5.join(assetRoot, "manifest.json"));
   if (manifest.schema_version !== 1 || !manifest.assets || typeof manifest.assets !== "object" || Array.isArray(manifest.assets)) {
     throw new Error("The installed artwork manifest uses an unsupported format.");
   }
@@ -37205,6 +37308,14 @@ function registerBuildView(server2) {
       }
     },
     async (recommendation) => {
+      const { config: config2 } = await loadConfig();
+      const ownershipErrors = validateOwnedSupports(recommendation, await readProfile(config2, recommendation.server));
+      if (ownershipErrors.length) return {
+        isError: true,
+        content: [{ type: "text", text: `Build not presented because ownership claims conflict with the saved profile:
+${ownershipErrors.join("\n")}
+Query inventory by exact support_id; limit breaks do not transfer between cards of the same character.` }]
+      };
       const response = {
         content: [{ type: "text", text: recommendationText(recommendation) }],
         structuredContent: recommendation
@@ -37278,82 +37389,6 @@ import { promisify } from "node:util";
 import { mkdir, readFile as readFile4, unlink, writeFile } from "node:fs/promises";
 import path6 from "node:path";
 import { randomUUID } from "node:crypto";
-
-// src/repositories/profile-reader.ts
-import path5 from "node:path";
-async function readProfile(config2, server2) {
-  const root = assertPathWithin(config2.privateRepoRoot, path5.join(config2.privateRepoRoot, "profiles", server2));
-  const currentPath = assertPathWithin(root, path5.join(root, "current.json"));
-  let profile;
-  try {
-    profile = await readJsonCached(currentPath);
-  } catch (error62) {
-    if (error62.code === "ENOENT") {
-      return { status: "missing", server: server2, message: `No ${server2} inventory profile is stored. Ownership is unknown, not empty.` };
-    }
-    if (error62 instanceof SyntaxError) return { status: "invalid", server: server2, message: `The saved ${server2} profile is not valid JSON.` };
-    throw error62;
-  }
-  try {
-    if (profile.server !== server2 || profile.schema_version !== 1) {
-      return { status: "invalid", server: server2, message: `The saved ${server2} profile has an unexpected server or schema version.` };
-    }
-    return { status: "available", server: server2, profile };
-  } catch {
-    return { status: "invalid", server: server2, message: `The saved ${server2} profile is not valid JSON.` };
-  }
-}
-var projections = /* @__PURE__ */ new WeakMap();
-function compactProfile(profile) {
-  const cached2 = projections.get(profile);
-  if (cached2) return cached2;
-  const { source_unknown_fields, unknown_server_fields, raw_source_reference, ...fields } = profile;
-  const compact = (entry) => {
-    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return entry;
-    const { raw_value, ...normalized } = entry;
-    return normalized;
-  };
-  const value = {
-    ...fields,
-    supports: profile.supports?.map(compact) ?? null,
-    trainees: profile.trainees?.map(compact) ?? null,
-    veterans: profile.veterans?.map(compact) ?? null
-  };
-  projections.set(profile, value);
-  return value;
-}
-async function readMcpProfile(config2, server2, options = {}) {
-  const result2 = await readProfile(config2, server2);
-  if (result2.status !== "available") return result2;
-  const profile = compactProfile(result2.profile);
-  const offset = options.veteranOffset ?? 0;
-  const limit = options.veteranLimit ?? 25;
-  const allVeterans = profile.veterans;
-  try {
-    return boundedPage(allVeterans?.slice(offset, offset + limit) ?? [], (veterans) => ({
-      status: "available",
-      server: server2,
-      profile_projection: "compact_v1",
-      profile: {
-        ...profile,
-        veterans: allVeterans === null ? null : veterans
-      },
-      raw_fields_omitted: ["raw_value", "source_unknown_fields", "unknown_server_fields", "raw_source_reference"],
-      pagination: {
-        veterans: {
-          offset,
-          requested_limit: limit,
-          total: allVeterans?.length ?? null,
-          returned: veterans.length,
-          next_offset: allVeterans && offset + veterans.length < allVeterans.length ? offset + veterans.length : null,
-          complete: allVeterans !== null && offset + veterans.length >= allVeterans.length
-        }
-      }
-    }));
-  } catch (error62) {
-    return { status: "unavailable", server: server2, message: String(error62) };
-  }
-}
 
 // src/repositories/inventory-query.ts
 async function readInventorySummary(config2, server2) {
