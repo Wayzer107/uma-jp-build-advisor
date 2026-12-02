@@ -9,7 +9,7 @@ import { registerReferenceTools } from "./tools/reference.js";
 const server = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.4.4",
+    version: "0.4.5",
   },
   {
     instructions: [

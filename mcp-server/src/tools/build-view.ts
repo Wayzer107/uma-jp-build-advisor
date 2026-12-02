@@ -12,7 +12,7 @@ import { BuildRecommendationSchema, recommendationText, type BuildRecommendation
 import { loadGameImages, type ImageRequest } from "./game-images.js";
 import { MCP_REPLY_BUDGET } from "./response-budget.js";
 
-const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.4.4.html";
+const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.4.5.html";
 // Existing ChatGPT connections may retain a previous tool descriptor. Keep
 // those resource addresses readable rather than breaking presentation.
 const BUILD_VIEW_ALIASES = [
@@ -20,6 +20,7 @@ const BUILD_VIEW_ALIASES = [
   "ui://uma-build-advisor/build-view-v0.4.1.html",
   "ui://uma-build-advisor/build-view-v0.4.2.html",
   "ui://uma-build-advisor/build-view-v0.4.3.html",
+  "ui://uma-build-advisor/build-view-v0.4.4.html",
 ];
 
 const SupportCardArtworkSchema = z.object({
