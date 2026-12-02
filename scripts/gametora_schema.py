@@ -261,6 +261,18 @@ def normalize_gametora(
             fields = _veteran_fields(raw_value)
             card_tid = str(fields["card_tid"]) if fields.get("card_tid") is not None else None
             trainee_id = trainee_by_tid.get(card_tid) if card_tid is not None else None
+            link_method = "gametora_tid" if trainee_id is not None else None
+            game_card_id = raw_value.get("card_id") if isinstance(raw_value, dict) else None
+            if (
+                trainee_id is None
+                and server == "global"
+                and isinstance(game_card_id, int)
+                and not isinstance(game_card_id, bool)
+                and str(game_card_id) in trainee_records
+            ):
+                # Global has no GameTora tid feed. The game's own outfit card_id equals the catalog trainee ID.
+                trainee_id = str(game_card_id)
+                link_method = "game_card_id"
             trainee_match = _catalog_match(trainee_records, trainee_id, catalog_available) if trainee_id else {
                 "status": "source_unavailable" if not catalog_available else "unresolved",
                 "record_path": None,
@@ -288,6 +300,9 @@ def normalize_gametora(
                 "raw_value": raw_value,
                 "catalog_match": trainee_match,
             })
+            if server == "global":
+                # Audit field for Global only, so JA profile output keeps its existing shape.
+                veterans[-1]["link_method"] = link_method
 
     imported_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     return {
