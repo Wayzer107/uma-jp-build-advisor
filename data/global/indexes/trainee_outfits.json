@@ -1,4 +1,1098 @@
 {
-  "by_id": {},
-  "by_name": {}
+  "by_id": {
+    "100101": "trainees/100101.json",
+    "100102": "trainees/100102.json",
+    "100103": "trainees/100103.json",
+    "100201": "trainees/100201.json",
+    "100301": "trainees/100301.json",
+    "100302": "trainees/100302.json",
+    "100401": "trainees/100401.json",
+    "100402": "trainees/100402.json",
+    "100501": "trainees/100501.json",
+    "100502": "trainees/100502.json",
+    "100601": "trainees/100601.json",
+    "100602": "trainees/100602.json",
+    "100701": "trainees/100701.json",
+    "100702": "trainees/100702.json",
+    "100801": "trainees/100801.json",
+    "100802": "trainees/100802.json",
+    "100901": "trainees/100901.json",
+    "100902": "trainees/100902.json",
+    "101001": "trainees/101001.json",
+    "101002": "trainees/101002.json",
+    "101101": "trainees/101101.json",
+    "101102": "trainees/101102.json",
+    "101201": "trainees/101201.json",
+    "101301": "trainees/101301.json",
+    "101302": "trainees/101302.json",
+    "101303": "trainees/101303.json",
+    "101401": "trainees/101401.json",
+    "101402": "trainees/101402.json",
+    "101501": "trainees/101501.json",
+    "101502": "trainees/101502.json",
+    "101601": "trainees/101601.json",
+    "101602": "trainees/101602.json",
+    "101701": "trainees/101701.json",
+    "101702": "trainees/101702.json",
+    "101801": "trainees/101801.json",
+    "101802": "trainees/101802.json",
+    "101901": "trainees/101901.json",
+    "101902": "trainees/101902.json",
+    "102001": "trainees/102001.json",
+    "102002": "trainees/102002.json",
+    "102101": "trainees/102101.json",
+    "102102": "trainees/102102.json",
+    "102201": "trainees/102201.json",
+    "102202": "trainees/102202.json",
+    "102301": "trainees/102301.json",
+    "102302": "trainees/102302.json",
+    "102401": "trainees/102401.json",
+    "102402": "trainees/102402.json",
+    "102501": "trainees/102501.json",
+    "102601": "trainees/102601.json",
+    "102602": "trainees/102602.json",
+    "102701": "trainees/102701.json",
+    "102702": "trainees/102702.json",
+    "102801": "trainees/102801.json",
+    "102901": "trainees/102901.json",
+    "103001": "trainees/103001.json",
+    "103002": "trainees/103002.json",
+    "103101": "trainees/103101.json",
+    "103102": "trainees/103102.json",
+    "103201": "trainees/103201.json",
+    "103301": "trainees/103301.json",
+    "103401": "trainees/103401.json",
+    "103402": "trainees/103402.json",
+    "103501": "trainees/103501.json",
+    "103502": "trainees/103502.json",
+    "103601": "trainees/103601.json",
+    "103701": "trainees/103701.json",
+    "103702": "trainees/103702.json",
+    "103801": "trainees/103801.json",
+    "103802": "trainees/103802.json",
+    "103901": "trainees/103901.json",
+    "104001": "trainees/104001.json",
+    "104002": "trainees/104002.json",
+    "104101": "trainees/104101.json",
+    "104201": "trainees/104201.json",
+    "104301": "trainees/104301.json",
+    "104401": "trainees/104401.json",
+    "104501": "trainees/104501.json",
+    "104502": "trainees/104502.json",
+    "104601": "trainees/104601.json",
+    "104602": "trainees/104602.json",
+    "104701": "trainees/104701.json",
+    "104801": "trainees/104801.json",
+    "104901": "trainees/104901.json",
+    "105001": "trainees/105001.json",
+    "105002": "trainees/105002.json",
+    "105101": "trainees/105101.json",
+    "105201": "trainees/105201.json",
+    "105202": "trainees/105202.json",
+    "105301": "trainees/105301.json",
+    "105601": "trainees/105601.json",
+    "105602": "trainees/105602.json",
+    "105701": "trainees/105701.json",
+    "105801": "trainees/105801.json",
+    "105802": "trainees/105802.json",
+    "105901": "trainees/105901.json",
+    "105902": "trainees/105902.json",
+    "106001": "trainees/106001.json",
+    "106002": "trainees/106002.json",
+    "106101": "trainees/106101.json",
+    "106102": "trainees/106102.json",
+    "106201": "trainees/106201.json",
+    "106401": "trainees/106401.json",
+    "106501": "trainees/106501.json",
+    "106601": "trainees/106601.json",
+    "106701": "trainees/106701.json",
+    "106702": "trainees/106702.json",
+    "106801": "trainees/106801.json",
+    "106802": "trainees/106802.json",
+    "106901": "trainees/106901.json",
+    "107101": "trainees/107101.json",
+    "107201": "trainees/107201.json",
+    "107401": "trainees/107401.json",
+    "107801": "trainees/107801.json",
+    "108701": "trainees/108701.json",
+    "109801": "trainees/109801.json",
+    "109901": "trainees/109901.json",
+    "110001": "trainees/110001.json"
+  },
+  "by_name": {
+    "admire vega": [
+      "103301"
+    ],
+    "agnes digital": [
+      "101901",
+      "101902"
+    ],
+    "agnes tachyon": [
+      "103201"
+    ],
+    "air groove": [
+      "101801",
+      "101802"
+    ],
+    "air shakur": [
+      "103601"
+    ],
+    "always electrifying": [
+      "103101"
+    ],
+    "always electrifying ines fujin": [
+      "103101"
+    ],
+    "archer by moonlight": [
+      "101702"
+    ],
+    "archer by moonlight symboli rudolf": [
+      "101702"
+    ],
+    "ashen miracle": [
+      "100602"
+    ],
+    "ashen miracle oguri cap": [
+      "100602"
+    ],
+    "aston machan": [
+      "108701"
+    ],
+    "authentic 1928": [
+      "104001"
+    ],
+    "authentic 1928 gold city": [
+      "104001"
+    ],
+    "autumn cosmos": [
+      "104002"
+    ],
+    "autumn cosmos gold city": [
+      "104002"
+    ],
+    "azure amazon": [
+      "101201"
+    ],
+    "azure amazon hishi amazon": [
+      "101201"
+    ],
+    "bamboo memory": [
+      "105301"
+    ],
+    "bestest prize": [
+      "105201"
+    ],
+    "bestest prize haru urara": [
+      "105201"
+    ],
+    "beyond the horizon": [
+      "100302"
+    ],
+    "beyond the horizon tokai teio": [
+      "100302"
+    ],
+    "biwa hayahide": [
+      "102301",
+      "102302"
+    ],
+    "blazed head covered fists": [
+      "107201"
+    ],
+    "blazed head covered fists yaeno muteki": [
+      "107201"
+    ],
+    "blossom in learning": [
+      "104101"
+    ],
+    "blossom in learning sakura bakushin o": [
+      "104101"
+    ],
+    "brunissage line": [
+      "107401"
+    ],
+    "brunissage line mejiro bright": [
+      "107401"
+    ],
+    "bubblegum memories": [
+      "101002"
+    ],
+    "bubblegum memories taiki shuttle": [
+      "101002"
+    ],
+    "buono alla moda": [
+      "102801"
+    ],
+    "buono alla moda hishi akebono": [
+      "102801"
+    ],
+    "butterfly sting": [
+      "110001"
+    ],
+    "butterfly sting wonder acute": [
+      "110001"
+    ],
+    "cheerleader in noble white": [
+      "106102"
+    ],
+    "cheerleader in noble white king halo": [
+      "106102"
+    ],
+    "chiffon wrapped mummy": [
+      "104502"
+    ],
+    "chiffon wrapped mummy super creek": [
+      "104502"
+    ],
+    "clear bliss": [
+      "105701"
+    ],
+    "clear bliss mr c b": [
+      "105701"
+    ],
+    "clippety tippety clop": [
+      "106201"
+    ],
+    "clippety tippety clop matikanetannhauser": [
+      "106201"
+    ],
+    "code icing": [
+      "102602"
+    ],
+    "code icing mihono bourbon": [
+      "102602"
+    ],
+    "copano rickey": [
+      "109801"
+    ],
+    "crane s ambition": [
+      "106802"
+    ],
+    "crane s ambition kitasan black": [
+      "106802"
+    ],
+    "creeping shadow": [
+      "102501"
+    ],
+    "creeping shadow manhattan cafe": [
+      "102501"
+    ],
+    "crystalline": [
+      "107101"
+    ],
+    "crystalline mejiro ardan": [
+      "107101"
+    ],
+    "curren chan": [
+      "103801",
+      "103802"
+    ],
+    "daitaku helios": [
+      "106501"
+    ],
+    "daiwa scarlet": [
+      "100901",
+      "100902"
+    ],
+    "darl n snowflake": [
+      "102901"
+    ],
+    "darl n snowflake yukino bijin": [
+      "102901"
+    ],
+    "desperate measures": [
+      "104901"
+    ],
+    "desperate measures nakayama festa": [
+      "104901"
+    ],
+    "difference engineer": [
+      "105002"
+    ],
+    "difference engineer narita taishin": [
+      "105002"
+    ],
+    "dot o lantern": [
+      "105802"
+    ],
+    "dot o lantern meisho doto": [
+      "105802"
+    ],
+    "down the line": [
+      "102701"
+    ],
+    "down the line mejiro ryan": [
+      "102701"
+    ],
+    "dream deliverer": [
+      "103502"
+    ],
+    "dream deliverer winning ticket": [
+      "103502"
+    ],
+    "edomurasaki": [
+      "103401"
+    ],
+    "edomurasaki inari one": [
+      "103401"
+    ],
+    "eightfold fortune": [
+      "109801"
+    ],
+    "eightfold fortune copano rickey": [
+      "109801"
+    ],
+    "eishin flash": [
+      "103701",
+      "103702"
+    ],
+    "el condor pasa": [
+      "101401",
+      "101402"
+    ],
+    "el número 1": [
+      "101401"
+    ],
+    "el número 1 el condor pasa": [
+      "101401"
+    ],
+    "emperor s path": [
+      "101701"
+    ],
+    "emperor s path symboli rudolf": [
+      "101701"
+    ],
+    "empress road": [
+      "101801"
+    ],
+    "empress road air groove": [
+      "101801"
+    ],
+    "end of the skies": [
+      "101302"
+    ],
+    "end of the skies mejiro mcqueen": [
+      "101302"
+    ],
+    "fair lady of the waves": [
+      "101303"
+    ],
+    "fair lady of the waves mejiro mcqueen": [
+      "101303"
+    ],
+    "fanatic jiangshi": [
+      "101902"
+    ],
+    "fanatic jiangshi agnes digital": [
+      "101902"
+    ],
+    "fast as lightning": [
+      "102101"
+    ],
+    "fast as lightning tamamo cross": [
+      "102101"
+    ],
+    "fiery aqua vitae": [
+      "100802"
+    ],
+    "fiery aqua vitae vodka": [
+      "100802"
+    ],
+    "fille éclair": [
+      "103801"
+    ],
+    "fille éclair curren chan": [
+      "103801"
+    ],
+    "fine motion": [
+      "102201",
+      "102202"
+    ],
+    "flare": [
+      "108701"
+    ],
+    "flare aston machan": [
+      "108701"
+    ],
+    "fluttertail spirit": [
+      "107801"
+    ],
+    "fluttertail spirit yamanin zephyr": [
+      "107801"
+    ],
+    "formula r": [
+      "100401"
+    ],
+    "formula r maruzensky": [
+      "100401"
+    ],
+    "frontline elegance": [
+      "101301"
+    ],
+    "frontline elegance mejiro mcqueen": [
+      "101301"
+    ],
+    "fuji kiseki": [
+      "100501",
+      "100502"
+    ],
+    "full color fangirling": [
+      "101901"
+    ],
+    "full color fangirling agnes digital": [
+      "101901"
+    ],
+    "fun fun party night": [
+      "106501"
+    ],
+    "fun fun party night daitaku helios": [
+      "106501"
+    ],
+    "get to winning": [
+      "103501"
+    ],
+    "get to winning winning ticket": [
+      "103501"
+    ],
+    "gilded shrine to glory": [
+      "106801"
+    ],
+    "gilded shrine to glory kitasan black": [
+      "106801"
+    ],
+    "gold city": [
+      "104001",
+      "104002"
+    ],
+    "gold ship": [
+      "100701",
+      "100702"
+    ],
+    "golden dream": [
+      "103402"
+    ],
+    "golden dream inari one": [
+      "103402"
+    ],
+    "grass wonder": [
+      "101101",
+      "101102"
+    ],
+    "haru urara": [
+      "105201",
+      "105202"
+    ],
+    "heroic author": [
+      "104701"
+    ],
+    "heroic author zenno rob roy": [
+      "104701"
+    ],
+    "hishi akebono": [
+      "102801"
+    ],
+    "hishi amazon": [
+      "101201"
+    ],
+    "hokko tarumae": [
+      "109901"
+    ],
+    "hopp n happy heart": [
+      "100102"
+    ],
+    "hopp n happy heart special week": [
+      "100102"
+    ],
+    "hot summer night": [
+      "100402"
+    ],
+    "hot summer night maruzensky": [
+      "100402"
+    ],
+    "inari one": [
+      "103401",
+      "103402"
+    ],
+    "ines fujin": [
+      "103101",
+      "103102"
+    ],
+    "innocent silence": [
+      "100201"
+    ],
+    "innocent silence silence suzuka": [
+      "100201"
+    ],
+    "iron ambition": [
+      "105301"
+    ],
+    "iron ambition bamboo memory": [
+      "105301"
+    ],
+    "jade s prosperity": [
+      "106702"
+    ],
+    "jade s prosperity satono diamond": [
+      "106702"
+    ],
+    "jokester vibes": [
+      "104801"
+    ],
+    "jokester vibes tosen jordan": [
+      "104801"
+    ],
+    "kawakami princess": [
+      "103901"
+    ],
+    "king halo": [
+      "106101",
+      "106102"
+    ],
+    "king of emeralds": [
+      "106101"
+    ],
+    "king of emeralds king halo": [
+      "106101"
+    ],
+    "kitasan black": [
+      "106801",
+      "106802"
+    ],
+    "kukulkan warrior": [
+      "101402"
+    ],
+    "kukulkan warrior el condor pasa": [
+      "101402"
+    ],
+    "layered petals": [
+      "105101"
+    ],
+    "layered petals nishino flower": [
+      "105101"
+    ],
+    "line breakthrough": [
+      "106401"
+    ],
+    "line breakthrough mejiro palmer": [
+      "106401"
+    ],
+    "love 4ever": [
+      "104601"
+    ],
+    "love 4ever smart falcon": [
+      "104601"
+    ],
+    "lucky tidings": [
+      "105602"
+    ],
+    "lucky tidings matikanefukukitaru": [
+      "105602"
+    ],
+    "ma chérie of the new moon": [
+      "103802"
+    ],
+    "ma chérie of the new moon curren chan": [
+      "103802"
+    ],
+    "manhattan cafe": [
+      "102501"
+    ],
+    "marguerite latte": [
+      "102702"
+    ],
+    "marguerite latte mejiro ryan": [
+      "102702"
+    ],
+    "maruzensky": [
+      "100401",
+      "100402"
+    ],
+    "matikanefukukitaru": [
+      "105601",
+      "105602"
+    ],
+    "matikanetannhauser": [
+      "106201"
+    ],
+    "maverick": [
+      "101601"
+    ],
+    "maverick narita brian": [
+      "101601"
+    ],
+    "mayano top gun": [
+      "102401",
+      "102402"
+    ],
+    "mb 19890425": [
+      "102601"
+    ],
+    "mb 19890425 mihono bourbon": [
+      "102601"
+    ],
+    "meisho doto": [
+      "105801",
+      "105802"
+    ],
+    "meisterschaft": [
+      "103701"
+    ],
+    "meisterschaft eishin flash": [
+      "103701"
+    ],
+    "mejiro ardan": [
+      "107101"
+    ],
+    "mejiro bright": [
+      "107401"
+    ],
+    "mejiro dober": [
+      "105901",
+      "105902"
+    ],
+    "mejiro mcqueen": [
+      "101301",
+      "101302",
+      "101303"
+    ],
+    "mejiro palmer": [
+      "106401"
+    ],
+    "mejiro ryan": [
+      "102701",
+      "102702"
+    ],
+    "melt your heart": [
+      "103102"
+    ],
+    "melt your heart ines fujin": [
+      "103102"
+    ],
+    "mihono bourbon": [
+      "102601",
+      "102602"
+    ],
+    "mr c b": [
+      "105701"
+    ],
+    "murmuring stream": [
+      "104501"
+    ],
+    "murmuring stream super creek": [
+      "104501"
+    ],
+    "nakayama festa": [
+      "104901"
+    ],
+    "narita brian": [
+      "101601",
+      "101602"
+    ],
+    "narita taishin": [
+      "105001",
+      "105002"
+    ],
+    "natural brilliance": [
+      "106701"
+    ],
+    "natural brilliance satono diamond": [
+      "106701"
+    ],
+    "nevertheless": [
+      "105001"
+    ],
+    "nevertheless narita taishin": [
+      "105001"
+    ],
+    "new year new urara": [
+      "105202"
+    ],
+    "new year new urara haru urara": [
+      "105202"
+    ],
+    "new year same radiance": [
+      "101502"
+    ],
+    "new year same radiance t m opera o": [
+      "101502"
+    ],
+    "nice nature": [
+      "106001",
+      "106002"
+    ],
+    "nishino flower": [
+      "105101"
+    ],
+    "noble seamair": [
+      "102201"
+    ],
+    "noble seamair fine motion": [
+      "102201"
+    ],
+    "nuit étoilée de scarlet": [
+      "100902"
+    ],
+    "nuit étoilée de scarlet daiwa scarlet": [
+      "100902"
+    ],
+    "o sole suo": [
+      "101501"
+    ],
+    "o sole suo t m opera o": [
+      "101501"
+    ],
+    "off the line": [
+      "105901"
+    ],
+    "off the line mejiro dober": [
+      "105901"
+    ],
+    "oguri cap": [
+      "100601",
+      "100602"
+    ],
+    "peak blue": [
+      "100901"
+    ],
+    "peak blue daiwa scarlet": [
+      "100901"
+    ],
+    "peak joy": [
+      "100301"
+    ],
+    "peak joy tokai teio": [
+      "100301"
+    ],
+    "pf winning equation": [
+      "102301"
+    ],
+    "pf winning equation biwa hayahide": [
+      "102301"
+    ],
+    "platanus witch": [
+      "104401"
+    ],
+    "platanus witch sweep tosho": [
+      "104401"
+    ],
+    "poinsettia ribbon": [
+      "106001"
+    ],
+    "poinsettia ribbon nice nature": [
+      "106001"
+    ],
+    "precise chocolatier": [
+      "103702"
+    ],
+    "precise chocolatier eishin flash": [
+      "103702"
+    ],
+    "princess of pink": [
+      "103901"
+    ],
+    "princess of pink kawakami princess": [
+      "103901"
+    ],
+    "quercus civilis": [
+      "101802"
+    ],
+    "quercus civilis air groove": [
+      "101802"
+    ],
+    "raging thunder": [
+      "102102"
+    ],
+    "raging thunder tamamo cross": [
+      "102102"
+    ],
+    "ravenous wolf": [
+      "101602"
+    ],
+    "ravenous wolf narita brian": [
+      "101602"
+    ],
+    "red strife": [
+      "100701"
+    ],
+    "red strife gold ship": [
+      "100701"
+    ],
+    "reeling in the big one": [
+      "102001"
+    ],
+    "reeling in the big one seiun sky": [
+      "102001"
+    ],
+    "rice shower": [
+      "103001",
+      "103002"
+    ],
+    "rising fortune": [
+      "105601"
+    ],
+    "rising fortune matikanefukukitaru": [
+      "105601"
+    ],
+    "rocket star": [
+      "104201"
+    ],
+    "rocket star seeking the pearl": [
+      "104201"
+    ],
+    "rosy dreams": [
+      "103001"
+    ],
+    "rosy dreams rice shower": [
+      "103001"
+    ],
+    "rouge caroler": [
+      "102302"
+    ],
+    "rouge caroler biwa hayahide": [
+      "102302"
+    ],
+    "ruler of japan": [
+      "100103"
+    ],
+    "ruler of japan special week": [
+      "100103"
+    ],
+    "run ruin launcher": [
+      "100702"
+    ],
+    "run ruin launcher gold ship": [
+      "100702"
+    ],
+    "run win": [
+      "106002"
+    ],
+    "run win nice nature": [
+      "106002"
+    ],
+    "saintly jade cleric": [
+      "101102"
+    ],
+    "saintly jade cleric grass wonder": [
+      "101102"
+    ],
+    "sakura bakushin o": [
+      "104101"
+    ],
+    "sakura chiyono o": [
+      "106901"
+    ],
+    "sapphire sojourn": [
+      "105902"
+    ],
+    "sapphire sojourn mejiro dober": [
+      "105902"
+    ],
+    "satono diamond": [
+      "106701",
+      "106702"
+    ],
+    "scramble zone": [
+      "102401"
+    ],
+    "scramble zone mayano top gun": [
+      "102401"
+    ],
+    "seeking the pearl": [
+      "104201"
+    ],
+    "seiun sky": [
+      "102001",
+      "102002"
+    ],
+    "shinko windy": [
+      "104301"
+    ],
+    "shooting star revue": [
+      "100501"
+    ],
+    "shooting star revue fuji kiseki": [
+      "100501"
+    ],
+    "silence suzuka": [
+      "100201"
+    ],
+    "smart falcon": [
+      "104601",
+      "104602"
+    ],
+    "soirée des chatons": [
+      "102002"
+    ],
+    "soirée des chatons seiun sky": [
+      "102002"
+    ],
+    "special dreamer": [
+      "100101"
+    ],
+    "special dreamer special week": [
+      "100101"
+    ],
+    "special week": [
+      "100101",
+      "100102",
+      "100103"
+    ],
+    "starlight beat": [
+      "100601"
+    ],
+    "starlight beat oguri cap": [
+      "100601"
+    ],
+    "starry lightship": [
+      "109901"
+    ],
+    "starry lightship hokko tarumae": [
+      "109901"
+    ],
+    "starry nocturne": [
+      "103301"
+    ],
+    "starry nocturne admire vega": [
+      "103301"
+    ],
+    "stone piercing blue": [
+      "101101"
+    ],
+    "stone piercing blue grass wonder": [
+      "101101"
+    ],
+    "strength in full bloom": [
+      "106901"
+    ],
+    "strength in full bloom sakura chiyono o": [
+      "106901"
+    ],
+    "succès étoilé": [
+      "100502"
+    ],
+    "succès étoilé fuji kiseki": [
+      "100502"
+    ],
+    "sunlight bouquet": [
+      "102402"
+    ],
+    "sunlight bouquet mayano top gun": [
+      "102402"
+    ],
+    "super creek": [
+      "104501",
+      "104502"
+    ],
+    "sweep tosho": [
+      "104401"
+    ],
+    "symboli rudolf": [
+      "101701",
+      "101702"
+    ],
+    "t m opera o": [
+      "101501",
+      "101502"
+    ],
+    "tach nology": [
+      "103201"
+    ],
+    "tach nology agnes tachyon": [
+      "103201"
+    ],
+    "taiki shuttle": [
+      "101001",
+      "101002"
+    ],
+    "tamamo cross": [
+      "102101",
+      "102102"
+    ],
+    "titania": [
+      "102202"
+    ],
+    "titania fine motion": [
+      "102202"
+    ],
+    "tokai teio": [
+      "100301",
+      "100302"
+    ],
+    "tosen jordan": [
+      "104801"
+    ],
+    "turbo engine full throttle": [
+      "106601"
+    ],
+    "turbo engine full throttle twin turbo": [
+      "106601"
+    ],
+    "turbulent blue": [
+      "105801"
+    ],
+    "turbulent blue meisho doto": [
+      "105801"
+    ],
+    "twilight triumph": [
+      "104602"
+    ],
+    "twilight triumph smart falcon": [
+      "104602"
+    ],
+    "twin turbo": [
+      "106601"
+    ],
+    "unsigned": [
+      "103601"
+    ],
+    "unsigned air shakur": [
+      "103601"
+    ],
+    "vampire makeover": [
+      "103002"
+    ],
+    "vampire makeover rice shower": [
+      "103002"
+    ],
+    "vodka": [
+      "100801",
+      "100802"
+    ],
+    "wicked punk": [
+      "104301"
+    ],
+    "wicked punk shinko windy": [
+      "104301"
+    ],
+    "wild frontier": [
+      "101001"
+    ],
+    "wild frontier taiki shuttle": [
+      "101001"
+    ],
+    "wild top gear": [
+      "100801"
+    ],
+    "wild top gear vodka": [
+      "100801"
+    ],
+    "winning ticket": [
+      "103501",
+      "103502"
+    ],
+    "wonder acute": [
+      "110001"
+    ],
+    "yaeno muteki": [
+      "107201"
+    ],
+    "yamanin zephyr": [
+      "107801"
+    ],
+    "yukino bijin": [
+      "102901"
+    ],
+    "zenno rob roy": [
+      "104701"
+    ]
+  }
 }

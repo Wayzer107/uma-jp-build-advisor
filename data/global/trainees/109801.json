@@ -1,0 +1,487 @@
+{
+  "id": 109801,
+  "kind": "trainee_outfit",
+  "kind_path": "trainees",
+  "server": "global",
+  "chara_id": 1098,
+  "name": "[Eightfold☆Fortune] Copano Rickey",
+  "name_text": {
+    "ja": null,
+    "en": "[Eightfold☆Fortune] Copano Rickey",
+    "en_status": "game_text",
+    "en_source": {
+      "kind": "installed_master_text_data",
+      "bundle": "master.mdb:text_data",
+      "category": 4,
+      "index": 109801
+    }
+  },
+  "title_text": {
+    "ja": null,
+    "en": "[Eightfold☆Fortune]",
+    "en_status": "game_text",
+    "en_source": {
+      "kind": "installed_master_text_data",
+      "bundle": "master.mdb:text_data",
+      "category": 5,
+      "index": 109801
+    }
+  },
+  "character_name_text": {
+    "ja": null,
+    "en": "Copano Rickey",
+    "en_status": "game_text",
+    "en_source": {
+      "kind": "installed_master_text_data",
+      "bundle": "master.mdb:text_data",
+      "category": 6,
+      "index": 1098
+    }
+  },
+  "rarity": 3,
+  "limited": false,
+  "growth_rates": {
+    "speed": 0,
+    "stamina": 0,
+    "power": 10,
+    "guts": 0,
+    "wit": 20
+  },
+  "running_style_code_raw": 2,
+  "available_skill_set_id": 109801,
+  "available_skills": [
+    {
+      "skill_id": 202262,
+      "skill_name": "Sunny Sign",
+      "need_rank": 0,
+      "source_row_id": 1058,
+      "ref_status": "resolved"
+    },
+    {
+      "skill_id": 201532,
+      "skill_name": "Pace Chaser Savvy ○",
+      "need_rank": 0,
+      "source_row_id": 1059,
+      "ref_status": "resolved"
+    },
+    {
+      "skill_id": 201112,
+      "skill_name": "Medium Corners ○",
+      "need_rank": 0,
+      "source_row_id": 1060,
+      "ref_status": "resolved"
+    },
+    {
+      "skill_id": 202332,
+      "skill_name": "Solid Steps",
+      "need_rank": 2,
+      "source_row_id": 1061,
+      "ref_status": "resolved"
+    },
+    {
+      "skill_id": 202261,
+      "skill_name": "Chance of Victory",
+      "need_rank": 3,
+      "source_row_id": 1062,
+      "ref_status": "resolved"
+    },
+    {
+      "skill_id": 202252,
+      "skill_name": "Collaborative Graded Races ○",
+      "need_rank": 4,
+      "source_row_id": 1063,
+      "ref_status": "resolved"
+    },
+    {
+      "skill_id": 202331,
+      "skill_name": "Strong Steps",
+      "need_rank": 5,
+      "source_row_id": 1064,
+      "ref_status": "resolved"
+    }
+  ],
+  "rarity_data": [
+    {
+      "rarity": 3,
+      "base_stats": {
+        "speed": 93,
+        "stamina": 87,
+        "power": 93,
+        "guts": 87,
+        "wit": 90
+      },
+      "max_stats": {
+        "speed": 1200,
+        "stamina": 1200,
+        "power": 1200,
+        "guts": 1200,
+        "wit": 1200
+      },
+      "aptitudes_raw": {
+        "proper_distance_short": 5,
+        "proper_distance_mile": 7,
+        "proper_distance_middle": 7,
+        "proper_distance_long": 1,
+        "proper_running_style_nige": 7,
+        "proper_running_style_senko": 7,
+        "proper_running_style_sashi": 5,
+        "proper_running_style_oikomi": 1,
+        "proper_ground_turf": 2,
+        "proper_ground_dirt": 7
+      },
+      "race_dress_id": 109801,
+      "costume_ids": [
+        101,
+        109801
+      ],
+      "skill_set_id": 10980103,
+      "skills": [
+        {
+          "slot": 1,
+          "skill_id": 100981,
+          "skill_level": 1,
+          "skill_name": "Luck Runs My Way",
+          "ref_status": "resolved"
+        }
+      ],
+      "raw_game_row": {
+        "id": 10980103,
+        "card_id": 109801,
+        "rarity": 3,
+        "race_dress_id": 109801,
+        "skill_set": 10980103,
+        "speed": 93,
+        "stamina": 87,
+        "pow": 93,
+        "guts": 87,
+        "wiz": 90,
+        "max_speed": 1200,
+        "max_stamina": 1200,
+        "max_pow": 1200,
+        "max_guts": 1200,
+        "max_wiz": 1200,
+        "proper_distance_short": 5,
+        "proper_distance_mile": 7,
+        "proper_distance_middle": 7,
+        "proper_distance_long": 1,
+        "proper_running_style_nige": 7,
+        "proper_running_style_senko": 7,
+        "proper_running_style_sashi": 5,
+        "proper_running_style_oikomi": 1,
+        "proper_ground_turf": 2,
+        "proper_ground_dirt": 7,
+        "get_dress_id_1": 101,
+        "get_dress_id_2": 109801
+      }
+    },
+    {
+      "rarity": 4,
+      "base_stats": {
+        "speed": 104,
+        "stamina": 97,
+        "power": 103,
+        "guts": 96,
+        "wit": 100
+      },
+      "max_stats": {
+        "speed": 1200,
+        "stamina": 1200,
+        "power": 1200,
+        "guts": 1200,
+        "wit": 1200
+      },
+      "aptitudes_raw": {
+        "proper_distance_short": 5,
+        "proper_distance_mile": 7,
+        "proper_distance_middle": 7,
+        "proper_distance_long": 1,
+        "proper_running_style_nige": 7,
+        "proper_running_style_senko": 7,
+        "proper_running_style_sashi": 5,
+        "proper_running_style_oikomi": 1,
+        "proper_ground_turf": 2,
+        "proper_ground_dirt": 7
+      },
+      "race_dress_id": 109801,
+      "costume_ids": [
+        101,
+        109801
+      ],
+      "skill_set_id": 10980104,
+      "skills": [
+        {
+          "slot": 1,
+          "skill_id": 100981,
+          "skill_level": 2,
+          "skill_name": "Luck Runs My Way",
+          "ref_status": "resolved"
+        }
+      ],
+      "raw_game_row": {
+        "id": 10980104,
+        "card_id": 109801,
+        "rarity": 4,
+        "race_dress_id": 109801,
+        "skill_set": 10980104,
+        "speed": 104,
+        "stamina": 97,
+        "pow": 103,
+        "guts": 96,
+        "wiz": 100,
+        "max_speed": 1200,
+        "max_stamina": 1200,
+        "max_pow": 1200,
+        "max_guts": 1200,
+        "max_wiz": 1200,
+        "proper_distance_short": 5,
+        "proper_distance_mile": 7,
+        "proper_distance_middle": 7,
+        "proper_distance_long": 1,
+        "proper_running_style_nige": 7,
+        "proper_running_style_senko": 7,
+        "proper_running_style_sashi": 5,
+        "proper_running_style_oikomi": 1,
+        "proper_ground_turf": 2,
+        "proper_ground_dirt": 7,
+        "get_dress_id_1": 101,
+        "get_dress_id_2": 109801
+      }
+    },
+    {
+      "rarity": 5,
+      "base_stats": {
+        "speed": 114,
+        "stamina": 107,
+        "power": 113,
+        "guts": 106,
+        "wit": 110
+      },
+      "max_stats": {
+        "speed": 1200,
+        "stamina": 1200,
+        "power": 1200,
+        "guts": 1200,
+        "wit": 1200
+      },
+      "aptitudes_raw": {
+        "proper_distance_short": 5,
+        "proper_distance_mile": 7,
+        "proper_distance_middle": 7,
+        "proper_distance_long": 1,
+        "proper_running_style_nige": 7,
+        "proper_running_style_senko": 7,
+        "proper_running_style_sashi": 5,
+        "proper_running_style_oikomi": 1,
+        "proper_ground_turf": 2,
+        "proper_ground_dirt": 7
+      },
+      "race_dress_id": 109801,
+      "costume_ids": [
+        101,
+        109801
+      ],
+      "skill_set_id": 10980105,
+      "skills": [
+        {
+          "slot": 1,
+          "skill_id": 100981,
+          "skill_level": 3,
+          "skill_name": "Luck Runs My Way",
+          "ref_status": "resolved"
+        }
+      ],
+      "raw_game_row": {
+        "id": 10980105,
+        "card_id": 109801,
+        "rarity": 5,
+        "race_dress_id": 109801,
+        "skill_set": 10980105,
+        "speed": 114,
+        "stamina": 107,
+        "pow": 113,
+        "guts": 106,
+        "wiz": 110,
+        "max_speed": 1200,
+        "max_stamina": 1200,
+        "max_pow": 1200,
+        "max_guts": 1200,
+        "max_wiz": 1200,
+        "proper_distance_short": 5,
+        "proper_distance_mile": 7,
+        "proper_distance_middle": 7,
+        "proper_distance_long": 1,
+        "proper_running_style_nige": 7,
+        "proper_running_style_senko": 7,
+        "proper_running_style_sashi": 5,
+        "proper_running_style_oikomi": 1,
+        "proper_ground_turf": 2,
+        "proper_ground_dirt": 7,
+        "get_dress_id_1": 101,
+        "get_dress_id_2": 109801
+      }
+    }
+  ],
+  "unresolved_available_skill_ids": [],
+  "special_skill_upgrades": [],
+  "gametora": {
+    "id": null,
+    "character_id": null,
+    "trainee_tid": null,
+    "url": null,
+    "url_name": null,
+    "source_data_version": null,
+    "mapping_status": "unverified",
+    "character_url": null,
+    "character_url_candidate": "https://gametora.com/umamusume/characters/copano-rickey",
+    "note": "The exact GameTora character-card mapping could not be verified against the full installed card_data outfit ID set."
+  },
+  "source": {
+    "table": "card_data",
+    "row_id": 109801,
+    "rarity_table": "card_rarity_data",
+    "available_skills_table": "available_skill_set",
+    "skill_set_table": "skill_set",
+    "text_categories": [
+      4,
+      5,
+      6,
+      182
+    ]
+  },
+  "raw_game_row": {
+    "id": 109801,
+    "chara_id": 1098,
+    "default_rarity": 3,
+    "limited_chara": 0,
+    "available_skill_set_id": 109801,
+    "talent_speed": 0,
+    "talent_stamina": 0,
+    "talent_pow": 10,
+    "talent_guts": 0,
+    "talent_wiz": 20,
+    "talent_group_id": 109801,
+    "bg_id": 127,
+    "get_piece_id": 109801,
+    "running_style": 2
+  },
+  "search_names": [
+    null,
+    "[Eightfold☆Fortune] Copano Rickey",
+    null,
+    "[Eightfold☆Fortune]",
+    null,
+    "Copano Rickey"
+  ],
+  "training_event_ids": [
+    7933,
+    7934,
+    7935
+  ],
+  "character_event_ids": [
+    7880,
+    7881,
+    7882,
+    7883,
+    7884,
+    7885,
+    7886,
+    7887,
+    7888,
+    7889,
+    7890,
+    7891,
+    7892,
+    7893,
+    7894,
+    7895,
+    7896,
+    7897,
+    7898,
+    7899,
+    7900,
+    7901,
+    7902,
+    7903,
+    7904,
+    7905,
+    7906,
+    7907,
+    7908,
+    7909,
+    7910,
+    7911,
+    7912,
+    7913,
+    7914,
+    7915,
+    7916,
+    7917,
+    7918,
+    7919,
+    7920,
+    7921,
+    7922,
+    7923,
+    7924,
+    7925,
+    7926,
+    7927,
+    7928,
+    7929,
+    7930,
+    7931,
+    7932,
+    7933,
+    7934,
+    7935,
+    7936,
+    7937,
+    7938,
+    7939,
+    7940,
+    7941,
+    7943,
+    7944,
+    7950,
+    7951,
+    7952,
+    7953,
+    7954,
+    7955,
+    7956,
+    7957,
+    7958,
+    7959,
+    7960,
+    7961,
+    7962,
+    7963,
+    7964,
+    7965,
+    7966,
+    7967,
+    7968,
+    7969,
+    7970,
+    7971,
+    7972,
+    7973,
+    7974,
+    7975,
+    7976,
+    7977,
+    7978,
+    7979,
+    7980,
+    7981,
+    7982,
+    7983,
+    7998,
+    7999,
+    8000,
+    8001,
+    8002,
+    8003,
+    9060
+  ]
+}

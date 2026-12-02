@@ -1,0 +1,479 @@
+{
+  "id": 101102,
+  "kind": "trainee_outfit",
+  "kind_path": "trainees",
+  "server": "global",
+  "chara_id": 1011,
+  "name": "[Saintly Jade Cleric] Grass Wonder",
+  "name_text": {
+    "ja": null,
+    "en": "[Saintly Jade Cleric] Grass Wonder",
+    "en_status": "game_text",
+    "en_source": {
+      "kind": "installed_master_text_data",
+      "bundle": "master.mdb:text_data",
+      "category": 4,
+      "index": 101102
+    }
+  },
+  "title_text": {
+    "ja": null,
+    "en": "[Saintly Jade Cleric]",
+    "en_status": "game_text",
+    "en_source": {
+      "kind": "installed_master_text_data",
+      "bundle": "master.mdb:text_data",
+      "category": 5,
+      "index": 101102
+    }
+  },
+  "character_name_text": {
+    "ja": null,
+    "en": "Grass Wonder",
+    "en_status": "game_text",
+    "en_source": {
+      "kind": "installed_master_text_data",
+      "bundle": "master.mdb:text_data",
+      "category": 6,
+      "index": 1011
+    }
+  },
+  "rarity": 3,
+  "limited": false,
+  "growth_rates": {
+    "speed": 0,
+    "stamina": 15,
+    "power": 0,
+    "guts": 0,
+    "wit": 15
+  },
+  "running_style_code_raw": 3,
+  "available_skill_set_id": 101102,
+  "available_skills": [
+    {
+      "skill_id": 200472,
+      "skill_name": "Pace Strategy",
+      "need_rank": 0,
+      "source_row_id": 701,
+      "ref_status": "resolved"
+    },
+    {
+      "skill_id": 200742,
+      "skill_name": "Deep Breaths",
+      "need_rank": 0,
+      "source_row_id": 702,
+      "ref_status": "resolved"
+    },
+    {
+      "skill_id": 201422,
+      "skill_name": "A Small Breather",
+      "need_rank": 0,
+      "source_row_id": 703,
+      "ref_status": "resolved"
+    },
+    {
+      "skill_id": 200771,
+      "skill_name": "Trick (Front)",
+      "need_rank": 2,
+      "source_row_id": 704,
+      "ref_status": "resolved"
+    },
+    {
+      "skill_id": 200741,
+      "skill_name": "Cooldown",
+      "need_rank": 3,
+      "source_row_id": 705,
+      "ref_status": "resolved"
+    },
+    {
+      "skill_id": 201542,
+      "skill_name": "Late Surger Savvy ○",
+      "need_rank": 4,
+      "source_row_id": 706,
+      "ref_status": "resolved"
+    },
+    {
+      "skill_id": 201421,
+      "skill_name": "Relax",
+      "need_rank": 5,
+      "source_row_id": 707,
+      "ref_status": "resolved"
+    }
+  ],
+  "rarity_data": [
+    {
+      "rarity": 3,
+      "base_stats": {
+        "speed": 91,
+        "stamina": 83,
+        "power": 97,
+        "guts": 79,
+        "wit": 100
+      },
+      "max_stats": {
+        "speed": 1200,
+        "stamina": 1200,
+        "power": 1200,
+        "guts": 1200,
+        "wit": 1200
+      },
+      "aptitudes_raw": {
+        "proper_distance_short": 1,
+        "proper_distance_mile": 7,
+        "proper_distance_middle": 6,
+        "proper_distance_long": 7,
+        "proper_running_style_nige": 2,
+        "proper_running_style_senko": 7,
+        "proper_running_style_sashi": 7,
+        "proper_running_style_oikomi": 2,
+        "proper_ground_turf": 7,
+        "proper_ground_dirt": 1
+      },
+      "race_dress_id": 101116,
+      "costume_ids": [
+        101,
+        101116
+      ],
+      "skill_set_id": 11110103,
+      "skills": [
+        {
+          "slot": 1,
+          "skill_id": 110111,
+          "skill_level": 1,
+          "skill_name": "Superior Heal",
+          "ref_status": "resolved"
+        }
+      ],
+      "raw_game_row": {
+        "id": 10110203,
+        "card_id": 101102,
+        "rarity": 3,
+        "race_dress_id": 101116,
+        "skill_set": 11110103,
+        "speed": 91,
+        "stamina": 83,
+        "pow": 97,
+        "guts": 79,
+        "wiz": 100,
+        "max_speed": 1200,
+        "max_stamina": 1200,
+        "max_pow": 1200,
+        "max_guts": 1200,
+        "max_wiz": 1200,
+        "proper_distance_short": 1,
+        "proper_distance_mile": 7,
+        "proper_distance_middle": 6,
+        "proper_distance_long": 7,
+        "proper_running_style_nige": 2,
+        "proper_running_style_senko": 7,
+        "proper_running_style_sashi": 7,
+        "proper_running_style_oikomi": 2,
+        "proper_ground_turf": 7,
+        "proper_ground_dirt": 1,
+        "get_dress_id_1": 101,
+        "get_dress_id_2": 101116
+      }
+    },
+    {
+      "rarity": 4,
+      "base_stats": {
+        "speed": 101,
+        "stamina": 92,
+        "power": 108,
+        "guts": 88,
+        "wit": 111
+      },
+      "max_stats": {
+        "speed": 1200,
+        "stamina": 1200,
+        "power": 1200,
+        "guts": 1200,
+        "wit": 1200
+      },
+      "aptitudes_raw": {
+        "proper_distance_short": 1,
+        "proper_distance_mile": 7,
+        "proper_distance_middle": 6,
+        "proper_distance_long": 7,
+        "proper_running_style_nige": 2,
+        "proper_running_style_senko": 7,
+        "proper_running_style_sashi": 7,
+        "proper_running_style_oikomi": 2,
+        "proper_ground_turf": 7,
+        "proper_ground_dirt": 1
+      },
+      "race_dress_id": 101116,
+      "costume_ids": [
+        101,
+        101116
+      ],
+      "skill_set_id": 11110104,
+      "skills": [
+        {
+          "slot": 1,
+          "skill_id": 110111,
+          "skill_level": 2,
+          "skill_name": "Superior Heal",
+          "ref_status": "resolved"
+        }
+      ],
+      "raw_game_row": {
+        "id": 10110204,
+        "card_id": 101102,
+        "rarity": 4,
+        "race_dress_id": 101116,
+        "skill_set": 11110104,
+        "speed": 101,
+        "stamina": 92,
+        "pow": 108,
+        "guts": 88,
+        "wiz": 111,
+        "max_speed": 1200,
+        "max_stamina": 1200,
+        "max_pow": 1200,
+        "max_guts": 1200,
+        "max_wiz": 1200,
+        "proper_distance_short": 1,
+        "proper_distance_mile": 7,
+        "proper_distance_middle": 6,
+        "proper_distance_long": 7,
+        "proper_running_style_nige": 2,
+        "proper_running_style_senko": 7,
+        "proper_running_style_sashi": 7,
+        "proper_running_style_oikomi": 2,
+        "proper_ground_turf": 7,
+        "proper_ground_dirt": 1,
+        "get_dress_id_1": 101,
+        "get_dress_id_2": 101116
+      }
+    },
+    {
+      "rarity": 5,
+      "base_stats": {
+        "speed": 111,
+        "stamina": 101,
+        "power": 119,
+        "guts": 96,
+        "wit": 123
+      },
+      "max_stats": {
+        "speed": 1200,
+        "stamina": 1200,
+        "power": 1200,
+        "guts": 1200,
+        "wit": 1200
+      },
+      "aptitudes_raw": {
+        "proper_distance_short": 1,
+        "proper_distance_mile": 7,
+        "proper_distance_middle": 6,
+        "proper_distance_long": 7,
+        "proper_running_style_nige": 2,
+        "proper_running_style_senko": 7,
+        "proper_running_style_sashi": 7,
+        "proper_running_style_oikomi": 2,
+        "proper_ground_turf": 7,
+        "proper_ground_dirt": 1
+      },
+      "race_dress_id": 101116,
+      "costume_ids": [
+        101,
+        101116
+      ],
+      "skill_set_id": 11110105,
+      "skills": [
+        {
+          "slot": 1,
+          "skill_id": 110111,
+          "skill_level": 3,
+          "skill_name": "Superior Heal",
+          "ref_status": "resolved"
+        }
+      ],
+      "raw_game_row": {
+        "id": 10110205,
+        "card_id": 101102,
+        "rarity": 5,
+        "race_dress_id": 101116,
+        "skill_set": 11110105,
+        "speed": 111,
+        "stamina": 101,
+        "pow": 119,
+        "guts": 96,
+        "wiz": 123,
+        "max_speed": 1200,
+        "max_stamina": 1200,
+        "max_pow": 1200,
+        "max_guts": 1200,
+        "max_wiz": 1200,
+        "proper_distance_short": 1,
+        "proper_distance_mile": 7,
+        "proper_distance_middle": 6,
+        "proper_distance_long": 7,
+        "proper_running_style_nige": 2,
+        "proper_running_style_senko": 7,
+        "proper_running_style_sashi": 7,
+        "proper_running_style_oikomi": 2,
+        "proper_ground_turf": 7,
+        "proper_ground_dirt": 1,
+        "get_dress_id_1": 101,
+        "get_dress_id_2": 101116
+      }
+    }
+  ],
+  "unresolved_available_skill_ids": [],
+  "special_skill_upgrades": [],
+  "gametora": {
+    "id": null,
+    "character_id": null,
+    "trainee_tid": null,
+    "url": null,
+    "url_name": null,
+    "source_data_version": null,
+    "mapping_status": "unverified",
+    "character_url": null,
+    "character_url_candidate": "https://gametora.com/umamusume/characters/grass-wonder",
+    "note": "The exact GameTora character-card mapping could not be verified against the full installed card_data outfit ID set."
+  },
+  "source": {
+    "table": "card_data",
+    "row_id": 101102,
+    "rarity_table": "card_rarity_data",
+    "available_skills_table": "available_skill_set",
+    "skill_set_table": "skill_set",
+    "text_categories": [
+      4,
+      5,
+      6,
+      182
+    ]
+  },
+  "raw_game_row": {
+    "id": 101102,
+    "chara_id": 1011,
+    "default_rarity": 3,
+    "limited_chara": 0,
+    "available_skill_set_id": 101102,
+    "talent_speed": 0,
+    "talent_stamina": 15,
+    "talent_pow": 0,
+    "talent_guts": 0,
+    "talent_wiz": 15,
+    "talent_group_id": 101102,
+    "bg_id": 270,
+    "get_piece_id": 101102,
+    "running_style": 3
+  },
+  "search_names": [
+    null,
+    "[Saintly Jade Cleric] Grass Wonder",
+    null,
+    "[Saintly Jade Cleric]",
+    null,
+    "Grass Wonder"
+  ],
+  "training_event_ids": [
+    4514,
+    4515,
+    4516
+  ],
+  "character_event_ids": [
+    38,
+    68,
+    98,
+    128,
+    158,
+    188,
+    248,
+    278,
+    308,
+    338,
+    368,
+    398,
+    428,
+    458,
+    488,
+    525,
+    555,
+    585,
+    615,
+    645,
+    675,
+    705,
+    735,
+    765,
+    795,
+    825,
+    855,
+    885,
+    915,
+    945,
+    975,
+    1005,
+    1035,
+    1065,
+    1095,
+    1125,
+    1155,
+    1185,
+    1215,
+    1245,
+    1275,
+    1305,
+    1335,
+    1365,
+    1395,
+    1425,
+    1455,
+    1485,
+    1515,
+    1545,
+    1605,
+    1635,
+    1845,
+    1875,
+    1905,
+    1935,
+    1965,
+    2026,
+    2027,
+    2197,
+    2488,
+    2489,
+    2490,
+    2491,
+    2492,
+    2493,
+    2494,
+    2495,
+    2496,
+    2497,
+    2498,
+    2499,
+    2500,
+    2501,
+    2502,
+    2503,
+    2504,
+    2505,
+    2506,
+    2507,
+    2508,
+    2509,
+    2511,
+    2512,
+    3118,
+    3148,
+    3178,
+    3208,
+    3301,
+    3331,
+    4514,
+    4515,
+    4516,
+    6010,
+    6178,
+    9009,
+    25010
+  ]
+}

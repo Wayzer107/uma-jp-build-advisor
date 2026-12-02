@@ -1,0 +1,894 @@
+{
+  "id": 30060,
+  "kind": "support_card",
+  "kind_path": "support-cards",
+  "server": "global",
+  "name": "[Constellation of Stars] Twin Turbo",
+  "name_text": {
+    "ja": null,
+    "en": "[Constellation of Stars] Twin Turbo",
+    "en_status": "game_text",
+    "en_source": {
+      "kind": "installed_master_text_data",
+      "bundle": "master.mdb:text_data",
+      "category": 75,
+      "index": 30060
+    }
+  },
+  "title_text": {
+    "ja": null,
+    "en": "[Constellation of Stars]",
+    "en_status": "game_text",
+    "en_source": {
+      "kind": "installed_master_text_data",
+      "bundle": "master.mdb:text_data",
+      "category": 76,
+      "index": 30060
+    }
+  },
+  "character_id": 1066,
+  "character_name_text": {
+    "ja": null,
+    "en": "Twin Turbo",
+    "en_status": "game_text",
+    "en_source": {
+      "kind": "installed_master_text_data",
+      "bundle": "master.mdb:text_data",
+      "category": 6,
+      "index": 1066
+    }
+  },
+  "rarity": 3,
+  "rarity_label": "SSR",
+  "support_type": "Guts",
+  "support_type_raw": {
+    "command_id": 103,
+    "support_card_type": 1
+  },
+  "release_date_jst": "2099-01-02",
+  "effect_table_id": 30060,
+  "effects": [
+    {
+      "type_code": 1,
+      "name_text": {
+        "ja": null,
+        "en": "Friendship Bonus",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 1
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases the effectiveness of Friendship Training",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 1
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "1": 10,
+        "30": 20,
+        "50": 25
+      },
+      "value_at_rarity_cap": 25,
+      "value_level": 50,
+      "raw_game_row": {
+        "id": 30060,
+        "type": 1,
+        "init": 10,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": -1,
+        "limit_lv20": -1,
+        "limit_lv25": -1,
+        "limit_lv30": 20,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": -1,
+        "limit_lv50": 25
+      }
+    },
+    {
+      "type_code": 8,
+      "name_text": {
+        "ja": null,
+        "en": "Training Effectiveness",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 8
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases the effectiveness of training performed together",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 8
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "10": 1,
+        "30": 5,
+        "50": 5
+      },
+      "value_at_rarity_cap": 5,
+      "value_level": 50,
+      "raw_game_row": {
+        "id": 30060,
+        "type": 8,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": 1,
+        "limit_lv15": -1,
+        "limit_lv20": -1,
+        "limit_lv25": -1,
+        "limit_lv30": 5,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": -1,
+        "limit_lv50": 5
+      }
+    },
+    {
+      "type_code": 12,
+      "name_text": {
+        "ja": null,
+        "en": "Initial Guts",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 12
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases initial Guts when beginning a Career playthrough",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 12
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "45": 15,
+        "50": 30
+      },
+      "value_at_rarity_cap": 30,
+      "value_level": 50,
+      "raw_game_row": {
+        "id": 30060,
+        "type": 12,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": -1,
+        "limit_lv20": -1,
+        "limit_lv25": -1,
+        "limit_lv30": -1,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 15,
+        "limit_lv50": 30
+      }
+    },
+    {
+      "type_code": 14,
+      "name_text": {
+        "ja": null,
+        "en": "Initial Friendship Gauge",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 14
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases initial Friendship Gauge when beginning a Career playthrough",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 14
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "10": 10,
+        "25": 20,
+        "30": 20,
+        "45": 25
+      },
+      "value_at_rarity_cap": 25,
+      "value_level": 45,
+      "raw_game_row": {
+        "id": 30060,
+        "type": 14,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": 10,
+        "limit_lv15": -1,
+        "limit_lv20": -1,
+        "limit_lv25": 20,
+        "limit_lv30": 20,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 25,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 17,
+      "name_text": {
+        "ja": null,
+        "en": "Hint Levels",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 17
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases the level of hints gained through events",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 17
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "15": 1,
+        "25": 1,
+        "30": 1,
+        "45": 2
+      },
+      "value_at_rarity_cap": 2,
+      "value_level": 45,
+      "raw_game_row": {
+        "id": 30060,
+        "type": 17,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": 1,
+        "limit_lv20": -1,
+        "limit_lv25": 1,
+        "limit_lv30": 1,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 2,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 18,
+      "name_text": {
+        "ja": null,
+        "en": "Hint Frequency",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 18
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases the frequency at which hint events occur",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 18
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "15": 5,
+        "25": 20,
+        "30": 20,
+        "45": 30
+      },
+      "value_at_rarity_cap": 30,
+      "value_level": 45,
+      "raw_game_row": {
+        "id": 30060,
+        "type": 18,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": 5,
+        "limit_lv20": -1,
+        "limit_lv25": 20,
+        "limit_lv30": 20,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 30,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 19,
+      "name_text": {
+        "ja": null,
+        "en": "Specialty Priority",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 19
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases the frequency at which the character participates in their preferred training type",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 19
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "1": 10,
+        "30": 15,
+        "50": 20
+      },
+      "value_at_rarity_cap": 20,
+      "value_level": 50,
+      "raw_game_row": {
+        "id": 30060,
+        "type": 19,
+        "init": 10,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": -1,
+        "limit_lv20": -1,
+        "limit_lv25": -1,
+        "limit_lv30": 15,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": -1,
+        "limit_lv50": 20
+      }
+    }
+  ],
+  "unique_effect_id": 30060,
+  "unique_effect_rows": [
+    {
+      "level_requirement_raw": 30,
+      "name_text": {
+        "ja": null,
+        "en": "Constellation of Stars",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 150,
+          "index": 30060
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Guts Bonus and Race Bonus",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 155,
+          "index": 30060
+        }
+      },
+      "components": [
+        {
+          "slot": 0,
+          "type_code": 6,
+          "values": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "slot": 1,
+          "type_code": 15,
+          "values": [
+            5,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "idle_mode_sub_rate_raw": 0,
+      "raw_game_row": {
+        "id": 30060,
+        "lv": 30,
+        "type_0": 6,
+        "value_0": 1,
+        "value_0_1": 0,
+        "value_0_2": 0,
+        "value_0_3": 0,
+        "value_0_4": 0,
+        "type_1": 15,
+        "value_1": 5,
+        "value_1_1": 0,
+        "value_1_2": 0,
+        "value_1_3": 0,
+        "value_1_4": 0,
+        "idle_mode_sub_rate": 0
+      }
+    }
+  ],
+  "hint_id": 9081066,
+  "hints_and_rewards": [
+    {
+      "hint_row_id": 1134,
+      "hint_id": 9081066,
+      "hint_group": 1,
+      "hint_gain_type_raw": 0,
+      "skill_id": 200282,
+      "skill_name": "Competitive Spirit ○",
+      "skill_ref_status": "resolved",
+      "hint_value_1_raw": 200282,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 1134,
+        "hint_id": 9081066,
+        "support_card_id": 30060,
+        "hint_group": 1,
+        "hint_gain_type": 0,
+        "hint_value_1": 200282,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 1135,
+      "hint_id": 9081066,
+      "hint_group": 2,
+      "hint_gain_type_raw": 0,
+      "skill_id": 200292,
+      "skill_name": "Target in Sight ○",
+      "skill_ref_status": "resolved",
+      "hint_value_1_raw": 200292,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 1135,
+        "hint_id": 9081066,
+        "support_card_id": 30060,
+        "hint_group": 2,
+        "hint_gain_type": 0,
+        "hint_value_1": 200292,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 1136,
+      "hint_id": 9081066,
+      "hint_group": 3,
+      "hint_gain_type_raw": 0,
+      "skill_id": 200532,
+      "skill_name": "Early Lead",
+      "skill_ref_status": "resolved",
+      "hint_value_1_raw": 200532,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 1136,
+        "hint_id": 9081066,
+        "support_card_id": 30060,
+        "hint_group": 3,
+        "hint_gain_type": 0,
+        "hint_value_1": 200532,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 1137,
+      "hint_id": 9081066,
+      "hint_group": 4,
+      "hint_gain_type_raw": 0,
+      "skill_id": 200542,
+      "skill_name": "Fast-Paced",
+      "skill_ref_status": "resolved",
+      "hint_value_1_raw": 200542,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 1137,
+        "hint_id": 9081066,
+        "support_card_id": 30060,
+        "hint_group": 4,
+        "hint_gain_type": 0,
+        "hint_value_1": 200542,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 1138,
+      "hint_id": 9081066,
+      "hint_group": 5,
+      "hint_gain_type_raw": 0,
+      "skill_id": 201272,
+      "skill_name": "Leader's Pride",
+      "skill_ref_status": "resolved",
+      "hint_value_1_raw": 201272,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 1138,
+        "hint_id": 9081066,
+        "support_card_id": 30060,
+        "hint_group": 5,
+        "hint_gain_type": 0,
+        "hint_value_1": 201272,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 1139,
+      "hint_id": 9081066,
+      "hint_group": 6,
+      "hint_gain_type_raw": 0,
+      "skill_id": 201282,
+      "skill_name": "Moxie",
+      "skill_ref_status": "resolved",
+      "hint_value_1_raw": 201282,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 1139,
+        "hint_id": 9081066,
+        "support_card_id": 30060,
+        "hint_group": 6,
+        "hint_gain_type": 0,
+        "hint_value_1": 201282,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 1140,
+      "hint_id": 9081066,
+      "hint_group": 8,
+      "hint_gain_type_raw": 1,
+      "skill_id": null,
+      "skill_name": null,
+      "skill_ref_status": "not_a_skill_hint",
+      "hint_value_1_raw": 1,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 1140,
+        "hint_id": 9081066,
+        "support_card_id": 30060,
+        "hint_group": 8,
+        "hint_gain_type": 1,
+        "hint_value_1": 1,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 1141,
+      "hint_id": 9081066,
+      "hint_group": 8,
+      "hint_gain_type_raw": 1,
+      "skill_id": null,
+      "skill_name": null,
+      "skill_ref_status": "not_a_skill_hint",
+      "hint_value_1_raw": 3,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 1141,
+        "hint_id": 9081066,
+        "support_card_id": 30060,
+        "hint_group": 8,
+        "hint_gain_type": 1,
+        "hint_value_1": 3,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 1142,
+      "hint_id": 9081066,
+      "hint_group": 8,
+      "hint_gain_type_raw": 1,
+      "skill_id": null,
+      "skill_name": null,
+      "skill_ref_status": "not_a_skill_hint",
+      "hint_value_1_raw": 4,
+      "hint_value_2_raw": 6,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 1142,
+        "hint_id": 9081066,
+        "support_card_id": 30060,
+        "hint_group": 8,
+        "hint_gain_type": 1,
+        "hint_value_1": 4,
+        "hint_value_2": 6,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    }
+  ],
+  "unresolved_hint_skill_ids": [],
+  "event_skill_ids_gametora": [],
+  "event_skill_links_gametora": [],
+  "gametora_hint_crosscheck": {
+    "status": "unavailable",
+    "local_hint_skill_ids": [
+      200282,
+      200292,
+      200532,
+      200542,
+      201272,
+      201282
+    ],
+    "gametora_hint_skill_ids": [],
+    "gametora_only_skill_ids": [],
+    "local_only_skill_ids": [
+      200282,
+      200292,
+      200532,
+      200542,
+      201272,
+      201282
+    ]
+  },
+  "group_members": [],
+  "gametora": {
+    "id": 30060,
+    "url": null,
+    "url_candidate": "https://gametora.com/umamusume/supports/30060-twin-turbo",
+    "url_name": null,
+    "mapping_status": "sampled_only",
+    "source_data_version": null,
+    "reconciliation_note": "Only sampled numeric route patterns are available; full ID-set reconciliation is incomplete."
+  },
+  "source": {
+    "table": "support_card_data",
+    "row_id": 30060,
+    "effect_table": "support_card_effect_table",
+    "unique_effect_table": "support_card_unique_effect",
+    "hints_table": "single_mode_hint_gain",
+    "text_categories": [
+      75,
+      76,
+      6,
+      182,
+      151,
+      154,
+      150,
+      155
+    ],
+    "gametora_event_skills": "GameTora support-cards feed; source details are recorded in the catalog manifest."
+  },
+  "raw_game_row": {
+    "id": 30060,
+    "chara_id": 1066,
+    "rarity": 3,
+    "exchange_item_id": 50,
+    "effect_table_id": 30060,
+    "unique_effect_id": 30060,
+    "command_type": 1,
+    "command_id": 103,
+    "support_card_type": 1,
+    "skill_set_id": 9081066,
+    "detail_pos_x": 3480000,
+    "detail_pos_y": -3300000,
+    "detail_scale": 16250,
+    "detail_rot_z": 0,
+    "start_date": 4070988000,
+    "outing_max": 0,
+    "effect_id": 0
+  },
+  "search_names": [
+    null,
+    "[Constellation of Stars] Twin Turbo",
+    null,
+    "[Constellation of Stars]",
+    null,
+    "Twin Turbo"
+  ],
+  "training_event_ids": [
+    4636,
+    4637,
+    4638
+  ],
+  "character_event_ids": [
+    3554,
+    3555,
+    3556,
+    10231,
+    10232,
+    10233,
+    10234,
+    10235,
+    10236,
+    10237,
+    10238,
+    10239,
+    10240,
+    10241,
+    10242,
+    10243,
+    10244,
+    10245,
+    10246,
+    10247,
+    10248,
+    10249,
+    10250,
+    10251,
+    10252,
+    10253,
+    10254,
+    10255,
+    10256,
+    10257,
+    10258,
+    10259,
+    10260,
+    10261,
+    10262,
+    10263,
+    10264,
+    10265,
+    10266,
+    10267,
+    10268,
+    10269,
+    10270,
+    10271,
+    10272,
+    10273,
+    10274,
+    10275,
+    10276,
+    10277,
+    10278,
+    10279,
+    10280,
+    10281,
+    10282,
+    10283,
+    10284,
+    10285,
+    10286,
+    10287,
+    10288,
+    10289,
+    10290,
+    10291,
+    10292,
+    10293,
+    10295,
+    10296,
+    10302,
+    10303,
+    10304,
+    10305,
+    10306,
+    10307,
+    10308,
+    10309,
+    10310,
+    10311,
+    10312,
+    10313,
+    10314,
+    10315,
+    10316,
+    10317,
+    10318,
+    10319,
+    10320,
+    10321,
+    10322,
+    10323,
+    10324,
+    10325,
+    10326,
+    10327,
+    10328,
+    10329,
+    10330,
+    10331,
+    10332,
+    10333,
+    10334,
+    10335,
+    10336,
+    10337
+  ]
+}

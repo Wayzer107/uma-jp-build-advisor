@@ -1,0 +1,39 @@
+{
+  "id": 4000102,
+  "kind": "inheritance_factor",
+  "kind_path": "factors",
+  "server": "global",
+  "factor_group_id": 40002,
+  "factor_type_raw": 7,
+  "rarity": 1,
+  "grade": 1,
+  "effect_group_id": 0,
+  "hidden": false,
+  "start_date_jst": "2026-04-17",
+  "end_date_jst": "2026-04-27",
+  "effects_raw": [
+    {
+      "id": 1510,
+      "factor_group_id": 40002,
+      "effect_id": 1,
+      "target_type": 51,
+      "value_1": 1000012,
+      "value_2": 1
+    }
+  ],
+  "raw_game_row": {
+    "factor_id": 4000102,
+    "factor_group_id": 40002,
+    "rarity": 1,
+    "grade": 1,
+    "factor_type": 7,
+    "effect_group_id": 0,
+    "start_date": 1776376800,
+    "end_date": 1777240799
+  },
+  "source": {
+    "table": "succession_factor",
+    "row_id": 4000102
+  },
+  "search_names": []
+}

@@ -1,4 +1,2278 @@
 {
-  "by_id": {},
-  "by_name": {}
+  "by_id": {
+    "10001": "support-cards/10001.json",
+    "10002": "support-cards/10002.json",
+    "10003": "support-cards/10003.json",
+    "10004": "support-cards/10004.json",
+    "10005": "support-cards/10005.json",
+    "10006": "support-cards/10006.json",
+    "10007": "support-cards/10007.json",
+    "10008": "support-cards/10008.json",
+    "10009": "support-cards/10009.json",
+    "10010": "support-cards/10010.json",
+    "10011": "support-cards/10011.json",
+    "10012": "support-cards/10012.json",
+    "10013": "support-cards/10013.json",
+    "10014": "support-cards/10014.json",
+    "10015": "support-cards/10015.json",
+    "10016": "support-cards/10016.json",
+    "10017": "support-cards/10017.json",
+    "10018": "support-cards/10018.json",
+    "10019": "support-cards/10019.json",
+    "10020": "support-cards/10020.json",
+    "10021": "support-cards/10021.json",
+    "10022": "support-cards/10022.json",
+    "10023": "support-cards/10023.json",
+    "10024": "support-cards/10024.json",
+    "10025": "support-cards/10025.json",
+    "10026": "support-cards/10026.json",
+    "10027": "support-cards/10027.json",
+    "10028": "support-cards/10028.json",
+    "10029": "support-cards/10029.json",
+    "10030": "support-cards/10030.json",
+    "10031": "support-cards/10031.json",
+    "10032": "support-cards/10032.json",
+    "10033": "support-cards/10033.json",
+    "10034": "support-cards/10034.json",
+    "10035": "support-cards/10035.json",
+    "10036": "support-cards/10036.json",
+    "10037": "support-cards/10037.json",
+    "10038": "support-cards/10038.json",
+    "10039": "support-cards/10039.json",
+    "10040": "support-cards/10040.json",
+    "10041": "support-cards/10041.json",
+    "10042": "support-cards/10042.json",
+    "10043": "support-cards/10043.json",
+    "10044": "support-cards/10044.json",
+    "10045": "support-cards/10045.json",
+    "10046": "support-cards/10046.json",
+    "10047": "support-cards/10047.json",
+    "10048": "support-cards/10048.json",
+    "10049": "support-cards/10049.json",
+    "10050": "support-cards/10050.json",
+    "10051": "support-cards/10051.json",
+    "10052": "support-cards/10052.json",
+    "10053": "support-cards/10053.json",
+    "10054": "support-cards/10054.json",
+    "10055": "support-cards/10055.json",
+    "10056": "support-cards/10056.json",
+    "10057": "support-cards/10057.json",
+    "10058": "support-cards/10058.json",
+    "10059": "support-cards/10059.json",
+    "10060": "support-cards/10060.json",
+    "10061": "support-cards/10061.json",
+    "10062": "support-cards/10062.json",
+    "10063": "support-cards/10063.json",
+    "10064": "support-cards/10064.json",
+    "10065": "support-cards/10065.json",
+    "10066": "support-cards/10066.json",
+    "10067": "support-cards/10067.json",
+    "10068": "support-cards/10068.json",
+    "10069": "support-cards/10069.json",
+    "10070": "support-cards/10070.json",
+    "10071": "support-cards/10071.json",
+    "10072": "support-cards/10072.json",
+    "10073": "support-cards/10073.json",
+    "10074": "support-cards/10074.json",
+    "10075": "support-cards/10075.json",
+    "10076": "support-cards/10076.json",
+    "10077": "support-cards/10077.json",
+    "10078": "support-cards/10078.json",
+    "10079": "support-cards/10079.json",
+    "10080": "support-cards/10080.json",
+    "10081": "support-cards/10081.json",
+    "10082": "support-cards/10082.json",
+    "10083": "support-cards/10083.json",
+    "10084": "support-cards/10084.json",
+    "10085": "support-cards/10085.json",
+    "10086": "support-cards/10086.json",
+    "10087": "support-cards/10087.json",
+    "10088": "support-cards/10088.json",
+    "10089": "support-cards/10089.json",
+    "10091": "support-cards/10091.json",
+    "20001": "support-cards/20001.json",
+    "20002": "support-cards/20002.json",
+    "20003": "support-cards/20003.json",
+    "20004": "support-cards/20004.json",
+    "20005": "support-cards/20005.json",
+    "20006": "support-cards/20006.json",
+    "20007": "support-cards/20007.json",
+    "20008": "support-cards/20008.json",
+    "20009": "support-cards/20009.json",
+    "20010": "support-cards/20010.json",
+    "20011": "support-cards/20011.json",
+    "20012": "support-cards/20012.json",
+    "20013": "support-cards/20013.json",
+    "20014": "support-cards/20014.json",
+    "20015": "support-cards/20015.json",
+    "20016": "support-cards/20016.json",
+    "20017": "support-cards/20017.json",
+    "20018": "support-cards/20018.json",
+    "20019": "support-cards/20019.json",
+    "20020": "support-cards/20020.json",
+    "20021": "support-cards/20021.json",
+    "20022": "support-cards/20022.json",
+    "20023": "support-cards/20023.json",
+    "20024": "support-cards/20024.json",
+    "20025": "support-cards/20025.json",
+    "20026": "support-cards/20026.json",
+    "20027": "support-cards/20027.json",
+    "20028": "support-cards/20028.json",
+    "20029": "support-cards/20029.json",
+    "20030": "support-cards/20030.json",
+    "20031": "support-cards/20031.json",
+    "20032": "support-cards/20032.json",
+    "20033": "support-cards/20033.json",
+    "20034": "support-cards/20034.json",
+    "20035": "support-cards/20035.json",
+    "20037": "support-cards/20037.json",
+    "20038": "support-cards/20038.json",
+    "20039": "support-cards/20039.json",
+    "20040": "support-cards/20040.json",
+    "20041": "support-cards/20041.json",
+    "20042": "support-cards/20042.json",
+    "20043": "support-cards/20043.json",
+    "20044": "support-cards/20044.json",
+    "20045": "support-cards/20045.json",
+    "20046": "support-cards/20046.json",
+    "20047": "support-cards/20047.json",
+    "20048": "support-cards/20048.json",
+    "20049": "support-cards/20049.json",
+    "20050": "support-cards/20050.json",
+    "20051": "support-cards/20051.json",
+    "20052": "support-cards/20052.json",
+    "20053": "support-cards/20053.json",
+    "20054": "support-cards/20054.json",
+    "20055": "support-cards/20055.json",
+    "20056": "support-cards/20056.json",
+    "20057": "support-cards/20057.json",
+    "20058": "support-cards/20058.json",
+    "20059": "support-cards/20059.json",
+    "20060": "support-cards/20060.json",
+    "30001": "support-cards/30001.json",
+    "30002": "support-cards/30002.json",
+    "30003": "support-cards/30003.json",
+    "30004": "support-cards/30004.json",
+    "30005": "support-cards/30005.json",
+    "30006": "support-cards/30006.json",
+    "30007": "support-cards/30007.json",
+    "30008": "support-cards/30008.json",
+    "30009": "support-cards/30009.json",
+    "30010": "support-cards/30010.json",
+    "30011": "support-cards/30011.json",
+    "30012": "support-cards/30012.json",
+    "30013": "support-cards/30013.json",
+    "30014": "support-cards/30014.json",
+    "30015": "support-cards/30015.json",
+    "30016": "support-cards/30016.json",
+    "30017": "support-cards/30017.json",
+    "30018": "support-cards/30018.json",
+    "30019": "support-cards/30019.json",
+    "30020": "support-cards/30020.json",
+    "30021": "support-cards/30021.json",
+    "30022": "support-cards/30022.json",
+    "30023": "support-cards/30023.json",
+    "30024": "support-cards/30024.json",
+    "30025": "support-cards/30025.json",
+    "30026": "support-cards/30026.json",
+    "30027": "support-cards/30027.json",
+    "30028": "support-cards/30028.json",
+    "30029": "support-cards/30029.json",
+    "30030": "support-cards/30030.json",
+    "30031": "support-cards/30031.json",
+    "30032": "support-cards/30032.json",
+    "30033": "support-cards/30033.json",
+    "30034": "support-cards/30034.json",
+    "30036": "support-cards/30036.json",
+    "30038": "support-cards/30038.json",
+    "30039": "support-cards/30039.json",
+    "30040": "support-cards/30040.json",
+    "30041": "support-cards/30041.json",
+    "30042": "support-cards/30042.json",
+    "30043": "support-cards/30043.json",
+    "30044": "support-cards/30044.json",
+    "30045": "support-cards/30045.json",
+    "30046": "support-cards/30046.json",
+    "30047": "support-cards/30047.json",
+    "30048": "support-cards/30048.json",
+    "30052": "support-cards/30052.json",
+    "30053": "support-cards/30053.json",
+    "30054": "support-cards/30054.json",
+    "30055": "support-cards/30055.json",
+    "30056": "support-cards/30056.json",
+    "30057": "support-cards/30057.json",
+    "30058": "support-cards/30058.json",
+    "30059": "support-cards/30059.json",
+    "30060": "support-cards/30060.json",
+    "30061": "support-cards/30061.json",
+    "30062": "support-cards/30062.json",
+    "30063": "support-cards/30063.json",
+    "30064": "support-cards/30064.json",
+    "30065": "support-cards/30065.json",
+    "30066": "support-cards/30066.json",
+    "30067": "support-cards/30067.json",
+    "30068": "support-cards/30068.json",
+    "30069": "support-cards/30069.json",
+    "30070": "support-cards/30070.json",
+    "30071": "support-cards/30071.json",
+    "30072": "support-cards/30072.json",
+    "30073": "support-cards/30073.json",
+    "30074": "support-cards/30074.json",
+    "30075": "support-cards/30075.json",
+    "30076": "support-cards/30076.json",
+    "30077": "support-cards/30077.json",
+    "30078": "support-cards/30078.json",
+    "30079": "support-cards/30079.json",
+    "30080": "support-cards/30080.json",
+    "30081": "support-cards/30081.json",
+    "30082": "support-cards/30082.json",
+    "30083": "support-cards/30083.json",
+    "30084": "support-cards/30084.json",
+    "30085": "support-cards/30085.json",
+    "30086": "support-cards/30086.json",
+    "30087": "support-cards/30087.json",
+    "30088": "support-cards/30088.json",
+    "30089": "support-cards/30089.json",
+    "30090": "support-cards/30090.json",
+    "30091": "support-cards/30091.json",
+    "30092": "support-cards/30092.json",
+    "30093": "support-cards/30093.json",
+    "30094": "support-cards/30094.json",
+    "30095": "support-cards/30095.json",
+    "30096": "support-cards/30096.json",
+    "30097": "support-cards/30097.json",
+    "30098": "support-cards/30098.json",
+    "30099": "support-cards/30099.json",
+    "30100": "support-cards/30100.json",
+    "30101": "support-cards/30101.json",
+    "30102": "support-cards/30102.json",
+    "30103": "support-cards/30103.json",
+    "30104": "support-cards/30104.json",
+    "30105": "support-cards/30105.json",
+    "30106": "support-cards/30106.json",
+    "30107": "support-cards/30107.json",
+    "30108": "support-cards/30108.json",
+    "30109": "support-cards/30109.json",
+    "30110": "support-cards/30110.json",
+    "30111": "support-cards/30111.json",
+    "30112": "support-cards/30112.json",
+    "30113": "support-cards/30113.json",
+    "30114": "support-cards/30114.json",
+    "30115": "support-cards/30115.json",
+    "30116": "support-cards/30116.json",
+    "30117": "support-cards/30117.json",
+    "30118": "support-cards/30118.json",
+    "30119": "support-cards/30119.json",
+    "30120": "support-cards/30120.json",
+    "30121": "support-cards/30121.json",
+    "30122": "support-cards/30122.json",
+    "30123": "support-cards/30123.json",
+    "30124": "support-cards/30124.json",
+    "30125": "support-cards/30125.json",
+    "30126": "support-cards/30126.json",
+    "30127": "support-cards/30127.json",
+    "30128": "support-cards/30128.json",
+    "30129": "support-cards/30129.json",
+    "30130": "support-cards/30130.json",
+    "30131": "support-cards/30131.json",
+    "30132": "support-cards/30132.json",
+    "30133": "support-cards/30133.json",
+    "30134": "support-cards/30134.json",
+    "30135": "support-cards/30135.json",
+    "30136": "support-cards/30136.json",
+    "30137": "support-cards/30137.json",
+    "30145": "support-cards/30145.json",
+    "30146": "support-cards/30146.json"
+  },
+  "by_name": {
+    "43 8 1": [
+      "30043"
+    ],
+    "43 8 1 nakayama festa": [
+      "30043"
+    ],
+    "5 00 a m right on schedule": [
+      "20013"
+    ],
+    "5 00 a m right on schedule eishin flash": [
+      "20013"
+    ],
+    "7 more centimeters": [
+      "30013"
+    ],
+    "7 more centimeters air shakur": [
+      "30013"
+    ],
+    "a clip to keep your heart warm": [
+      "20055"
+    ],
+    "a clip to keep your heart warm aston machan": [
+      "20055"
+    ],
+    "a fan s joy": [
+      "30085"
+    ],
+    "a fan s joy agnes digital": [
+      "30085"
+    ],
+    "a good heart blossoms to its fullest": [
+      "30109"
+    ],
+    "a good heart blossoms to its fullest sakura chiyono o": [
+      "30109"
+    ],
+    "a marvelous plan": [
+      "20015"
+    ],
+    "a marvelous plan marvelous sunday": [
+      "20015"
+    ],
+    "a more marvelous world": [
+      "30089"
+    ],
+    "a more marvelous world marvelous sunday": [
+      "30089"
+    ],
+    "a win foreshadowed": [
+      "30118"
+    ],
+    "a win foreshadowed symboli kris s": [
+      "30118"
+    ],
+    "acupuncturist": [
+      "10074"
+    ],
+    "acupuncturist sasami anshinzawa": [
+      "10074"
+    ],
+    "admire vega": [
+      "10075",
+      "20041",
+      "30077"
+    ],
+    "agnes digital": [
+      "10026",
+      "20005",
+      "30085"
+    ],
+    "agnes tachyon": [
+      "10036",
+      "20012",
+      "20059",
+      "30101"
+    ],
+    "ah such majesty": [
+      "30114"
+    ],
+    "ah such majesty daiichi ruby": [
+      "30114"
+    ],
+    "ah wonderful saccharinity": [
+      "20059"
+    ],
+    "ah wonderful saccharinity agnes tachyon": [
+      "20059"
+    ],
+    "aim for the brightest": [
+      "20041"
+    ],
+    "aim for the brightest admire vega": [
+      "20041"
+    ],
+    "air groove": [
+      "10025",
+      "20004",
+      "30106",
+      "30124"
+    ],
+    "air shakur": [
+      "10037",
+      "30013",
+      "30092"
+    ],
+    "almost an umadol": [
+      "20045"
+    ],
+    "almost an umadol smart falcon": [
+      "20045"
+    ],
+    "an annoying supervisor": [
+      "20039"
+    ],
+    "an annoying supervisor vodka": [
+      "20039"
+    ],
+    "are you merry": [
+      "30124"
+    ],
+    "are you merry air groove": [
+      "30124"
+    ],
+    "aston machan": [
+      "10087",
+      "20055"
+    ],
+    "at the end of the day": [
+      "20043"
+    ],
+    "at the end of the day special week": [
+      "20043"
+    ],
+    "bamboo memory": [
+      "10065",
+      "30042",
+      "30094"
+    ],
+    "beloved orchid bouquet": [
+      "30099"
+    ],
+    "beloved orchid bouquet ikuno dictus": [
+      "30099"
+    ],
+    "beware halloween night": [
+      "30064"
+    ],
+    "beware halloween night tamamo cross": [
+      "30064"
+    ],
+    "beyond this shining moment": [
+      "30002"
+    ],
+    "beyond this shining moment silence suzuka": [
+      "30002"
+    ],
+    "biko pegasus": [
+      "10042",
+      "30020",
+      "30132"
+    ],
+    "biwa hayahide": [
+      "10029",
+      "20006",
+      "30061",
+      "30113"
+    ],
+    "bnwinner": [
+      "30012"
+    ],
+    "bnwinner winning ticket": [
+      "30012"
+    ],
+    "bobbing with the waves": [
+      "20050"
+    ],
+    "bobbing with the waves seiun sky": [
+      "20050"
+    ],
+    "breakaway battleship": [
+      "30004"
+    ],
+    "breakaway battleship gold ship": [
+      "30004"
+    ],
+    "capricious excellence": [
+      "30128"
+    ],
+    "capricious excellence sweep tosho": [
+      "30128"
+    ],
+    "champion s passion": [
+      "30007"
+    ],
+    "champion s passion el condor pasa": [
+      "30007"
+    ],
+    "chasing eternal glory": [
+      "30137"
+    ],
+    "chasing eternal glory progenitors and guides": [
+      "30137"
+    ],
+    "cheer that changed the world": [
+      "30095"
+    ],
+    "cheer that changed the world seeking the pearl": [
+      "30095"
+    ],
+    "city girl 101": [
+      "20011"
+    ],
+    "city girl 101 yukino bijin": [
+      "20011"
+    ],
+    "constellation of stars": [
+      "30060"
+    ],
+    "constellation of stars twin turbo": [
+      "30060"
+    ],
+    "cozy cute memory": [
+      "20044"
+    ],
+    "cozy cute memory curren chan": [
+      "20044"
+    ],
+    "curren chan": [
+      "10073",
+      "20044",
+      "30068"
+    ],
+    "cute cute": [
+      "20007"
+    ],
+    "cute cute mayano top gun": [
+      "20007"
+    ],
+    "cutie pie with shining eyes": [
+      "30068"
+    ],
+    "cutie pie with shining eyes curren chan": [
+      "30068"
+    ],
+    "daiichi ruby": [
+      "10079",
+      "30114"
+    ],
+    "daitaku helios": [
+      "10052",
+      "20024",
+      "30071",
+      "30116"
+    ],
+    "daiwa scarlet": [
+      "10023",
+      "20002",
+      "30047",
+      "30093"
+    ],
+    "dancing light into the night": [
+      "30070"
+    ],
+    "dancing light into the night yukino bijin": [
+      "30070"
+    ],
+    "danke schön": [
+      "30122"
+    ],
+    "danke schön eishin flash": [
+      "30122"
+    ],
+    "daring to dream": [
+      "30054"
+    ],
+    "daring to dream nice nature": [
+      "30054"
+    ],
+    "darley arabian": [
+      "30137"
+    ],
+    "day i dreamed of": [
+      "30100"
+    ],
+    "day i dreamed of rice shower": [
+      "30100"
+    ],
+    "dazzling day in the snow": [
+      "30074"
+    ],
+    "dazzling day in the snow marvelous sunday": [
+      "30074"
+    ],
+    "dead end blocking the path": [
+      "20056"
+    ],
+    "dead end blocking the path jungle pocket": [
+      "20056"
+    ],
+    "dear mr c b": [
+      "30097"
+    ],
+    "dear mr c b mr c b": [
+      "30097"
+    ],
+    "digital s recharge station": [
+      "20005"
+    ],
+    "digital s recharge station agnes digital": [
+      "20005"
+    ],
+    "don t stop anymore": [
+      "30125"
+    ],
+    "don t stop anymore sakura laurel": [
+      "30125"
+    ],
+    "double carrot punch": [
+      "30020"
+    ],
+    "double carrot punch biko pegasus": [
+      "30020"
+    ],
+    "dream big": [
+      "30003"
+    ],
+    "dream big tokai teio": [
+      "30003"
+    ],
+    "dreams i do i come true": [
+      "30033"
+    ],
+    "dreams i do i come true winning ticket": [
+      "30033"
+    ],
+    "eat fast yum fast": [
+      "30015"
+    ],
+    "eat fast yum fast sakura bakushin o": [
+      "30015"
+    ],
+    "eishin flash": [
+      "10038",
+      "20013",
+      "30122"
+    ],
+    "el condor pasa": [
+      "10011",
+      "20033",
+      "30007",
+      "30102"
+    ],
+    "enchaînement": [
+      "30090"
+    ],
+    "enchaînement symboli rudolf": [
+      "30090"
+    ],
+    "escorte étoile": [
+      "30091"
+    ],
+    "escorte étoile sirius symboli": [
+      "30091"
+    ],
+    "esteemed and adored": [
+      "30067"
+    ],
+    "esteemed and adored heirs to the throne": [
+      "30067"
+    ],
+    "even the littlest bud": [
+      "30018"
+    ],
+    "even the littlest bud nishino flower": [
+      "30018"
+    ],
+    "event producer": [
+      "10083"
+    ],
+    "event producer light hello": [
+      "10083"
+    ],
+    "experimental studies on subject a": [
+      "20012"
+    ],
+    "experimental studies on subject a agnes tachyon": [
+      "20012"
+    ],
+    "fairest fleur": [
+      "30006"
+    ],
+    "fairest fleur grass wonder": [
+      "30006"
+    ],
+    "fate s forecast": [
+      "20016"
+    ],
+    "fate s forecast matikanefukukitaru": [
+      "20016"
+    ],
+    "fiery discipline": [
+      "30032"
+    ],
+    "fiery discipline yaeno muteki": [
+      "30032"
+    ],
+    "fighting for fortune": [
+      "20017"
+    ],
+    "fighting for fortune meisho doto": [
+      "20017"
+    ],
+    "fine motion": [
+      "10028",
+      "20037",
+      "30010"
+    ],
+    "fire at my heels": [
+      "30028"
+    ],
+    "fire at my heels kitasan black": [
+      "30028"
+    ],
+    "first rate plan": [
+      "20020"
+    ],
+    "first rate plan king halo": [
+      "20020"
+    ],
+    "fondente smile": [
+      "30133"
+    ],
+    "fondente smile hishi akebono": [
+      "30133"
+    ],
+    "foolproof plan": [
+      "30008"
+    ],
+    "foolproof plan seiun sky": [
+      "30008"
+    ],
+    "from icy blues to verdant hues": [
+      "30129"
+    ],
+    "from icy blues to verdant hues grass wonder": [
+      "30129"
+    ],
+    "from the ground up": [
+      "30052"
+    ],
+    "from the ground up light hello": [
+      "30052"
+    ],
+    "fugue of fortune": [
+      "30059"
+    ],
+    "fugue of fortune mihono bourbon": [
+      "30059"
+    ],
+    "fuji kiseki": [
+      "10049",
+      "20001"
+    ],
+    "full blown tantrum": [
+      "30046"
+    ],
+    "full blown tantrum winning ticket": [
+      "30046"
+    ],
+    "gentle and sleek": [
+      "20057"
+    ],
+    "gentle and sleek mejiro dober": [
+      "20057"
+    ],
+    "get lots of hugs for me": [
+      "30024"
+    ],
+    "get lots of hugs for me oguri cap": [
+      "30024"
+    ],
+    "glad tidings": [
+      "30123"
+    ],
+    "glad tidings narita brian": [
+      "30123"
+    ],
+    "go ahead and laugh": [
+      "30027"
+    ],
+    "go ahead and laugh mejiro palmer": [
+      "30027"
+    ],
+    "go go princess": [
+      "30096"
+    ],
+    "go go princess kawakami princess": [
+      "30096"
+    ],
+    "go go tsuyoshi": [
+      "20052"
+    ],
+    "go go tsuyoshi tsurumaru tsuyoshi": [
+      "20052"
+    ],
+    "going for gold": [
+      "20049"
+    ],
+    "going for gold gold city": [
+      "20049"
+    ],
+    "gold city": [
+      "10017",
+      "20049",
+      "30014"
+    ],
+    "gold ship": [
+      "10006",
+      "30004",
+      "30057"
+    ],
+    "grass wonder": [
+      "10009",
+      "30006",
+      "30129"
+    ],
+    "grma ramen": [
+      "20037"
+    ],
+    "grma ramen fine motion": [
+      "20037"
+    ],
+    "hands up crook": [
+      "30053"
+    ],
+    "hands up crook taiki shuttle": [
+      "30053"
+    ],
+    "happiness just around the bend": [
+      "30034"
+    ],
+    "happiness just around the bend rice shower": [
+      "30034"
+    ],
+    "haru urara": [
+      "10020",
+      "30019",
+      "30098"
+    ],
+    "head on fight": [
+      "30042"
+    ],
+    "head on fight bamboo memory": [
+      "30042"
+    ],
+    "hishi akebono": [
+      "10064",
+      "20060",
+      "30040",
+      "30133"
+    ],
+    "hishi amazon": [
+      "10024",
+      "20003"
+    ],
+    "hold aloft the blazing torch": [
+      "30135"
+    ],
+    "hold aloft the blazing torch katsuragi ace": [
+      "30135"
+    ],
+    "hometown cheers": [
+      "30031"
+    ],
+    "hometown cheers yukino bijin": [
+      "30031"
+    ],
+    "hopeful petals dancing in the night": [
+      "30119"
+    ],
+    "hopeful petals dancing in the night mejiro ardan": [
+      "30119"
+    ],
+    "hot hearts and cool drinks": [
+      "20040"
+    ],
+    "hot hearts and cool drinks mejiro ryan": [
+      "20040"
+    ],
+    "i love you dear food": [
+      "20048"
+    ],
+    "i love you dear food oguri cap": [
+      "20048"
+    ],
+    "ignore the stares": [
+      "20018"
+    ],
+    "ignore the stares mejiro dober": [
+      "20018"
+    ],
+    "ikuno dictus": [
+      "10053",
+      "20025",
+      "30063",
+      "30099"
+    ],
+    "inari one": [
+      "10068",
+      "20032"
+    ],
+    "ines fujin": [
+      "10035",
+      "20030",
+      "30011"
+    ],
+    "it s all mine": [
+      "30045"
+    ],
+    "it s all mine sweep tosho": [
+      "30045"
+    ],
+    "it s just water": [
+      "20019"
+    ],
+    "it s just water nice nature": [
+      "20019"
+    ],
+    "it s on the house": [
+      "30110"
+    ],
+    "it s on the house manhattan cafe": [
+      "30110"
+    ],
+    "jungle pocket": [
+      "10089",
+      "20056"
+    ],
+    "just keep going": [
+      "30030"
+    ],
+    "just keep going matikanetannhauser": [
+      "30030"
+    ],
+    "k s miracle": [
+      "10080",
+      "20051",
+      "30130"
+    ],
+    "katsuragi ace": [
+      "10091",
+      "30135"
+    ],
+    "kawakami princess": [
+      "10063",
+      "30039",
+      "30096"
+    ],
+    "king halo": [
+      "10048",
+      "20020",
+      "30056"
+    ],
+    "kitasan black": [
+      "10055",
+      "30028"
+    ],
+    "lamplit training of a witch to be": [
+      "20023"
+    ],
+    "lamplit training of a witch to be sweep tosho": [
+      "20023"
+    ],
+    "laughing through the mud": [
+      "20032"
+    ],
+    "laughing through the mud inari one": [
+      "20032"
+    ],
+    "leaping into the unknown": [
+      "30079"
+    ],
+    "leaping into the unknown meisho doto": [
+      "30079"
+    ],
+    "let s get this party lit": [
+      "20024"
+    ],
+    "let s get this party lit daitaku helios": [
+      "20024"
+    ],
+    "lifting your spirits": [
+      "20027"
+    ],
+    "lifting your spirits nishino flower": [
+      "20027"
+    ],
+    "light hello": [
+      "10083",
+      "30052"
+    ],
+    "little by little": [
+      "30087"
+    ],
+    "little by little mejiro bright": [
+      "30087"
+    ],
+    "little cupcakes big emotions": [
+      "30082"
+    ],
+    "little cupcakes big emotions nishino flower": [
+      "30082"
+    ],
+    "lucky star in the sky": [
+      "30077"
+    ],
+    "lucky star in the sky admire vega": [
+      "30077"
+    ],
+    "machitan adventure": [
+      "30103"
+    ],
+    "machitan adventure matikanetannhauser": [
+      "30103"
+    ],
+    "mag c number": [
+      "30092"
+    ],
+    "mag c number air shakur": [
+      "30092"
+    ],
+    "magical heroine": [
+      "30065"
+    ],
+    "magical heroine zenno rob roy": [
+      "30065"
+    ],
+    "make some noise": [
+      "30071"
+    ],
+    "make some noise daitaku helios": [
+      "30071"
+    ],
+    "make these feelings reach you": [
+      "30094"
+    ],
+    "make these feelings reach you bamboo memory": [
+      "30094"
+    ],
+    "manhattan cafe": [
+      "10031",
+      "20008",
+      "30075",
+      "30110"
+    ],
+    "maruzensky": [
+      "10004",
+      "30107"
+    ],
+    "marvelous chocolate show": [
+      "30131"
+    ],
+    "marvelous chocolate show marvelous sunday": [
+      "30131"
+    ],
+    "marvelous sunday": [
+      "10043",
+      "20015",
+      "30074",
+      "30089",
+      "30131"
+    ],
+    "matikanefukukitaru": [
+      "10044",
+      "20016",
+      "30078"
+    ],
+    "matikanetannhauser": [
+      "10057",
+      "30030",
+      "30103"
+    ],
+    "mayano top gun": [
+      "10030",
+      "20007",
+      "30072"
+    ],
+    "meisho doto": [
+      "10045",
+      "20017",
+      "30079"
+    ],
+    "mejiro ardan": [
+      "10069",
+      "20034",
+      "30119"
+    ],
+    "mejiro bright": [
+      "10076",
+      "30087"
+    ],
+    "mejiro dober": [
+      "10046",
+      "20018",
+      "20057",
+      "30041"
+    ],
+    "mejiro mcqueen": [
+      "10010",
+      "30022"
+    ],
+    "mejiro palmer": [
+      "10054",
+      "30027",
+      "30115"
+    ],
+    "mejiro ramonu": [
+      "10088",
+      "30134"
+    ],
+    "mejiro ryan": [
+      "10033",
+      "20010",
+      "20040",
+      "30048"
+    ],
+    "messing around": [
+      "20026"
+    ],
+    "messing around nice nature": [
+      "20026"
+    ],
+    "mighty fotografia": [
+      "20054"
+    ],
+    "mighty fotografia t m opera o": [
+      "20054"
+    ],
+    "mihono bourbon": [
+      "10032",
+      "20009",
+      "30059",
+      "30066",
+      "30121"
+    ],
+    "mini vacation": [
+      "30047"
+    ],
+    "mini vacation daiwa scarlet": [
+      "30047"
+    ],
+    "moonlit devil": [
+      "30115"
+    ],
+    "moonlit devil mejiro palmer": [
+      "30115"
+    ],
+    "mr c b": [
+      "10078",
+      "30097"
+    ],
+    "mud caked compañero": [
+      "20033"
+    ],
+    "mud caked compañero el condor pasa": [
+      "20033"
+    ],
+    "my heart will go on": [
+      "20034"
+    ],
+    "my heart will go on mejiro ardan": [
+      "20034"
+    ],
+    "my solo drawn to raindrop drums": [
+      "20008"
+    ],
+    "my solo drawn to raindrop drums manhattan cafe": [
+      "20008"
+    ],
+    "my solo spun in spiraling runs": [
+      "30075"
+    ],
+    "my solo spun in spiraling runs manhattan cafe": [
+      "30075"
+    ],
+    "my thoughts my desires": [
+      "30041"
+    ],
+    "my thoughts my desires mejiro dober": [
+      "30041"
+    ],
+    "my umadol way": [
+      "30017"
+    ],
+    "my umadol way smart falcon": [
+      "30017"
+    ],
+    "my way": [
+      "30084"
+    ],
+    "my way tosen jordan": [
+      "30084"
+    ],
+    "nakayama festa": [
+      "10067",
+      "30043",
+      "30108"
+    ],
+    "narita brian": [
+      "10072",
+      "30044",
+      "30069",
+      "30123"
+    ],
+    "narita taishin": [
+      "10040",
+      "20014",
+      "30073"
+    ],
+    "narita top road": [
+      "10077",
+      "20053",
+      "30086"
+    ],
+    "never skip warm ups": [
+      "20025"
+    ],
+    "never skip warm ups ikuno dictus": [
+      "20025"
+    ],
+    "nice nature": [
+      "10047",
+      "20019",
+      "20026",
+      "30054"
+    ],
+    "nishino flower": [
+      "10041",
+      "20027",
+      "30018",
+      "30082"
+    ],
+    "nothing escapes the vice prez": [
+      "20004"
+    ],
+    "nothing escapes the vice prez air groove": [
+      "20004"
+    ],
+    "nothing hard work can t solve": [
+      "20002"
+    ],
+    "nothing hard work can t solve daiwa scarlet": [
+      "20002"
+    ],
+    "now dat s what i call grilled squid": [
+      "20022"
+    ],
+    "now dat s what i call grilled squid tamamo cross": [
+      "20022"
+    ],
+    "number 1 outfit": [
+      "30093"
+    ],
+    "number 1 outfit daiwa scarlet": [
+      "30093"
+    ],
+    "oguri cap": [
+      "10005",
+      "20048",
+      "30024",
+      "30146"
+    ],
+    "on and off the court": [
+      "20010"
+    ],
+    "on and off the court mejiro ryan": [
+      "20010"
+    ],
+    "onwards demon queen lackeys": [
+      "30117"
+    ],
+    "onwards demon queen lackeys shinko windy": [
+      "30117"
+    ],
+    "our resounding steps": [
+      "30061"
+    ],
+    "our resounding steps biwa hayahide": [
+      "30061"
+    ],
+    "outrunning misfortune": [
+      "30127"
+    ],
+    "outrunning misfortune special week": [
+      "30127"
+    ],
+    "paint the sky red": [
+      "30055"
+    ],
+    "paint the sky red seiun sky": [
+      "30055"
+    ],
+    "pal assisted training": [
+      "20009"
+    ],
+    "pal assisted training mihono bourbon": [
+      "20009"
+    ],
+    "party formation": [
+      "30072"
+    ],
+    "party formation mayano top gun": [
+      "30072"
+    ],
+    "passing the dream on": [
+      "30081"
+    ],
+    "passing the dream on team sirius": [
+      "30081"
+    ],
+    "peachy silhouette": [
+      "30086"
+    ],
+    "peachy silhouette narita top road": [
+      "30086"
+    ],
+    "peak sakura season": [
+      "30038"
+    ],
+    "peak sakura season sakura chiyono o": [
+      "30038"
+    ],
+    "piece of mind": [
+      "30016"
+    ],
+    "piece of mind super creek": [
+      "30016"
+    ],
+    "pious flame heavens scorcher": [
+      "30120"
+    ],
+    "pious flame heavens scorcher yaeno muteki": [
+      "30120"
+    ],
+    "planned perfection": [
+      "30036"
+    ],
+    "planned perfection riko kashimoto": [
+      "30036"
+    ],
+    "poolside high tides": [
+      "20014"
+    ],
+    "poolside high tides narita taishin": [
+      "20014"
+    ],
+    "princess bride": [
+      "30039"
+    ],
+    "princess bride kawakami princess": [
+      "30039"
+    ],
+    "q 0": [
+      "30101"
+    ],
+    "q 0 agnes tachyon": [
+      "30101"
+    ],
+    "radiant": [
+      "30134"
+    ],
+    "radiant mejiro ramonu": [
+      "30134"
+    ],
+    "reach the top": [
+      "20003"
+    ],
+    "reach the top hishi amazon": [
+      "20003"
+    ],
+    "reckless witch training": [
+      "20046"
+    ],
+    "reckless witch training sweep tosho": [
+      "20046"
+    ],
+    "regal racers": [
+      "30058"
+    ],
+    "regal racers tokai teio": [
+      "30058"
+    ],
+    "rhodonite and the dreamstone": [
+      "30104"
+    ],
+    "rhodonite and the dreamstone zenno rob roy": [
+      "30104"
+    ],
+    "rice shower": [
+      "10015",
+      "30023",
+      "30034",
+      "30100"
+    ],
+    "riko kashimoto": [
+      "10060",
+      "30036"
+    ],
+    "run forth dash on ever forward": [
+      "30146"
+    ],
+    "run forth dash on ever forward oguri cap": [
+      "30146"
+    ],
+    "run my way": [
+      "30014"
+    ],
+    "run my way gold city": [
+      "30014"
+    ],
+    "sakura bakushin o": [
+      "10018",
+      "20042",
+      "30015",
+      "30083"
+    ],
+    "sakura chiyono o": [
+      "10062",
+      "30038",
+      "30109"
+    ],
+    "sakura laurel": [
+      "10085",
+      "30125"
+    ],
+    "sasami anshinzawa": [
+      "10074",
+      "30080"
+    ],
+    "satono diamond": [
+      "10056",
+      "30029",
+      "30088"
+    ],
+    "searching for unseen sights": [
+      "30076"
+    ],
+    "searching for unseen sights silence suzuka": [
+      "30076"
+    ],
+    "seeking the pearl": [
+      "10061",
+      "20029",
+      "30095"
+    ],
+    "seiun sky": [
+      "10014",
+      "20050",
+      "30008",
+      "30055"
+    ],
+    "sentimental flare": [
+      "30107"
+    ],
+    "sentimental flare maruzensky": [
+      "30107"
+    ],
+    "shinko windy": [
+      "10066",
+      "20031",
+      "30117"
+    ],
+    "showered in joy": [
+      "30023"
+    ],
+    "showered in joy rice shower": [
+      "30023"
+    ],
+    "silence suzuka": [
+      "10002",
+      "30002",
+      "30062",
+      "30076"
+    ],
+    "sirius symboli": [
+      "10071",
+      "20038",
+      "30091"
+    ],
+    "smart falcon": [
+      "10039",
+      "20045",
+      "30017"
+    ],
+    "special dreamers": [
+      "30088"
+    ],
+    "special dreamers satono diamond": [
+      "30088"
+    ],
+    "special week": [
+      "10001",
+      "20043",
+      "30001",
+      "30025",
+      "30081",
+      "30105",
+      "30127"
+    ],
+    "split the sky white lightning": [
+      "30009"
+    ],
+    "split the sky white lightning tamamo cross": [
+      "30009"
+    ],
+    "step smile wink": [
+      "20047"
+    ],
+    "step smile wink tokai teio": [
+      "20047"
+    ],
+    "stop prez": [
+      "20053"
+    ],
+    "stop prez narita top road": [
+      "20053"
+    ],
+    "strict shopper": [
+      "30073"
+    ],
+    "strict shopper narita taishin": [
+      "30073"
+    ],
+    "sunlit angel": [
+      "30116"
+    ],
+    "sunlit angel daitaku helios": [
+      "30116"
+    ],
+    "sunny passion": [
+      "30098"
+    ],
+    "sunny passion haru urara": [
+      "30098"
+    ],
+    "super creek": [
+      "10019",
+      "30016"
+    ],
+    "super sonic flower power": [
+      "30083"
+    ],
+    "super sonic flower power sakura bakushin o": [
+      "30083"
+    ],
+    "sweep tosho": [
+      "10050",
+      "20023",
+      "20046",
+      "30045",
+      "30128"
+    ],
+    "symboli kris s": [
+      "10082",
+      "30118",
+      "30136"
+    ],
+    "symboli rudolf": [
+      "10013",
+      "20058",
+      "30067",
+      "30090"
+    ],
+    "t m opera o": [
+      "10012",
+      "20054"
+    ],
+    "taiki shuttle": [
+      "10008",
+      "30053"
+    ],
+    "tailwind to my goals": [
+      "30106"
+    ],
+    "tailwind to my goals air groove": [
+      "30106"
+    ],
+    "take hold of our dreams": [
+      "30105"
+    ],
+    "take hold of our dreams special week": [
+      "30105"
+    ],
+    "tamamo cross": [
+      "10027",
+      "20022",
+      "30009",
+      "30064"
+    ],
+    "tanino gimlet": [
+      "10084",
+      "30145"
+    ],
+    "tazuna hayakawa": [
+      "10021",
+      "30021"
+    ],
+    "teio oo oo": [
+      "30111"
+    ],
+    "teio oo oo tokai teio": [
+      "30111"
+    ],
+    "that time i became the strongest": [
+      "30057"
+    ],
+    "that time i became the strongest gold ship": [
+      "30057"
+    ],
+    "the 3rd miracle": [
+      "20051"
+    ],
+    "the 3rd miracle k s miracle": [
+      "20051"
+    ],
+    "the brightest star in japan": [
+      "30001"
+    ],
+    "the brightest star in japan special week": [
+      "30001"
+    ],
+    "the brightest star shines on": [
+      "20038"
+    ],
+    "the brightest star shines on sirius symboli": [
+      "20038"
+    ],
+    "the ghost finds halloween magic": [
+      "30066"
+    ],
+    "the ghost finds halloween magic mihono bourbon": [
+      "30066"
+    ],
+    "the perfect book for you": [
+      "20028"
+    ],
+    "the perfect book for you zenno rob roy": [
+      "20028"
+    ],
+    "the perfect morning greeting": [
+      "20042"
+    ],
+    "the perfect morning greeting sakura bakushin o": [
+      "20042"
+    ],
+    "the setting sun and rising stars": [
+      "30025"
+    ],
+    "the setting sun and rising stars special week": [
+      "30025"
+    ],
+    "the whistling arrow s taunt": [
+      "30069"
+    ],
+    "the whistling arrow s taunt narita brian": [
+      "30069"
+    ],
+    "the will to overtake": [
+      "30029"
+    ],
+    "the will to overtake satono diamond": [
+      "30029"
+    ],
+    "the world s my oyster": [
+      "20029"
+    ],
+    "the world s my oyster seeking the pearl": [
+      "20029"
+    ],
+    "this might sting": [
+      "30080"
+    ],
+    "this might sting sasami anshinzawa": [
+      "30080"
+    ],
+    "to winds untraveled": [
+      "30126"
+    ],
+    "to winds untraveled yamanin zephyr": [
+      "30126"
+    ],
+    "to you": [
+      "30130"
+    ],
+    "to you k s miracle": [
+      "30130"
+    ],
+    "tokai teio": [
+      "10003",
+      "20047",
+      "30003",
+      "30058",
+      "30111"
+    ],
+    "tonight we waltz": [
+      "30056"
+    ],
+    "tonight we waltz king halo": [
+      "30056"
+    ],
+    "tosen jordan": [
+      "10070",
+      "20035",
+      "30084"
+    ],
+    "touching sleeves is good luck": [
+      "30078"
+    ],
+    "touching sleeves is good luck matikanefukukitaru": [
+      "30078"
+    ],
+    "tracen academy": [
+      "10001",
+      "10002",
+      "10003",
+      "10004",
+      "10005",
+      "10006",
+      "10007",
+      "10008",
+      "10009",
+      "10010",
+      "10011",
+      "10012",
+      "10013",
+      "10014",
+      "10015",
+      "10016",
+      "10017",
+      "10018",
+      "10019",
+      "10020",
+      "10021",
+      "10022",
+      "10023",
+      "10024",
+      "10025",
+      "10026",
+      "10027",
+      "10028",
+      "10029",
+      "10030",
+      "10031",
+      "10032",
+      "10033",
+      "10034",
+      "10035",
+      "10036",
+      "10037",
+      "10038",
+      "10039",
+      "10040",
+      "10041",
+      "10042",
+      "10043",
+      "10044",
+      "10045",
+      "10046",
+      "10047",
+      "10048",
+      "10049",
+      "10050",
+      "10051",
+      "10052",
+      "10053",
+      "10054",
+      "10055",
+      "10056",
+      "10057",
+      "10058",
+      "10059",
+      "10060",
+      "10061",
+      "10062",
+      "10063",
+      "10064",
+      "10065",
+      "10066",
+      "10067",
+      "10068",
+      "10069",
+      "10070",
+      "10071",
+      "10072",
+      "10073",
+      "10075",
+      "10076",
+      "10077",
+      "10078",
+      "10079",
+      "10080",
+      "10081",
+      "10082",
+      "10084",
+      "10085",
+      "10086",
+      "10087",
+      "10088",
+      "10089",
+      "10091"
+    ],
+    "tracen academy admire vega": [
+      "10075"
+    ],
+    "tracen academy agnes digital": [
+      "10026"
+    ],
+    "tracen academy agnes tachyon": [
+      "10036"
+    ],
+    "tracen academy air groove": [
+      "10025"
+    ],
+    "tracen academy air shakur": [
+      "10037"
+    ],
+    "tracen academy aoi kiryuin": [
+      "10022"
+    ],
+    "tracen academy aston machan": [
+      "10087"
+    ],
+    "tracen academy bamboo memory": [
+      "10065"
+    ],
+    "tracen academy biko pegasus": [
+      "10042"
+    ],
+    "tracen academy biwa hayahide": [
+      "10029"
+    ],
+    "tracen academy curren chan": [
+      "10073"
+    ],
+    "tracen academy daiichi ruby": [
+      "10079"
+    ],
+    "tracen academy daitaku helios": [
+      "10052"
+    ],
+    "tracen academy daiwa scarlet": [
+      "10023"
+    ],
+    "tracen academy eishin flash": [
+      "10038"
+    ],
+    "tracen academy el condor pasa": [
+      "10011"
+    ],
+    "tracen academy fine motion": [
+      "10028"
+    ],
+    "tracen academy fuji kiseki": [
+      "10049"
+    ],
+    "tracen academy gold city": [
+      "10017"
+    ],
+    "tracen academy gold ship": [
+      "10006"
+    ],
+    "tracen academy grass wonder": [
+      "10009"
+    ],
+    "tracen academy haru urara": [
+      "10020"
+    ],
+    "tracen academy hishi akebono": [
+      "10064"
+    ],
+    "tracen academy hishi amazon": [
+      "10024"
+    ],
+    "tracen academy ikuno dictus": [
+      "10053"
+    ],
+    "tracen academy inari one": [
+      "10068"
+    ],
+    "tracen academy ines fujin": [
+      "10035"
+    ],
+    "tracen academy jungle pocket": [
+      "10089"
+    ],
+    "tracen academy k s miracle": [
+      "10080"
+    ],
+    "tracen academy katsuragi ace": [
+      "10091"
+    ],
+    "tracen academy kawakami princess": [
+      "10063"
+    ],
+    "tracen academy king halo": [
+      "10048"
+    ],
+    "tracen academy kitasan black": [
+      "10055"
+    ],
+    "tracen academy manhattan cafe": [
+      "10031"
+    ],
+    "tracen academy maruzensky": [
+      "10004"
+    ],
+    "tracen academy marvelous sunday": [
+      "10043"
+    ],
+    "tracen academy matikanefukukitaru": [
+      "10044"
+    ],
+    "tracen academy matikanetannhauser": [
+      "10057"
+    ],
+    "tracen academy mayano top gun": [
+      "10030"
+    ],
+    "tracen academy meisho doto": [
+      "10045"
+    ],
+    "tracen academy mejiro ardan": [
+      "10069"
+    ],
+    "tracen academy mejiro bright": [
+      "10076"
+    ],
+    "tracen academy mejiro dober": [
+      "10046"
+    ],
+    "tracen academy mejiro mcqueen": [
+      "10010"
+    ],
+    "tracen academy mejiro palmer": [
+      "10054"
+    ],
+    "tracen academy mejiro ramonu": [
+      "10088"
+    ],
+    "tracen academy mejiro ryan": [
+      "10033"
+    ],
+    "tracen academy mihono bourbon": [
+      "10032"
+    ],
+    "tracen academy mr c b": [
+      "10078"
+    ],
+    "tracen academy nakayama festa": [
+      "10067"
+    ],
+    "tracen academy narita brian": [
+      "10072"
+    ],
+    "tracen academy narita taishin": [
+      "10040"
+    ],
+    "tracen academy narita top road": [
+      "10077"
+    ],
+    "tracen academy nice nature": [
+      "10047"
+    ],
+    "tracen academy nishino flower": [
+      "10041"
+    ],
+    "tracen academy oguri cap": [
+      "10005"
+    ],
+    "tracen academy rice shower": [
+      "10015"
+    ],
+    "tracen academy riko kashimoto": [
+      "10060"
+    ],
+    "tracen academy sakura bakushin o": [
+      "10018"
+    ],
+    "tracen academy sakura chiyono o": [
+      "10062"
+    ],
+    "tracen academy sakura laurel": [
+      "10085"
+    ],
+    "tracen academy satono diamond": [
+      "10056"
+    ],
+    "tracen academy seeking the pearl": [
+      "10061"
+    ],
+    "tracen academy seiun sky": [
+      "10014"
+    ],
+    "tracen academy shinko windy": [
+      "10066"
+    ],
+    "tracen academy silence suzuka": [
+      "10002"
+    ],
+    "tracen academy sirius symboli": [
+      "10071"
+    ],
+    "tracen academy smart falcon": [
+      "10039"
+    ],
+    "tracen academy special week": [
+      "10001"
+    ],
+    "tracen academy super creek": [
+      "10019"
+    ],
+    "tracen academy sweep tosho": [
+      "10050"
+    ],
+    "tracen academy symboli kris s": [
+      "10082"
+    ],
+    "tracen academy symboli rudolf": [
+      "10013"
+    ],
+    "tracen academy t m opera o": [
+      "10012"
+    ],
+    "tracen academy taiki shuttle": [
+      "10008"
+    ],
+    "tracen academy tamamo cross": [
+      "10027"
+    ],
+    "tracen academy tanino gimlet": [
+      "10084"
+    ],
+    "tracen academy tazuna hayakawa": [
+      "10021"
+    ],
+    "tracen academy tokai teio": [
+      "10003"
+    ],
+    "tracen academy tosen jordan": [
+      "10070"
+    ],
+    "tracen academy tsurumaru tsuyoshi": [
+      "10081"
+    ],
+    "tracen academy twin turbo": [
+      "10051"
+    ],
+    "tracen academy vodka": [
+      "10007"
+    ],
+    "tracen academy winning ticket": [
+      "10016"
+    ],
+    "tracen academy yaeno muteki": [
+      "10058"
+    ],
+    "tracen academy yamanin zephyr": [
+      "10086"
+    ],
+    "tracen academy yukino bijin": [
+      "10034"
+    ],
+    "tracen academy zenno rob roy": [
+      "10059"
+    ],
+    "tracen reception": [
+      "30021"
+    ],
+    "tracen reception tazuna hayakawa": [
+      "30021"
+    ],
+    "trainer kiryuin": [
+      "10022",
+      "20021"
+    ],
+    "trainers teamwork": [
+      "20021"
+    ],
+    "trainers teamwork aoi kiryuin": [
+      "20021"
+    ],
+    "transform garçon form": [
+      "30132"
+    ],
+    "transform garçon form biko pegasus": [
+      "30132"
+    ],
+    "trial initiation": [
+      "20006"
+    ],
+    "trial initiation biwa hayahide": [
+      "20006"
+    ],
+    "trusting the dice": [
+      "30108"
+    ],
+    "trusting the dice nakayama festa": [
+      "30108"
+    ],
+    "try a sweet swim ring": [
+      "20060"
+    ],
+    "try a sweet swim ring hishi akebono": [
+      "20060"
+    ],
+    "tsurumaru tsuyoshi": [
+      "10081",
+      "20052"
+    ],
+    "tt ignition": [
+      "30112"
+    ],
+    "tt ignition twin turbo": [
+      "30112"
+    ],
+    "turbo booooost": [
+      "30026"
+    ],
+    "turbo booooost twin turbo": [
+      "30026"
+    ],
+    "turf as nails": [
+      "20035"
+    ],
+    "turf as nails tosen jordan": [
+      "20035"
+    ],
+    "twin turbo": [
+      "10051",
+      "30026",
+      "30060",
+      "30112"
+    ],
+    "twinkle in your eyes": [
+      "30102"
+    ],
+    "twinkle in your eyes el condor pasa": [
+      "30102"
+    ],
+    "two pieces": [
+      "30044"
+    ],
+    "two pieces narita brian": [
+      "30044"
+    ],
+    "u me": [
+      "30121"
+    ],
+    "u me mihono bourbon": [
+      "30121"
+    ],
+    "uchronia architect": [
+      "30113"
+    ],
+    "uchronia architect biwa hayahide": [
+      "30113"
+    ],
+    "unyielding resolve": [
+      "30136"
+    ],
+    "unyielding resolve symboli kris s": [
+      "30136"
+    ],
+    "urara s day off": [
+      "30019"
+    ],
+    "urara s day off haru urara": [
+      "30019"
+    ],
+    "vodka": [
+      "10007",
+      "20039",
+      "30005"
+    ],
+    "warm heart soft steps": [
+      "30063"
+    ],
+    "warm heart soft steps ikuno dictus": [
+      "30063"
+    ],
+    "warning gate": [
+      "20031"
+    ],
+    "warning gate shinko windy": [
+      "20031"
+    ],
+    "watch my star fly": [
+      "30011"
+    ],
+    "watch my star fly ines fujin": [
+      "30011"
+    ],
+    "wave of gratitude": [
+      "30010"
+    ],
+    "wave of gratitude fine motion": [
+      "30010"
+    ],
+    "welcome to umayuru": [
+      "30145"
+    ],
+    "welcome to umayuru tanino gimlet": [
+      "30145"
+    ],
+    "well look who s home": [
+      "20001"
+    ],
+    "well look who s home fuji kiseki": [
+      "20001"
+    ],
+    "who wants the first bite": [
+      "30040"
+    ],
+    "who wants the first bite hishi akebono": [
+      "30040"
+    ],
+    "wild rider": [
+      "30005"
+    ],
+    "wild rider vodka": [
+      "30005"
+    ],
+    "winning dream": [
+      "30062"
+    ],
+    "winning dream silence suzuka": [
+      "30062"
+    ],
+    "winning pitch": [
+      "30048"
+    ],
+    "winning pitch mejiro ryan": [
+      "30048"
+    ],
+    "winning ticket": [
+      "10016",
+      "30012",
+      "30033",
+      "30046"
+    ],
+    "yaeno muteki": [
+      "10058",
+      "30032",
+      "30120"
+    ],
+    "yamanin zephyr": [
+      "10086",
+      "30126"
+    ],
+    "you earned it": [
+      "20030"
+    ],
+    "you earned it ines fujin": [
+      "20030"
+    ],
+    "your laugh after school": [
+      "20058"
+    ],
+    "your laugh after school symboli rudolf": [
+      "20058"
+    ],
+    "your team ace": [
+      "30022"
+    ],
+    "your team ace mejiro mcqueen": [
+      "30022"
+    ],
+    "yukino bijin": [
+      "10034",
+      "20011",
+      "30031",
+      "30070"
+    ],
+    "zenno rob roy": [
+      "10059",
+      "20028",
+      "30065",
+      "30104"
+    ]
+  }
 }

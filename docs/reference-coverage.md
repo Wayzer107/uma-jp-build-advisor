@@ -7,7 +7,7 @@ This report summarizes the Japanese catalog generated from the installed game da
 | Server | Source state | Catalog state | Notes |
 | --- | --- | --- | --- |
 | Japan (`ja`) | Local `master.mdb`, Hachimi English text bundle, extracted story assets, and GameTora support/character feeds available | `incomplete` | Every declared addressable record ID matched the installed master source. All 563 support IDs and 271 trainee outfit IDs matched GameTora's versioned feeds exactly. Event choice rewards remain unavailable from the inspected local source. |
-| Global | No independent Global install/export identified in this workspace | `source_unavailable` | Do not copy JP rows into `data/global/` or claim Global support-card, trainee, skill, release, event, or scenario coverage from JP facts. |
+| Global (`global`) | Installed Global client `master.mdb` (Steam app 3224770, English game text, no Hachimi dictionary) | `incomplete` | Every entity ID set matches the Global master exactly. Event outcomes, story branch tables for events, and extracted story assets are unavailable. GameTora has no Global-scoped support or trainee feed, so only a partial gacha-pool check was possible. See the Global section below. Japanese records were not used. |
 
 ## Japanese source-to-record coverage
 
@@ -31,6 +31,24 @@ The local generation and coverage validator compared each record ID with the sou
 | `race` / `race_course_set` / `race_condition` | 2,923 / 140 / 119 | 2,923 / 140 / 119 | Exact | Course and instance relations are retained; unresolved code meaning stays raw. |
 | `succession_factor` / `succession_factor_effect` | 2,622 / 6,826 | 2,622 factor records | Exact factor IDs | Factor effect group rows are attached to factors; effect values stay raw where code meaning is not verified. |
 
+## Global source-to-record coverage (2026-12-02)
+
+Source: the installed Global client's `UmamusumePrettyDerby_Data/Persistent/master/master.mdb` (SHA-256 `1ebfbaf3…`; Unity 2022.3.62f2; Hachimi Edge 0.34.1 installed with no Global dictionary). Its `text_data` is English game text, which the catalog stores as `en` with `en_source` set to the master. No Japanese text, Japanese record, or Hachimi dictionary entry was used. The same exporter and validator as JP ran with `--server global`; the JP output was checked to be unchanged.
+
+| Entity / source | Source rows in scope | Generated records | ID coverage |
+| --- | ---: | ---: | --- |
+| `support_card_data` → support cards | 283 | 283 | Exact |
+| `card_data` (`default_rarity > 0`) → trainee outfits | 118 | 118 | Exact |
+| `skill_data` → skills | 1,007 | 1,007 | Exact |
+| `single_mode_story_data` linked to trainee/card/character IDs → events | 8,275 | 8,275 | Exact; outcomes and story assets unavailable |
+| `single_mode_scenario` → scenarios | 5 | 5 | Exact |
+| `race` / `race_course_set` / `race_condition` | 1,721 / 121 / 32 | 1,721 / 121 / 32 | Exact |
+| `succession_factor` → factors | 1,245 | 1,245 | Exact |
+
+Tables absent from the installed Global master: `single_mode_story_root` and `single_mode_story_condition_set` (event branch conditions), `skill_upgrade_succession_skill` (trainee special skill upgrades), and `skill_upgrade_speciality` (scenario special skill upgrades). The affected fields are empty and listed as unavailable; they are not inferred. Story timelines were not extracted for Global, so 8,227 of 8,275 event records have no story asset.
+
+GameTora cross-check for Global: GameTora's public manifest has no Global-scoped support-card or character-card feed, so no full ID set was compared; the trainee outfit IDs stay `unverified`. A partial check against its `en/gacha/support-standard` pool (273 unique IDs) found 263 in the Global master. Ten IDs were not in the Global master (30035, 30037, 30049, 30051, 30139, 30141, 30143, 30147, 30149, 30151), and three of those (30035, 30049, 30051) are also not in the JP master. These are unresolved; they may be cards newer than the installed client, which has not been verified.
+
 ## Hachimi English text coverage
 
 This is raw key coverage, not a translation quality rating. Japanese source text remains canonical. A missing English entry is explicitly marked unavailable at the field level.
@@ -52,10 +70,10 @@ This is raw key coverage, not a translation quality rating. Japanese source text
 - Translation: several Hachimi categories have partial English coverage. These fields keep Japanese source text and an explicit unavailable translation state.
 - Trainee GameTora mapping: the complete versioned character-card feed has a `card_id` for every outfit. All 271 `card_id` values exactly match installed `card_data.id` values. GameTora `tid` remains a separate trainer identifier used for veteran inventory mapping; it is not substituted for the outfit ID. Canonical outfit and character URLs remain separate.
 - Interpreted skill, aptitude, race, and inheritance codes: raw game values are retained until each decoder is independently reviewed.
-- Global catalog: source remains unavailable. A separately scoped Global source is required before records can be generated.
+- Global event choices/rewards, story branch tables, extracted story assets, and the four absent Global tables listed above: unavailable from the installed Global master. Global trainee outfit IDs have no GameTora Global comparison.
 
 ## Publication rule
 
 For ordinary MCP reads, `reference.get_manifest` returns the manifest with only the internal `generated_files` list omitted. Source hashes, coverage, counts, unavailable fields, and reconciliation remain available; maintenance still reads the full on-disk manifest. `reference.get_records` accepts up to 20 `{kind, id}` requests for one selected server, preserves request order, and reports availability per record. Its reply is capped at 900 KiB; if `pagination.complete` is false, retry the original request array sliced from `pagination.next_index`. Missing records are explicit, and an unavailable Global source is never filled from Japan. Single-record `reference.get_record` remains supported.
 
-JP remains `incomplete` while event choices/rewards have no reviewed structured source. This catalog can still be used for card effects, support hints and event-skill IDs, trainee stats/aptitudes/skills, race/course facts, scenario parameters, and inheritance-factor records. Global remains `source_unavailable`. Build advice must disclose those boundaries and use current community sources for strategy evidence without treating those sources as replacement server data.
+JP remains `incomplete` while event choices/rewards have no reviewed structured source. This catalog can still be used for card effects, support hints and event-skill IDs, trainee stats/aptitudes/skills, race/course facts, scenario parameters, and inheritance-factor records. Global is `incomplete` for the same event-outcome reason and the gaps listed above; its data comes only from the installed Global master. Build advice must disclose those boundaries and use current community sources for strategy evidence without treating those sources as replacement server data.

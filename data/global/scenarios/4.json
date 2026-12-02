@@ -1,0 +1,46 @@
+{
+  "id": 4,
+  "kind": "scenario",
+  "kind_path": "scenarios",
+  "server": "global",
+  "scenario_group_ids": [
+    4,
+    100
+  ],
+  "start_date_jst": "2026-03-13",
+  "end_date_jst": "2050-01-01",
+  "skill_upgrade_num": 0,
+  "max_skill_point": 0,
+  "support_num": 0,
+  "special_skill_upgrades": [],
+  "raw_parameters": {
+    "id": 4,
+    "sort_id": 3,
+    "scenario_image_id": 4,
+    "prologue_id": 80000004,
+    "turn_set_id": 4,
+    "hint_rate": 0,
+    "start_date": 1773352800,
+    "end_date": 2524608000,
+    "additional_icon_set_id": 0,
+    "bg_id": 24,
+    "bg_sub_id": 110,
+    "bg_offset_x": 0,
+    "sec_bg_id": 56,
+    "sec_bg_sub_id": 111,
+    "label_font_color": "FFFFFF",
+    "label_bg_color": "EABA00",
+    "chara_program_change_flag": 1,
+    "max_speed": 0,
+    "max_stamina": 700,
+    "max_pow": 0,
+    "max_guts": 0,
+    "max_wiz": 300,
+    "gimmick_discount_rate": 5000
+  },
+  "source": {
+    "table": "single_mode_scenario",
+    "row_id": 4
+  },
+  "search_names": []
+}

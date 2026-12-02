@@ -13,6 +13,19 @@ from pathlib import Path
 from typing import Any, Iterable
 
 DEFAULT_GAME_ROOT = Path(r"C:\Steam\steamapps\common\UmamusumePrettyDerby_Jpn")
+GLOBAL_DEFAULT_GAME_ROOT = Path(r"E:\Program Files (x86)\Steam\steamapps\common\UmamusumePrettyDerby")
+SERVER_GAME_LABELS = {
+    "ja": "Umamusume Pretty Derby Japanese server",
+    "global": "Umamusume Pretty Derby Global server",
+}
+# Tables read by the exporter that the installed Global master does not contain. For Global only,
+# their absence is reported as an unavailable field; JP keeps the strict read.
+ABSENT_TABLE_GAPS = [
+    ("single_mode_story_root", "training_event", "branch_conditions.root"),
+    ("single_mode_story_condition_set", "training_event", "branch_conditions.condition_sets"),
+    ("skill_upgrade_succession_skill", "trainee_outfit", "special_skill_upgrades"),
+    ("skill_upgrade_speciality", "scenario", "special_skill_upgrades"),
+]
 RARITIES = {1: "R", 2: "SR", 3: "SSR"}
 LEVEL_COLUMN_TO_LEVEL = {
     "init": 1,
@@ -136,6 +149,34 @@ def _translation_bundle(path: Path | None) -> tuple[dict[str, dict[str, str]], d
     }
 
 
+class EnglishMasterText(dict):
+    """English display text from the Global client's own master text_data; not a community translation."""
+
+    source_kind = "installed_master_text_data"
+    status = "game_text"
+    bundle = "master.mdb:text_data"
+
+
+def _english_master_text(text_rows: dict[tuple[int, int], str]) -> EnglishMasterText:
+    bundle = EnglishMasterText()
+    for (category, index), text in text_rows.items():
+        if text and str(text).strip():
+            bundle.setdefault(str(category), {})[str(index)] = str(text)
+    return bundle
+
+
+def _absent_table_gaps(absent_tables: set[str]) -> list[dict[str, Any]]:
+    return [
+        {
+            "entity": entity,
+            "fields": [field],
+            "reason": f"Source table {table} is absent from the installed master; the field is empty and is not inferred.",
+        }
+        for table, entity, field in ABSENT_TABLE_GAPS
+        if table in absent_tables
+    ]
+
+
 def _localized(
     category: int,
     index: int,
@@ -147,9 +188,14 @@ def _localized(
     return {
         "ja": ja,
         "en": en,
-        "en_status": "translated" if en else "unavailable",
+        "en_status": getattr(translations, "status", "translated") if en else "unavailable",
         "en_source": (
-            {"kind": "hachimi", "bundle": "localized_data_1", "category": category, "index": index}
+            {
+                "kind": getattr(translations, "source_kind", "hachimi"),
+                "bundle": getattr(translations, "bundle", "localized_data_1"),
+                "category": category,
+                "index": index,
+            }
             if en
             else None
         ),
@@ -214,8 +260,11 @@ def export_catalog(
     gametora_source: dict[str, Any] | None = None,
     gametora_character_rows: list[dict[str, Any]] | None = None,
     gametora_character_source: dict[str, Any] | None = None,
+    server: str = "ja",
 ) -> dict[str, Any]:
     """Return a server-scoped catalog bundle; all source files are opened read-only."""
+    if server not in ("ja", "global"):
+        raise ValueError("server must be 'ja' or 'global'")
     if not master_path.is_file():
         raise FileNotFoundError(f"Master database not found: {master_path}")
 
@@ -244,7 +293,22 @@ def export_catalog(
             gametora_character_by_id[card_id] = row
     connection = open_master_read_only(master_path)
     try:
-        db_text = _text_lookup(connection)
+        text_rows = _text_lookup(connection)
+        if server == "global":
+            # The Global master carries its own English text; no Japanese text or Hachimi dictionary is used.
+            db_text: dict[tuple[int, int], str] = {}
+            translations = _english_master_text(text_rows)
+        else:
+            db_text = text_rows
+        present_tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        absent_tables: set[str] = set()
+
+        def _optional_rows(table: str, where: str = "", params: Iterable[Any] = ()) -> list[dict[str, Any]]:
+            # Only the Global schema may omit a table; JP keeps the strict read so a missing table still fails loudly.
+            if table in present_tables or server != "global":
+                return _rows(connection, table, where, params)
+            absent_tables.add(table)
+            return []
 
         effect_rows: dict[int, list[dict[str, Any]]] = defaultdict(list)
         for row in _rows(connection, "support_card_effect_table"):
@@ -261,10 +325,10 @@ def export_catalog(
                 hint_rows[support_id].append(row)
 
         story_roots: dict[int, list[dict[str, Any]]] = defaultdict(list)
-        for row in _rows(connection, "single_mode_story_root"):
+        for row in _optional_rows("single_mode_story_root"):
             story_roots[_int(row.get("story_id"))].append(row)
         story_conditions: dict[int, list[dict[str, Any]]] = defaultdict(list)
-        for row in _rows(connection, "single_mode_story_condition_set"):
+        for row in _optional_rows("single_mode_story_condition_set"):
             story_conditions[_int(row.get("story_id"))].append(row)
 
         skill_sets = {_int(row["id"]): row for row in _rows(connection, "skill_set")}
@@ -434,7 +498,7 @@ def export_catalog(
                     "id": support_id,
                     "kind": "support_card",
                     "kind_path": "support-cards",
-                    "server": "ja",
+                    "server": server,
                     "name": display["en"] or display["ja"] or f"Support card {support_id}",
                     "name_text": display,
                     "title_text": title,
@@ -513,7 +577,7 @@ def export_catalog(
         for available in _rows(connection, "available_skill_set"):
             available_by_set[_int(available.get("available_skill_set_id"))].append(available)
         skill_upgrade_by_card: dict[int, list[dict[str, Any]]] = defaultdict(list)
-        for upgrade in _rows(connection, "skill_upgrade_succession_skill"):
+        for upgrade in _optional_rows("skill_upgrade_succession_skill"):
             skill_upgrade_by_card[_int(upgrade.get("card_id"))].append(upgrade)
 
         trainees: list[dict[str, Any]] = []
@@ -574,7 +638,7 @@ def export_catalog(
                     "id": outfit_id,
                     "kind": "trainee_outfit",
                     "kind_path": "trainees",
-                    "server": "ja",
+                    "server": server,
                     "chara_id": chara_id,
                     "name": outfit_name["en"] or outfit_name["ja"] or f"Trainee outfit {outfit_id}",
                     "name_text": outfit_name,
@@ -639,7 +703,7 @@ def export_catalog(
                     "id": event_id,
                     "kind": "training_event",
                     "kind_path": "events",
-                    "server": "ja",
+                    "server": server,
                     "story_id": story_id,
                     "title_text": title,
                     "support_card_id": _int(row.get("support_card_id")) or None,
@@ -718,14 +782,14 @@ def export_catalog(
         for row in _rows(connection, "single_mode_scenario_group"):
             scenario_groups[_int(row.get("scenario_id"))].append(_int(row.get("group_id")))
         scenario_skill_upgrades: dict[int, list[dict[str, Any]]] = defaultdict(list)
-        for upgrade in _rows(connection, "skill_upgrade_speciality"):
+        for upgrade in _optional_rows("skill_upgrade_speciality"):
             scenario_skill_upgrades[_int(upgrade.get("scenario_id"))].append(upgrade)
         scenarios = [
             {
                 "id": _int(row["id"]),
                 "kind": "scenario",
                 "kind_path": "scenarios",
-                "server": "ja",
+                "server": server,
                 "scenario_group_ids": sorted(scenario_groups.get(_int(row["id"]), [])),
                 "start_date_jst": timestamp_jst_date(_int(row.get("start_date"))),
                 "end_date_jst": timestamp_jst_date(_int(row.get("end_date"))),
@@ -759,7 +823,7 @@ def export_catalog(
                     "id": course_id,
                     "kind": "race_course",
                     "kind_path": "races/courses",
-                    "server": "ja",
+                    "server": server,
                     "track_id": track_id,
                     "track_data_raw": track_by_id.get(track_id),
                     "distance_m": _int(row.get("distance")),
@@ -784,7 +848,7 @@ def export_catalog(
                     "id": race_id,
                     "kind": "race",
                     "kind_path": "races",
-                    "server": "ja",
+                    "server": server,
                     "course_set_id": course_id,
                     "course": course_by_id.get(course_id),
                     "instances": sorted(instances_by_race.get(race_id, []), key=lambda item: _int(item.get("id"))),
@@ -801,7 +865,7 @@ def export_catalog(
                 "id": _int(row["id"]),
                 "kind": "race_condition",
                 "kind_path": "races/conditions",
-                "server": "ja",
+                "server": server,
                 "raw_game_row": row,
                 "source": _raw_row_source("race_condition", row, "id"),
                 "search_names": [],
@@ -821,7 +885,7 @@ def export_catalog(
                     "id": factor_id,
                     "kind": "inheritance_factor",
                     "kind_path": "factors",
-                    "server": "ja",
+                    "server": server,
                     "factor_group_id": group_id,
                     "factor_type_raw": row.get("factor_type"),
                     "rarity": _int(row.get("rarity")),
@@ -911,19 +975,19 @@ def export_catalog(
         }
         translation_coverage = {
             str(category): {
-                "master_text_rows": sum(1 for key in db_text if key[0] == category),
+                "master_text_rows": sum(1 for key in text_rows if key[0] == category),
                 "translated_keys": len(translations.get(str(category), {})),
             }
             for category in sorted(TEXT_CATEGORIES)
-            if any(key[0] == category for key in db_text)
+            if any(key[0] == category for key in text_rows)
         }
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         return {
             "schema_version": 1,
-            "server": "ja",
+            "server": server,
             "generated_at_utc": now,
             "source": {
-                "game": "Umamusume Pretty Derby Japanese server",
+                "game": SERVER_GAME_LABELS[server],
                 "master_filename": master_path.name,
                 "master_sha256": sha256_file(master_path),
                 "master_bytes": master_path.stat().st_size,
@@ -950,7 +1014,7 @@ def export_catalog(
                     "sample_story_ids": timeline_missing[:25],
                 },
             },
-            "unavailable_fields": [
+            "unavailable_fields": _absent_table_gaps(absent_tables) + [
                 {"entity": "training_event", "fields": ["choices", "rewards"], "reason": "No keyed outcome payload was found in the inspected installed master tables; matching extracted story assets are incomplete and do not by themselves provide structured rewards."},
                 {"entity": "interpreted_codes", "fields": ["skill effects", "aptitudes", "race conditions", "inheritance effect labels"], "reason": "Raw source codes are retained until a decoder is independently reviewed."},
             ],
@@ -969,7 +1033,10 @@ def export_catalog(
         connection.close()
 
 
-def default_source_paths(game_root: Path = DEFAULT_GAME_ROOT) -> tuple[Path, Path, Path]:
+def default_source_paths(game_root: Path = DEFAULT_GAME_ROOT, server: str = "ja") -> tuple[Path, Path | None, Path | None]:
+    if server == "global":
+        # Global has no Hachimi dictionary or extracted story set in this workspace; its text is in master.mdb.
+        return game_root / "UmamusumePrettyDerby_Data" / "Persistent" / "master" / "master.mdb", None, None
     master = game_root / "UmamusumePrettyDerby_Jpn_Data" / "Persistent" / "master" / "master.mdb"
     localization = game_root / "hachimi" / "localized_data_1" / "text_data_dict.json"
     stories = game_root / "hachimi" / "localized_data_1" / "assets" / "story" / "data"

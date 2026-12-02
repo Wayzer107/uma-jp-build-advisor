@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the Japanese Umamusume reference catalog from a local game install."""
+"""Generate an Umamusume reference catalog (ja or global) from a local game install."""
 from __future__ import annotations
 
 import argparse
@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from catalog_records import DEFAULT_GAME_ROOT, default_source_paths, export_catalog as _export_catalog
+from catalog_records import DEFAULT_GAME_ROOT, GLOBAL_DEFAULT_GAME_ROOT, default_source_paths, export_catalog as _export_catalog
 from gametora_support_data import (
     fetch_character_card_data,
     fetch_support_data,
@@ -27,10 +27,11 @@ def export_catalog(master_path: Path, translations_path: Path | None) -> dict[st
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--server", choices=("ja", "global"), default="ja", help="Which server's installed master to read. Default: ja.")
     parser.add_argument(
         "--game-root",
         type=Path,
-        default=Path(os.environ.get("UMAMUSUME_GAME_ROOT", str(DEFAULT_GAME_ROOT))),
+        help="Game install root. Default: UMAMUSUME_GAME_ROOT (ja) or the standard install for the selected server.",
     )
     parser.add_argument("--master-db", type=Path)
     parser.add_argument("--translations", type=Path)
@@ -49,16 +50,22 @@ def main() -> int:
     parser.add_argument(
         "--output-root",
         type=Path,
-        default=Path(__file__).resolve().parents[1] / "data" / "ja",
-        help="Catalog root. Use a staging directory to review changes before replacing published records.",
+        help="Catalog root. Default: data/<server>. Use a staging directory to review changes before replacing published records.",
     )
     parser.add_argument("--bundle", type=Path, help="Optional compatibility bundle JSON path.")
     args = parser.parse_args()
 
     if args.refresh_gametora and (args.gametora_support_data or args.gametora_character_card_data):
         parser.error("Use either --refresh-gametora or individual GameTora feed snapshots, not both")
+    if args.server == "global" and (args.translations or args.story_assets):
+        parser.error("Global text comes from its own master.mdb; --translations and --story-assets apply to ja only")
 
-    default_master, default_translations, default_stories = default_source_paths(args.game_root)
+    if args.game_root is None:
+        args.game_root = Path(os.environ.get("UMAMUSUME_GAME_ROOT", str(DEFAULT_GAME_ROOT))) if args.server == "ja" else GLOBAL_DEFAULT_GAME_ROOT
+    if args.output_root is None:
+        args.output_root = Path(__file__).resolve().parents[1] / "data" / args.server
+
+    default_master, default_translations, default_stories = default_source_paths(args.game_root, args.server)
     master_path = args.master_db or default_master
     translations_path = args.translations or default_translations
     story_assets = args.story_assets or default_stories
@@ -88,6 +95,7 @@ def main() -> int:
         gametora_source,
         gametora_character_rows,
         gametora_character_source,
+        server=args.server,
     )
     manifest = write_catalog(catalog, args.output_root)
 

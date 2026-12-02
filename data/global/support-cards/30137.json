@@ -1,0 +1,723 @@
+{
+  "id": 30137,
+  "kind": "support_card",
+  "kind_path": "support-cards",
+  "server": "global",
+  "name": "[Chasing Eternal Glory] Progenitors and Guides",
+  "name_text": {
+    "ja": null,
+    "en": "[Chasing Eternal Glory] Progenitors and Guides",
+    "en_status": "game_text",
+    "en_source": {
+      "kind": "installed_master_text_data",
+      "bundle": "master.mdb:text_data",
+      "category": 75,
+      "index": 30137
+    }
+  },
+  "title_text": {
+    "ja": null,
+    "en": "[Chasing Eternal Glory]",
+    "en_status": "game_text",
+    "en_source": {
+      "kind": "installed_master_text_data",
+      "bundle": "master.mdb:text_data",
+      "category": 76,
+      "index": 30137
+    }
+  },
+  "character_id": 9040,
+  "character_name_text": {
+    "ja": null,
+    "en": "Darley Arabian",
+    "en_status": "game_text",
+    "en_source": {
+      "kind": "installed_master_text_data",
+      "bundle": "master.mdb:text_data",
+      "category": 6,
+      "index": 9040
+    }
+  },
+  "rarity": 3,
+  "rarity_label": "SSR",
+  "support_type": "Group",
+  "support_type_raw": {
+    "command_id": 0,
+    "support_card_type": 3
+  },
+  "release_date_jst": "2026-12-02",
+  "effect_table_id": 30137,
+  "effects": [
+    {
+      "type_code": 1,
+      "name_text": {
+        "ja": null,
+        "en": "Friendship Bonus",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 1
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases the effectiveness of Friendship Training",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 1
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "1": 10,
+        "25": 15,
+        "30": 15,
+        "45": 20
+      },
+      "value_at_rarity_cap": 20,
+      "value_level": 45,
+      "raw_game_row": {
+        "id": 30137,
+        "type": 1,
+        "init": 10,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": -1,
+        "limit_lv20": -1,
+        "limit_lv25": 15,
+        "limit_lv30": 15,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 20,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 3,
+      "name_text": {
+        "ja": null,
+        "en": "Speed Bonus",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 3
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases Speed gain when training together",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 3
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "15": 1,
+        "25": 1,
+        "30": 1,
+        "45": 1
+      },
+      "value_at_rarity_cap": 1,
+      "value_level": 45,
+      "raw_game_row": {
+        "id": 30137,
+        "type": 3,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": 1,
+        "limit_lv20": -1,
+        "limit_lv25": 1,
+        "limit_lv30": 1,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 1,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 4,
+      "name_text": {
+        "ja": null,
+        "en": "Stamina Bonus",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 4
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases Stamina gain when training together",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 4
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "35": 1,
+        "45": 1
+      },
+      "value_at_rarity_cap": 1,
+      "value_level": 45,
+      "raw_game_row": {
+        "id": 30137,
+        "type": 4,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": -1,
+        "limit_lv20": -1,
+        "limit_lv25": -1,
+        "limit_lv30": -1,
+        "limit_lv35": 1,
+        "limit_lv40": -1,
+        "limit_lv45": 1,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 5,
+      "name_text": {
+        "ja": null,
+        "en": "Power Bonus",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 5
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases Power gain when training together",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 5
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "15": 1,
+        "25": 1,
+        "30": 1,
+        "45": 1
+      },
+      "value_at_rarity_cap": 1,
+      "value_level": 45,
+      "raw_game_row": {
+        "id": 30137,
+        "type": 5,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": 1,
+        "limit_lv20": -1,
+        "limit_lv25": 1,
+        "limit_lv30": 1,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 1,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 8,
+      "name_text": {
+        "ja": null,
+        "en": "Training Effectiveness",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 8
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases the effectiveness of training performed together",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 8
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "45": 5,
+        "50": 10
+      },
+      "value_at_rarity_cap": 10,
+      "value_level": 50,
+      "raw_game_row": {
+        "id": 30137,
+        "type": 8,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": -1,
+        "limit_lv20": -1,
+        "limit_lv25": -1,
+        "limit_lv30": -1,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 5,
+        "limit_lv50": 10
+      }
+    },
+    {
+      "type_code": 11,
+      "name_text": {
+        "ja": null,
+        "en": "Initial Power",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 11
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases initial Power when beginning a Career playthrough",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 11
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "1": 10,
+        "30": 25,
+        "50": 35
+      },
+      "value_at_rarity_cap": 35,
+      "value_level": 50,
+      "raw_game_row": {
+        "id": 30137,
+        "type": 11,
+        "init": 10,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": -1,
+        "limit_lv20": -1,
+        "limit_lv25": -1,
+        "limit_lv30": 25,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": -1,
+        "limit_lv50": 35
+      }
+    },
+    {
+      "type_code": 14,
+      "name_text": {
+        "ja": null,
+        "en": "Initial Friendship Gauge",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 14
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases initial Friendship Gauge when beginning a Career playthrough",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 14
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "15": 10,
+        "25": 15,
+        "30": 15,
+        "45": 20
+      },
+      "value_at_rarity_cap": 20,
+      "value_level": 45,
+      "raw_game_row": {
+        "id": 30137,
+        "type": 14,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": 10,
+        "limit_lv20": -1,
+        "limit_lv25": 15,
+        "limit_lv30": 15,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 20,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 25,
+      "name_text": {
+        "ja": null,
+        "en": "Event Recovery",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 25
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases Energy recovery from this Support Card's events",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 25
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "15": 10,
+        "25": 20,
+        "30": 20,
+        "45": 30
+      },
+      "value_at_rarity_cap": 30,
+      "value_level": 45,
+      "raw_game_row": {
+        "id": 30137,
+        "type": 25,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": 10,
+        "limit_lv20": -1,
+        "limit_lv25": 20,
+        "limit_lv30": 20,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 30,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 26,
+      "name_text": {
+        "ja": null,
+        "en": "Event Effectiveness",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 26
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases stat gain from this Support Card's events",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 26
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "15": 10,
+        "25": 15,
+        "30": 15,
+        "45": 20
+      },
+      "value_at_rarity_cap": 20,
+      "value_level": 45,
+      "raw_game_row": {
+        "id": 30137,
+        "type": 26,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": 10,
+        "limit_lv20": -1,
+        "limit_lv25": 15,
+        "limit_lv30": 15,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 20,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 31,
+      "name_text": {
+        "ja": null,
+        "en": "Wit Friendship Recovery",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 31
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases Energy recovery from Wit Friendship Training",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 31
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "15": 1,
+        "25": 1,
+        "30": 1,
+        "45": 2
+      },
+      "value_at_rarity_cap": 2,
+      "value_level": 45,
+      "raw_game_row": {
+        "id": 30137,
+        "type": 31,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": 1,
+        "limit_lv20": -1,
+        "limit_lv25": 1,
+        "limit_lv30": 1,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 2,
+        "limit_lv50": -1
+      }
+    }
+  ],
+  "unique_effect_id": 30137,
+  "unique_effect_rows": [
+    {
+      "level_requirement_raw": 30,
+      "name_text": {
+        "ja": null,
+        "en": "Chasing Eternal Glory",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 150,
+          "index": 30137
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Friendship Bonus, Mood Effect, and Skill Pts Bonus (Friendship Gauge 100+)",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 155,
+          "index": 30137
+        }
+      },
+      "components": [
+        {
+          "slot": 0,
+          "type_code": 101,
+          "values": [
+            100,
+            1,
+            10,
+            2,
+            15
+          ]
+        },
+        {
+          "slot": 1,
+          "type_code": 101,
+          "values": [
+            100,
+            30,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "idle_mode_sub_rate_raw": 30,
+      "raw_game_row": {
+        "id": 30137,
+        "lv": 30,
+        "type_0": 101,
+        "value_0": 100,
+        "value_0_1": 1,
+        "value_0_2": 10,
+        "value_0_3": 2,
+        "value_0_4": 15,
+        "type_1": 101,
+        "value_1": 100,
+        "value_1_1": 30,
+        "value_1_2": 1,
+        "value_1_3": 0,
+        "value_1_4": 0,
+        "idle_mode_sub_rate": 30
+      }
+    }
+  ],
+  "hint_id": 9089040,
+  "hints_and_rewards": [],
+  "unresolved_hint_skill_ids": [],
+  "event_skill_ids_gametora": [],
+  "event_skill_links_gametora": [],
+  "gametora_hint_crosscheck": {
+    "status": "unavailable",
+    "local_hint_skill_ids": [],
+    "gametora_hint_skill_ids": [],
+    "gametora_only_skill_ids": [],
+    "local_only_skill_ids": []
+  },
+  "group_members": [
+    {
+      "character_id": 9040,
+      "outing_max": 1,
+      "source_row_id": 10
+    },
+    {
+      "character_id": 9041,
+      "outing_max": 1,
+      "source_row_id": 11
+    },
+    {
+      "character_id": 9042,
+      "outing_max": 1,
+      "source_row_id": 12
+    }
+  ],
+  "gametora": {
+    "id": 30137,
+    "url": null,
+    "url_candidate": "https://gametora.com/umamusume/supports/30137-darley-arabian",
+    "url_name": null,
+    "mapping_status": "sampled_only",
+    "source_data_version": null,
+    "reconciliation_note": "Only sampled numeric route patterns are available; full ID-set reconciliation is incomplete."
+  },
+  "source": {
+    "table": "support_card_data",
+    "row_id": 30137,
+    "effect_table": "support_card_effect_table",
+    "unique_effect_table": "support_card_unique_effect",
+    "hints_table": "single_mode_hint_gain",
+    "text_categories": [
+      75,
+      76,
+      6,
+      182,
+      151,
+      154,
+      150,
+      155
+    ],
+    "gametora_event_skills": "GameTora support-cards feed; source details are recorded in the catalog manifest."
+  },
+  "raw_game_row": {
+    "id": 30137,
+    "chara_id": 9040,
+    "rarity": 3,
+    "exchange_item_id": 50,
+    "effect_table_id": 30137,
+    "unique_effect_id": 30137,
+    "command_type": 1,
+    "command_id": 0,
+    "support_card_type": 3,
+    "skill_set_id": 9089040,
+    "detail_pos_x": 0,
+    "detail_pos_y": -1500000,
+    "detail_scale": 10000,
+    "detail_rot_z": 0,
+    "start_date": 1796162400,
+    "outing_max": 2,
+    "effect_id": 102
+  },
+  "search_names": [
+    null,
+    "[Chasing Eternal Glory] Progenitors and Guides",
+    null,
+    "[Chasing Eternal Glory]",
+    null,
+    "Darley Arabian"
+  ],
+  "training_event_ids": [
+    10447,
+    10448,
+    10449,
+    10450,
+    10451,
+    10452,
+    10453,
+    10454,
+    10455,
+    10456,
+    10457,
+    10458,
+    10459,
+    10461,
+    10462,
+    10463,
+    10464,
+    10465,
+    10466,
+    10597
+  ],
+  "character_event_ids": []
+}

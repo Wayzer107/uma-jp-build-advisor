@@ -1,0 +1,774 @@
+{
+  "id": 10058,
+  "kind": "support_card",
+  "kind_path": "support-cards",
+  "server": "global",
+  "name": "[Tracen Academy] Yaeno Muteki",
+  "name_text": {
+    "ja": null,
+    "en": "[Tracen Academy] Yaeno Muteki",
+    "en_status": "game_text",
+    "en_source": {
+      "kind": "installed_master_text_data",
+      "bundle": "master.mdb:text_data",
+      "category": 75,
+      "index": 10058
+    }
+  },
+  "title_text": {
+    "ja": null,
+    "en": "[Tracen Academy]",
+    "en_status": "game_text",
+    "en_source": {
+      "kind": "installed_master_text_data",
+      "bundle": "master.mdb:text_data",
+      "category": 76,
+      "index": 10058
+    }
+  },
+  "character_id": 1072,
+  "character_name_text": {
+    "ja": null,
+    "en": "Yaeno Muteki",
+    "en_status": "game_text",
+    "en_source": {
+      "kind": "installed_master_text_data",
+      "bundle": "master.mdb:text_data",
+      "category": 6,
+      "index": 1072
+    }
+  },
+  "rarity": 1,
+  "rarity_label": "R",
+  "support_type": "Power",
+  "support_type_raw": {
+    "command_id": 102,
+    "support_card_type": 1
+  },
+  "release_date_jst": "2025-08-04",
+  "effect_table_id": 10058,
+  "effects": [
+    {
+      "type_code": 1,
+      "name_text": {
+        "ja": null,
+        "en": "Friendship Bonus",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 1
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases the effectiveness of Friendship Training",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 1
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "1": 5,
+        "15": 10,
+        "20": 10,
+        "35": 15
+      },
+      "value_at_rarity_cap": 15,
+      "value_level": 35,
+      "raw_game_row": {
+        "id": 10058,
+        "type": 1,
+        "init": 5,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": 10,
+        "limit_lv20": 10,
+        "limit_lv25": -1,
+        "limit_lv30": -1,
+        "limit_lv35": 15,
+        "limit_lv40": -1,
+        "limit_lv45": -1,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 2,
+      "name_text": {
+        "ja": null,
+        "en": "Mood Effect",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 2
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Amplifies the effect of mood when training together",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 2
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "5": 10,
+        "15": 15,
+        "20": 15,
+        "35": 25
+      },
+      "value_at_rarity_cap": 25,
+      "value_level": 35,
+      "raw_game_row": {
+        "id": 10058,
+        "type": 2,
+        "init": -1,
+        "limit_lv5": 10,
+        "limit_lv10": -1,
+        "limit_lv15": 15,
+        "limit_lv20": 15,
+        "limit_lv25": -1,
+        "limit_lv30": -1,
+        "limit_lv35": 25,
+        "limit_lv40": -1,
+        "limit_lv45": -1,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 5,
+      "name_text": {
+        "ja": null,
+        "en": "Power Bonus",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 5
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases Power gain when training together",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 5
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "40": 1
+      },
+      "value_at_rarity_cap": 1,
+      "value_level": 40,
+      "raw_game_row": {
+        "id": 10058,
+        "type": 5,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": -1,
+        "limit_lv20": -1,
+        "limit_lv25": -1,
+        "limit_lv30": -1,
+        "limit_lv35": -1,
+        "limit_lv40": 1,
+        "limit_lv45": -1,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 8,
+      "name_text": {
+        "ja": null,
+        "en": "Training Effectiveness",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 8
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases the effectiveness of training performed together",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 8
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "5": 1,
+        "15": 5,
+        "20": 5,
+        "35": 5
+      },
+      "value_at_rarity_cap": 5,
+      "value_level": 35,
+      "raw_game_row": {
+        "id": 10058,
+        "type": 8,
+        "init": -1,
+        "limit_lv5": 1,
+        "limit_lv10": -1,
+        "limit_lv15": 5,
+        "limit_lv20": 5,
+        "limit_lv25": -1,
+        "limit_lv30": -1,
+        "limit_lv35": 5,
+        "limit_lv40": -1,
+        "limit_lv45": -1,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 14,
+      "name_text": {
+        "ja": null,
+        "en": "Initial Friendship Gauge",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 14
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases initial Friendship Gauge when beginning a Career playthrough",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 14
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "5": 10,
+        "15": 15,
+        "20": 15,
+        "35": 20
+      },
+      "value_at_rarity_cap": 20,
+      "value_level": 35,
+      "raw_game_row": {
+        "id": 10058,
+        "type": 14,
+        "init": -1,
+        "limit_lv5": 10,
+        "limit_lv10": -1,
+        "limit_lv15": 15,
+        "limit_lv20": 15,
+        "limit_lv25": -1,
+        "limit_lv30": -1,
+        "limit_lv35": 20,
+        "limit_lv40": -1,
+        "limit_lv45": -1,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 17,
+      "name_text": {
+        "ja": null,
+        "en": "Hint Levels",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 17
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases the level of hints gained through events",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 17
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "1": 1,
+        "20": 2,
+        "40": 2
+      },
+      "value_at_rarity_cap": 2,
+      "value_level": 40,
+      "raw_game_row": {
+        "id": 10058,
+        "type": 17,
+        "init": 1,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": -1,
+        "limit_lv20": 2,
+        "limit_lv25": -1,
+        "limit_lv30": -1,
+        "limit_lv35": -1,
+        "limit_lv40": 2,
+        "limit_lv45": -1,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 18,
+      "name_text": {
+        "ja": null,
+        "en": "Hint Frequency",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 18
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases the frequency at which hint events occur",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 18
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "1": 5,
+        "20": 30,
+        "40": 40
+      },
+      "value_at_rarity_cap": 40,
+      "value_level": 40,
+      "raw_game_row": {
+        "id": 10058,
+        "type": 18,
+        "init": 5,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": -1,
+        "limit_lv20": 30,
+        "limit_lv25": -1,
+        "limit_lv30": -1,
+        "limit_lv35": -1,
+        "limit_lv40": 40,
+        "limit_lv45": -1,
+        "limit_lv50": -1
+      }
+    }
+  ],
+  "unique_effect_id": 0,
+  "unique_effect_rows": [],
+  "hint_id": 9081072,
+  "hints_and_rewards": [
+    {
+      "hint_row_id": 945,
+      "hint_id": 9081072,
+      "hint_group": 1,
+      "hint_gain_type_raw": 0,
+      "skill_id": 200462,
+      "skill_name": "Ramp Up",
+      "skill_ref_status": "resolved",
+      "hint_value_1_raw": 200462,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 945,
+        "hint_id": 9081072,
+        "support_card_id": 10058,
+        "hint_group": 1,
+        "hint_gain_type": 0,
+        "hint_value_1": 200462,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 946,
+      "hint_id": 9081072,
+      "hint_group": 2,
+      "hint_gain_type_raw": 0,
+      "skill_id": 200512,
+      "skill_name": "Homestretch Haste",
+      "skill_ref_status": "resolved",
+      "hint_value_1_raw": 200512,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 946,
+        "hint_id": 9081072,
+        "support_card_id": 10058,
+        "hint_group": 2,
+        "hint_gain_type": 0,
+        "hint_value_1": 200512,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 947,
+      "hint_id": 9081072,
+      "hint_group": 3,
+      "hint_gain_type_raw": 0,
+      "skill_id": 200582,
+      "skill_name": "Prepared to Pass",
+      "skill_ref_status": "resolved",
+      "hint_value_1_raw": 200582,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 947,
+        "hint_id": 9081072,
+        "support_card_id": 10058,
+        "hint_group": 3,
+        "hint_gain_type": 0,
+        "hint_value_1": 200582,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 948,
+      "hint_id": 9081072,
+      "hint_group": 4,
+      "hint_gain_type_raw": 0,
+      "skill_id": 200722,
+      "skill_name": "Up-Tempo",
+      "skill_ref_status": "resolved",
+      "hint_value_1_raw": 200722,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 948,
+        "hint_id": 9081072,
+        "support_card_id": 10058,
+        "hint_group": 4,
+        "hint_gain_type": 0,
+        "hint_value_1": 200722,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 949,
+      "hint_id": 9081072,
+      "hint_group": 5,
+      "hint_gain_type_raw": 0,
+      "skill_id": 201611,
+      "skill_name": "Tail Held High",
+      "skill_ref_status": "resolved",
+      "hint_value_1_raw": 201611,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 949,
+        "hint_id": 9081072,
+        "support_card_id": 10058,
+        "hint_group": 5,
+        "hint_gain_type": 0,
+        "hint_value_1": 201611,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 950,
+      "hint_id": 9081072,
+      "hint_group": 6,
+      "hint_gain_type_raw": 1,
+      "skill_id": null,
+      "skill_name": null,
+      "skill_ref_status": "not_a_skill_hint",
+      "hint_value_1_raw": 2,
+      "hint_value_2_raw": 2,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 950,
+        "hint_id": 9081072,
+        "support_card_id": 10058,
+        "hint_group": 6,
+        "hint_gain_type": 1,
+        "hint_value_1": 2,
+        "hint_value_2": 2,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 951,
+      "hint_id": 9081072,
+      "hint_group": 6,
+      "hint_gain_type_raw": 1,
+      "skill_id": null,
+      "skill_name": null,
+      "skill_ref_status": "not_a_skill_hint",
+      "hint_value_1_raw": 3,
+      "hint_value_2_raw": 6,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 951,
+        "hint_id": 9081072,
+        "support_card_id": 10058,
+        "hint_group": 6,
+        "hint_gain_type": 1,
+        "hint_value_1": 3,
+        "hint_value_2": 6,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    }
+  ],
+  "unresolved_hint_skill_ids": [],
+  "event_skill_ids_gametora": [],
+  "event_skill_links_gametora": [],
+  "gametora_hint_crosscheck": {
+    "status": "unavailable",
+    "local_hint_skill_ids": [
+      200462,
+      200512,
+      200582,
+      200722,
+      201611
+    ],
+    "gametora_hint_skill_ids": [],
+    "gametora_only_skill_ids": [],
+    "local_only_skill_ids": [
+      200462,
+      200512,
+      200582,
+      200722,
+      201611
+    ]
+  },
+  "group_members": [],
+  "gametora": {
+    "id": 10058,
+    "url": null,
+    "url_candidate": "https://gametora.com/umamusume/supports/10058-yaeno-muteki",
+    "url_name": null,
+    "mapping_status": "sampled_only",
+    "source_data_version": null,
+    "reconciliation_note": "Only sampled numeric route patterns are available; full ID-set reconciliation is incomplete."
+  },
+  "source": {
+    "table": "support_card_data",
+    "row_id": 10058,
+    "effect_table": "support_card_effect_table",
+    "unique_effect_table": "support_card_unique_effect",
+    "hints_table": "single_mode_hint_gain",
+    "text_categories": [
+      75,
+      76,
+      6,
+      182,
+      151,
+      154,
+      150,
+      155
+    ],
+    "gametora_event_skills": "GameTora support-cards feed; source details are recorded in the catalog manifest."
+  },
+  "raw_game_row": {
+    "id": 10058,
+    "chara_id": 1072,
+    "rarity": 1,
+    "exchange_item_id": 48,
+    "effect_table_id": 10058,
+    "unique_effect_id": 0,
+    "command_type": 1,
+    "command_id": 102,
+    "support_card_type": 1,
+    "skill_set_id": 9081072,
+    "detail_pos_x": 0,
+    "detail_pos_y": -650000,
+    "detail_scale": 10000,
+    "detail_rot_z": 0,
+    "start_date": 1754258400,
+    "outing_max": 0,
+    "effect_id": 0
+  },
+  "search_names": [
+    null,
+    "[Tracen Academy] Yaeno Muteki",
+    null,
+    "[Tracen Academy]",
+    null,
+    "Yaeno Muteki"
+  ],
+  "training_event_ids": [],
+  "character_event_ids": [
+    4006,
+    4007,
+    4008,
+    7013,
+    7014,
+    7015,
+    7016,
+    7017,
+    7018,
+    7019,
+    7020,
+    7021,
+    7022,
+    7023,
+    7024,
+    7025,
+    7026,
+    7027,
+    7028,
+    7029,
+    7030,
+    7031,
+    7032,
+    7033,
+    7034,
+    7035,
+    7036,
+    7037,
+    7038,
+    7039,
+    7040,
+    7041,
+    7042,
+    7043,
+    7044,
+    7045,
+    7046,
+    7047,
+    7048,
+    7049,
+    7050,
+    7051,
+    7052,
+    7053,
+    7054,
+    7055,
+    7056,
+    7057,
+    7058,
+    7059,
+    7060,
+    7061,
+    7062,
+    7063,
+    7064,
+    7065,
+    7066,
+    7067,
+    7068,
+    7069,
+    7070,
+    7071,
+    7072,
+    7073,
+    7074,
+    7076,
+    7077,
+    7083,
+    7084,
+    7085,
+    7086,
+    7087,
+    7088,
+    7089,
+    7090,
+    7091,
+    7092,
+    7093,
+    7094,
+    7095,
+    7096,
+    7097,
+    7098,
+    7099,
+    7100,
+    7101,
+    7102,
+    7103,
+    7104,
+    7105,
+    7106,
+    7107,
+    7108,
+    7109,
+    7110,
+    7111,
+    7112,
+    7113,
+    7114,
+    7115,
+    7116,
+    7117,
+    7118,
+    7119,
+    7120,
+    7121,
+    7122,
+    7123,
+    7124,
+    9053
+  ]
+}

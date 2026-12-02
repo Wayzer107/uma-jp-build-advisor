@@ -1,0 +1,1038 @@
+{
+  "id": 30122,
+  "kind": "support_card",
+  "kind_path": "support-cards",
+  "server": "global",
+  "name": "[Danke Schön] Eishin Flash",
+  "name_text": {
+    "ja": null,
+    "en": "[Danke Schön] Eishin Flash",
+    "en_status": "game_text",
+    "en_source": {
+      "kind": "installed_master_text_data",
+      "bundle": "master.mdb:text_data",
+      "category": 75,
+      "index": 30122
+    }
+  },
+  "title_text": {
+    "ja": null,
+    "en": "[Danke Schön]",
+    "en_status": "game_text",
+    "en_source": {
+      "kind": "installed_master_text_data",
+      "bundle": "master.mdb:text_data",
+      "category": 76,
+      "index": 30122
+    }
+  },
+  "character_id": 1037,
+  "character_name_text": {
+    "ja": null,
+    "en": "Eishin Flash",
+    "en_status": "game_text",
+    "en_source": {
+      "kind": "installed_master_text_data",
+      "bundle": "master.mdb:text_data",
+      "category": 6,
+      "index": 1037
+    }
+  },
+  "rarity": 3,
+  "rarity_label": "SSR",
+  "support_type": "Speed",
+  "support_type_raw": {
+    "command_id": 101,
+    "support_card_type": 1
+  },
+  "release_date_jst": "2026-09-24",
+  "effect_table_id": 30122,
+  "effects": [
+    {
+      "type_code": 1,
+      "name_text": {
+        "ja": null,
+        "en": "Friendship Bonus",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 1
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases the effectiveness of Friendship Training",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 1
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "1": 10,
+        "25": 15,
+        "30": 15,
+        "45": 20
+      },
+      "value_at_rarity_cap": 20,
+      "value_level": 45,
+      "raw_game_row": {
+        "id": 30122,
+        "type": 1,
+        "init": 10,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": -1,
+        "limit_lv20": -1,
+        "limit_lv25": 15,
+        "limit_lv30": 15,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 20,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 3,
+      "name_text": {
+        "ja": null,
+        "en": "Speed Bonus",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 3
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases Speed gain when training together",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 3
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "45": 1,
+        "50": 2
+      },
+      "value_at_rarity_cap": 2,
+      "value_level": 50,
+      "raw_game_row": {
+        "id": 30122,
+        "type": 3,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": -1,
+        "limit_lv20": -1,
+        "limit_lv25": -1,
+        "limit_lv30": -1,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 1,
+        "limit_lv50": 2
+      }
+    },
+    {
+      "type_code": 5,
+      "name_text": {
+        "ja": null,
+        "en": "Power Bonus",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 5
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases Power gain when training together",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 5
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "35": 1
+      },
+      "value_at_rarity_cap": 1,
+      "value_level": 35,
+      "raw_game_row": {
+        "id": 30122,
+        "type": 5,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": -1,
+        "limit_lv20": -1,
+        "limit_lv25": -1,
+        "limit_lv30": -1,
+        "limit_lv35": 1,
+        "limit_lv40": -1,
+        "limit_lv45": -1,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 8,
+      "name_text": {
+        "ja": null,
+        "en": "Training Effectiveness",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 8
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases the effectiveness of training performed together",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 8
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "10": 1,
+        "25": 5,
+        "30": 5,
+        "45": 10
+      },
+      "value_at_rarity_cap": 10,
+      "value_level": 45,
+      "raw_game_row": {
+        "id": 30122,
+        "type": 8,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": 1,
+        "limit_lv15": -1,
+        "limit_lv20": -1,
+        "limit_lv25": 5,
+        "limit_lv30": 5,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 10,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 9,
+      "name_text": {
+        "ja": null,
+        "en": "Initial Speed",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 9
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases initial Speed when beginning a Career playthrough",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 9
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "15": 10,
+        "25": 15,
+        "30": 15,
+        "45": 20
+      },
+      "value_at_rarity_cap": 20,
+      "value_level": 45,
+      "raw_game_row": {
+        "id": 30122,
+        "type": 9,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": 10,
+        "limit_lv20": -1,
+        "limit_lv25": 15,
+        "limit_lv30": 15,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 20,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 11,
+      "name_text": {
+        "ja": null,
+        "en": "Initial Power",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 11
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases initial Power when beginning a Career playthrough",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 11
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "15": 10,
+        "25": 15,
+        "30": 15,
+        "45": 20
+      },
+      "value_at_rarity_cap": 20,
+      "value_level": 45,
+      "raw_game_row": {
+        "id": 30122,
+        "type": 11,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": 10,
+        "limit_lv20": -1,
+        "limit_lv25": 15,
+        "limit_lv30": 15,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 20,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 14,
+      "name_text": {
+        "ja": null,
+        "en": "Initial Friendship Gauge",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 14
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases initial Friendship Gauge when beginning a Career playthrough",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 14
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "1": 10,
+        "30": 25,
+        "50": 30
+      },
+      "value_at_rarity_cap": 30,
+      "value_level": 50,
+      "raw_game_row": {
+        "id": 30122,
+        "type": 14,
+        "init": 10,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": -1,
+        "limit_lv20": -1,
+        "limit_lv25": -1,
+        "limit_lv30": 25,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": -1,
+        "limit_lv50": 30
+      }
+    },
+    {
+      "type_code": 17,
+      "name_text": {
+        "ja": null,
+        "en": "Hint Levels",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 17
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases the level of hints gained through events",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 17
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "10": 1,
+        "25": 2,
+        "30": 2,
+        "45": 2
+      },
+      "value_at_rarity_cap": 2,
+      "value_level": 45,
+      "raw_game_row": {
+        "id": 30122,
+        "type": 17,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": 1,
+        "limit_lv15": -1,
+        "limit_lv20": -1,
+        "limit_lv25": 2,
+        "limit_lv30": 2,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 2,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 18,
+      "name_text": {
+        "ja": null,
+        "en": "Hint Frequency",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 18
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases the frequency at which hint events occur",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 18
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "10": 5,
+        "25": 30,
+        "30": 30,
+        "45": 40
+      },
+      "value_at_rarity_cap": 40,
+      "value_level": 45,
+      "raw_game_row": {
+        "id": 30122,
+        "type": 18,
+        "init": -1,
+        "limit_lv5": -1,
+        "limit_lv10": 5,
+        "limit_lv15": -1,
+        "limit_lv20": -1,
+        "limit_lv25": 30,
+        "limit_lv30": 30,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": 40,
+        "limit_lv50": -1
+      }
+    },
+    {
+      "type_code": 19,
+      "name_text": {
+        "ja": null,
+        "en": "Specialty Priority",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 151,
+          "index": 19
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Increases the frequency at which the character participates in their preferred training type",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 154,
+          "index": 19
+        }
+      },
+      "unit_hint": null,
+      "interpretation_status": "raw values preserved; unit decoder not yet verified",
+      "values_by_level": {
+        "1": 5,
+        "30": 50,
+        "50": 65
+      },
+      "value_at_rarity_cap": 65,
+      "value_level": 50,
+      "raw_game_row": {
+        "id": 30122,
+        "type": 19,
+        "init": 5,
+        "limit_lv5": -1,
+        "limit_lv10": -1,
+        "limit_lv15": -1,
+        "limit_lv20": -1,
+        "limit_lv25": -1,
+        "limit_lv30": 50,
+        "limit_lv35": -1,
+        "limit_lv40": -1,
+        "limit_lv45": -1,
+        "limit_lv50": 65
+      }
+    }
+  ],
+  "unique_effect_id": 30122,
+  "unique_effect_rows": [
+    {
+      "level_requirement_raw": 30,
+      "name_text": {
+        "ja": null,
+        "en": "Danke Schön",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 150,
+          "index": 30122
+        }
+      },
+      "description_text": {
+        "ja": null,
+        "en": "Power Bonus and Skill Point Bonus (Friendship Gauge 80+)",
+        "en_status": "game_text",
+        "en_source": {
+          "kind": "installed_master_text_data",
+          "bundle": "master.mdb:text_data",
+          "category": 155,
+          "index": 30122
+        }
+      },
+      "components": [
+        {
+          "slot": 0,
+          "type_code": 101,
+          "values": [
+            80,
+            5,
+            1,
+            30,
+            1
+          ]
+        }
+      ],
+      "idle_mode_sub_rate_raw": 20,
+      "raw_game_row": {
+        "id": 30122,
+        "lv": 30,
+        "type_0": 101,
+        "value_0": 80,
+        "value_0_1": 5,
+        "value_0_2": 1,
+        "value_0_3": 30,
+        "value_0_4": 1,
+        "type_1": 0,
+        "value_1": 0,
+        "value_1_1": 0,
+        "value_1_2": 0,
+        "value_1_3": 0,
+        "value_1_4": 0,
+        "idle_mode_sub_rate": 20
+      }
+    }
+  ],
+  "hint_id": 9081037,
+  "hints_and_rewards": [
+    {
+      "hint_row_id": 2070,
+      "hint_id": 9081037,
+      "hint_group": 1,
+      "hint_gain_type_raw": 0,
+      "skill_id": 200132,
+      "skill_name": "Standard Distance ○",
+      "skill_ref_status": "resolved",
+      "hint_value_1_raw": 200132,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 2070,
+        "hint_id": 9081037,
+        "support_card_id": 30122,
+        "hint_group": 1,
+        "hint_gain_type": 0,
+        "hint_value_1": 200132,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 2071,
+      "hint_id": 9081037,
+      "hint_group": 2,
+      "hint_gain_type_raw": 0,
+      "skill_id": 201142,
+      "skill_name": "Soft Step",
+      "skill_ref_status": "resolved",
+      "hint_value_1_raw": 201142,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 2071,
+        "hint_id": 9081037,
+        "support_card_id": 30122,
+        "hint_group": 2,
+        "hint_gain_type": 0,
+        "hint_value_1": 201142,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 2072,
+      "hint_id": 9081037,
+      "hint_group": 3,
+      "hint_gain_type_raw": 0,
+      "skill_id": 201382,
+      "skill_name": "Late Surger Straightaways ○",
+      "skill_ref_status": "resolved",
+      "hint_value_1_raw": 201382,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 2072,
+        "hint_id": 9081037,
+        "support_card_id": 30122,
+        "hint_group": 3,
+        "hint_gain_type": 0,
+        "hint_value_1": 201382,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 2073,
+      "hint_id": 9081037,
+      "hint_group": 4,
+      "hint_gain_type_raw": 0,
+      "skill_id": 201392,
+      "skill_name": "Late Surger Corners ○",
+      "skill_ref_status": "resolved",
+      "hint_value_1_raw": 201392,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 2073,
+        "hint_id": 9081037,
+        "support_card_id": 30122,
+        "hint_group": 4,
+        "hint_gain_type": 0,
+        "hint_value_1": 201392,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 2074,
+      "hint_id": 9081037,
+      "hint_group": 5,
+      "hint_gain_type_raw": 0,
+      "skill_id": 201402,
+      "skill_name": "Fighter",
+      "skill_ref_status": "resolved",
+      "hint_value_1_raw": 201402,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 2074,
+        "hint_id": 9081037,
+        "support_card_id": 30122,
+        "hint_group": 5,
+        "hint_gain_type": 0,
+        "hint_value_1": 201402,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 2075,
+      "hint_id": 9081037,
+      "hint_group": 6,
+      "hint_gain_type_raw": 0,
+      "skill_id": 201542,
+      "skill_name": "Late Surger Savvy ○",
+      "skill_ref_status": "resolved",
+      "hint_value_1_raw": 201542,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 2075,
+        "hint_id": 9081037,
+        "support_card_id": 30122,
+        "hint_group": 6,
+        "hint_gain_type": 0,
+        "hint_value_1": 201542,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 2076,
+      "hint_id": 9081037,
+      "hint_group": 7,
+      "hint_gain_type_raw": 0,
+      "skill_id": 202082,
+      "skill_name": "Take the Chance",
+      "skill_ref_status": "resolved",
+      "hint_value_1_raw": 202082,
+      "hint_value_2_raw": 1,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 2076,
+        "hint_id": 9081037,
+        "support_card_id": 30122,
+        "hint_group": 7,
+        "hint_gain_type": 0,
+        "hint_value_1": 202082,
+        "hint_value_2": 1,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 2077,
+      "hint_id": 9081037,
+      "hint_group": 8,
+      "hint_gain_type_raw": 1,
+      "skill_id": null,
+      "skill_name": null,
+      "skill_ref_status": "not_a_skill_hint",
+      "hint_value_1_raw": 1,
+      "hint_value_2_raw": 6,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 2077,
+        "hint_id": 9081037,
+        "support_card_id": 30122,
+        "hint_group": 8,
+        "hint_gain_type": 1,
+        "hint_value_1": 1,
+        "hint_value_2": 6,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    },
+    {
+      "hint_row_id": 2078,
+      "hint_id": 9081037,
+      "hint_group": 8,
+      "hint_gain_type_raw": 1,
+      "skill_id": null,
+      "skill_name": null,
+      "skill_ref_status": "not_a_skill_hint",
+      "hint_value_1_raw": 3,
+      "hint_value_2_raw": 2,
+      "group_id": 0,
+      "condition_set_id": 0,
+      "priority": 0,
+      "raw_game_row": {
+        "id": 2078,
+        "hint_id": 9081037,
+        "support_card_id": 30122,
+        "hint_group": 8,
+        "hint_gain_type": 1,
+        "hint_value_1": 3,
+        "hint_value_2": 2,
+        "group_id": 0,
+        "condition_set_id": 0,
+        "priority": 0
+      }
+    }
+  ],
+  "unresolved_hint_skill_ids": [],
+  "event_skill_ids_gametora": [],
+  "event_skill_links_gametora": [],
+  "gametora_hint_crosscheck": {
+    "status": "unavailable",
+    "local_hint_skill_ids": [
+      200132,
+      201142,
+      201382,
+      201392,
+      201402,
+      201542,
+      202082
+    ],
+    "gametora_hint_skill_ids": [],
+    "gametora_only_skill_ids": [],
+    "local_only_skill_ids": [
+      200132,
+      201142,
+      201382,
+      201392,
+      201402,
+      201542,
+      202082
+    ]
+  },
+  "group_members": [],
+  "gametora": {
+    "id": 30122,
+    "url": null,
+    "url_candidate": "https://gametora.com/umamusume/supports/30122-eishin-flash",
+    "url_name": null,
+    "mapping_status": "sampled_only",
+    "source_data_version": null,
+    "reconciliation_note": "Only sampled numeric route patterns are available; full ID-set reconciliation is incomplete."
+  },
+  "source": {
+    "table": "support_card_data",
+    "row_id": 30122,
+    "effect_table": "support_card_effect_table",
+    "unique_effect_table": "support_card_unique_effect",
+    "hints_table": "single_mode_hint_gain",
+    "text_categories": [
+      75,
+      76,
+      6,
+      182,
+      151,
+      154,
+      150,
+      155
+    ],
+    "gametora_event_skills": "GameTora support-cards feed; source details are recorded in the catalog manifest."
+  },
+  "raw_game_row": {
+    "id": 30122,
+    "chara_id": 1037,
+    "rarity": 3,
+    "exchange_item_id": 50,
+    "effect_table_id": 30122,
+    "unique_effect_id": 30122,
+    "command_type": 1,
+    "command_id": 101,
+    "support_card_type": 1,
+    "skill_set_id": 9081037,
+    "detail_pos_x": 0,
+    "detail_pos_y": -1800000,
+    "detail_scale": 10000,
+    "detail_rot_z": 0,
+    "start_date": 1790200800,
+    "outing_max": 0,
+    "effect_id": 0
+  },
+  "search_names": [
+    null,
+    "[Danke Schön] Eishin Flash",
+    null,
+    "[Danke Schön]",
+    null,
+    "Eishin Flash"
+  ],
+  "training_event_ids": [
+    9644,
+    9645,
+    9646
+  ],
+  "character_event_ids": [
+    2120,
+    2121,
+    2219,
+    4881,
+    4882,
+    4883,
+    4884,
+    4885,
+    4886,
+    4887,
+    4888,
+    4889,
+    4890,
+    4891,
+    4892,
+    4893,
+    4894,
+    4895,
+    4896,
+    4897,
+    4898,
+    4899,
+    4900,
+    4901,
+    4902,
+    4903,
+    4904,
+    4905,
+    4906,
+    4907,
+    4908,
+    4909,
+    4910,
+    4911,
+    4912,
+    4913,
+    4914,
+    4915,
+    4916,
+    4917,
+    4918,
+    4919,
+    4920,
+    4921,
+    4922,
+    4923,
+    4924,
+    4925,
+    4926,
+    4927,
+    4928,
+    4929,
+    4930,
+    4931,
+    4932,
+    4933,
+    4934,
+    4935,
+    4936,
+    4937,
+    4938,
+    4939,
+    4940,
+    4941,
+    4943,
+    4944,
+    4950,
+    4951,
+    4952,
+    4953,
+    4954,
+    4955,
+    4956,
+    4957,
+    4958,
+    4959,
+    4960,
+    4961,
+    4962,
+    4963,
+    4964,
+    4965,
+    4966,
+    4967,
+    4968,
+    4969,
+    4970,
+    4971,
+    4972,
+    4973,
+    4974,
+    4975,
+    4976,
+    4977,
+    4978,
+    4979,
+    4980,
+    4981,
+    4982,
+    4983,
+    4984,
+    4985,
+    4986,
+    4987,
+    6033,
+    6156,
+    6157,
+    6158,
+    9037
+  ]
+}

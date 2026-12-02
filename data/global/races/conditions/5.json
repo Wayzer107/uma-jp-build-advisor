@@ -1,0 +1,19 @@
+{
+  "id": 5,
+  "kind": "race_condition",
+  "kind_path": "races/conditions",
+  "server": "global",
+  "raw_game_row": {
+    "id": 5,
+    "area": 0,
+    "season": 1,
+    "weather": 3,
+    "ground": 3,
+    "rate": 5500000
+  },
+  "source": {
+    "table": "race_condition",
+    "row_id": 5
+  },
+  "search_names": []
+}

@@ -1,4 +1,3608 @@
 {
-  "by_id": {},
-  "by_name": {}
+  "by_id": {
+    "10071": "skills/10071.json",
+    "10081": "skills/10081.json",
+    "10091": "skills/10091.json",
+    "10111": "skills/10111.json",
+    "10141": "skills/10141.json",
+    "10181": "skills/10181.json",
+    "10241": "skills/10241.json",
+    "10271": "skills/10271.json",
+    "10321": "skills/10321.json",
+    "10351": "skills/10351.json",
+    "10411": "skills/10411.json",
+    "10451": "skills/10451.json",
+    "10521": "skills/10521.json",
+    "10561": "skills/10561.json",
+    "10601": "skills/10601.json",
+    "10611": "skills/10611.json",
+    "10621": "skills/10621.json",
+    "10661": "skills/10661.json",
+    "100011": "skills/100011.json",
+    "100021": "skills/100021.json",
+    "100031": "skills/100031.json",
+    "100041": "skills/100041.json",
+    "100051": "skills/100051.json",
+    "100061": "skills/100061.json",
+    "100071": "skills/100071.json",
+    "100081": "skills/100081.json",
+    "100091": "skills/100091.json",
+    "100101": "skills/100101.json",
+    "100111": "skills/100111.json",
+    "100121": "skills/100121.json",
+    "100131": "skills/100131.json",
+    "100141": "skills/100141.json",
+    "100151": "skills/100151.json",
+    "100161": "skills/100161.json",
+    "100171": "skills/100171.json",
+    "100181": "skills/100181.json",
+    "100191": "skills/100191.json",
+    "100201": "skills/100201.json",
+    "100211": "skills/100211.json",
+    "100221": "skills/100221.json",
+    "100231": "skills/100231.json",
+    "100241": "skills/100241.json",
+    "100251": "skills/100251.json",
+    "100261": "skills/100261.json",
+    "100271": "skills/100271.json",
+    "100281": "skills/100281.json",
+    "100291": "skills/100291.json",
+    "100301": "skills/100301.json",
+    "100311": "skills/100311.json",
+    "100321": "skills/100321.json",
+    "100331": "skills/100331.json",
+    "100341": "skills/100341.json",
+    "100351": "skills/100351.json",
+    "100361": "skills/100361.json",
+    "100371": "skills/100371.json",
+    "100381": "skills/100381.json",
+    "100391": "skills/100391.json",
+    "100401": "skills/100401.json",
+    "100411": "skills/100411.json",
+    "100421": "skills/100421.json",
+    "100431": "skills/100431.json",
+    "100441": "skills/100441.json",
+    "100451": "skills/100451.json",
+    "100461": "skills/100461.json",
+    "100471": "skills/100471.json",
+    "100481": "skills/100481.json",
+    "100491": "skills/100491.json",
+    "100501": "skills/100501.json",
+    "100511": "skills/100511.json",
+    "100521": "skills/100521.json",
+    "100531": "skills/100531.json",
+    "100561": "skills/100561.json",
+    "100571": "skills/100571.json",
+    "100581": "skills/100581.json",
+    "100591": "skills/100591.json",
+    "100601": "skills/100601.json",
+    "100611": "skills/100611.json",
+    "100621": "skills/100621.json",
+    "100641": "skills/100641.json",
+    "100651": "skills/100651.json",
+    "100661": "skills/100661.json",
+    "100671": "skills/100671.json",
+    "100681": "skills/100681.json",
+    "100691": "skills/100691.json",
+    "100711": "skills/100711.json",
+    "100721": "skills/100721.json",
+    "100741": "skills/100741.json",
+    "100781": "skills/100781.json",
+    "100871": "skills/100871.json",
+    "100981": "skills/100981.json",
+    "100991": "skills/100991.json",
+    "101001": "skills/101001.json",
+    "110011": "skills/110011.json",
+    "110031": "skills/110031.json",
+    "110041": "skills/110041.json",
+    "110051": "skills/110051.json",
+    "110061": "skills/110061.json",
+    "110071": "skills/110071.json",
+    "110081": "skills/110081.json",
+    "110091": "skills/110091.json",
+    "110101": "skills/110101.json",
+    "110111": "skills/110111.json",
+    "110131": "skills/110131.json",
+    "110141": "skills/110141.json",
+    "110151": "skills/110151.json",
+    "110161": "skills/110161.json",
+    "110171": "skills/110171.json",
+    "110181": "skills/110181.json",
+    "110191": "skills/110191.json",
+    "110201": "skills/110201.json",
+    "110211": "skills/110211.json",
+    "110221": "skills/110221.json",
+    "110231": "skills/110231.json",
+    "110241": "skills/110241.json",
+    "110261": "skills/110261.json",
+    "110271": "skills/110271.json",
+    "110301": "skills/110301.json",
+    "110311": "skills/110311.json",
+    "110341": "skills/110341.json",
+    "110351": "skills/110351.json",
+    "110371": "skills/110371.json",
+    "110381": "skills/110381.json",
+    "110401": "skills/110401.json",
+    "110451": "skills/110451.json",
+    "110461": "skills/110461.json",
+    "110501": "skills/110501.json",
+    "110521": "skills/110521.json",
+    "110561": "skills/110561.json",
+    "110581": "skills/110581.json",
+    "110591": "skills/110591.json",
+    "110601": "skills/110601.json",
+    "110611": "skills/110611.json",
+    "110671": "skills/110671.json",
+    "110681": "skills/110681.json",
+    "120011": "skills/120011.json",
+    "120131": "skills/120131.json",
+    "200011": "skills/200011.json",
+    "200012": "skills/200012.json",
+    "200013": "skills/200013.json",
+    "200014": "skills/200014.json",
+    "200021": "skills/200021.json",
+    "200022": "skills/200022.json",
+    "200023": "skills/200023.json",
+    "200031": "skills/200031.json",
+    "200032": "skills/200032.json",
+    "200033": "skills/200033.json",
+    "200041": "skills/200041.json",
+    "200042": "skills/200042.json",
+    "200043": "skills/200043.json",
+    "200051": "skills/200051.json",
+    "200052": "skills/200052.json",
+    "200053": "skills/200053.json",
+    "200061": "skills/200061.json",
+    "200062": "skills/200062.json",
+    "200063": "skills/200063.json",
+    "200064": "skills/200064.json",
+    "200071": "skills/200071.json",
+    "200072": "skills/200072.json",
+    "200073": "skills/200073.json",
+    "200081": "skills/200081.json",
+    "200082": "skills/200082.json",
+    "200083": "skills/200083.json",
+    "200091": "skills/200091.json",
+    "200092": "skills/200092.json",
+    "200093": "skills/200093.json",
+    "200101": "skills/200101.json",
+    "200102": "skills/200102.json",
+    "200103": "skills/200103.json",
+    "200111": "skills/200111.json",
+    "200112": "skills/200112.json",
+    "200113": "skills/200113.json",
+    "200121": "skills/200121.json",
+    "200122": "skills/200122.json",
+    "200123": "skills/200123.json",
+    "200131": "skills/200131.json",
+    "200132": "skills/200132.json",
+    "200133": "skills/200133.json",
+    "200141": "skills/200141.json",
+    "200142": "skills/200142.json",
+    "200143": "skills/200143.json",
+    "200151": "skills/200151.json",
+    "200152": "skills/200152.json",
+    "200153": "skills/200153.json",
+    "200154": "skills/200154.json",
+    "200161": "skills/200161.json",
+    "200162": "skills/200162.json",
+    "200163": "skills/200163.json",
+    "200171": "skills/200171.json",
+    "200172": "skills/200172.json",
+    "200173": "skills/200173.json",
+    "200174": "skills/200174.json",
+    "200181": "skills/200181.json",
+    "200182": "skills/200182.json",
+    "200183": "skills/200183.json",
+    "200191": "skills/200191.json",
+    "200192": "skills/200192.json",
+    "200193": "skills/200193.json",
+    "200194": "skills/200194.json",
+    "200201": "skills/200201.json",
+    "200202": "skills/200202.json",
+    "200203": "skills/200203.json",
+    "200211": "skills/200211.json",
+    "200212": "skills/200212.json",
+    "200221": "skills/200221.json",
+    "200222": "skills/200222.json",
+    "200231": "skills/200231.json",
+    "200232": "skills/200232.json",
+    "200233": "skills/200233.json",
+    "200241": "skills/200241.json",
+    "200242": "skills/200242.json",
+    "200251": "skills/200251.json",
+    "200252": "skills/200252.json",
+    "200253": "skills/200253.json",
+    "200261": "skills/200261.json",
+    "200262": "skills/200262.json",
+    "200263": "skills/200263.json",
+    "200271": "skills/200271.json",
+    "200272": "skills/200272.json",
+    "200281": "skills/200281.json",
+    "200282": "skills/200282.json",
+    "200283": "skills/200283.json",
+    "200291": "skills/200291.json",
+    "200292": "skills/200292.json",
+    "200301": "skills/200301.json",
+    "200302": "skills/200302.json",
+    "200311": "skills/200311.json",
+    "200321": "skills/200321.json",
+    "200331": "skills/200331.json",
+    "200332": "skills/200332.json",
+    "200333": "skills/200333.json",
+    "200341": "skills/200341.json",
+    "200342": "skills/200342.json",
+    "200343": "skills/200343.json",
+    "200351": "skills/200351.json",
+    "200352": "skills/200352.json",
+    "200353": "skills/200353.json",
+    "200361": "skills/200361.json",
+    "200362": "skills/200362.json",
+    "200371": "skills/200371.json",
+    "200372": "skills/200372.json",
+    "200381": "skills/200381.json",
+    "200382": "skills/200382.json",
+    "200391": "skills/200391.json",
+    "200401": "skills/200401.json",
+    "200411": "skills/200411.json",
+    "200421": "skills/200421.json",
+    "200431": "skills/200431.json",
+    "200432": "skills/200432.json",
+    "200433": "skills/200433.json",
+    "200441": "skills/200441.json",
+    "200442": "skills/200442.json",
+    "200451": "skills/200451.json",
+    "200452": "skills/200452.json",
+    "200461": "skills/200461.json",
+    "200462": "skills/200462.json",
+    "200471": "skills/200471.json",
+    "200472": "skills/200472.json",
+    "200481": "skills/200481.json",
+    "200482": "skills/200482.json",
+    "200491": "skills/200491.json",
+    "200492": "skills/200492.json",
+    "200501": "skills/200501.json",
+    "200502": "skills/200502.json",
+    "200511": "skills/200511.json",
+    "200512": "skills/200512.json",
+    "200521": "skills/200521.json",
+    "200531": "skills/200531.json",
+    "200532": "skills/200532.json",
+    "200541": "skills/200541.json",
+    "200542": "skills/200542.json",
+    "200551": "skills/200551.json",
+    "200552": "skills/200552.json",
+    "200561": "skills/200561.json",
+    "200562": "skills/200562.json",
+    "200571": "skills/200571.json",
+    "200572": "skills/200572.json",
+    "200581": "skills/200581.json",
+    "200582": "skills/200582.json",
+    "200591": "skills/200591.json",
+    "200592": "skills/200592.json",
+    "200601": "skills/200601.json",
+    "200602": "skills/200602.json",
+    "200611": "skills/200611.json",
+    "200612": "skills/200612.json",
+    "200621": "skills/200621.json",
+    "200622": "skills/200622.json",
+    "200631": "skills/200631.json",
+    "200632": "skills/200632.json",
+    "200641": "skills/200641.json",
+    "200642": "skills/200642.json",
+    "200651": "skills/200651.json",
+    "200652": "skills/200652.json",
+    "200662": "skills/200662.json",
+    "200671": "skills/200671.json",
+    "200672": "skills/200672.json",
+    "200681": "skills/200681.json",
+    "200682": "skills/200682.json",
+    "200691": "skills/200691.json",
+    "200692": "skills/200692.json",
+    "200701": "skills/200701.json",
+    "200702": "skills/200702.json",
+    "200711": "skills/200711.json",
+    "200712": "skills/200712.json",
+    "200721": "skills/200721.json",
+    "200722": "skills/200722.json",
+    "200731": "skills/200731.json",
+    "200732": "skills/200732.json",
+    "200741": "skills/200741.json",
+    "200742": "skills/200742.json",
+    "200751": "skills/200751.json",
+    "200752": "skills/200752.json",
+    "200761": "skills/200761.json",
+    "200762": "skills/200762.json",
+    "200771": "skills/200771.json",
+    "200772": "skills/200772.json",
+    "200781": "skills/200781.json",
+    "200791": "skills/200791.json",
+    "200801": "skills/200801.json",
+    "200811": "skills/200811.json",
+    "200821": "skills/200821.json",
+    "200831": "skills/200831.json",
+    "200841": "skills/200841.json",
+    "200851": "skills/200851.json",
+    "200861": "skills/200861.json",
+    "200871": "skills/200871.json",
+    "200881": "skills/200881.json",
+    "200891": "skills/200891.json",
+    "200901": "skills/200901.json",
+    "200911": "skills/200911.json",
+    "200921": "skills/200921.json",
+    "200931": "skills/200931.json",
+    "200941": "skills/200941.json",
+    "200951": "skills/200951.json",
+    "200952": "skills/200952.json",
+    "200953": "skills/200953.json",
+    "200961": "skills/200961.json",
+    "200962": "skills/200962.json",
+    "200963": "skills/200963.json",
+    "200971": "skills/200971.json",
+    "200972": "skills/200972.json",
+    "200981": "skills/200981.json",
+    "200982": "skills/200982.json",
+    "200991": "skills/200991.json",
+    "200992": "skills/200992.json",
+    "201001": "skills/201001.json",
+    "201002": "skills/201002.json",
+    "201011": "skills/201011.json",
+    "201012": "skills/201012.json",
+    "201021": "skills/201021.json",
+    "201022": "skills/201022.json",
+    "201031": "skills/201031.json",
+    "201032": "skills/201032.json",
+    "201041": "skills/201041.json",
+    "201042": "skills/201042.json",
+    "201051": "skills/201051.json",
+    "201052": "skills/201052.json",
+    "201061": "skills/201061.json",
+    "201062": "skills/201062.json",
+    "201071": "skills/201071.json",
+    "201072": "skills/201072.json",
+    "201081": "skills/201081.json",
+    "201082": "skills/201082.json",
+    "201091": "skills/201091.json",
+    "201092": "skills/201092.json",
+    "201101": "skills/201101.json",
+    "201102": "skills/201102.json",
+    "201103": "skills/201103.json",
+    "201111": "skills/201111.json",
+    "201112": "skills/201112.json",
+    "201113": "skills/201113.json",
+    "201121": "skills/201121.json",
+    "201122": "skills/201122.json",
+    "201131": "skills/201131.json",
+    "201132": "skills/201132.json",
+    "201141": "skills/201141.json",
+    "201142": "skills/201142.json",
+    "201151": "skills/201151.json",
+    "201152": "skills/201152.json",
+    "201161": "skills/201161.json",
+    "201162": "skills/201162.json",
+    "201171": "skills/201171.json",
+    "201172": "skills/201172.json",
+    "201173": "skills/201173.json",
+    "201181": "skills/201181.json",
+    "201182": "skills/201182.json",
+    "201191": "skills/201191.json",
+    "201192": "skills/201192.json",
+    "201201": "skills/201201.json",
+    "201202": "skills/201202.json",
+    "201211": "skills/201211.json",
+    "201212": "skills/201212.json",
+    "201221": "skills/201221.json",
+    "201222": "skills/201222.json",
+    "201231": "skills/201231.json",
+    "201232": "skills/201232.json",
+    "201241": "skills/201241.json",
+    "201242": "skills/201242.json",
+    "201251": "skills/201251.json",
+    "201252": "skills/201252.json",
+    "201253": "skills/201253.json",
+    "201261": "skills/201261.json",
+    "201262": "skills/201262.json",
+    "201271": "skills/201271.json",
+    "201272": "skills/201272.json",
+    "201281": "skills/201281.json",
+    "201282": "skills/201282.json",
+    "201291": "skills/201291.json",
+    "201292": "skills/201292.json",
+    "201302": "skills/201302.json",
+    "201311": "skills/201311.json",
+    "201312": "skills/201312.json",
+    "201321": "skills/201321.json",
+    "201322": "skills/201322.json",
+    "201331": "skills/201331.json",
+    "201332": "skills/201332.json",
+    "201341": "skills/201341.json",
+    "201342": "skills/201342.json",
+    "201351": "skills/201351.json",
+    "201352": "skills/201352.json",
+    "201361": "skills/201361.json",
+    "201362": "skills/201362.json",
+    "201371": "skills/201371.json",
+    "201372": "skills/201372.json",
+    "201381": "skills/201381.json",
+    "201382": "skills/201382.json",
+    "201383": "skills/201383.json",
+    "201391": "skills/201391.json",
+    "201392": "skills/201392.json",
+    "201393": "skills/201393.json",
+    "201401": "skills/201401.json",
+    "201402": "skills/201402.json",
+    "201411": "skills/201411.json",
+    "201412": "skills/201412.json",
+    "201421": "skills/201421.json",
+    "201422": "skills/201422.json",
+    "201431": "skills/201431.json",
+    "201432": "skills/201432.json",
+    "201441": "skills/201441.json",
+    "201442": "skills/201442.json",
+    "201451": "skills/201451.json",
+    "201452": "skills/201452.json",
+    "201453": "skills/201453.json",
+    "201461": "skills/201461.json",
+    "201462": "skills/201462.json",
+    "201471": "skills/201471.json",
+    "201472": "skills/201472.json",
+    "201481": "skills/201481.json",
+    "201482": "skills/201482.json",
+    "201491": "skills/201491.json",
+    "201492": "skills/201492.json",
+    "201501": "skills/201501.json",
+    "201502": "skills/201502.json",
+    "201511": "skills/201511.json",
+    "201512": "skills/201512.json",
+    "201521": "skills/201521.json",
+    "201522": "skills/201522.json",
+    "201531": "skills/201531.json",
+    "201532": "skills/201532.json",
+    "201541": "skills/201541.json",
+    "201542": "skills/201542.json",
+    "201551": "skills/201551.json",
+    "201552": "skills/201552.json",
+    "201561": "skills/201561.json",
+    "201562": "skills/201562.json",
+    "201571": "skills/201571.json",
+    "201581": "skills/201581.json",
+    "201591": "skills/201591.json",
+    "201592": "skills/201592.json",
+    "201601": "skills/201601.json",
+    "201611": "skills/201611.json",
+    "201612": "skills/201612.json",
+    "201621": "skills/201621.json",
+    "201631": "skills/201631.json",
+    "201641": "skills/201641.json",
+    "201651": "skills/201651.json",
+    "201652": "skills/201652.json",
+    "201661": "skills/201661.json",
+    "201662": "skills/201662.json",
+    "201671": "skills/201671.json",
+    "201672": "skills/201672.json",
+    "201681": "skills/201681.json",
+    "201682": "skills/201682.json",
+    "201691": "skills/201691.json",
+    "201692": "skills/201692.json",
+    "201701": "skills/201701.json",
+    "201702": "skills/201702.json",
+    "201801": "skills/201801.json",
+    "201901": "skills/201901.json",
+    "201902": "skills/201902.json",
+    "202001": "skills/202001.json",
+    "202002": "skills/202002.json",
+    "202011": "skills/202011.json",
+    "202012": "skills/202012.json",
+    "202021": "skills/202021.json",
+    "202022": "skills/202022.json",
+    "202031": "skills/202031.json",
+    "202032": "skills/202032.json",
+    "202041": "skills/202041.json",
+    "202042": "skills/202042.json",
+    "202051": "skills/202051.json",
+    "202061": "skills/202061.json",
+    "202071": "skills/202071.json",
+    "202072": "skills/202072.json",
+    "202081": "skills/202081.json",
+    "202082": "skills/202082.json",
+    "202091": "skills/202091.json",
+    "202092": "skills/202092.json",
+    "202101": "skills/202101.json",
+    "202102": "skills/202102.json",
+    "202111": "skills/202111.json",
+    "202112": "skills/202112.json",
+    "202121": "skills/202121.json",
+    "202122": "skills/202122.json",
+    "202131": "skills/202131.json",
+    "202132": "skills/202132.json",
+    "202141": "skills/202141.json",
+    "202151": "skills/202151.json",
+    "202152": "skills/202152.json",
+    "202161": "skills/202161.json",
+    "202171": "skills/202171.json",
+    "202172": "skills/202172.json",
+    "202181": "skills/202181.json",
+    "202191": "skills/202191.json",
+    "202192": "skills/202192.json",
+    "202201": "skills/202201.json",
+    "202202": "skills/202202.json",
+    "202203": "skills/202203.json",
+    "202211": "skills/202211.json",
+    "202212": "skills/202212.json",
+    "202213": "skills/202213.json",
+    "202221": "skills/202221.json",
+    "202222": "skills/202222.json",
+    "202223": "skills/202223.json",
+    "202231": "skills/202231.json",
+    "202232": "skills/202232.json",
+    "202233": "skills/202233.json",
+    "202241": "skills/202241.json",
+    "202242": "skills/202242.json",
+    "202243": "skills/202243.json",
+    "202251": "skills/202251.json",
+    "202252": "skills/202252.json",
+    "202253": "skills/202253.json",
+    "202261": "skills/202261.json",
+    "202262": "skills/202262.json",
+    "202271": "skills/202271.json",
+    "202272": "skills/202272.json",
+    "202281": "skills/202281.json",
+    "202282": "skills/202282.json",
+    "202291": "skills/202291.json",
+    "202292": "skills/202292.json",
+    "202301": "skills/202301.json",
+    "202302": "skills/202302.json",
+    "202303": "skills/202303.json",
+    "202311": "skills/202311.json",
+    "202312": "skills/202312.json",
+    "202321": "skills/202321.json",
+    "202322": "skills/202322.json",
+    "202331": "skills/202331.json",
+    "202332": "skills/202332.json",
+    "202341": "skills/202341.json",
+    "202342": "skills/202342.json",
+    "202343": "skills/202343.json",
+    "202344": "skills/202344.json",
+    "202351": "skills/202351.json",
+    "202352": "skills/202352.json",
+    "202361": "skills/202361.json",
+    "202362": "skills/202362.json",
+    "202371": "skills/202371.json",
+    "202372": "skills/202372.json",
+    "202381": "skills/202381.json",
+    "202382": "skills/202382.json",
+    "202391": "skills/202391.json",
+    "202392": "skills/202392.json",
+    "202401": "skills/202401.json",
+    "202402": "skills/202402.json",
+    "202411": "skills/202411.json",
+    "202412": "skills/202412.json",
+    "202421": "skills/202421.json",
+    "202422": "skills/202422.json",
+    "202431": "skills/202431.json",
+    "202432": "skills/202432.json",
+    "202441": "skills/202441.json",
+    "202442": "skills/202442.json",
+    "202451": "skills/202451.json",
+    "202452": "skills/202452.json",
+    "202461": "skills/202461.json",
+    "202462": "skills/202462.json",
+    "202471": "skills/202471.json",
+    "202472": "skills/202472.json",
+    "202481": "skills/202481.json",
+    "202482": "skills/202482.json",
+    "202491": "skills/202491.json",
+    "202492": "skills/202492.json",
+    "202501": "skills/202501.json",
+    "202502": "skills/202502.json",
+    "202511": "skills/202511.json",
+    "202521": "skills/202521.json",
+    "202522": "skills/202522.json",
+    "202531": "skills/202531.json",
+    "202532": "skills/202532.json",
+    "202551": "skills/202551.json",
+    "202552": "skills/202552.json",
+    "210011": "skills/210011.json",
+    "210012": "skills/210012.json",
+    "210021": "skills/210021.json",
+    "210022": "skills/210022.json",
+    "210031": "skills/210031.json",
+    "210032": "skills/210032.json",
+    "210041": "skills/210041.json",
+    "210042": "skills/210042.json",
+    "210051": "skills/210051.json",
+    "210052": "skills/210052.json",
+    "210061": "skills/210061.json",
+    "210062": "skills/210062.json",
+    "210071": "skills/210071.json",
+    "210072": "skills/210072.json",
+    "210081": "skills/210081.json",
+    "210082": "skills/210082.json",
+    "210091": "skills/210091.json",
+    "210101": "skills/210101.json",
+    "210111": "skills/210111.json",
+    "210121": "skills/210121.json",
+    "210131": "skills/210131.json",
+    "210141": "skills/210141.json",
+    "210261": "skills/210261.json",
+    "210262": "skills/210262.json",
+    "210271": "skills/210271.json",
+    "210272": "skills/210272.json",
+    "210281": "skills/210281.json",
+    "210282": "skills/210282.json",
+    "300011": "skills/300011.json",
+    "300021": "skills/300021.json",
+    "300031": "skills/300031.json",
+    "300041": "skills/300041.json",
+    "300051": "skills/300051.json",
+    "300061": "skills/300061.json",
+    "300071": "skills/300071.json",
+    "300081": "skills/300081.json",
+    "300091": "skills/300091.json",
+    "300101": "skills/300101.json",
+    "300111": "skills/300111.json",
+    "300121": "skills/300121.json",
+    "300131": "skills/300131.json",
+    "300141": "skills/300141.json",
+    "900011": "skills/900011.json",
+    "900021": "skills/900021.json",
+    "900031": "skills/900031.json",
+    "900041": "skills/900041.json",
+    "900051": "skills/900051.json",
+    "900061": "skills/900061.json",
+    "900071": "skills/900071.json",
+    "900081": "skills/900081.json",
+    "900091": "skills/900091.json",
+    "900101": "skills/900101.json",
+    "900111": "skills/900111.json",
+    "900121": "skills/900121.json",
+    "900131": "skills/900131.json",
+    "900141": "skills/900141.json",
+    "900151": "skills/900151.json",
+    "900161": "skills/900161.json",
+    "900171": "skills/900171.json",
+    "900181": "skills/900181.json",
+    "900191": "skills/900191.json",
+    "900201": "skills/900201.json",
+    "900211": "skills/900211.json",
+    "900221": "skills/900221.json",
+    "900231": "skills/900231.json",
+    "900241": "skills/900241.json",
+    "900251": "skills/900251.json",
+    "900261": "skills/900261.json",
+    "900271": "skills/900271.json",
+    "900281": "skills/900281.json",
+    "900291": "skills/900291.json",
+    "900301": "skills/900301.json",
+    "900311": "skills/900311.json",
+    "900321": "skills/900321.json",
+    "900331": "skills/900331.json",
+    "900341": "skills/900341.json",
+    "900351": "skills/900351.json",
+    "900361": "skills/900361.json",
+    "900371": "skills/900371.json",
+    "900381": "skills/900381.json",
+    "900391": "skills/900391.json",
+    "900401": "skills/900401.json",
+    "900411": "skills/900411.json",
+    "900421": "skills/900421.json",
+    "900431": "skills/900431.json",
+    "900441": "skills/900441.json",
+    "900451": "skills/900451.json",
+    "900461": "skills/900461.json",
+    "900471": "skills/900471.json",
+    "900481": "skills/900481.json",
+    "900491": "skills/900491.json",
+    "900501": "skills/900501.json",
+    "900511": "skills/900511.json",
+    "900521": "skills/900521.json",
+    "900531": "skills/900531.json",
+    "900561": "skills/900561.json",
+    "900571": "skills/900571.json",
+    "900581": "skills/900581.json",
+    "900591": "skills/900591.json",
+    "900601": "skills/900601.json",
+    "900611": "skills/900611.json",
+    "900621": "skills/900621.json",
+    "900641": "skills/900641.json",
+    "900651": "skills/900651.json",
+    "900661": "skills/900661.json",
+    "900671": "skills/900671.json",
+    "900681": "skills/900681.json",
+    "900691": "skills/900691.json",
+    "900711": "skills/900711.json",
+    "900721": "skills/900721.json",
+    "900741": "skills/900741.json",
+    "900781": "skills/900781.json",
+    "900871": "skills/900871.json",
+    "900981": "skills/900981.json",
+    "900991": "skills/900991.json",
+    "901001": "skills/901001.json",
+    "910011": "skills/910011.json",
+    "910031": "skills/910031.json",
+    "910041": "skills/910041.json",
+    "910051": "skills/910051.json",
+    "910061": "skills/910061.json",
+    "910071": "skills/910071.json",
+    "910081": "skills/910081.json",
+    "910091": "skills/910091.json",
+    "910101": "skills/910101.json",
+    "910111": "skills/910111.json",
+    "910131": "skills/910131.json",
+    "910141": "skills/910141.json",
+    "910151": "skills/910151.json",
+    "910161": "skills/910161.json",
+    "910171": "skills/910171.json",
+    "910181": "skills/910181.json",
+    "910191": "skills/910191.json",
+    "910201": "skills/910201.json",
+    "910211": "skills/910211.json",
+    "910221": "skills/910221.json",
+    "910231": "skills/910231.json",
+    "910241": "skills/910241.json",
+    "910261": "skills/910261.json",
+    "910271": "skills/910271.json",
+    "910301": "skills/910301.json",
+    "910311": "skills/910311.json",
+    "910341": "skills/910341.json",
+    "910351": "skills/910351.json",
+    "910371": "skills/910371.json",
+    "910381": "skills/910381.json",
+    "910401": "skills/910401.json",
+    "910451": "skills/910451.json",
+    "910461": "skills/910461.json",
+    "910501": "skills/910501.json",
+    "910521": "skills/910521.json",
+    "910561": "skills/910561.json",
+    "910581": "skills/910581.json",
+    "910591": "skills/910591.json",
+    "910601": "skills/910601.json",
+    "910611": "skills/910611.json",
+    "910671": "skills/910671.json",
+    "910681": "skills/910681.json",
+    "920011": "skills/920011.json",
+    "920131": "skills/920131.json",
+    "1000011": "skills/1000011.json",
+    "1000012": "skills/1000012.json",
+    "1000013": "skills/1000013.json",
+    "1100011": "skills/1100011.json",
+    "1200011": "skills/1200011.json",
+    "1200021": "skills/1200021.json",
+    "1200031": "skills/1200031.json",
+    "1200041": "skills/1200041.json",
+    "1200051": "skills/1200051.json",
+    "100101111": "skills/100101111.json",
+    "100101211": "skills/100101211.json",
+    "100102111": "skills/100102111.json",
+    "100102211": "skills/100102211.json",
+    "100103111": "skills/100103111.json",
+    "100103211": "skills/100103211.json",
+    "100201111": "skills/100201111.json",
+    "100201211": "skills/100201211.json",
+    "100301111": "skills/100301111.json",
+    "100301211": "skills/100301211.json",
+    "100302111": "skills/100302111.json",
+    "100302211": "skills/100302211.json",
+    "100401111": "skills/100401111.json",
+    "100401211": "skills/100401211.json",
+    "100402111": "skills/100402111.json",
+    "100402211": "skills/100402211.json",
+    "100501111": "skills/100501111.json",
+    "100501211": "skills/100501211.json",
+    "100502111": "skills/100502111.json",
+    "100502211": "skills/100502211.json",
+    "100601111": "skills/100601111.json",
+    "100601211": "skills/100601211.json",
+    "100602111": "skills/100602111.json",
+    "100602211": "skills/100602211.json",
+    "100701111": "skills/100701111.json",
+    "100701211": "skills/100701211.json",
+    "100702111": "skills/100702111.json",
+    "100702211": "skills/100702211.json",
+    "100801111": "skills/100801111.json",
+    "100801211": "skills/100801211.json",
+    "100802111": "skills/100802111.json",
+    "100802211": "skills/100802211.json",
+    "100901111": "skills/100901111.json",
+    "100901211": "skills/100901211.json",
+    "100902111": "skills/100902111.json",
+    "100902211": "skills/100902211.json",
+    "101001111": "skills/101001111.json",
+    "101001211": "skills/101001211.json",
+    "101002111": "skills/101002111.json",
+    "101002211": "skills/101002211.json",
+    "101101111": "skills/101101111.json",
+    "101101211": "skills/101101211.json",
+    "101102111": "skills/101102111.json",
+    "101102211": "skills/101102211.json",
+    "101201111": "skills/101201111.json",
+    "101201211": "skills/101201211.json",
+    "101301111": "skills/101301111.json",
+    "101301211": "skills/101301211.json",
+    "101302111": "skills/101302111.json",
+    "101302211": "skills/101302211.json",
+    "101303111": "skills/101303111.json",
+    "101303211": "skills/101303211.json",
+    "101401111": "skills/101401111.json",
+    "101401211": "skills/101401211.json",
+    "101402111": "skills/101402111.json",
+    "101402211": "skills/101402211.json",
+    "101501111": "skills/101501111.json",
+    "101501211": "skills/101501211.json",
+    "101502111": "skills/101502111.json",
+    "101502211": "skills/101502211.json",
+    "101601111": "skills/101601111.json",
+    "101601211": "skills/101601211.json",
+    "101602111": "skills/101602111.json",
+    "101602211": "skills/101602211.json",
+    "101701111": "skills/101701111.json",
+    "101701211": "skills/101701211.json",
+    "101702111": "skills/101702111.json",
+    "101702211": "skills/101702211.json",
+    "101801111": "skills/101801111.json",
+    "101801211": "skills/101801211.json",
+    "101802111": "skills/101802111.json",
+    "101802211": "skills/101802211.json",
+    "101901111": "skills/101901111.json",
+    "101901211": "skills/101901211.json",
+    "101902111": "skills/101902111.json",
+    "101902211": "skills/101902211.json",
+    "102001111": "skills/102001111.json",
+    "102001211": "skills/102001211.json",
+    "102002111": "skills/102002111.json",
+    "102002211": "skills/102002211.json",
+    "102101111": "skills/102101111.json",
+    "102101211": "skills/102101211.json",
+    "102102111": "skills/102102111.json",
+    "102102211": "skills/102102211.json",
+    "102201111": "skills/102201111.json",
+    "102201211": "skills/102201211.json",
+    "102202111": "skills/102202111.json",
+    "102202211": "skills/102202211.json",
+    "102301111": "skills/102301111.json",
+    "102301211": "skills/102301211.json",
+    "102302111": "skills/102302111.json",
+    "102302211": "skills/102302211.json",
+    "102401111": "skills/102401111.json",
+    "102401211": "skills/102401211.json",
+    "102402111": "skills/102402111.json",
+    "102402211": "skills/102402211.json",
+    "102501111": "skills/102501111.json",
+    "102501211": "skills/102501211.json",
+    "102601111": "skills/102601111.json",
+    "102601211": "skills/102601211.json",
+    "102602111": "skills/102602111.json",
+    "102602211": "skills/102602211.json",
+    "102701111": "skills/102701111.json",
+    "102701211": "skills/102701211.json",
+    "102702111": "skills/102702111.json",
+    "102702211": "skills/102702211.json",
+    "102801111": "skills/102801111.json",
+    "102801211": "skills/102801211.json",
+    "102901111": "skills/102901111.json",
+    "102901211": "skills/102901211.json",
+    "103001111": "skills/103001111.json",
+    "103001211": "skills/103001211.json",
+    "103002111": "skills/103002111.json",
+    "103002211": "skills/103002211.json",
+    "103101111": "skills/103101111.json",
+    "103101211": "skills/103101211.json",
+    "103102111": "skills/103102111.json",
+    "103102211": "skills/103102211.json",
+    "103201111": "skills/103201111.json",
+    "103201211": "skills/103201211.json",
+    "103301111": "skills/103301111.json",
+    "103301211": "skills/103301211.json",
+    "103401111": "skills/103401111.json",
+    "103401211": "skills/103401211.json",
+    "103402111": "skills/103402111.json",
+    "103402211": "skills/103402211.json",
+    "103501111": "skills/103501111.json",
+    "103501211": "skills/103501211.json",
+    "103502111": "skills/103502111.json",
+    "103502211": "skills/103502211.json",
+    "103601111": "skills/103601111.json",
+    "103601211": "skills/103601211.json",
+    "103701111": "skills/103701111.json",
+    "103701211": "skills/103701211.json",
+    "103702111": "skills/103702111.json",
+    "103702211": "skills/103702211.json",
+    "103801111": "skills/103801111.json",
+    "103801211": "skills/103801211.json",
+    "103802111": "skills/103802111.json",
+    "103802211": "skills/103802211.json",
+    "103901111": "skills/103901111.json",
+    "103901211": "skills/103901211.json",
+    "104001111": "skills/104001111.json",
+    "104001211": "skills/104001211.json",
+    "104002111": "skills/104002111.json",
+    "104002211": "skills/104002211.json",
+    "104101111": "skills/104101111.json",
+    "104101211": "skills/104101211.json",
+    "104201111": "skills/104201111.json",
+    "104201211": "skills/104201211.json",
+    "104301111": "skills/104301111.json",
+    "104301211": "skills/104301211.json",
+    "104401111": "skills/104401111.json",
+    "104401211": "skills/104401211.json",
+    "104501111": "skills/104501111.json",
+    "104501211": "skills/104501211.json",
+    "104502111": "skills/104502111.json",
+    "104502211": "skills/104502211.json",
+    "104601111": "skills/104601111.json",
+    "104601211": "skills/104601211.json",
+    "104602111": "skills/104602111.json",
+    "104602211": "skills/104602211.json",
+    "104701111": "skills/104701111.json",
+    "104701211": "skills/104701211.json",
+    "104801111": "skills/104801111.json",
+    "104801211": "skills/104801211.json",
+    "104901111": "skills/104901111.json",
+    "104901211": "skills/104901211.json",
+    "105001111": "skills/105001111.json",
+    "105001211": "skills/105001211.json",
+    "105002111": "skills/105002111.json",
+    "105002211": "skills/105002211.json",
+    "105101111": "skills/105101111.json",
+    "105101211": "skills/105101211.json",
+    "105201111": "skills/105201111.json",
+    "105201211": "skills/105201211.json",
+    "105202111": "skills/105202111.json",
+    "105202211": "skills/105202211.json",
+    "105301111": "skills/105301111.json",
+    "105301211": "skills/105301211.json",
+    "105601111": "skills/105601111.json",
+    "105601211": "skills/105601211.json",
+    "105602111": "skills/105602111.json",
+    "105602211": "skills/105602211.json",
+    "105701111": "skills/105701111.json",
+    "105701211": "skills/105701211.json",
+    "105801111": "skills/105801111.json",
+    "105801211": "skills/105801211.json",
+    "105802111": "skills/105802111.json",
+    "105802211": "skills/105802211.json",
+    "105901111": "skills/105901111.json",
+    "105901211": "skills/105901211.json",
+    "105902111": "skills/105902111.json",
+    "105902211": "skills/105902211.json",
+    "106001111": "skills/106001111.json",
+    "106001211": "skills/106001211.json",
+    "106002111": "skills/106002111.json",
+    "106002211": "skills/106002211.json",
+    "106101111": "skills/106101111.json",
+    "106101211": "skills/106101211.json",
+    "106102111": "skills/106102111.json",
+    "106102211": "skills/106102211.json",
+    "106201111": "skills/106201111.json",
+    "106201211": "skills/106201211.json",
+    "106401111": "skills/106401111.json",
+    "106401211": "skills/106401211.json",
+    "106501111": "skills/106501111.json",
+    "106501211": "skills/106501211.json",
+    "106601111": "skills/106601111.json",
+    "106601211": "skills/106601211.json",
+    "106701111": "skills/106701111.json",
+    "106701211": "skills/106701211.json",
+    "106702111": "skills/106702111.json",
+    "106702211": "skills/106702211.json",
+    "106801111": "skills/106801111.json",
+    "106801211": "skills/106801211.json",
+    "106802111": "skills/106802111.json",
+    "106802211": "skills/106802211.json",
+    "106901111": "skills/106901111.json",
+    "106901211": "skills/106901211.json",
+    "107101111": "skills/107101111.json",
+    "107101211": "skills/107101211.json",
+    "107201111": "skills/107201111.json",
+    "107201211": "skills/107201211.json",
+    "107401111": "skills/107401111.json",
+    "107401211": "skills/107401211.json",
+    "107801111": "skills/107801111.json",
+    "107801211": "skills/107801211.json",
+    "108701111": "skills/108701111.json",
+    "108701211": "skills/108701211.json",
+    "109801111": "skills/109801111.json",
+    "109801211": "skills/109801211.json",
+    "109901111": "skills/109901111.json",
+    "109901211": "skills/109901211.json",
+    "110001111": "skills/110001111.json",
+    "110001211": "skills/110001211.json"
+  },
+  "by_name": {
+    "1 500 000 cc": [
+      "201412"
+    ],
+    "10000000 output": [
+      "106601111"
+    ],
+    "114th time s the charm": [
+      "110521",
+      "910521"
+    ],
+    "15 000 000 cc": [
+      "201411"
+    ],
+    "1st place kiss": [
+      "10241"
+    ],
+    "3d nail art": [
+      "201801"
+    ],
+    "564 escapades": [
+      "110071",
+      "910071"
+    ],
+    "99 problems": [
+      "202181"
+    ],
+    "a dose of ambition": [
+      "110001111"
+    ],
+    "a kiss for courage": [
+      "110041",
+      "910041"
+    ],
+    "a lifelong dream a moment s flight": [
+      "100711",
+      "900711"
+    ],
+    "a prayer for our predecessors": [
+      "102102111"
+    ],
+    "a princess must seize victory": [
+      "100391",
+      "900391"
+    ],
+    "a small breather": [
+      "201422"
+    ],
+    "a swig of strength": [
+      "100801111"
+    ],
+    "a warm cup for you": [
+      "110271",
+      "910271"
+    ],
+    "above the cloudline": [
+      "101302211"
+    ],
+    "accelerating to my dreams": [
+      "100101211"
+    ],
+    "acceleration": [
+      "201062"
+    ],
+    "adored by all": [
+      "201011"
+    ],
+    "adrenaline rush": [
+      "200761"
+    ],
+    "after school magical girl": [
+      "104401111"
+    ],
+    "after school stroll": [
+      "201482"
+    ],
+    "all according to plan": [
+      "102301111"
+    ],
+    "all charged it s go time": [
+      "100311",
+      "900311"
+    ],
+    "all i ve got": [
+      "201702"
+    ],
+    "all seeing eyes": [
+      "201441"
+    ],
+    "all set": [
+      "202192"
+    ],
+    "always center stage": [
+      "104602211"
+    ],
+    "always hungry for more": [
+      "102801211"
+    ],
+    "ambition to surpass the sakura": [
+      "100691",
+      "900691"
+    ],
+    "ambitious breeze": [
+      "202411"
+    ],
+    "an earnest breather": [
+      "101303211"
+    ],
+    "anchors aweigh": [
+      "100071",
+      "900071"
+    ],
+    "angling and scheming": [
+      "100201",
+      "900201"
+    ],
+    "arrows whistle shadows disperse": [
+      "110171",
+      "910171"
+    ],
+    "as a friend and rival": [
+      "300091"
+    ],
+    "as befits a mejiro": [
+      "101301111"
+    ],
+    "as nature wills": [
+      "107801211"
+    ],
+    "as the empress wills": [
+      "101801111"
+    ],
+    "ascend glory": [
+      "106102111"
+    ],
+    "aspire": [
+      "202412"
+    ],
+    "autumn grace": [
+      "101702211"
+    ],
+    "back for more moe": [
+      "101902211"
+    ],
+    "bakushin lead": [
+      "104101211"
+    ],
+    "bakushin sprint": [
+      "104101111"
+    ],
+    "barcarole of blessings": [
+      "110151",
+      "910151"
+    ],
+    "barrel roll": [
+      "102402211"
+    ],
+    "battle formation": [
+      "201091"
+    ],
+    "be a good ambassador": [
+      "109901211"
+    ],
+    "be still": [
+      "201692"
+    ],
+    "be the center": [
+      "202311"
+    ],
+    "be the lead": [
+      "106001211"
+    ],
+    "beast mode": [
+      "202481"
+    ],
+    "beautiful form": [
+      "202521"
+    ],
+    "beautifulsprint": [
+      "103802211"
+    ],
+    "beeline burst": [
+      "200361"
+    ],
+    "behold thine emperor s divine might": [
+      "100171",
+      "900171"
+    ],
+    "best day ever": [
+      "110221",
+      "910221"
+    ],
+    "best in japan": [
+      "202061"
+    ],
+    "best view of anyone": [
+      "101901211"
+    ],
+    "beyond my station": [
+      "106702111"
+    ],
+    "big sisterly": [
+      "201071"
+    ],
+    "blast forward": [
+      "201173"
+    ],
+    "blatant fear": [
+      "300051"
+    ],
+    "blazing pride": [
+      "100181",
+      "900181"
+    ],
+    "blazing wolf": [
+      "101602111"
+    ],
+    "blinding flash": [
+      "200671"
+    ],
+    "blinding magia": [
+      "103701111"
+    ],
+    "blooming resolve": [
+      "105101211"
+    ],
+    "blue rose closer": [
+      "100301",
+      "900301"
+    ],
+    "bolt from the brink": [
+      "105002211"
+    ],
+    "bountiful harvest": [
+      "110561",
+      "910561"
+    ],
+    "break it down": [
+      "110201",
+      "910201"
+    ],
+    "break the mold": [
+      "202522"
+    ],
+    "breakaway on lock": [
+      "106401211"
+    ],
+    "breakaway scheme": [
+      "102001211"
+    ],
+    "breakin ahead": [
+      "202381"
+    ],
+    "breakin out": [
+      "202382"
+    ],
+    "breath of fresh air": [
+      "200381"
+    ],
+    "bright blast": [
+      "106801211"
+    ],
+    "bring on the banquet": [
+      "110681",
+      "910681"
+    ],
+    "bring on the luck": [
+      "105602211"
+    ],
+    "budding blossom": [
+      "100511",
+      "900511"
+    ],
+    "bulk up away": [
+      "102701211"
+    ],
+    "burning soul": [
+      "202091"
+    ],
+    "burning spirit guts": [
+      "210041"
+    ],
+    "burning spirit pwr": [
+      "210031"
+    ],
+    "burning spirit spd": [
+      "210011"
+    ],
+    "burning spirit sta": [
+      "210021"
+    ],
+    "burning spirit wit": [
+      "210051"
+    ],
+    "c mon let s do this": [
+      "102102211"
+    ],
+    "call me king": [
+      "10611"
+    ],
+    "calm and collected": [
+      "200561"
+    ],
+    "calm in a crowd": [
+      "200482"
+    ],
+    "can t even catch my shadow": [
+      "202461"
+    ],
+    "can t keep me down": [
+      "202271"
+    ],
+    "carnival bonus": [
+      "1000011",
+      "1000012",
+      "1000013"
+    ],
+    "catch em off guard": [
+      "202361"
+    ],
+    "center stage": [
+      "200451"
+    ],
+    "certain victory": [
+      "110031",
+      "910031"
+    ],
+    "chance of victory": [
+      "202261"
+    ],
+    "changing gears": [
+      "201051"
+    ],
+    "chasing after you": [
+      "100251",
+      "900251"
+    ],
+    "cheers of a fellow dreamer": [
+      "300101"
+    ],
+    "chin up derby umamusume": [
+      "300111"
+    ],
+    "chukyo racecourse": [
+      "200071",
+      "200072",
+      "200073"
+    ],
+    "clairvoyance": [
+      "201121"
+    ],
+    "class rep speed bakushin": [
+      "10411"
+    ],
+    "classy summer": [
+      "101303111"
+    ],
+    "claw forward": [
+      "202421"
+    ],
+    "clear heart": [
+      "10451"
+    ],
+    "cloudy days": [
+      "200221",
+      "200222"
+    ],
+    "coffee break": [
+      "102501111"
+    ],
+    "cold look": [
+      "105901111"
+    ],
+    "collaborative graded races": [
+      "202251",
+      "202252",
+      "202253"
+    ],
+    "come what may": [
+      "201701"
+    ],
+    "comeback": [
+      "202272"
+    ],
+    "comforting heal": [
+      "101102111"
+    ],
+    "competitive spirit": [
+      "200281",
+      "200282"
+    ],
+    "concentration": [
+      "200431"
+    ],
+    "condor s fury": [
+      "110141",
+      "910141"
+    ],
+    "cooldown": [
+      "200741"
+    ],
+    "corazón ardiente": [
+      "10141"
+    ],
+    "corner acceleration": [
+      "200342",
+      "200343"
+    ],
+    "corner adept": [
+      "200332",
+      "200333"
+    ],
+    "corner connoisseur": [
+      "200341"
+    ],
+    "corner recovery": [
+      "200352",
+      "200353"
+    ],
+    "cornered by the beast": [
+      "100601211"
+    ],
+    "countermeasure": [
+      "200992"
+    ],
+    "crazy extra mega lucky": [
+      "105602111"
+    ],
+    "creeping anxiety": [
+      "300041"
+    ],
+    "crescent gale": [
+      "201253"
+    ],
+    "crusader": [
+      "201501"
+    ],
+    "cry of victory": [
+      "101201111"
+    ],
+    "crystal clear": [
+      "202291"
+    ],
+    "cut and drive": [
+      "100081",
+      "900081"
+    ],
+    "cutechaos": [
+      "103801111"
+    ],
+    "cuttin through": [
+      "100802111"
+    ],
+    "cutting edge senses": [
+      "105001111"
+    ],
+    "cynical charm": [
+      "106001111"
+    ],
+    "dancer in the dirt": [
+      "202301"
+    ],
+    "dancing in the leaves": [
+      "110401",
+      "910401"
+    ],
+    "daring strike": [
+      "202021"
+    ],
+    "dark assassin": [
+      "103001211"
+    ],
+    "dark flash": [
+      "103702211"
+    ],
+    "dauntless": [
+      "202121"
+    ],
+    "dazzl n diver": [
+      "110011",
+      "910011"
+    ],
+    "dazzling disorientation": [
+      "201371"
+    ],
+    "dazzling star": [
+      "100501111"
+    ],
+    "decisive strike": [
+      "101601111"
+    ],
+    "deep breaths": [
+      "200742"
+    ],
+    "defeatist": [
+      "200411"
+    ],
+    "determined descent": [
+      "201341"
+    ],
+    "dignified empress": [
+      "101802111"
+    ],
+    "ding dong boo": [
+      "100431",
+      "900431"
+    ],
+    "dirt race enthusiast": [
+      "1200051"
+    ],
+    "disorient": [
+      "201372"
+    ],
+    "divine on the dirt": [
+      "110001211"
+    ],
+    "divine speed": [
+      "202551"
+    ],
+    "dodging danger": [
+      "201262"
+    ],
+    "dominator": [
+      "201151"
+    ],
+    "don t leave me": [
+      "102501211"
+    ],
+    "door to my dream": [
+      "100902211"
+    ],
+    "down in the dirt": [
+      "202302",
+      "202303"
+    ],
+    "downhill speedster": [
+      "202172"
+    ],
+    "dream run": [
+      "300061"
+    ],
+    "dreams donned with pride": [
+      "120011",
+      "920011"
+    ],
+    "dust cloud": [
+      "202352"
+    ],
+    "dust cloud idol": [
+      "202351"
+    ],
+    "dw i m on it": [
+      "106501211"
+    ],
+    "eager": [
+      "202102"
+    ],
+    "early lead": [
+      "200532"
+    ],
+    "early start": [
+      "202022"
+    ],
+    "earth s blessing": [
+      "210282"
+    ],
+    "efficient rest methodology": [
+      "103201211"
+    ],
+    "ei ei mun": [
+      "106201211"
+    ],
+    "elated": [
+      "202101"
+    ],
+    "emboldening memories": [
+      "102202111"
+    ],
+    "empress s pride": [
+      "10181"
+    ],
+    "encroaching shadow": [
+      "200641"
+    ],
+    "end closer corners": [
+      "201461",
+      "201462"
+    ],
+    "end closer savvy": [
+      "201551",
+      "201552"
+    ],
+    "end closer straightaways": [
+      "201451",
+      "201452"
+    ],
+    "engines lit": [
+      "10661"
+    ],
+    "entertainer": [
+      "100501211"
+    ],
+    "entrance of the centurial overlord": [
+      "101501111"
+    ],
+    "escape artist": [
+      "200541"
+    ],
+    "eternal encompassing shine": [
+      "100671",
+      "900671"
+    ],
+    "eternal light": [
+      "107101111"
+    ],
+    "eternal moments": [
+      "110181",
+      "910181"
+    ],
+    "every rose has its fangs": [
+      "110301",
+      "910301"
+    ],
+    "expert caretaker": [
+      "104502111"
+    ],
+    "expert on the dirt": [
+      "103401211"
+    ],
+    "extra tank": [
+      "200762"
+    ],
+    "eyes of an emperor": [
+      "101701111"
+    ],
+    "eyes of the condor": [
+      "101401111"
+    ],
+    "eyes on the goal": [
+      "210082"
+    ],
+    "fairy tale": [
+      "100221",
+      "900221"
+    ],
+    "fall frenzy": [
+      "200194"
+    ],
+    "fall runner": [
+      "200191",
+      "200192",
+      "200193"
+    ],
+    "familiar ground": [
+      "202002"
+    ],
+    "fan dance": [
+      "103402111"
+    ],
+    "fast furious": [
+      "200591"
+    ],
+    "fast paced": [
+      "200542"
+    ],
+    "fearless": [
+      "202122"
+    ],
+    "feature act": [
+      "202012"
+    ],
+    "feel the burn": [
+      "10271"
+    ],
+    "feelin a bit silly": [
+      "1100011"
+    ],
+    "feet of fury": [
+      "100801211"
+    ],
+    "festive miracle": [
+      "110061",
+      "910061"
+    ],
+    "fighter": [
+      "201402"
+    ],
+    "fighting spirit": [
+      "202092"
+    ],
+    "final push": [
+      "200552"
+    ],
+    "firefighter s ascent": [
+      "103401111"
+    ],
+    "firelight": [
+      "110341",
+      "910341"
+    ],
+    "firm conditions": [
+      "200151",
+      "200152",
+      "200153"
+    ],
+    "firm course menace": [
+      "200154"
+    ],
+    "firm resolve": [
+      "202462"
+    ],
+    "first place is mine": [
+      "100901211"
+    ],
+    "first step from the brink": [
+      "105902211"
+    ],
+    "flash forward": [
+      "201103"
+    ],
+    "flashy landing": [
+      "100241",
+      "900241"
+    ],
+    "flowery maneuver": [
+      "110241",
+      "910241"
+    ],
+    "flustered end closers": [
+      "200931"
+    ],
+    "flustered front runners": [
+      "200841"
+    ],
+    "flustered late surgers": [
+      "200901"
+    ],
+    "flustered pace chasers": [
+      "200871"
+    ],
+    "focus": [
+      "200432"
+    ],
+    "focused mind": [
+      "10111"
+    ],
+    "for my rival": [
+      "105802111"
+    ],
+    "for the team": [
+      "300121"
+    ],
+    "forward march": [
+      "201682"
+    ],
+    "free from the ashes": [
+      "110161",
+      "910161"
+    ],
+    "free spirited": [
+      "202072"
+    ],
+    "frenzied end closers": [
+      "200821"
+    ],
+    "frenzied front runners": [
+      "200791"
+    ],
+    "frenzied late surgers": [
+      "200811"
+    ],
+    "frenzied pace chasers": [
+      "200801"
+    ],
+    "fresh parlor": [
+      "110311",
+      "910311"
+    ],
+    "from the brink": [
+      "202081"
+    ],
+    "front runner corners": [
+      "201251",
+      "201252"
+    ],
+    "front runner savvy": [
+      "201521",
+      "201522"
+    ],
+    "front runner straightaways": [
+      "201241",
+      "201242"
+    ],
+    "frontier spirit": [
+      "101001211"
+    ],
+    "fukushima racecourse": [
+      "200101",
+      "200102",
+      "200103"
+    ],
+    "full belly full energy": [
+      "100602111"
+    ],
+    "full of vigor": [
+      "202111"
+    ],
+    "full speed": [
+      "202281"
+    ],
+    "full tank": [
+      "102801111"
+    ],
+    "full throttle": [
+      "202152"
+    ],
+    "full tilt": [
+      "202282"
+    ],
+    "fully focused": [
+      "100201111"
+    ],
+    "funabashi racecourse": [
+      "202211",
+      "202212",
+      "202213"
+    ],
+    "furious feat": [
+      "200701"
+    ],
+    "g00 1st f": [
+      "100261",
+      "900261"
+    ],
+    "g1 averseness": [
+      "200311"
+    ],
+    "gap closer": [
+      "200672"
+    ],
+    "gatekept": [
+      "200433"
+    ],
+    "geared to strike": [
+      "104002211"
+    ],
+    "genius x bakushin victory": [
+      "100411",
+      "900411"
+    ],
+    "get the festival going": [
+      "106801111"
+    ],
+    "give mummy a hug": [
+      "110451",
+      "910451"
+    ],
+    "give this moment everything": [
+      "107101211"
+    ],
+    "give you a taste of glory": [
+      "102702211"
+    ],
+    "givin it 1000": [
+      "202391"
+    ],
+    "glittering star": [
+      "210062",
+      "100502211"
+    ],
+    "gluttonous ruler": [
+      "100101111"
+    ],
+    "go go goal": [
+      "110601",
+      "910601"
+    ],
+    "go go mun": [
+      "100621",
+      "900621"
+    ],
+    "go home specialist": [
+      "201481"
+    ],
+    "go with the flow": [
+      "200502"
+    ],
+    "goin my way": [
+      "106201111"
+    ],
+    "golden formation": [
+      "104002111"
+    ],
+    "golshi s out of body experience": [
+      "100702111"
+    ],
+    "gone in a flash": [
+      "102101111"
+    ],
+    "gonna be ur 1 frfr": [
+      "202511"
+    ],
+    "good year for sakura": [
+      "106901111"
+    ],
+    "got the spirit": [
+      "202312"
+    ],
+    "gotyoudownbad": [
+      "103801211"
+    ],
+    "gourmand": [
+      "201351"
+    ],
+    "graceful gait": [
+      "202532"
+    ],
+    "greed for speed": [
+      "201081"
+    ],
+    "groundwork": [
+      "201601"
+    ],
+    "growing flame": [
+      "107201111"
+    ],
+    "guten appetit": [
+      "110371",
+      "910371"
+    ],
+    "gutsiest in japan": [
+      "100103211"
+    ],
+    "hakodate racecourse": [
+      "200091",
+      "200092",
+      "200093"
+    ],
+    "halfway to heroism": [
+      "104701111"
+    ],
+    "hands in the air like ya don t care": [
+      "100651",
+      "900651"
+    ],
+    "hanshin racecourse": [
+      "200051",
+      "200052",
+      "200053"
+    ],
+    "hard worker": [
+      "201401"
+    ],
+    "have some squid kid": [
+      "100702211"
+    ],
+    "hawkeye": [
+      "201122"
+    ],
+    "head on": [
+      "201902"
+    ],
+    "headliner": [
+      "202011"
+    ],
+    "heart all set": [
+      "202191"
+    ],
+    "heart of a hunter": [
+      "105001211"
+    ],
+    "heavenly descent": [
+      "102201211"
+    ],
+    "helping grant your dream": [
+      "102702111"
+    ],
+    "hephaestus": [
+      "110501",
+      "910501"
+    ],
+    "her lordship seeth all": [
+      "100701111"
+    ],
+    "heroic determination": [
+      "103001111"
+    ],
+    "heroic flurry": [
+      "101402111"
+    ],
+    "hesitant end closers": [
+      "200941"
+    ],
+    "hesitant front runners": [
+      "200851"
+    ],
+    "hesitant late surgers": [
+      "200911"
+    ],
+    "hesitant pace chasers": [
+      "200881"
+    ],
+    "high speed": [
+      "202552"
+    ],
+    "highlander": [
+      "201581"
+    ],
+    "hoiya have a good run": [
+      "300081"
+    ],
+    "holiday miracle": [
+      "100602211"
+    ],
+    "homestretch haste": [
+      "200512"
+    ],
+    "hot pursuit": [
+      "202471"
+    ],
+    "huge lead": [
+      "200982"
+    ],
+    "hydrate": [
+      "201352"
+    ],
+    "i can do this": [
+      "103002111"
+    ],
+    "i can fly": [
+      "103502211"
+    ],
+    "i can see right through you": [
+      "201472"
+    ],
+    "i can win sometimes right": [
+      "10601"
+    ],
+    "i copy": [
+      "102401211"
+    ],
+    "i i m doing my best": [
+      "105801211"
+    ],
+    "i ll do my very best": [
+      "105202211"
+    ],
+    "i ll keep trying": [
+      "105201111"
+    ],
+    "i ll show you": [
+      "105002111"
+    ],
+    "i m possible": [
+      "100421",
+      "900421"
+    ],
+    "i never goof up": [
+      "100581",
+      "900581"
+    ],
+    "i see victory in my future": [
+      "100561",
+      "900561"
+    ],
+    "i wanna win with you": [
+      "210071"
+    ],
+    "i want to explore more": [
+      "105902111"
+    ],
+    "i won t lose": [
+      "105201211"
+    ],
+    "ignited spirit guts": [
+      "210042"
+    ],
+    "ignited spirit pwr": [
+      "210032"
+    ],
+    "ignited spirit spd": [
+      "210012"
+    ],
+    "ignited spirit sta": [
+      "210022"
+    ],
+    "ignited spirit wit": [
+      "210052"
+    ],
+    "illusionist": [
+      "201231"
+    ],
+    "immovable as a mountain": [
+      "107401211"
+    ],
+    "in body and mind": [
+      "200511"
+    ],
+    "in high spirits": [
+      "202041"
+    ],
+    "in the wolf s maw": [
+      "101601211"
+    ],
+    "indestructable": [
+      "106701111"
+    ],
+    "indomitable": [
+      "200471",
+      "300141"
+    ],
+    "indomitable spirit": [
+      "101101211"
+    ],
+    "innate experience": [
+      "200751"
+    ],
+    "inner post averseness": [
+      "200253"
+    ],
+    "inner post proficiency": [
+      "200251",
+      "200252"
+    ],
+    "inside scoop": [
+      "200752"
+    ],
+    "intense gaze": [
+      "201512"
+    ],
+    "intimidate": [
+      "201012"
+    ],
+    "into high gear": [
+      "110081",
+      "910081"
+    ],
+    "introducing the victor": [
+      "106802211"
+    ],
+    "introduction to physiology": [
+      "10321"
+    ],
+    "iron will": [
+      "200441"
+    ],
+    "it s all goin downhill from here": [
+      "100701211"
+    ],
+    "it s all or nothing": [
+      "104901111"
+    ],
+    "it s on": [
+      "200461"
+    ],
+    "joyful voyage": [
+      "110101",
+      "910101"
+    ],
+    "just a little farther": [
+      "100601",
+      "900601"
+    ],
+    "just gotta do what i can": [
+      "106002111"
+    ],
+    "just run like crazy": [
+      "104301111"
+    ],
+    "kasamatsu s bottomless pit": [
+      "100601111"
+    ],
+    "kawasaki racecourse": [
+      "202201",
+      "202202",
+      "202203"
+    ],
+    "keen eye": [
+      "200691"
+    ],
+    "keep going": [
+      "202151"
+    ],
+    "keep it real": [
+      "100401",
+      "900401"
+    ],
+    "keep pushing ahead": [
+      "100641",
+      "900641"
+    ],
+    "keep the cheers comin": [
+      "106002211"
+    ],
+    "keeping the lead": [
+      "201192"
+    ],
+    "kick it into top gear": [
+      "100802211"
+    ],
+    "killer tunes": [
+      "200721"
+    ],
+    "kingly view": [
+      "106101211"
+    ],
+    "kokura racecourse": [
+      "200121",
+      "200122",
+      "200123"
+    ],
+    "kyoto racecourse": [
+      "200061",
+      "200062",
+      "200063"
+    ],
+    "ladylike resolve": [
+      "107401111"
+    ],
+    "lane legerdemain": [
+      "200501"
+    ],
+    "latch on": [
+      "202472"
+    ],
+    "late surger corners": [
+      "201391",
+      "201392"
+    ],
+    "late surger savvy": [
+      "201541",
+      "201542"
+    ],
+    "late surger straightaways": [
+      "201381",
+      "201382"
+    ],
+    "latent one": [
+      "103201111"
+    ],
+    "laugh at the odds": [
+      "100491",
+      "900491"
+    ],
+    "lay low": [
+      "200442"
+    ],
+    "lead the charge": [
+      "201681"
+    ],
+    "leader s pride": [
+      "201272"
+    ],
+    "leap ahead to the future": [
+      "106802111"
+    ],
+    "leap forward": [
+      "202402"
+    ],
+    "leave a footprint in your memory": [
+      "108701211"
+    ],
+    "left handed": [
+      "200021",
+      "200022",
+      "200023"
+    ],
+    "legacy of the strong": [
+      "110131",
+      "910131"
+    ],
+    "let s floor it baby": [
+      "100401111"
+    ],
+    "let s pump some iron": [
+      "100271",
+      "900271"
+    ],
+    "let those muscles sing": [
+      "102701111"
+    ],
+    "levelheaded": [
+      "201492"
+    ],
+    "lezzgo": [
+      "104801111"
+    ],
+    "lie in wait": [
+      "201691"
+    ],
+    "light as a feather": [
+      "202042"
+    ],
+    "lightning flare": [
+      "110211",
+      "910211"
+    ],
+    "lightning step": [
+      "201131"
+    ],
+    "lightning surge": [
+      "202401"
+    ],
+    "lights of vaudeville": [
+      "100051",
+      "900051"
+    ],
+    "like they do in the city": [
+      "102901111"
+    ],
+    "lol i m on fire": [
+      "106501111"
+    ],
+    "lone wolf": [
+      "201641"
+    ],
+    "long corners": [
+      "201181",
+      "201182"
+    ],
+    "long race enthusiast": [
+      "1200021"
+    ],
+    "long shot": [
+      "200301",
+      "200302"
+    ],
+    "long straightaways": [
+      "201171",
+      "201172"
+    ],
+    "longmai pulse": [
+      "109801211"
+    ],
+    "look look": [
+      "105202111"
+    ],
+    "lookatcurren": [
+      "100381",
+      "900381"
+    ],
+    "lose myself": [
+      "103601211"
+    ],
+    "louder tracen cheer": [
+      "110611",
+      "910611"
+    ],
+    "lovely spring breeze": [
+      "100741",
+      "900741"
+    ],
+    "luck be with me": [
+      "10561"
+    ],
+    "luck runs my way": [
+      "100981",
+      "900981"
+    ],
+    "lucky number seven": [
+      "105601211"
+    ],
+    "lucky rickey": [
+      "109801111"
+    ],
+    "lucky seven": [
+      "201562"
+    ],
+    "lucky sign": [
+      "105601111"
+    ],
+    "lyrical journey": [
+      "100571",
+      "900571"
+    ],
+    "mad dash": [
+      "202392"
+    ],
+    "maestro of the mud": [
+      "202341"
+    ],
+    "maestro of the waltz": [
+      "101502111"
+    ],
+    "magic charm": [
+      "104401211"
+    ],
+    "malfunction mitigation": [
+      "102602111"
+    ],
+    "master of declines": [
+      "202171"
+    ],
+    "master of the sands": [
+      "202001"
+    ],
+    "masterful gambit": [
+      "200632"
+    ],
+    "maverick": [
+      "200271",
+      "200272"
+    ],
+    "may the best uma win": [
+      "101002211"
+    ],
+    "medium corners": [
+      "201111",
+      "201112"
+    ],
+    "medium race enthusiast": [
+      "1200011"
+    ],
+    "medium straightaways": [
+      "201101",
+      "201102"
+    ],
+    "meticulous measures": [
+      "201002"
+    ],
+    "mile corners": [
+      "201041",
+      "201042"
+    ],
+    "mile maven": [
+      "200681"
+    ],
+    "mile race enthusiast": [
+      "1200031"
+    ],
+    "mile straightaways": [
+      "201031",
+      "201032"
+    ],
+    "miraculous step": [
+      "201141"
+    ],
+    "mischevious maestro": [
+      "104301211"
+    ],
+    "moonlight sommelier": [
+      "101802211"
+    ],
+    "moonlit flash": [
+      "201453"
+    ],
+    "morioka racecourse": [
+      "202221",
+      "202222",
+      "202223"
+    ],
+    "motherly maestro": [
+      "104501211"
+    ],
+    "moving past and beyond": [
+      "100591",
+      "900591"
+    ],
+    "moxie": [
+      "201282"
+    ],
+    "muddy": [
+      "202342",
+      "202343",
+      "202344"
+    ],
+    "mummy s sweet whispers": [
+      "104502211"
+    ],
+    "murmur": [
+      "201162"
+    ],
+    "my true strength": [
+      "202482"
+    ],
+    "mystifying murmur": [
+      "201161"
+    ],
+    "nakayama racecourse": [
+      "200041",
+      "200042",
+      "200043"
+    ],
+    "neck and neck": [
+      "201901"
+    ],
+    "nemesis": [
+      "100501",
+      "900501"
+    ],
+    "never a beat late": [
+      "101502211"
+    ],
+    "never ever give up": [
+      "103501111"
+    ],
+    "never say never": [
+      "101001",
+      "901001"
+    ],
+    "night races": [
+      "202231",
+      "202232",
+      "202233"
+    ],
+    "niigata racecourse": [
+      "200111",
+      "200112",
+      "200113"
+    ],
+    "nimble navigator": [
+      "200492"
+    ],
+    "no looking back": [
+      "202502"
+    ],
+    "no stopping me": [
+      "200491"
+    ],
+    "non standard distance": [
+      "200141",
+      "200142",
+      "200143"
+    ],
+    "nothing ventured": [
+      "202031"
+    ],
+    "now we re cruisin": [
+      "100341",
+      "900341"
+    ],
+    "of calm mind": [
+      "202071"
+    ],
+    "oi racecourse": [
+      "200951",
+      "200952",
+      "200953"
+    ],
+    "omg the final sprint": [
+      "100191",
+      "900191"
+    ],
+    "on my honor": [
+      "103701211"
+    ],
+    "on the attack": [
+      "202372"
+    ],
+    "on the way to our dream": [
+      "210072"
+    ],
+    "on your left": [
+      "200601"
+    ],
+    "one true color": [
+      "110381",
+      "910381"
+    ],
+    "opening gambit": [
+      "201092"
+    ],
+    "operation cacao": [
+      "110261",
+      "910261"
+    ],
+    "oppression": [
+      "202362"
+    ],
+    "otherworldly front runner": [
+      "100201211"
+    ],
+    "our ticket to win": [
+      "100351",
+      "900351"
+    ],
+    "outer post averseness": [
+      "200263"
+    ],
+    "outer post proficiency": [
+      "200261",
+      "200262"
+    ],
+    "outer swell": [
+      "200612"
+    ],
+    "overclock": [
+      "102601111"
+    ],
+    "overcome any strife": [
+      "102601211"
+    ],
+    "overwhelming advance": [
+      "100103111"
+    ],
+    "overwhelming pressure": [
+      "201211"
+    ],
+    "pace chaser corners": [
+      "201321",
+      "201322"
+    ],
+    "pace chaser savvy": [
+      "201531",
+      "201532"
+    ],
+    "pace chaser straightaways": [
+      "201311",
+      "201312"
+    ],
+    "pace strategy": [
+      "200472"
+    ],
+    "packphobia": [
+      "200401"
+    ],
+    "paddock fright": [
+      "200321"
+    ],
+    "paradise tail": [
+      "102101211"
+    ],
+    "passing pro": [
+      "201202"
+    ],
+    "past my limits": [
+      "210081"
+    ],
+    "peak discipline": [
+      "105301111"
+    ],
+    "pearlescent danceoff": [
+      "104201211"
+    ],
+    "pedal to the metal": [
+      "202452"
+    ],
+    "peerless dance of flowering flames": [
+      "100721",
+      "900721"
+    ],
+    "perfect boost": [
+      "102602211"
+    ],
+    "perfect order up": [
+      "103102111"
+    ],
+    "perfect prep": [
+      "201001"
+    ],
+    "perfect spot": [
+      "201652"
+    ],
+    "perfectly tuned": [
+      "100901111"
+    ],
+    "performing perfecto": [
+      "101401211"
+    ],
+    "petals in the breeze": [
+      "105101111"
+    ],
+    "petrifying gaze": [
+      "201511"
+    ],
+    "plan x": [
+      "200991"
+    ],
+    "playtime s over": [
+      "201661"
+    ],
+    "pop polish": [
+      "100481",
+      "900481"
+    ],
+    "pororoca roar": [
+      "101201211"
+    ],
+    "position pilfer": [
+      "200592"
+    ],
+    "preferred position": [
+      "200572"
+    ],
+    "prepared to pass": [
+      "200582"
+    ],
+    "presents from x": [
+      "110231",
+      "910231"
+    ],
+    "pressure": [
+      "201212"
+    ],
+    "prideful king": [
+      "100611",
+      "900611"
+    ],
+    "pristine foresight": [
+      "104001111"
+    ],
+    "productive plan": [
+      "200682"
+    ],
+    "professor of curvature": [
+      "200331"
+    ],
+    "prudent positioning": [
+      "200452"
+    ],
+    "pumped": [
+      "202112"
+    ],
+    "pure heart": [
+      "100451",
+      "900451"
+    ],
+    "queen of the stage": [
+      "100402211"
+    ],
+    "queen of yodo": [
+      "105901211"
+    ],
+    "queen s lumination": [
+      "110091",
+      "910091"
+    ],
+    "quick reel": [
+      "102001111"
+    ],
+    "quiet promise": [
+      "103301111"
+    ],
+    "race planner": [
+      "200571"
+    ],
+    "racing prodigy": [
+      "100302111"
+    ],
+    "racing spirit guts": [
+      "210121"
+    ],
+    "racing spirit mood": [
+      "210141"
+    ],
+    "racing spirit power": [
+      "210111"
+    ],
+    "racing spirit speed": [
+      "210091"
+    ],
+    "racing spirit stamina": [
+      "210101"
+    ],
+    "racing spirit wit": [
+      "210131"
+    ],
+    "radiant star": [
+      "210061"
+    ],
+    "raging dragon": [
+      "103901211"
+    ],
+    "rain cloud bolt": [
+      "110671",
+      "910671"
+    ],
+    "rainy days": [
+      "200231",
+      "200232",
+      "200233"
+    ],
+    "raise my soul s blade": [
+      "100471",
+      "900471"
+    ],
+    "raise the pitch": [
+      "108701111"
+    ],
+    "ramp revulsion": [
+      "200391"
+    ],
+    "ramp up": [
+      "200462"
+    ],
+    "rapid gain": [
+      "202322"
+    ],
+    "rational": [
+      "202292"
+    ],
+    "ravenous beast": [
+      "101602211"
+    ],
+    "ravissant": [
+      "110051",
+      "910051"
+    ],
+    "razor sharp steps": [
+      "202491"
+    ],
+    "ready for a red hot tech": [
+      "105301211"
+    ],
+    "ready go": [
+      "10621"
+    ],
+    "recipe for victory": [
+      "103702111"
+    ],
+    "reckless": [
+      "200421"
+    ],
+    "reckless charge": [
+      "202501"
+    ],
+    "record runner": [
+      "102002211"
+    ],
+    "red ace": [
+      "10091"
+    ],
+    "red hot discipline": [
+      "100531",
+      "900531"
+    ],
+    "red shift lp1211 m": [
+      "100041",
+      "900041"
+    ],
+    "refraction arc": [
+      "201113"
+    ],
+    "reignition": [
+      "201291"
+    ],
+    "relax": [
+      "201421"
+    ],
+    "resplendent red ace": [
+      "100091",
+      "900091"
+    ],
+    "restart": [
+      "201302"
+    ],
+    "restless": [
+      "201281"
+    ],
+    "restraint": [
+      "202161"
+    ],
+    "revved up red hot": [
+      "100401211"
+    ],
+    "right handed": [
+      "200011",
+      "200012",
+      "200013"
+    ],
+    "right handed demon": [
+      "200014"
+    ],
+    "right on the dot": [
+      "105801111"
+    ],
+    "rigorous rest": [
+      "101302111"
+    ],
+    "rising condor": [
+      "101402211"
+    ],
+    "rising dragon": [
+      "200611"
+    ],
+    "rising to umadol stardom": [
+      "104602111"
+    ],
+    "risk maker": [
+      "202441"
+    ],
+    "risk taker": [
+      "202442"
+    ],
+    "risky business": [
+      "202032"
+    ],
+    "rondo to the right": [
+      "106701211"
+    ],
+    "rosy outlook": [
+      "200712"
+    ],
+    "rough queen": [
+      "100902111"
+    ],
+    "royal star": [
+      "102201111"
+    ],
+    "ruler of japan": [
+      "300131"
+    ],
+    "ruler of summer": [
+      "100102211"
+    ],
+    "run if you can": [
+      "102002111"
+    ],
+    "run like crazy": [
+      "202321"
+    ],
+    "run like the fic s due tomorrow": [
+      "101902111"
+    ],
+    "runaway": [
+      "202051"
+    ],
+    "running idle": [
+      "200521"
+    ],
+    "rushing gale": [
+      "200371"
+    ],
+    "sakura blossoms in the breeze": [
+      "106102211"
+    ],
+    "sapporo racecourse": [
+      "200081",
+      "200082",
+      "200083"
+    ],
+    "schwarzes schwert": [
+      "100371",
+      "900371"
+    ],
+    "scramble": [
+      "202422"
+    ],
+    "sea s blessing": [
+      "210272"
+    ],
+    "second wind": [
+      "201292"
+    ],
+    "see ya later": [
+      "201662"
+    ],
+    "self destructive comet": [
+      "103301211"
+    ],
+    "serenity": [
+      "201491"
+    ],
+    "shadow break": [
+      "100161",
+      "900161"
+    ],
+    "shake it out": [
+      "201621"
+    ],
+    "sharp arc": [
+      "201393"
+    ],
+    "sharp gaze": [
+      "201442"
+    ],
+    "sharp steps": [
+      "202492"
+    ],
+    "sharp streak": [
+      "201383"
+    ],
+    "sharp turns": [
+      "202241",
+      "202242",
+      "202243"
+    ],
+    "shatterproof": [
+      "201361"
+    ],
+    "shearing gust": [
+      "107801111"
+    ],
+    "shifting gears": [
+      "201052"
+    ],
+    "shine on tomakomai": [
+      "100991",
+      "900991"
+    ],
+    "shining sword": [
+      "104701211"
+    ],
+    "shocking flash": [
+      "200963"
+    ],
+    "shocking sweep": [
+      "106101111"
+    ],
+    "shootin straight ahead": [
+      "101001111"
+    ],
+    "shooting for victory": [
+      "100101",
+      "900101"
+    ],
+    "shooting star": [
+      "100011",
+      "900011"
+    ],
+    "shooting star of dioskouroi": [
+      "100331",
+      "900331"
+    ],
+    "show me what lies beyond": [
+      "300071"
+    ],
+    "shrewd step": [
+      "201332"
+    ],
+    "silent letter": [
+      "100871",
+      "900871"
+    ],
+    "sixth sense": [
+      "201261"
+    ],
+    "sky high teio step": [
+      "100031",
+      "900031"
+    ],
+    "sleeping lion": [
+      "200621"
+    ],
+    "slick serving": [
+      "103102211"
+    ],
+    "slick surge": [
+      "200602"
+    ],
+    "slipstream": [
+      "201651"
+    ],
+    "smoke screen": [
+      "201232"
+    ],
+    "snow bright snow flight": [
+      "100291",
+      "900291"
+    ],
+    "snow gals know howta sled": [
+      "102901211"
+    ],
+    "snowy days": [
+      "200241",
+      "200242"
+    ],
+    "soaring steps": [
+      "105701111"
+    ],
+    "soft step": [
+      "201142"
+    ],
+    "soft white whisper": [
+      "102402111"
+    ],
+    "solid steps": [
+      "202332"
+    ],
+    "solid strike": [
+      "202431"
+    ],
+    "soul guide": [
+      "105802211"
+    ],
+    "sparkly stardom": [
+      "100461",
+      "900461"
+    ],
+    "spear of morrígan": [
+      "102202211"
+    ],
+    "speed eater": [
+      "201082"
+    ],
+    "speed star": [
+      "200581"
+    ],
+    "speedy santa": [
+      "102302211"
+    ],
+    "spooky scary happy": [
+      "110581",
+      "910581"
+    ],
+    "spring from the earth": [
+      "105701211"
+    ],
+    "spring runner": [
+      "200171",
+      "200172",
+      "200173"
+    ],
+    "spring spectacle": [
+      "200174"
+    ],
+    "sprint corners": [
+      "200971",
+      "200972"
+    ],
+    "sprint race enthusiast": [
+      "1200041"
+    ],
+    "sprint straightaways": [
+      "200961",
+      "200962"
+    ],
+    "sprinting gear": [
+      "200652"
+    ],
+    "staggering lead": [
+      "200981"
+    ],
+    "stamina eater": [
+      "201222"
+    ],
+    "stamina siphon": [
+      "201221"
+    ],
+    "stamina to spare": [
+      "200562"
+    ],
+    "standard distance": [
+      "200131",
+      "200132",
+      "200133"
+    ],
+    "standing by": [
+      "200622"
+    ],
+    "standout step": [
+      "103402211"
+    ],
+    "star of the runway": [
+      "104001211"
+    ],
+    "steadfast": [
+      "200732"
+    ],
+    "steady gait": [
+      "202432"
+    ],
+    "step on the gas": [
+      "201061"
+    ],
+    "stop right there": [
+      "201022"
+    ],
+    "straight descent": [
+      "201342"
+    ],
+    "straightaway acceleration": [
+      "200372"
+    ],
+    "straightaway adept": [
+      "200362"
+    ],
+    "straightaway recovery": [
+      "200382"
+    ],
+    "straightaway spurt": [
+      "200642"
+    ],
+    "strategic cooldown": [
+      "102301211"
+    ],
+    "strategist": [
+      "201502"
+    ],
+    "strong steps": [
+      "202331"
+    ],
+    "stubborn sis": [
+      "103101111"
+    ],
+    "studious": [
+      "201432"
+    ],
+    "stunning trick": [
+      "100502111"
+    ],
+    "sturm und drang": [
+      "200631"
+    ],
+    "subdued end closers": [
+      "200921"
+    ],
+    "subdued front runners": [
+      "200831"
+    ],
+    "subdued late surgers": [
+      "200891"
+    ],
+    "subdued pace chasers": [
+      "200861"
+    ],
+    "summer runner": [
+      "200181",
+      "200182",
+      "200183"
+    ],
+    "sun s blessing": [
+      "210262"
+    ],
+    "sunny breeze": [
+      "100781",
+      "900781"
+    ],
+    "sunny days": [
+      "200211",
+      "200212"
+    ],
+    "sunny sign": [
+      "202262"
+    ],
+    "sunshine n spirit": [
+      "100102111"
+    ],
+    "super duper climax": [
+      "100521",
+      "900521"
+    ],
+    "super duper stoked": [
+      "10521"
+    ],
+    "super lucky seven": [
+      "201561"
+    ],
+    "superb gait": [
+      "202531"
+    ],
+    "superior heal": [
+      "110111",
+      "910111"
+    ],
+    "superpowered engines": [
+      "103502111"
+    ],
+    "superstan": [
+      "201592"
+    ],
+    "sweet trance": [
+      "104501111"
+    ],
+    "swinging maestro": [
+      "200351"
+    ],
+    "sympathy": [
+      "201631"
+    ],
+    "tactical tweak": [
+      "201362"
+    ],
+    "tail held high": [
+      "201611"
+    ],
+    "tail nine": [
+      "201612"
+    ],
+    "take the chance": [
+      "202082"
+    ],
+    "takin each gamble": [
+      "104901211"
+    ],
+    "takin y all on a wild ride": [
+      "101002111"
+    ],
+    "taking the lead": [
+      "200531"
+    ],
+    "talented technique": [
+      "100301111"
+    ],
+    "tantalizing trick": [
+      "200772"
+    ],
+    "target in sight": [
+      "200291",
+      "200292"
+    ],
+    "technician": [
+      "201331"
+    ],
+    "teio step": [
+      "100301211"
+    ],
+    "tether": [
+      "201152"
+    ],
+    "the bigger picture": [
+      "201431"
+    ],
+    "the coast is clear": [
+      "201471"
+    ],
+    "the dawn always comes": [
+      "106702211"
+    ],
+    "the duty of dignity calls": [
+      "100131",
+      "900131"
+    ],
+    "the leading actor": [
+      "101501211"
+    ],
+    "the magic of courage": [
+      "101102211"
+    ],
+    "the moe aaaa thanks for my life": [
+      "110191",
+      "910191"
+    ],
+    "the sakura bloom regally today": [
+      "106901211"
+    ],
+    "the view from the lead is mine": [
+      "100021",
+      "900021"
+    ],
+    "the world is my oyster": [
+      "104201111"
+    ],
+    "thinkin about tomakomai food": [
+      "109901111"
+    ],
+    "thinkofme": [
+      "103802111"
+    ],
+    "this dance is for vittoria": [
+      "100151",
+      "900151"
+    ],
+    "thunderbolt step": [
+      "201132"
+    ],
+    "ticket to your dreams": [
+      "110351",
+      "910351"
+    ],
+    "to the ends of the earth": [
+      "100302211"
+    ],
+    "tokyo racecourse": [
+      "200031",
+      "200032",
+      "200033"
+    ],
+    "top class composure": [
+      "101301211"
+    ],
+    "top gear": [
+      "202451"
+    ],
+    "top pick": [
+      "201672"
+    ],
+    "top runner": [
+      "201271"
+    ],
+    "towards the scenery i seek": [
+      "300031"
+    ],
+    "trackblazer": [
+      "200711"
+    ],
+    "trending in the charts": [
+      "201671"
+    ],
+    "trendsetter": [
+      "104801211"
+    ],
+    "trick and treat": [
+      "103002211"
+    ],
+    "trick front": [
+      "200771"
+    ],
+    "trick rear": [
+      "200781"
+    ],
+    "trigger beat": [
+      "100361",
+      "900361"
+    ],
+    "triple 7s": [
+      "201571"
+    ],
+    "triumphant pulse": [
+      "100061",
+      "900061"
+    ],
+    "turbo blast": [
+      "100661",
+      "900661"
+    ],
+    "turbo s leadin the charge": [
+      "106601211"
+    ],
+    "turbo sprint": [
+      "200651"
+    ],
+    "u ma2": [
+      "100321",
+      "900321"
+    ],
+    "ultimate uma simp": [
+      "101901111"
+    ],
+    "uma stan": [
+      "201591"
+    ],
+    "umadol chart topper": [
+      "104601211"
+    ],
+    "umadol onstage": [
+      "104601111"
+    ],
+    "unchanging": [
+      "300021"
+    ],
+    "unquenched thirst": [
+      "300011"
+    ],
+    "unquestioned might": [
+      "101701211"
+    ],
+    "unrestrained": [
+      "200551"
+    ],
+    "unruffled": [
+      "200481"
+    ],
+    "unstoppable": [
+      "202371"
+    ],
+    "unstoppable princess": [
+      "103901111"
+    ],
+    "untouchable beauty": [
+      "101801211"
+    ],
+    "unwavering expression": [
+      "101702111"
+    ],
+    "unyielding": [
+      "200731"
+    ],
+    "unyielding spirit": [
+      "201072"
+    ],
+    "up tempo": [
+      "200722"
+    ],
+    "updrafters": [
+      "200702"
+    ],
+    "uplift": [
+      "103601111"
+    ],
+    "v is for victory": [
+      "10351"
+    ],
+    "vanguard spirit": [
+      "201191"
+    ],
+    "very important positioning": [
+      "102302111"
+    ],
+    "victoria por plancha": [
+      "100141",
+      "900141"
+    ],
+    "victory belongs to me strelitzia": [
+      "100441",
+      "900441"
+    ],
+    "victory cheer": [
+      "100681",
+      "900681"
+    ],
+    "vip pass": [
+      "201201"
+    ],
+    "wait and see": [
+      "200662"
+    ],
+    "wallflower": [
+      "200283"
+    ],
+    "warning shot": [
+      "10071"
+    ],
+    "watchful eye": [
+      "200692"
+    ],
+    "wet conditions": [
+      "200161",
+      "200162",
+      "200163"
+    ],
+    "where there s a will there s a way": [
+      "100111",
+      "900111"
+    ],
+    "wherever this wonder leads": [
+      "110591",
+      "910591"
+    ],
+    "white lightning comin through": [
+      "100211",
+      "900211"
+    ],
+    "wild amirite": [
+      "106401111"
+    ],
+    "wild wind": [
+      "202131"
+    ],
+    "win q e d": [
+      "100231",
+      "900231"
+    ],
+    "wind god s wrath": [
+      "103101211"
+    ],
+    "winning road": [
+      "103501211"
+    ],
+    "winter runner": [
+      "200201",
+      "200202",
+      "200203"
+    ],
+    "wisdom of the earth": [
+      "210281"
+    ],
+    "wisdom of the sea": [
+      "210271"
+    ],
+    "wisdom of the sun": [
+      "210261"
+    ],
+    "with all my soul": [
+      "202132"
+    ],
+    "xceleration": [
+      "10081"
+    ],
+    "yaeno s fighting spirit": [
+      "107201211"
+    ],
+    "yamato nadeshiko": [
+      "101101111"
+    ],
+    "yodo invicta": [
+      "200064"
+    ],
+    "you and me one on one": [
+      "100121",
+      "900121"
+    ],
+    "you can t handle me": [
+      "100402111"
+    ],
+    "you copy": [
+      "102401111"
+    ],
+    "you re not the boss of me": [
+      "202141"
+    ],
+    "you ve got no shot": [
+      "201021"
+    ],
+    "your smile sparkles as the waves": [
+      "120131",
+      "920131"
+    ],
+    "yummy speed": [
+      "100281",
+      "900281"
+    ],
+    "α star": [
+      "110461",
+      "910461"
+    ]
+  }
 }

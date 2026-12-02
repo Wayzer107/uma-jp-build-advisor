@@ -1,4 +1,10 @@
 {
-  "by_id": {},
+  "by_id": {
+    "1": "scenarios/1.json",
+    "2": "scenarios/2.json",
+    "3": "scenarios/3.json",
+    "4": "scenarios/4.json",
+    "5": "scenarios/5.json"
+  },
   "by_name": {}
 }

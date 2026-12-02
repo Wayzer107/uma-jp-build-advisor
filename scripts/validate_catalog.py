@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from catalog_records import DEFAULT_GAME_ROOT, default_source_paths, open_master_read_only, sha256_file
+from catalog_records import DEFAULT_GAME_ROOT, GLOBAL_DEFAULT_GAME_ROOT, default_source_paths, open_master_read_only, sha256_file
 from write_catalog import ENTITY_LAYOUT, _write_json
 
 
@@ -52,7 +52,7 @@ def validate_catalog(
     if manifest.get("server") != server:
         raise ValueError(f"Manifest server is {manifest.get('server')!r}; requested {server!r}")
 
-    if server == "global":
+    if server == "global" and manifest.get("coverage_status") == "source_unavailable":
         report = {
             "schema_version": 1,
             "server": server,
@@ -73,9 +73,12 @@ def validate_catalog(
         return report
 
     if master_path is None:
-        master_path, _, _ = default_source_paths(DEFAULT_GAME_ROOT)
+        master_path, _, _ = default_source_paths(
+            DEFAULT_GAME_ROOT if server == "ja" else GLOBAL_DEFAULT_GAME_ROOT,
+            server,
+        )
     if not master_path.is_file():
-        raise FileNotFoundError(f"Japanese master database not found: {master_path}")
+        raise FileNotFoundError(f"{server} master database not found: {master_path}")
     connection = open_master_read_only(master_path)
     try:
         expected = _ids_from_source(connection)
@@ -196,7 +199,14 @@ def validate_catalog(
     master_sha256 = sha256_file(master_path)
     manifest_hash_matches = master_sha256 == manifest.get("source", {}).get("master_sha256")
     if not manifest_hash_matches:
-        blocking_issues.append("Catalog source master hash differs from the installed Japanese master database")
+        blocking_issues.append(f"Catalog source master hash differs from the installed {server} master database")
+
+    if server == "global":
+        # GameTora publishes no Global-scoped support or trainee card feed, so its ID checks are not comparisons.
+        gametora_issues = [issue for issue in blocking_issues if "GameTora" in issue]
+        if gametora_issues:
+            blocking_issues = [issue for issue in blocking_issues if "GameTora" not in issue]
+            blocking_issues.append("GameTora Global cross-check not verified: no Global-scoped GameTora support or trainee card feed was compared")
 
     events = records_by_entity["events"]
     events_without_outcomes = [event_id for event_id, event in events.items() if not event.get("outcomes", {}).get("rewards")]
@@ -281,9 +291,10 @@ def main() -> int:
     parser.add_argument("--server", required=True, choices=("ja", "global"))
     parser.add_argument("--catalog-root", type=Path, required=True)
     parser.add_argument("--master-db", type=Path)
-    parser.add_argument("--game-root", type=Path, default=DEFAULT_GAME_ROOT)
+    parser.add_argument("--game-root", type=Path)
     args = parser.parse_args()
-    master_path = args.master_db or default_source_paths(args.game_root)[0]
+    game_root = args.game_root or (DEFAULT_GAME_ROOT if args.server == "ja" else GLOBAL_DEFAULT_GAME_ROOT)
+    master_path = args.master_db or default_source_paths(game_root, args.server)[0]
     report = validate_catalog(args.catalog_root, args.server, master_path)
     summary = {
         "server": report["server"],

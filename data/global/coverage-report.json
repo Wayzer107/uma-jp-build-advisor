@@ -1,27 +1,663 @@
 {
   "schema_version": 1,
   "server": "global",
-  "generated_at_utc": "2026-10-18T20:44:29+00:00",
-  "coverage_status": "source_unavailable",
-  "source_comparison": "not_run_no_verified_global_source",
-  "entity_coverage": {},
-  "unresolved_links": {},
+  "generated_at_utc": "2026-12-02T19:15:15+00:00",
+  "coverage_status": "incomplete",
+  "source_comparison": {
+    "master_filename": "master.mdb",
+    "master_sha256": "1ebfbaf32f4886ef4beb4b6b52527e43ff8db70f21bbddefc9f1c0c33e98f3a6",
+    "manifest_master_sha256_matches": true
+  },
+  "entity_coverage": {
+    "support_cards": {
+      "source_ids": 283,
+      "generated_ids": 283,
+      "missing_ids": [],
+      "unexpected_ids": [],
+      "malformed_records": []
+    },
+    "trainee_outfits": {
+      "source_ids": 118,
+      "generated_ids": 118,
+      "missing_ids": [],
+      "unexpected_ids": [],
+      "malformed_records": []
+    },
+    "skills": {
+      "source_ids": 1007,
+      "generated_ids": 1007,
+      "missing_ids": [],
+      "unexpected_ids": [],
+      "malformed_records": []
+    },
+    "events": {
+      "source_ids": 8275,
+      "generated_ids": 8275,
+      "missing_ids": [],
+      "unexpected_ids": [],
+      "malformed_records": []
+    },
+    "scenarios": {
+      "source_ids": 5,
+      "generated_ids": 5,
+      "missing_ids": [],
+      "unexpected_ids": [],
+      "malformed_records": []
+    },
+    "races": {
+      "source_ids": 1721,
+      "generated_ids": 1721,
+      "missing_ids": [],
+      "unexpected_ids": [],
+      "malformed_records": []
+    },
+    "race_courses": {
+      "source_ids": 121,
+      "generated_ids": 121,
+      "missing_ids": [],
+      "unexpected_ids": [],
+      "malformed_records": []
+    },
+    "race_conditions": {
+      "source_ids": 32,
+      "generated_ids": 32,
+      "missing_ids": [],
+      "unexpected_ids": [],
+      "malformed_records": []
+    },
+    "factors": {
+      "source_ids": 1245,
+      "generated_ids": 1245,
+      "missing_ids": [],
+      "unexpected_ids": [],
+      "malformed_records": []
+    }
+  },
+  "unresolved_links": {
+    "support_hint_skills": [],
+    "trainee_available_skills": [],
+    "trainee_rarity_skills": []
+  },
+  "gametora_mapping": {
+    "status": "sampled_only",
+    "status_counts": {
+      "sampled_only": 283
+    },
+    "mapped_support_records": 283,
+    "total_support_records": 283,
+    "support_id_mismatches": [],
+    "duplicate_gametora_ids": [],
+    "full_remote_id_set_reconciliation": "sampled_only",
+    "feed_version_hash": null
+  },
+  "gametora_trainee_mapping": {
+    "status": "unverified",
+    "status_counts": {
+      "unverified": 118
+    },
+    "mapped_trainee_records": 0,
+    "total_trainee_records": 118,
+    "trainee_id_mismatches": [
+      {
+        "trainee_outfit_id": "100101",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "100102",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "100103",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "100201",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "100301",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "100302",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "100401",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "100402",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "100501",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "100502",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "100601",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "100602",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "100701",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "100702",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "100801",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "100802",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "100901",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "100902",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101001",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101002",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101101",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101102",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101201",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101301",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101302",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101303",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101401",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101402",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101501",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101502",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101601",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101602",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101701",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101702",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101801",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101802",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101901",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "101902",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "102001",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "102002",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "102101",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "102102",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "102201",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "102202",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "102301",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "102302",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "102401",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "102402",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "102501",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "102601",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "102602",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "102701",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "102702",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "102801",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "102901",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "103001",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "103002",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "103101",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "103102",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "103201",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "103301",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "103401",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "103402",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "103501",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "103502",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "103601",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "103701",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "103702",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "103801",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "103802",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "103901",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "104001",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "104002",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "104101",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "104201",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "104301",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "104401",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "104501",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "104502",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "104601",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "104602",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "104701",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "104801",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "104901",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "105001",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "105002",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "105101",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "105201",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "105202",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "105301",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "105601",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "105602",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "105701",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "105801",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "105802",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "105901",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "105902",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "106001",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "106002",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "106101",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "106102",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "106201",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "106401",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "106501",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "106601",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "106701",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "106702",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "106801",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "106802",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "106901",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "107101",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "107201",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "107401",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "107801",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "108701",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "109801",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "109901",
+        "gametora_id": null
+      },
+      {
+        "trainee_outfit_id": "110001",
+        "gametora_id": null
+      }
+    ],
+    "duplicate_gametora_ids": [],
+    "trainee_tid_count": 0,
+    "duplicate_trainee_tids": [],
+    "full_remote_id_set_reconciliation": "unverified",
+    "feed_version_hash": null
+  },
+  "unavailable_event_outcomes": {
+    "count": 8275,
+    "sample_event_ids": [
+      "100",
+      "1000",
+      "10000",
+      "10001",
+      "10002",
+      "10003",
+      "10004",
+      "10005",
+      "10006",
+      "10007",
+      "10008",
+      "10009",
+      "1001",
+      "10010",
+      "10011",
+      "10012",
+      "10013",
+      "10014",
+      "10015",
+      "10016",
+      "10017",
+      "10018",
+      "10019",
+      "1002",
+      "10020"
+    ]
+  },
+  "untranslated_fields_by_path": {},
   "blocking_issues": [
-    "No independently verified Global source is available; no JP rows were used."
+    "GameTora Global cross-check not verified: no Global-scoped GameTora support or trainee card feed was compared",
+    "Event choice/reward data unavailable for 8275 event records"
   ],
   "unavailable_fields": [
     {
-      "entity": "all_global_catalog_entities",
+      "entity": "training_event",
       "fields": [
-        "support cards",
-        "trainee outfits",
-        "skills",
-        "events",
-        "scenarios",
-        "races",
-        "inheritance factors"
+        "branch_conditions.root"
       ],
-      "reason": "An independently scoped Global source is required; JP rows are not a substitute."
+      "reason": "Source table single_mode_story_root is absent from the installed master; the field is empty and is not inferred."
+    },
+    {
+      "entity": "training_event",
+      "fields": [
+        "branch_conditions.condition_sets"
+      ],
+      "reason": "Source table single_mode_story_condition_set is absent from the installed master; the field is empty and is not inferred."
+    },
+    {
+      "entity": "trainee_outfit",
+      "fields": [
+        "special_skill_upgrades"
+      ],
+      "reason": "Source table skill_upgrade_succession_skill is absent from the installed master; the field is empty and is not inferred."
+    },
+    {
+      "entity": "scenario",
+      "fields": [
+        "special_skill_upgrades"
+      ],
+      "reason": "Source table skill_upgrade_speciality is absent from the installed master; the field is empty and is not inferred."
+    },
+    {
+      "entity": "training_event",
+      "fields": [
+        "choices",
+        "rewards"
+      ],
+      "reason": "No keyed outcome payload was found in the inspected installed master tables; matching extracted story assets are incomplete and do not by themselves provide structured rewards."
+    },
+    {
+      "entity": "interpreted_codes",
+      "fields": [
+        "skill effects",
+        "aptitudes",
+        "race conditions",
+        "inheritance effect labels"
+      ],
+      "reason": "Raw source codes are retained until a decoder is independently reviewed."
     }
   ]
 }
