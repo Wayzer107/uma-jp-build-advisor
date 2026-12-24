@@ -167,3 +167,9 @@ Deployment verification: source commit `1aa1a021` and configured package bundle 
 - The published `data/ja` (`b29074ee`) came from the Windows install. A catalog built on the Pi from resource version `10021510` has identical game records; only some English text differs, because the Pi used the UmaTL base of 2026-12-23. The two `master.mdb` files hash differently, so the job compares records before it stages a candidate.
 - The Pi's artwork cache has 2,045 images, including the six new support cards.
 - The timer stages candidates and never publishes them. The MCP server bundle and the account plugin are unchanged.
+
+## Mandatory borrowed support card (0.4.6, 2026-12-24)
+
+- Every recommended deck must contain at least one borrowed support card, marked `owned: false`. `build.present_recommendation` rejects a deck without one and says how to fix it. The server instructions, tool description, skill, JSON schema and Build View follow-up prompts state the same rule.
+- An unknown-ownership slot (`owned: null`) does not count as borrowed.
+- The Build View address is now `build-view-v0.4.6.html`; earlier addresses still work.

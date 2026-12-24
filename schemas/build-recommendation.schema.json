@@ -11,7 +11,7 @@
     "generated_at": { "type": "string", "format": "date-time" },
     "evidence_checked_at": { "type": "string", "format": "date-time" },
     "trainee": { "$ref": "#/$defs/trainee" },
-    "deck": { "type": "array", "minItems": 6, "maxItems": 6, "items": { "$ref": "#/$defs/deckSlot" } },
+    "deck": { "type": "array", "minItems": 6, "maxItems": 6, "items": { "$ref": "#/$defs/deckSlot" }, "contains": { "properties": { "owned": { "const": false } }, "required": ["owned"] } },
     "legacy_candidates": { "type": "array", "items": { "$ref": "#/$defs/legacy" } },
     "stat_priorities": { "type": "array", "items": { "$ref": "#/$defs/priority" } },
     "skill_priorities": { "type": "array", "items": { "$ref": "#/$defs/priority" } },

@@ -46,6 +46,8 @@ For every strategy claim, separate repository facts, what a source reports, and 
 
 Explain the complete suggested trainee and six-card support deck, not merely a list of IDs. For each card, identify its training role, relevant effects, skills/events it supplies, ownership and limit break, the reason it fits this target, and whether it is a rental. If the profile is missing or incomplete, mark ownership unknown for affected slots. Suggest practical substitutions from owned cards and explain their tradeoffs. Include legacy candidates with useful inheritance factors or skills and clearly distinguish owned veterans from recommended search targets.
 
+**Always include at least one borrowed support card.** This is mandatory for every deck, revision, and alternative, even when the user owns six suitable cards or ownership is unknown. Choose the card that improves this target most when borrowed, normally a strong card the user lacks or has at a low limit break. Mark it `owned: false`, set `borrowed_from` (for example, "friend support"), and state the limit break to look for. The presenter rejects a deck without a borrowed card.
+
 Address training priorities, stat goals when evidence supports them, skill priorities and timing, scenario-specific choices, and the risks or assumptions that could change the plan. Give confidence based on catalog coverage and the quality/freshness of strategy evidence. Do not invent numerical stat targets if sources and mechanics do not justify them.
 
 ## Present card artwork in chat
@@ -61,13 +63,13 @@ Use the actual tool exposed by the connected Umamusume MCP server (the host may 
 Call `build.present_recommendation` with:
 
 - the selected server, scenario, race/target, and resolved trainee;
-- exactly six support slots with exact repository IDs, GameTora links when mapped, effects, skills, roles, reason, ownership, and effective level when known;
+- exactly six support slots, at least one of them borrowed (`owned: false`), with exact repository IDs, GameTora links when mapped, effects, skills, roles, reason, ownership, and effective level when known;
 - legacy candidates, stat and skill priorities, meaningful alternatives and tradeoffs;
 - assumptions, confidence level, and dated evidence sources.
 
 After success, keep the Build View as the main presentation and give a concise useful chat summary with the key recommendation, material caveats, and citations. The tool's text result already contains the full deck, rationale, alternatives, assumptions, and evidence for clients that do not display the view. Do not abandon a successfully presented view just because an image is unavailable or manufacture a different interface.
 
-Before ending a build answer, check: selected server confirmed; catalog and ownership read; current server-specific strategy checked; exactly six resolved support slots supplied; `build.present_recommendation` succeeded. If that tool is absent, explicitly report that the connected tool list is missing the presenter. If a call fails, correct a concrete argument error and retry once when appropriate; otherwise report the exact failure and supply the complete text fallback. Do not claim the UI appeared unless the client confirms it, and do not loop presentation calls after success.
+Before ending a build answer, check: selected server confirmed; catalog and ownership read; current server-specific strategy checked; exactly six resolved support slots supplied; at least one borrowed card included; `build.present_recommendation` succeeded. If that tool is absent, explicitly report that the connected tool list is missing the presenter. If a call fails, correct a concrete argument error and retry once when appropriate; otherwise report the exact failure and supply the complete text fallback. Do not claim the UI appeared unless the client confirms it, and do not loop presentation calls after success.
 
 The embedded view displays the trainee, six exact support-card portraits, official Japanese training-type icons where the game has a matching stat icon, ownership, legacies, priorities, swaps, assumptions, and evidence. Its **Refine build**, **Recalculate in chat**, and **Compare alternatives** controls initiate revisions or follow-ups; they do not calculate or research independently. Re-run the selected catalog and live strategy research when revising the recommendation, then call `build.present_recommendation` for the revised six-slot result.
 

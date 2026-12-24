@@ -9,11 +9,12 @@ import { registerReferenceTools } from "./tools/reference.js";
 const server = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.4.5",
+    version: "0.4.6",
   },
   {
     instructions: [
       "For every completed or revised six-support build recommendation, call build.present_recommendation before the final answer. The interactive Build View is the required default presentation even when the user does not explicitly request a UI. Do not finish with only a prose deck or table. Missing artwork or unknown ownership does not justify skipping presentation; preserve uncertainty. If the tool actually fails or is absent, explain the specific failure and give the complete text fallback. Pure fact lookups without a build do not require presentation.",
+      "Every support deck, including revisions and alternatives, must contain at least one borrowed support card (owned: false), even when the player owns six suitable cards. build.present_recommendation rejects a deck without one.",
       "Use the explicitly selected server's catalog as the only source for card, trainee, skill, event, factor, race, and course facts.",
       "Never infer ownership from a missing or unavailable private profile. Ask for a GameTora Everything export when inventory is unknown.",
       "Start with the compact reference.get_manifest and inventory.get_summary. Use inventory.query_records to inspect relevant owned supports, trainees, and veteran factors/skills; fetch full veteran details only when needed. Read related catalog facts together with reference.get_records in bounded batches. Follow continuation metadata rather than treating partial pages as complete. inventory.get_profile remains available for compatible callers.",

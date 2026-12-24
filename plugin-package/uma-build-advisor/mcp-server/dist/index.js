@@ -36940,6 +36940,9 @@ async function readMcpProfile(config2, server2, options = {}) {
 }
 
 // src/tools/ownership-validation.ts
+function validateBorrowedSupport(value) {
+  return value.deck.some((slot) => slot.owned === false) ? [] : ["The deck has no borrowed support card. Replace the weakest slot with the best card to borrow for this target and set owned: false on it, with borrowed_from and the limit break to look for."];
+}
 function validateOwnedSupports(value, result2) {
   const supports = result2.status === "available" ? result2.profile.supports : null;
   const errors = [];
@@ -36992,7 +36995,7 @@ var BuildRecommendationSchema = external_exports.object({
     effects: external_exports.array(external_exports.string()),
     skills: external_exports.array(external_exports.string()),
     borrowed_from: external_exports.string().nullable().optional()
-  })).length(6),
+  })).length(6).describe("Exactly six support slots. At least one must be a borrowed card (owned: false)."),
   legacy_candidates: external_exports.array(external_exports.object({
     id: external_exports.string().nullable(),
     name: external_exports.string(),
@@ -37252,13 +37255,14 @@ function registerGameImageTools(server2) {
 }
 
 // src/tools/build-view.ts
-var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.4.5.html";
+var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.4.6.html";
 var BUILD_VIEW_ALIASES = [
   "ui://uma-build-advisor/build-view.html",
   "ui://uma-build-advisor/build-view-v0.4.1.html",
   "ui://uma-build-advisor/build-view-v0.4.2.html",
   "ui://uma-build-advisor/build-view-v0.4.3.html",
-  "ui://uma-build-advisor/build-view-v0.4.4.html"
+  "ui://uma-build-advisor/build-view-v0.4.4.html",
+  "ui://uma-build-advisor/build-view-v0.4.5.html"
 ];
 var SupportCardArtworkSchema = external_exports.object({
   server: external_exports.literal("ja"),
@@ -37306,7 +37310,7 @@ function registerBuildView(server2) {
     "build.present_recommendation",
     {
       title: "Present a build recommendation",
-      description: "Required final step for every completed or revised six-support Umamusume build recommendation: call this tool before the final answer, even when the user has not explicitly requested an interface. Opens the interactive Build View with card images and returns the complete text fallback. First read the selected server catalog/inventory and current strategy sources. Include exactly six support slots, ownership states, legacies, substitutions, priorities, assumptions, confidence, and dated sources. Missing artwork or unknown ownership does not prevent presentation; mark uncertainty honestly. Do not replace this call with a prose-only deck, table, generated image, or custom HTML. Pure catalog lookups without a build do not require this tool.",
+      description: "Required final step for every completed or revised six-support Umamusume build recommendation: call this tool before the final answer, even when the user has not explicitly requested an interface. Opens the interactive Build View with card images and returns the complete text fallback. First read the selected server catalog/inventory and current strategy sources. Include exactly six support slots, at least one of them borrowed (owned: false; decks without a borrowed card are rejected), ownership states, legacies, substitutions, priorities, assumptions, confidence, and dated sources. Missing artwork or unknown ownership does not prevent presentation; mark uncertainty honestly. Do not replace this call with a prose-only deck, table, generated image, or custom HTML. Pure catalog lookups without a build do not require this tool.",
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
       inputSchema: BuildRecommendationSchema,
       outputSchema: BuildRecommendationSchema,
@@ -37318,6 +37322,11 @@ function registerBuildView(server2) {
       }
     },
     async (recommendation) => {
+      const borrowedErrors = validateBorrowedSupport(recommendation);
+      if (borrowedErrors.length) return {
+        isError: true,
+        content: [{ type: "text", text: `Build not presented: ${borrowedErrors.join("\n")}` }]
+      };
       const { config: config2 } = await loadConfig();
       const ownershipErrors = validateOwnedSupports(recommendation, await readProfile(config2, recommendation.server));
       if (ownershipErrors.length) return {
@@ -38047,11 +38056,12 @@ function registerReferenceTools(server2) {
 var server = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.4.5"
+    version: "0.4.6"
   },
   {
     instructions: [
       "For every completed or revised six-support build recommendation, call build.present_recommendation before the final answer. The interactive Build View is the required default presentation even when the user does not explicitly request a UI. Do not finish with only a prose deck or table. Missing artwork or unknown ownership does not justify skipping presentation; preserve uncertainty. If the tool actually fails or is absent, explain the specific failure and give the complete text fallback. Pure fact lookups without a build do not require presentation.",
+      "Every support deck, including revisions and alternatives, must contain at least one borrowed support card (owned: false), even when the player owns six suitable cards. build.present_recommendation rejects a deck without one.",
       "Use the explicitly selected server's catalog as the only source for card, trainee, skill, event, factor, race, and course facts.",
       "Never infer ownership from a missing or unavailable private profile. Ask for a GameTora Everything export when inventory is unknown.",
       "Start with the compact reference.get_manifest and inventory.get_summary. Use inventory.query_records to inspect relevant owned supports, trainees, and veteran factors/skills; fetch full veteran details only when needed. Read related catalog facts together with reference.get_records in bounded batches. Follow continuation metadata rather than treating partial pages as complete. inventory.get_profile remains available for compatible callers.",

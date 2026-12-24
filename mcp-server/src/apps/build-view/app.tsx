@@ -264,6 +264,7 @@ function AppView() {
       action,
       direction ? `My requested change or preference: ${direction}` : "No additional preference was entered; use the details below and ask only if a critical training constraint is missing.",
       "Present the completed or revised six-slot build by calling build.present_recommendation before your final answer, so the interactive Build View opens again.",
+      "Keep at least one borrowed support card (owned: false) in the deck.",
       "Current recommendation context:",
       JSON.stringify(recommendation),
     ].join("\n\n");
@@ -372,7 +373,7 @@ function AppView() {
       <section className="section panel refine-panel">
         <div className="section-heading"><div><div className="eyebrow">COMPARE OR RECALCULATE</div><h2>Adjust the build</h2></div></div>
         <label htmlFor="refinement">Optional preference or constraint</label>
-        <textarea id="refinement" rows={3} value={refinement} onChange={(event) => setRefinement(event.target.value)} placeholder="For example: I prefer fewer borrowed cards, or I need a stamina-heavy deck for a long-distance race." />
+        <textarea id="refinement" rows={3} value={refinement} onChange={(event) => setRefinement(event.target.value)} placeholder="For example: Suggest a different borrowed card, or I need a stamina-heavy deck for a long-distance race." />
         <div className="action-row"><button type="button" onClick={() => void askToRevise("revise")} disabled={!isConnected || sending}>{sending ? "Sending…" : "Recalculate in chat"}</button><button className="secondary" type="button" onClick={() => void askToRevise("compare")} disabled={!isConnected || sending}>Compare alternatives</button></div>
         {message && <p className="status-message" role="status">{message}</p>}
       </section>

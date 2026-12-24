@@ -6,13 +6,13 @@ import { z } from "zod";
 import { loadConfig } from "../config.js";
 import { getRecord } from "../repositories/catalog-reader.js";
 import { readProfile } from "../repositories/profile-reader.js";
-import { validateOwnedSupports } from "./ownership-validation.js";
+import { validateBorrowedSupport, validateOwnedSupports } from "./ownership-validation.js";
 import { BuildRecommendationSchema, recommendationText, type BuildRecommendation } from "../types/recommendation.js";
 
 import { loadGameImages, type ImageRequest } from "./game-images.js";
 import { MCP_REPLY_BUDGET } from "./response-budget.js";
 
-const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.4.5.html";
+const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.4.6.html";
 // Existing ChatGPT connections may retain a previous tool descriptor. Keep
 // those resource addresses readable rather than breaking presentation.
 const BUILD_VIEW_ALIASES = [
@@ -21,6 +21,7 @@ const BUILD_VIEW_ALIASES = [
   "ui://uma-build-advisor/build-view-v0.4.2.html",
   "ui://uma-build-advisor/build-view-v0.4.3.html",
   "ui://uma-build-advisor/build-view-v0.4.4.html",
+  "ui://uma-build-advisor/build-view-v0.4.5.html",
 ];
 
 const SupportCardArtworkSchema = z.object({
@@ -76,7 +77,7 @@ export function registerBuildView(server: McpServer): void {
     "build.present_recommendation",
     {
       title: "Present a build recommendation",
-      description: "Required final step for every completed or revised six-support Umamusume build recommendation: call this tool before the final answer, even when the user has not explicitly requested an interface. Opens the interactive Build View with card images and returns the complete text fallback. First read the selected server catalog/inventory and current strategy sources. Include exactly six support slots, ownership states, legacies, substitutions, priorities, assumptions, confidence, and dated sources. Missing artwork or unknown ownership does not prevent presentation; mark uncertainty honestly. Do not replace this call with a prose-only deck, table, generated image, or custom HTML. Pure catalog lookups without a build do not require this tool.",
+      description: "Required final step for every completed or revised six-support Umamusume build recommendation: call this tool before the final answer, even when the user has not explicitly requested an interface. Opens the interactive Build View with card images and returns the complete text fallback. First read the selected server catalog/inventory and current strategy sources. Include exactly six support slots, at least one of them borrowed (owned: false; decks without a borrowed card are rejected), ownership states, legacies, substitutions, priorities, assumptions, confidence, and dated sources. Missing artwork or unknown ownership does not prevent presentation; mark uncertainty honestly. Do not replace this call with a prose-only deck, table, generated image, or custom HTML. Pure catalog lookups without a build do not require this tool.",
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
       inputSchema: BuildRecommendationSchema,
       outputSchema: BuildRecommendationSchema,
@@ -88,6 +89,11 @@ export function registerBuildView(server: McpServer): void {
       },
     },
     async (recommendation: BuildRecommendation) => {
+      const borrowedErrors = validateBorrowedSupport(recommendation);
+      if (borrowedErrors.length) return {
+        isError: true,
+        content: [{ type: "text" as const, text: `Build not presented: ${borrowedErrors.join("\n")}` }],
+      };
       const { config } = await loadConfig();
       const ownershipErrors = validateOwnedSupports(recommendation, await readProfile(config, recommendation.server));
       if (ownershipErrors.length) return {

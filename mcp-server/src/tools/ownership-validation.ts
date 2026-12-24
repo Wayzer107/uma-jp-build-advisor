@@ -1,6 +1,13 @@
 import type { ProfileResult } from "../repositories/profile-reader.js";
 import type { BuildRecommendation } from "../types/recommendation.js";
 
+/** Every deck fills the game's borrowed support slot; a rental is `owned: false`. */
+export function validateBorrowedSupport(value: Pick<BuildRecommendation, "deck">): string[] {
+  return value.deck.some((slot) => slot.owned === false)
+    ? []
+    : ["The deck has no borrowed support card. Replace the weakest slot with the best card to borrow for this target and set owned: false on it, with borrowed_from and the limit break to look for."];
+}
+
 /** Validate exact card IDs, never ownership shared by a character's variants. */
 export function validateOwnedSupports(value: Pick<BuildRecommendation, "deck">, result: ProfileResult): string[] {
   const supports = result.status === "available" ? result.profile.supports : null;

@@ -26,7 +26,7 @@ export const BuildRecommendationSchema = z.object({
     effects: z.array(z.string()),
     skills: z.array(z.string()),
     borrowed_from: z.string().nullable().optional(),
-  })).length(6),
+  })).length(6).describe("Exactly six support slots. At least one must be a borrowed card (owned: false)."),
   legacy_candidates: z.array(z.object({
     id: z.string().nullable(),
     name: z.string(),
