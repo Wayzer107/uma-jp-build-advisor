@@ -81,11 +81,11 @@ Use the official [Secure MCP Tunnel guide](https://developers.openai.com/api/doc
 
 ## Raspberry Pi host (64-bit Linux)
 
-The Pi can host the MCP server and Secure MCP Tunnel client for ChatGPT web. The read-only Actions API is a separate optional route for text-only mobile access through a Custom GPT if the native ChatGPT mobile client does not expose the MCP app. Use 64-bit Raspberry Pi OS or another Debian-based ARM64 distribution. The installed Japanese game and catalog refresh stay on Windows. The requested public checkout path is ~/Sources/uma; keep private inventory in a separate sibling checkout.
+The Pi can host the MCP server and Secure MCP Tunnel client for ChatGPT web. The read-only Actions API is a separate optional route for text-only mobile access through a Custom GPT if the native ChatGPT mobile client does not expose the MCP app. Use 64-bit Raspberry Pi OS or another Debian-based ARM64 distribution. The installed Japanese game stays on Windows; the Pi can refresh the Japanese catalog from downloaded CDN files (see "Automatic asset updates" below). The requested public checkout path is ~/Sources/uma; keep private inventory in a separate sibling checkout.
 
 1. Install Node.js 22 ARM64, Python 3.10 or newer, Git, and the official Linux ARM64 tunnel-client. Install Tailscale only if you choose to expose the optional Actions API through Funnel. Verify node --version, python3 --version, git --version, and tunnel-client --version.
 2. Inspect ~/Sources/uma before writing there. If the directory is absent or empty, clone the public repository from https://github.com/Wayzer107/uma-jp-build-advisor.git into ~/Sources/uma. Clone the private Wayzer107/uma-jp-build-advisor-private repository separately into ~/Sources/uma-private only after configuring private-repository authentication on the Pi. Never put profiles under the public checkout.
-3. Linux defaults point to ~/Sources/uma and ~/Sources/uma-private. Set UMABUILD_PUBLIC_REPO_ROOT and UMABUILD_PRIVATE_REPO_ROOT in local service environments if those paths differ. Leave gameRoot unset on the Pi. It can read published catalogs and private profiles, but cannot refresh records from a Windows game install.
+3. Linux defaults point to ~/Sources/uma and ~/Sources/uma-private. Set UMABUILD_PUBLIC_REPO_ROOT and UMABUILD_PRIVATE_REPO_ROOT in local service environments if those paths differ. Leave gameRoot unset on the Pi unless it runs the automatic asset updates below; without it, the Pi serves published catalogs and private profiles only.
 4. Build or refresh the server bundle from ~/Sources/uma/mcp-server:
 
    ~~~sh
@@ -110,9 +110,28 @@ The Pi can host the MCP server and Secure MCP Tunnel client for ChatGPT web. The
 
    Keep the archive private. The package includes the registered connection and tunnel binding, without the executable or private data.
 6. Test the connected advisor in ordinary ChatGPT web, then separately in the target native mobile client. If a client cannot use the MCP app, record the observed limitation. The read-only GPT Actions API remains a separate optional integration; deploy it only if requested. Its default bind is loopback, and it requires authenticated HTTPS ingress.
-7. Update the public catalog after Windows-side review by pulling the approved public commit on the Pi. Inventory sync uses the private checkout and requires its own GitHub authentication.
+7. If the catalog was refreshed on Windows, pull the approved public commit on the Pi. Inventory sync uses the private checkout and requires its own GitHub authentication.
 
 The generated remote plugin references the registered ChatGPT connection through `.app.json`. Its embedded Build View uses the MCP Apps UI bridge and responsive layout. Verify native mobile tool access and UI directly before claiming support. GPT Actions are a distinct read-only REST integration configured in a Custom GPT.
+### Automatic asset updates
+
+`scripts/refresh_from_umadl.py` keeps the Pi current without a game install. It runs `umadl sync --latest`, lays the downloads out like an installed game under `<umadl output>/game-root`, stages a catalog candidate when the master database changes, and refreshes the private artwork cache when the asset index changes. It never publishes: review the candidate, then call `maintenance.publish_catalog_update` with its ID.
+
+The current game version comes from `uma.moe`, a community service. Only that version token is used; `umadl` turns it into the name of the root manifest and downloads everything from the game's own CDN. If the service is down, the run fails and the next one tries again.
+
+~~~sh
+uv venv --python 3.12 ~/.local/share/uma-build-advisor/image-extractor-venv
+uv pip install --python ~/.local/share/uma-build-advisor/image-extractor-venv/bin/python UnityPy==1.25.4 Pillow==13.0.0
+sed "s/YOUR_LINUX_USER/$USER/g" deploy/uma-asset-refresh.service.example | sudo tee /etc/systemd/system/uma-asset-refresh.service
+sudo cp deploy/uma-asset-refresh.timer.example /etc/systemd/system/uma-asset-refresh.timer
+sudo systemctl daemon-reload
+sudo systemctl enable --now uma-asset-refresh.timer
+~~~
+
+Set `"gameRoot"` in `~/.config/uma-build-advisor/config.json` to `<umadl output>/game-root`; the publish tool validates candidates against it.
+
+It needs Node.js 22.5 or newer and a `hachimi-tl-en-plus` checkout for the UmaTL English text; pull that checkout to pick up newer translations. Run `scripts/refresh_from_umadl.py --help` for the paths it uses.
+
 ## Local package setup
 
 For a compatible local MCP host that supports `stdio`, add the bundled `mcp.json` configuration and point it at `node ${PLUGIN_ROOT}/mcp-server/dist/index.js`. This local configuration is useful for local development and is not required when the Web connection is established through Secure MCP Tunnel.

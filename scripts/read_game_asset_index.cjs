@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 "use strict";
 
-// Windows extraction helper for the installed JP game. This reads the local
-// encrypted asset metadata database and the unencrypted master database only.
-// It never downloads assets or writes to the game installation.
+// Extraction helper for the JP game. This reads the unencrypted master database
+// and either an installed game's encrypted asset metadata database, or, where
+// there is no install, the asset index refresh_from_umadl.py writes from the
+// CDN manifests. It never downloads assets or writes to the game files.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -24,7 +25,7 @@ const TRAINING_TYPE_BY_ID = new Map(TRAINING_TYPES.map((item) => [item.id, item]
 
 function parseArgs(argv) {
   if (argv.includes("--help") || argv.includes("-h")) return { help: true };
-  const args = { gameRoot: DEFAULT_GAME_ROOT, server: "ja", supportIds: [], traineeIds: [], trainingTypeIds: [], all: false };
+  const args = { gameRoot: DEFAULT_GAME_ROOT, server: "ja", supportIds: [], traineeIds: [], trainingTypeIds: [], all: false, catalogRoot: null };
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index];
     const next = () => {
@@ -32,6 +33,7 @@ function parseArgs(argv) {
       return argv[++index];
     };
     if (flag === "--game-root") args.gameRoot = path.resolve(next());
+    else if (flag === "--catalog-root") args.catalogRoot = path.resolve(next());
     else if (flag === "--server") args.server = next();
     else if (flag === "--support-id") args.supportIds.push(next());
     else if (flag === "--trainee-id") args.traineeIds.push(next());
@@ -86,13 +88,41 @@ function gamePaths(gameRoot) {
     persistent,
     master: path.join(persistent, "master", "master.mdb"),
     meta: path.join(persistent, "meta"),
+    umadlIndex: path.join(persistent, "umadl-index.tsv"),
     catalogRoot: path.resolve(__dirname, "..", "data"),
+  };
+}
+
+// Serves the metadata lookups from "category, name, size, filename, key" lines.
+// Those manifests have no row number, so records from here carry none.
+function openUmadlIndex(filename) {
+  const rows = new Map();
+  for (const line of fs.readFileSync(filename, "utf8").split("\n")) {
+    if (!line) continue;
+    const [m, n, l, h, e] = line.split("\t");
+    if (!/^[A-Z2-7]{32}$/.test(h || "") || !/^-?\d+$/.test(e || "")) throw new Error(`Malformed asset index line in ${filename}`);
+    if (!rows.has(n)) rows.set(n, []);
+    rows.get(n).push({ m, n, h, l, e });
+  }
+  return { prepare: () => ({ all: (name) => rows.get(name) || [] }), close() {} };
+}
+
+function openMasterWithNodeSqlite(filename) {
+  const { DatabaseSync } = require("node:sqlite");
+  const db = new DatabaseSync(filename, { readOnly: true });
+  return {
+    prepare(sql) {
+      const statement = db.prepare(sql);
+      statement.setReadBigInts(true);
+      return statement;
+    },
+    close: () => db.close(),
   };
 }
 
 function readAssetRows(metaDb, name) {
   return metaDb.prepare("SELECT i, m, n, h, l, e FROM a WHERE n = ? ORDER BY i").all(name).map((row) => ({
-    index: String(row.i),
+    index: row.i === undefined ? undefined : String(row.i),
     kind: row.m,
     name: row.n,
     bundle_hash: row.h,
@@ -220,14 +250,27 @@ function buildTrainingTypeAsset(metaDb, persistent, id) {
   };
 }
 
+function openInstalledDatabases(paths) {
+  const nodeModules = process.env.UMABUILD_META_NODE_MODULES || path.join(process.env.LOCALAPPDATA || "", "UmaBuildAdvisor", "meta-reader", "node_modules");
+  const Database = require(path.join(nodeModules, "better-sqlite3-multiple-ciphers"));
+  const masterDb = new Database(paths.master, { readonly: true, fileMustExist: true });
+  const metaDb = new Database(paths.meta, { readonly: true, fileMustExist: true });
+  masterDb.defaultSafeIntegers(true);
+  metaDb.defaultSafeIntegers(true);
+  const databaseKey = Buffer.from(SQLITE_PLAIN_KEY.map((value, index) => value ^ SQLITE_BASE_KEY[index % 13]));
+  metaDb.pragma(`hexkey='${databaseKey.toString("hex")}'`);
+  metaDb.pragma("query_only=ON");
+  return [masterDb, metaDb];
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
-    process.stdout.write("Usage: read_game_asset_index.cjs --game-root PATH --server ja|global (--all | --support-id ID | --trainee-id ID | --training-type-id ID ...)\n");
+    process.stdout.write("Usage: read_game_asset_index.cjs --game-root PATH --server ja|global [--catalog-root PATH] (--all | --support-id ID | --trainee-id ID | --training-type-id ID ...)\n");
     return;
   }
   const paths = gamePaths(args.gameRoot);
-  const catalogRoot = path.join(paths.catalogRoot, args.server);
+  const catalogRoot = args.catalogRoot || path.join(paths.catalogRoot, args.server);
   const supportIds = catalogIds(catalogRoot, "support_card", args.all, args.supportIds, args.server === "ja");
   const traineeIds = catalogIds(catalogRoot, "trainee", args.all, args.traineeIds, args.server === "ja");
   const trainingTypeIds = selectedTrainingTypeIds(args.all, args.trainingTypeIds);
@@ -239,29 +282,30 @@ async function main() {
     process.stdout.write(JSON.stringify({ server: "global", entries }));
     return;
   }
-  for (const filename of [paths.master, paths.meta]) if (!fs.existsSync(filename)) throw new Error(`Required local game database not found: ${filename}`);
-  const nodeModules = process.env.UMABUILD_META_NODE_MODULES || path.join(process.env.LOCALAPPDATA || "", "UmaBuildAdvisor", "meta-reader", "node_modules");
-  const Database = require(path.join(nodeModules, "better-sqlite3-multiple-ciphers"));
-  const masterDb = new Database(paths.master, { readonly: true, fileMustExist: true });
-  const metaDb = new Database(paths.meta, { readonly: true, fileMustExist: true });
+  const useUmadl = !fs.existsSync(paths.meta) && fs.existsSync(paths.umadlIndex);
+  const metaPath = useUmadl ? paths.umadlIndex : paths.meta;
+  for (const filename of [paths.master, metaPath]) if (!fs.existsSync(filename)) throw new Error(`Required local game database not found: ${filename}`);
+  let masterDb;
+  let metaDb;
+  if (useUmadl) {
+    masterDb = openMasterWithNodeSqlite(paths.master);
+    metaDb = openUmadlIndex(paths.umadlIndex);
+  } else {
+    [masterDb, metaDb] = openInstalledDatabases(paths);
+  }
   try {
-    masterDb.defaultSafeIntegers(true);
-    metaDb.defaultSafeIntegers(true);
-    const databaseKey = Buffer.from(SQLITE_PLAIN_KEY.map((value, index) => value ^ SQLITE_BASE_KEY[index % 13]));
-    metaDb.pragma(`hexkey='${databaseKey.toString("hex")}'`);
-    metaDb.pragma("query_only=ON");
     for (const id of supportIds) entries.push(...buildAssets(metaDb, masterDb, paths.persistent, "ja", "support_card", id));
     for (const id of traineeIds) entries.push(...buildAssets(metaDb, masterDb, paths.persistent, "ja", "trainee", id));
     for (const id of trainingTypeIds) entries.push(buildTrainingTypeAsset(metaDb, paths.persistent, id));
-    const [masterSha256, metaSha256] = await Promise.all([sha256File(paths.master), sha256File(paths.meta)]);
+    const [masterSha256, metaSha256] = await Promise.all([sha256File(paths.master), sha256File(metaPath)]);
     process.stdout.write(JSON.stringify({
       server: "ja",
       source: {
-        game: "Umamusume Pretty Derby Japanese Steam install",
+        game: useUmadl ? "Umamusume Pretty Derby Japanese CDN files (umadl)" : "Umamusume Pretty Derby Japanese Steam install",
         source_build_hash: masterSha256,
         master_sha256: masterSha256,
         metadata_index_sha256: metaSha256,
-        metadata_index_table: "a",
+        metadata_index_table: useUmadl ? "umadl manifest index" : "a",
         read_only: true,
       },
       entries,

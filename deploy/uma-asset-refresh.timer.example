@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Umamusume JP asset update
+
+[Timer]
+# JP updates usually go live in the Japanese afternoon, which is the European morning.
+OnCalendar=*-*-* 09:30:00
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

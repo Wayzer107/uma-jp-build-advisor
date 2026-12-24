@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Extract reviewed JP game artwork into private, optimized runtime derivatives.
 
-This Windows-only helper reads the installed game's master database, encrypted
-asset index and local cache. It never downloads or modifies game data. UnityPy,
-Pillow and the encrypted SQLite reader are installed separately under
-%LOCALAPPDATA% by setup_game_image_extractor.ps1.
+This helper reads the game's master database, asset index and local cache. It
+never downloads or modifies game data. On Windows it runs beside the installed
+game, with UnityPy, Pillow and the encrypted SQLite reader installed under
+%LOCALAPPDATA% by setup_game_image_extractor.ps1. On the Pi,
+refresh_from_umadl.py runs it on files umadl downloaded.
 """
 from __future__ import annotations
 
@@ -52,6 +53,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--trainee-id", action="append", default=[], help="Exact card_data.id outfit; repeat as needed")
     parser.add_argument("--training-type-id", action="append", default=[], help="Exact support_card_data.command_id; repeat as needed")
     parser.add_argument("--dry-run", action="store_true", help="Resolve exact mappings and availability without decoding or writing")
+    parser.add_argument("--catalog-root", type=Path, help="Catalog whose support-card and trainee IDs --all covers. Default: data/<server>")
     parser.add_argument("--node", default="node", help="Node.js executable used to read the encrypted metadata index")
     parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1), help="Parallel decoder processes (1-8; default 8 or fewer on small hosts)")
     args = parser.parse_args()
@@ -63,6 +65,9 @@ def parse_args() -> argparse.Namespace:
         parser.error("--candidate requires at least one --support-id, --trainee-id, or --training-type-id")
     if not args.all and not args.candidate:
         parser.error("Choose --all or --candidate")
+    if args.output_root is None and sys.platform != "win32":
+        data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+        args.output_root = data_home / "uma-build-advisor" / "assets"
     if args.output_root is None:
         local_app_data = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
         args.output_root = local_app_data / "UmaBuildAdvisor" / "assets"
@@ -111,6 +116,8 @@ def atomic_json(path: Path, data: Any) -> None:
 def asset_index(args: argparse.Namespace) -> dict[str, Any]:
     helper = Path(__file__).with_name("read_game_asset_index.cjs")
     command = [args.node, str(helper), "--server", args.server, "--game-root", str(args.game_root)]
+    if args.catalog_root:
+        command.extend(("--catalog-root", str(args.catalog_root)))
     if args.all:
         command.append("--all")
     else:
@@ -311,8 +318,6 @@ def summarize(entries: dict[str, dict[str, Any]], elapsed: float, newly_extracte
 def main() -> int:
     started = time.perf_counter()
     args = parse_args()
-    if sys.platform != "win32":
-        raise RuntimeError("Image extraction is Windows-only; run this helper beside the installed Japanese game.")
     if not args.game_root.is_dir():
         raise FileNotFoundError(f"Game root not found: {args.game_root}")
     index = asset_index(args)

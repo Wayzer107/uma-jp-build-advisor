@@ -160,3 +160,10 @@ Deployment verification: source commit `1aa1a021` and configured package bundle 
 - Japanese output was unchanged by the exporter change: 27,559 files compared against the previous scripts, timestamps excluded.
 - Commands: `python scripts/export_catalog.py --server global --output-root data/global`, then `python scripts/validate_catalog.py --server global --catalog-root data/global`. The Global validator is no longer a stub.
 - Global inventory: the Global account export plugin is built and installed on the Windows Global client. Its raw format is converted to the GameTora "Everything" v4 envelope with the same veteran field mapping as the JA adapter, then imported with `scripts/import_gametora.py`. The importer links Global veterans only by the game's own trainee outfit `card_id` (`link_method: game_card_id`), since that export has no GameTora `tid`. JA output is unchanged. The Global profile is synced to the private repository and verified on the Pi; Global inventory counts are reported by `inventory.get_summary` for the `global` server. Private profile data and counts are kept in the private deployment reference only.
+
+## Pi-side asset updates (2026-12-24)
+
+- The Pi now refreshes the Japanese data without a game install: `scripts/refresh_from_umadl.py`, run daily at 09:30 by `uma-asset-refresh.timer`. See "Automatic asset updates" in `docs/local-plugin-setup.md`.
+- The published `data/ja` (`b29074ee`) came from the Windows install. A catalog built on the Pi from resource version `10021510` has identical game records; only some English text differs, because the Pi used the UmaTL base of 2026-12-23. The two `master.mdb` files hash differently, so the job compares records before it stages a candidate.
+- The Pi's artwork cache has 2,045 images, including the six new support cards.
+- The timer stages candidates and never publishes them. The MCP server bundle and the account plugin are unchanged.

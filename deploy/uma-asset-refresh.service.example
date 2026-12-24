@@ -1,0 +1,20 @@
+[Unit]
+Description=Update Umamusume JP assets, artwork cache and catalog candidate
+Wants=network-online.target
+After=network-online.target
+RequiresMountsFor=/mnt/Ext
+
+[Service]
+Type=oneshot
+User=YOUR_LINUX_USER
+Group=YOUR_LINUX_USER
+Environment=HOME=/home/YOUR_LINUX_USER
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=/home/YOUR_LINUX_USER/Sources/uma
+ExecStart=/home/YOUR_LINUX_USER/.local/share/uma-build-advisor/image-extractor-venv/bin/python scripts/refresh_from_umadl.py
+TimeoutStartSec=12h
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full

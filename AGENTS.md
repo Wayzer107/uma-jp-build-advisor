@@ -30,7 +30,7 @@ Maintain Umamusume Build Advisor as a ChatGPT-first reference and build-advice p
 - The primary ChatGPT experience is a private remote MCP plugin. Configure its remote server through the web Plugins flow and OpenAI Secure MCP Tunnel, then package the plugin with the verified tunnel binding. The Plugin Creator ZIP requirements explicitly support `tunnelId` for remote MCP servers and prohibit combining it with `url` or `server_url`.
 - The Build View uses the standard MCP Apps UI bridge and responsive layout. The MCP tools also return a complete text result. Keep the source folder's local `stdio` config for compatible local hosts; do not use it as the account plugin's online configuration.
 - The user explicitly asked us to ignore the Help Center article about custom MCP availability. Use current official OpenAI developer/plugin documentation and direct checks in the target ChatGPT clients when assessing mobile behavior. Keep the Build View responsive and the text response complete; verify the plugin connection, MCP tool calls, and UI rendering separately on web and native mobile before claiming each works. Treat GPT Actions as a separate optional text-only integration, not the mobile fallback by default.
-- The configured Raspberry Pi is the intended persistent runtime host. The target public checkout path is ~/Sources/uma; the private checkout should be separate at ~/Sources/uma-private. The installed Japanese game and catalog refresh remain on Windows.
+- The configured Raspberry Pi is the intended persistent runtime host. The target public checkout path is ~/Sources/uma; the private checkout should be separate at ~/Sources/uma-private. The Pi refreshes the Japanese catalog and artwork from CDN files that `umadl` downloads (`scripts/refresh_from_umadl.py`, daily timer); the installed Japanese game remains on Windows.
 - Use Tailscale Funnel or an equivalent authenticated HTTPS ingress only if GPT Actions are deployed. Funnel is public internet exposure; API bearer authentication must remain enabled.
 - The MCP tunnel and Actions API are different transports. Do not assume a Secure MCP Tunnel endpoint can serve the REST Action schema. Local `stdio` plugin execution is for compatible local hosts; the account plugin uses the generated remote tunnel binding.
 
@@ -38,7 +38,7 @@ Maintain Umamusume Build Advisor as a ChatGPT-first reference and build-advice p
 
 ### Japanese catalog
 
-1. Run maintenance.preview_catalog_refresh on the Windows host with the installed Japanese game.
+1. On the Pi, the daily `uma-asset-refresh.timer` stages a candidate when the master database changes; its ID is in `<umadl output>/state/catalog-candidate.json`. On Windows, run maintenance.preview_catalog_refresh with the installed Japanese game.
 2. Review the staged candidate, source hashes, coverage report, unresolved references, and unavailable fields.
 3. Publish only the reviewed ja candidate with the maintenance publish path.
 4. Pull the public repository on the Pi so its MCP service and optional Actions service read the new catalog.
