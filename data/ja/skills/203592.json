@@ -256,6 +256,11 @@
       "kind": "support_card_hint",
       "id": 30317,
       "hint_group": 10
+    },
+    {
+      "kind": "trainee_unlock",
+      "id": 107501,
+      "need_rank": 0
     }
   ]
 }

@@ -234,6 +234,11 @@
   "acquisition_sources": [
     {
       "kind": "trainee_unlock",
+      "id": 102601,
+      "need_rank": 7
+    },
+    {
+      "kind": "trainee_unlock",
       "id": 106601,
       "need_rank": 3
     },

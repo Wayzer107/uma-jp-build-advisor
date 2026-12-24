@@ -249,6 +249,11 @@
     },
     {
       "kind": "support_card_hint",
+      "id": 10150,
+      "hint_group": 5
+    },
+    {
+      "kind": "support_card_hint",
       "id": 20036,
       "hint_group": 8
     },
@@ -306,6 +311,11 @@
       "kind": "support_card_hint",
       "id": 30303,
       "hint_group": 6
+    },
+    {
+      "kind": "support_card_hint",
+      "id": 30327,
+      "hint_group": 5
     }
   ]
 }

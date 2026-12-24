@@ -254,6 +254,11 @@
     },
     {
       "kind": "support_card_hint",
+      "id": 10150,
+      "hint_group": 2
+    },
+    {
+      "kind": "support_card_hint",
       "id": 20029,
       "hint_group": 3
     },
@@ -338,6 +343,11 @@
       "hint_group": 2
     },
     {
+      "kind": "support_card_hint",
+      "id": 30327,
+      "hint_group": 2
+    },
+    {
       "kind": "trainee_unlock",
       "id": 103802,
       "need_rank": 2
@@ -366,6 +376,11 @@
       "kind": "trainee_unlock",
       "id": 105401,
       "need_rank": 4
+    },
+    {
+      "kind": "trainee_unlock",
+      "id": 112102,
+      "need_rank": 0
     }
   ]
 }

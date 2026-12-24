@@ -249,6 +249,11 @@
     },
     {
       "kind": "support_card_hint",
+      "id": 20102,
+      "hint_group": 3
+    },
+    {
+      "kind": "support_card_hint",
       "id": 30150,
       "hint_group": 6
     },
@@ -281,6 +286,11 @@
       "kind": "support_card_hint",
       "id": 30297,
       "hint_group": 5
+    },
+    {
+      "kind": "support_card_hint",
+      "id": 30324,
+      "hint_group": 3
     },
     {
       "kind": "trainee_unlock",

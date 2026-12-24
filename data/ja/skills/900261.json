@@ -10,7 +10,7 @@
     "en_source": null
   },
   "description_text": {
-    "ja": "出遅れていない場合最終直線で\\n3番手以内だと速度がわずかに上がる\\n先団をキープしていた場合は少し上がる",
+    "ja": "最終直線で3番手以内だと\\n速度がわずかに上がる\\n前方をキープしていた場合は少し上がる",
     "en": "If you didn't have a late start to the race, and you're in the front during the Final Straight, your speed will increase; bonus speed if you've been in the front for the entire race",
     "en_status": "translated",
     "en_source": {
@@ -27,9 +27,9 @@
   "display_order": 30,
   "activation": {
     "precondition_1": "",
-    "condition_1": "is_badstart==0&order<=3&is_last_straight==1&order_rate_in20_continue==1",
+    "condition_1": "order<=3&is_last_straight==1&order_rate_in50_continue==1",
     "precondition_2": "",
-    "condition_2": "is_badstart==0&order<=3&is_last_straight==1"
+    "condition_2": "order<=3&is_last_straight==1"
   },
   "effect_components_raw": {
     "float_ability_time_1": 30000,
@@ -127,7 +127,7 @@
     "activate_lot": 1,
     "priority": 0,
     "precondition_1": "",
-    "condition_1": "is_badstart==0&order<=3&is_last_straight==1&order_rate_in20_continue==1",
+    "condition_1": "order<=3&is_last_straight==1&order_rate_in50_continue==1",
     "float_ability_time_1": 30000,
     "ability_time_usage_1": 1,
     "float_cooldown_time_1": 5000000,
@@ -153,7 +153,7 @@
     "target_type_1_3": 0,
     "target_value_1_3": 0,
     "precondition_2": "",
-    "condition_2": "is_badstart==0&order<=3&is_last_straight==1",
+    "condition_2": "order<=3&is_last_straight==1",
     "float_ability_time_2": 30000,
     "ability_time_usage_2": 1,
     "float_cooldown_time_2": 5000000,

@@ -223,6 +223,11 @@
   ],
   "acquisition_sources": [
     {
+      "kind": "support_card_hint",
+      "id": 30325,
+      "hint_group": 11
+    },
+    {
       "kind": "trainee_unlock",
       "id": 111201,
       "need_rank": 2

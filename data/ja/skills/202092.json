@@ -356,6 +356,11 @@
       "kind": "trainee_unlock",
       "id": 109601,
       "need_rank": 0
+    },
+    {
+      "kind": "trainee_unlock",
+      "id": 111102,
+      "need_rank": 4
     }
   ]
 }

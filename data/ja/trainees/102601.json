@@ -93,6 +93,20 @@
       "need_rank": 5,
       "source_row_id": 10260150,
       "ref_status": "resolved"
+    },
+    {
+      "skill_id": 204262,
+      "skill_name": "星の煌き",
+      "need_rank": 6,
+      "source_row_id": 10260160,
+      "ref_status": "resolved"
+    },
+    {
+      "skill_id": 202391,
+      "skill_name": "1000% Output!",
+      "need_rank": 7,
+      "source_row_id": 10260170,
+      "ref_status": "resolved"
     }
   ],
   "rarity_data": [
@@ -324,7 +338,7 @@
     "trainee_tid": "u",
     "url": "https://gametora.com/umamusume/characters/102601-mihono-bourbon",
     "url_name": "102601-mihono-bourbon",
-    "source_data_version": "d645f331",
+    "source_data_version": "30dc5de8",
     "mapping_status": "verified_full_id_set",
     "character_url": null,
     "character_url_candidate": "https://gametora.com/umamusume/characters/mihono-bourbon",
@@ -489,6 +503,7 @@
     18962,
     18963,
     18964,
+    20902,
     6000079,
     6000080,
     6000081,

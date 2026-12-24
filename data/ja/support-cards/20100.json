@@ -818,7 +818,7 @@
     "url_candidate": "https://gametora.com/umamusume/supports/20100-calstone-light-o",
     "url_name": "20100-calstone-light-o",
     "mapping_status": "verified_full_id_set",
-    "source_data_version": "b0c2fbc7",
+    "source_data_version": "548ed830",
     "reconciliation_note": "The complete local support ID set was compared with the versioned GameTora support-cards feed."
   },
   "source": {
@@ -978,6 +978,7 @@
     19781,
     19782,
     19783,
+    215084,
     6000463,
     6000464,
     6000465,

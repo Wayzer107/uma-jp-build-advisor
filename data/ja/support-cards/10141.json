@@ -455,8 +455,7 @@
   "event_skill_ids_gametora": [
     200512,
     201591,
-    201651,
-    201652
+    201651
   ],
   "event_skill_links_gametora": [
     {
@@ -472,11 +471,6 @@
     {
       "skill_id": 201651,
       "skill_name": "Slipstream",
-      "ref_status": "resolved"
-    },
-    {
-      "skill_id": 201652,
-      "skill_name": "The Perfect Spot!",
       "ref_status": "resolved"
     }
   ],
@@ -494,7 +488,7 @@
     "url_candidate": "https://gametora.com/umamusume/supports/10141-casino-drive",
     "url_name": "10141-casino-drive",
     "mapping_status": "verified_full_id_set",
-    "source_data_version": "b0c2fbc7",
+    "source_data_version": "548ed830",
     "reconciliation_note": "The complete local support ID set was compared with the versioned GameTora support-cards feed."
   },
   "source": {

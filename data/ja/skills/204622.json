@@ -221,5 +221,11 @@
     "連綿",
     null
   ],
-  "acquisition_sources": []
+  "acquisition_sources": [
+    {
+      "kind": "trainee_unlock",
+      "id": 107501,
+      "need_rank": 2
+    }
+  ]
 }

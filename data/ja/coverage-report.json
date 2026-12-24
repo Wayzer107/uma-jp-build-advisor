@@ -1,38 +1,38 @@
 {
   "schema_version": 1,
   "server": "ja",
-  "generated_at_utc": "2026-10-27T20:28:09+00:00",
+  "generated_at_utc": "2026-12-24T02:14:13+00:00",
   "coverage_status": "incomplete",
   "source_comparison": {
     "master_filename": "master.mdb",
-    "master_sha256": "5025d7cf8a448d6edfdc54ece62e472e5d249c36c4373252a830a2619e82b47d",
+    "master_sha256": "8fbf792a885567f616c553f2389386336703aa5a8731a33b5098d2d3f915b6dd",
     "manifest_master_sha256_matches": true
   },
   "entity_coverage": {
     "support_cards": {
-      "source_ids": 566,
-      "generated_ids": 566,
+      "source_ids": 572,
+      "generated_ids": 572,
       "missing_ids": [],
       "unexpected_ids": [],
       "malformed_records": []
     },
     "trainee_outfits": {
-      "source_ids": 272,
-      "generated_ids": 272,
+      "source_ids": 276,
+      "generated_ids": 276,
       "missing_ids": [],
       "unexpected_ids": [],
       "malformed_records": []
     },
     "skills": {
-      "source_ids": 2223,
-      "generated_ids": 2223,
+      "source_ids": 2255,
+      "generated_ids": 2255,
       "missing_ids": [],
       "unexpected_ids": [],
       "malformed_records": []
     },
     "events": {
-      "source_ids": 18404,
-      "generated_ids": 18404,
+      "source_ids": 18561,
+      "generated_ids": 18561,
       "missing_ids": [],
       "unexpected_ids": [],
       "malformed_records": []
@@ -45,8 +45,8 @@
       "malformed_records": []
     },
     "races": {
-      "source_ids": 2924,
-      "generated_ids": 2924,
+      "source_ids": 2932,
+      "generated_ids": 2932,
       "missing_ids": [],
       "unexpected_ids": [],
       "malformed_records": []
@@ -66,8 +66,8 @@
       "malformed_records": []
     },
     "factors": {
-      "source_ids": 2649,
-      "generated_ids": 2649,
+      "source_ids": 2679,
+      "generated_ids": 2679,
       "missing_ids": [],
       "unexpected_ids": [],
       "malformed_records": []
@@ -81,31 +81,31 @@
   "gametora_mapping": {
     "status": "verified_full_id_set",
     "status_counts": {
-      "verified_full_id_set": 566
+      "verified_full_id_set": 572
     },
-    "mapped_support_records": 566,
-    "total_support_records": 566,
+    "mapped_support_records": 572,
+    "total_support_records": 572,
     "support_id_mismatches": [],
     "duplicate_gametora_ids": [],
     "full_remote_id_set_reconciliation": "verified_full_id_set",
-    "feed_version_hash": "b0c2fbc7"
+    "feed_version_hash": "548ed830"
   },
   "gametora_trainee_mapping": {
     "status": "verified_full_id_set",
     "status_counts": {
-      "verified_full_id_set": 272
+      "verified_full_id_set": 276
     },
-    "mapped_trainee_records": 272,
-    "total_trainee_records": 272,
+    "mapped_trainee_records": 276,
+    "total_trainee_records": 276,
     "trainee_id_mismatches": [],
     "duplicate_gametora_ids": [],
-    "trainee_tid_count": 272,
+    "trainee_tid_count": 276,
     "duplicate_trainee_tids": [],
     "full_remote_id_set_reconciliation": "verified_full_id_set",
-    "feed_version_hash": "d645f331"
+    "feed_version_hash": "30dc5de8"
   },
   "unavailable_event_outcomes": {
-    "count": 18404,
+    "count": 18561,
     "sample_event_ids": [
       "100",
       "1000",
@@ -136,14 +136,14 @@
   },
   "untranslated_fields_by_path": {
     "character_name_text": 2,
-    "description_text": 367,
-    "name_text": 524,
-    "title_text": 13260,
-    "unique_effect_rows.description_text": 11,
-    "unique_effect_rows.name_text": 69
+    "description_text": 399,
+    "name_text": 566,
+    "title_text": 13427,
+    "unique_effect_rows.description_text": 16,
+    "unique_effect_rows.name_text": 74
   },
   "blocking_issues": [
-    "Event choice/reward data unavailable for 18404 event records"
+    "Event choice/reward data unavailable for 18561 event records"
   ],
   "unavailable_fields": [
     {

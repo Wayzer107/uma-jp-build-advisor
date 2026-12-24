@@ -221,5 +221,11 @@
     "元気溌剌",
     null
   ],
-  "acquisition_sources": []
+  "acquisition_sources": [
+    {
+      "kind": "trainee_unlock",
+      "id": 102903,
+      "need_rank": 5
+    }
+  ]
 }

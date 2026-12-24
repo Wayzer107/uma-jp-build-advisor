@@ -233,6 +233,11 @@
       "hint_group": 15
     },
     {
+      "kind": "support_card_hint",
+      "id": 30324,
+      "hint_group": 13
+    },
+    {
       "kind": "trainee_unlock",
       "id": 114101,
       "need_rank": 2

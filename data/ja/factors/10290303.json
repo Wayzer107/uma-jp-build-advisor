@@ -1,0 +1,160 @@
+{
+  "id": 10290303,
+  "kind": "inheritance_factor",
+  "kind_path": "factors",
+  "server": "ja",
+  "factor_group_id": 102903,
+  "factor_type_raw": 3,
+  "rarity": 3,
+  "grade": 2,
+  "effect_group_id": 33,
+  "hidden": false,
+  "start_date_jst": "2017-01-01",
+  "end_date_jst": "2050-01-01",
+  "effects_raw": [
+    {
+      "id": 7225,
+      "factor_group_id": 102903,
+      "effect_id": 1,
+      "target_type": 41,
+      "value_1": 920291,
+      "value_2": 1
+    },
+    {
+      "id": 7226,
+      "factor_group_id": 102903,
+      "effect_id": 1,
+      "target_type": 64,
+      "value_1": 1,
+      "value_2": 0
+    },
+    {
+      "id": 7227,
+      "factor_group_id": 102903,
+      "effect_id": 1,
+      "target_type": 61,
+      "value_1": 1,
+      "value_2": 0
+    },
+    {
+      "id": 7228,
+      "factor_group_id": 102903,
+      "effect_id": 1,
+      "target_type": 63,
+      "value_1": 1,
+      "value_2": 0
+    },
+    {
+      "id": 7229,
+      "factor_group_id": 102903,
+      "effect_id": 2,
+      "target_type": 41,
+      "value_1": 920291,
+      "value_2": 2
+    },
+    {
+      "id": 7230,
+      "factor_group_id": 102903,
+      "effect_id": 2,
+      "target_type": 64,
+      "value_1": 2,
+      "value_2": 0
+    },
+    {
+      "id": 7231,
+      "factor_group_id": 102903,
+      "effect_id": 2,
+      "target_type": 61,
+      "value_1": 1,
+      "value_2": 0
+    },
+    {
+      "id": 7232,
+      "factor_group_id": 102903,
+      "effect_id": 2,
+      "target_type": 63,
+      "value_1": 1,
+      "value_2": 0
+    },
+    {
+      "id": 7233,
+      "factor_group_id": 102903,
+      "effect_id": 3,
+      "target_type": 41,
+      "value_1": 920291,
+      "value_2": 3
+    },
+    {
+      "id": 7234,
+      "factor_group_id": 102903,
+      "effect_id": 3,
+      "target_type": 64,
+      "value_1": 2,
+      "value_2": 0
+    },
+    {
+      "id": 7235,
+      "factor_group_id": 102903,
+      "effect_id": 3,
+      "target_type": 61,
+      "value_1": 2,
+      "value_2": 0
+    },
+    {
+      "id": 7236,
+      "factor_group_id": 102903,
+      "effect_id": 3,
+      "target_type": 63,
+      "value_1": 1,
+      "value_2": 0
+    },
+    {
+      "id": 7237,
+      "factor_group_id": 102903,
+      "effect_id": 4,
+      "target_type": 41,
+      "value_1": 920291,
+      "value_2": 3
+    },
+    {
+      "id": 7238,
+      "factor_group_id": 102903,
+      "effect_id": 4,
+      "target_type": 64,
+      "value_1": 2,
+      "value_2": 0
+    },
+    {
+      "id": 7239,
+      "factor_group_id": 102903,
+      "effect_id": 4,
+      "target_type": 61,
+      "value_1": 2,
+      "value_2": 0
+    },
+    {
+      "id": 7240,
+      "factor_group_id": 102903,
+      "effect_id": 4,
+      "target_type": 63,
+      "value_1": 2,
+      "value_2": 0
+    }
+  ],
+  "raw_game_row": {
+    "factor_id": 10290303,
+    "factor_group_id": 102903,
+    "rarity": 3,
+    "grade": 2,
+    "factor_type": 3,
+    "effect_group_id": 33,
+    "succession_search_hidden": 0,
+    "start_date": 1483196400,
+    "end_date": 2524575600
+  },
+  "source": {
+    "table": "succession_factor",
+    "row_id": 10290303
+  },
+  "search_names": []
+}
