@@ -14,7 +14,7 @@ The Japanese catalog remains incomplete for event-choice/reward outcomes. The Gl
 
 JP uses performance unlock stages throughout evidence, comparison, plans and presentation. Historical saved support levels are irrelevant on JP. Global levels remain separate. [Career worker](../../simulator/README.md) for JP scenario 15 runs on demand under the service user with Java 21. Keep the pinned directory alongside the server installation. No profile migration. The Build View still accepts older resource URIs.
 
-Pre-deployment checks passed for the workflow suite and touch layouts. The Pi staging server ran two 30-career decks, rejected Global, wrong scenario, duplicate, over-budget and JP level inputs. Native mobile rendering and real gameplay accuracy remain unverified.
+Pre-deployment checks passed for the workflow suite and touch layouts. The Pi staging server ran two 30-career decks, rejected Global, wrong scenario, duplicate, over-budget and JP level inputs. The public release 83e79d9c was built and deployed on the Pi. All nine packaged checks passed. Health, readiness, control-plane polling and connected JP and Global reference and inventory reads passed. The private account plugin was updated in place, the installed skill matched, and ChatGPT web refreshed and listed build.simulate_career. A fresh Codex MCP session discovered 18 tools including the app-only image tool and completed 30 runs each for two decks including a borrowed SSR 吾妻. The JP catalog dated December 24 contains scenario 15 as the newest release. All 572 support IDs at five stages and all 276 outfit IDs matched the pinned worker roster. Recheck coverage on future catalog updates. Native mobile rendering and real gameplay accuracy remain unverified.
 
 ## Release 0.6.0 · 2026-12-27
 
