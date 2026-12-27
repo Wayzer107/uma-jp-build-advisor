@@ -85,7 +85,7 @@ export async function course(config: AdvisorConfig, x: z.infer<typeof Course>) {
   if (x.server === "ja") {
     try {
       const t: Track = JSON.parse(
-        await readFile(join(homedir(), ".local/share/uma-build-advisor/career-0.8.0/data/geometry.json"), "utf8"),
+        await readFile(join(homedir(), ".local/share/uma-build-advisor/career-0.9.1/data/geometry.json"), "utf8"),
       )[c.track_id]?.courses?.[x.course_id];
       if (
         t &&

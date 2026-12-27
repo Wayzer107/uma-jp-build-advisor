@@ -1,5 +1,7 @@
 # Reference catalog coverage
 
+See the [JP event supplement](../simulator/README.md#jp-event-model-in-091) for current choice and reward coverage. The historical counts below describe base catalogs only.
+
 This report summarizes the Japanese catalog generated from the installed game data and the versioned GameTora support and character-card feeds on 2026-10-18. It is not a claim that every event choice reward is available. The current catalog is explicitly marked `incomplete` while per-event choice/reward records have no reviewed structured source.
 
 ## Snapshot summary

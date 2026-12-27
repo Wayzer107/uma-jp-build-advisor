@@ -1,3 +1,4 @@
+import { readEvents, eventRevision } from "./jp-events.js";
 import type { JobPlan } from "./refine.js";
 import { createHash, randomUUID } from "node:crypto";
 import { homedir } from "node:os";
@@ -45,7 +46,9 @@ export function prune(d: DatabaseSync) {
   const now = Date.now();
   d.prepare("DELETE FROM evidence WHERE expires<=?").run(now);
   d.prepare(
-    "DELETE FROM jobs WHERE NOT (" + active + ") AND changed < ? - CASE WHEN state='completed' THEN ? ELSE ? END",
+    "DELETE FROM jobs WHERE NOT (" +
+      active +
+      ") AND changed < ? - CASE WHEN state='completed' THEN ? ELSE ? END",
   ).run(now, 30 * day, day);
   d.exec(
     "DELETE FROM jobs WHERE id IN (SELECT id FROM jobs WHERE state='completed' ORDER BY changed DESC,rowid DESC LIMIT -1 OFFSET 500)",
@@ -98,7 +101,13 @@ const filters = {
   trainee_id: ID.optional(),
   scenario_id: ID.optional(),
   course_id: ID.optional(),
-  event: z.string().trim().min(1).max(100).optional().describe("Exact event and edition, including month/year."),
+  event: z
+    .string()
+    .trim()
+    .min(1)
+    .max(100)
+    .optional()
+    .describe("Exact event and edition, including month/year."),
 };
 export const Recall = z
   .object({
@@ -192,7 +201,7 @@ export async function saveEvidence(config: AdvisorConfig, n: Note) {
   });
 }
 // Change with simulator data, adapter, sampling or report semantics.
-const model = "umasim-c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/adapter-0.8.0/v1";
+const modelBase = "umasim-c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/adapter-0.9.1/jp-choice-v1";
 
 export async function experiment(
   config: AdvisorConfig,
@@ -200,6 +209,7 @@ export async function experiment(
   settings: { weights: number[]; session?: any },
 ) {
   const { input, study, decks, caps } = plan;
+  const model = modelBase + "/" + (plan.eventPlan?.revision ?? "training");
   const { owner, catalog } = await scope(config, input.server);
   const kind = settings.session ? "training" : study ? "refinement" : "careers";
   const objective = input.objective ?? "default";
@@ -232,6 +242,7 @@ export async function experiment(
     cards,
     caps,
     settings,
+    event_revision: plan.eventPlan?.revision,
     study,
   });
   const d = await connect();
@@ -332,18 +343,21 @@ export async function recall(config: AdvisorConfig, q: z.infer<typeof Recall>, c
     .sort((a, b) => b.score - a.score);
   const offset = q.offset ?? 0,
     limit = compact ? 4 : 10;
+  const library = q.server === "ja" ? await readEvents(config, await readManifest(config, "ja")) : null;
+  const model = modelBase + "/" + (library ? eventRevision(library) : "unavailable");
   const runs =
     q.server === "ja" && (!compact || q.trainee_id)
       ? d
           .prepare(
             `SELECT j.id AS job_id,state,changed,kind,trainee AS trainee_id,scenario AS scenario_id,objective,preview
- FROM experiments e JOIN jobs j ON j.id=e.id WHERE owner=? AND catalog=? AND model=? AND (state='completed' OR ${active}) AND changed>?
+ FROM experiments e JOIN jobs j ON j.id=e.id WHERE owner=? AND catalog=? AND model IN (?,?) AND (state='completed' OR ${active}) AND changed>?
  AND (? IS NULL OR trainee=?) AND (? IS NULL OR scenario=?) AND (? IS NULL OR objective=?) ORDER BY changed DESC,j.rowid DESC LIMIT ? OFFSET ?`,
           )
           .all(
             owner,
             catalog,
             model,
+            modelBase + "/training",
             now - 30 * day,
             q.trainee_id ?? null,
             q.trainee_id ?? null,

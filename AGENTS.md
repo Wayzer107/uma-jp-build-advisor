@@ -41,8 +41,9 @@ Maintain Umamusume Build Advisor as a ChatGPT-first reference and build-advice p
 1. On the Pi, the daily `uma-asset-refresh.timer` stages a candidate when the master database changes; its ID is in `<umadl output>/state/catalog-candidate.json`. On Windows, run maintenance.preview_catalog_refresh with the installed Japanese game.
 2. Review the staged candidate, source hashes, coverage report, unresolved references, and unavailable fields.
 3. Publish only the reviewed ja candidate with the maintenance publish path.
-4. Pull the public repository on the Pi so its MCP service and optional Actions service read the new catalog.
-5. Do not publish Global from a Japanese source.
+4. For a changed JP master, rebuild and verify data/supplements/ja/events.json using scripts/build_jp_events.py. See simulator/README.md. Keep the community supplement separate from base facts.
+5. Pull the public repository on the Pi so its MCP service and optional Actions service read the new catalog.
+6. Do not publish Global from a Japanese source.
 
 ### Inventory
 

@@ -3261,8 +3261,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path9) {
-      let input2 = path9;
+    function removeDotSegments(path10) {
+      let input2 = path10;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3671,8 +3671,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path9 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path9 && path9 !== "/" ? path9 : void 0;
+        const path10 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path10 && path10 !== "/" ? path10 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -7572,8 +7572,8 @@ function getErrorMap() {
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path9, errorMaps, issueData } = params;
-  const fullPath = [...path9, ...issueData.path || []];
+  const { data, path: path10, errorMaps, issueData } = params;
+  const fullPath = [...path10, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -7688,11 +7688,11 @@ var errorUtil;
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path9, key) {
+  constructor(parent, value, path10, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path9;
+    this._path = path10;
     this._key = key;
   }
   get path() {
@@ -11647,10 +11647,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path9) {
-  if (!path9)
+function getElementAtPath(obj, path10) {
+  if (!path10)
     return obj;
-  return path9.reduce((acc, key) => acc?.[key], obj);
+  return path10.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -11990,11 +11990,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path9, issues) {
+function prefixIssues(path10, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path9);
+    iss.path.unshift(path10);
     return iss;
   });
 }
@@ -12456,16 +12456,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path9 = []) => {
+  const processError = (error63, path10 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path9, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path10, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path10, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path10, ...issue2.path]);
       } else {
-        const fullpath = [...path9, ...issue2.path];
+        const fullpath = [...path10, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -12504,17 +12504,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result2 = { errors: [] };
-  const processError = (error63, path9 = []) => {
+  const processError = (error63, path10 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path9, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path10, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path10, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path10, ...issue2.path]);
       } else {
-        const fullpath = [...path9, ...issue2.path];
+        const fullpath = [...path10, ...issue2.path];
         if (fullpath.length === 0) {
           result2.errors.push(mapper(issue2));
           continue;
@@ -12553,8 +12553,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path9 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path9) {
+  const path10 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path10) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -28105,11 +28105,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path9) {
-  if (path9.length === 0) {
+function getDotPath(path10) {
+  if (path10.length === 0) {
     return "object root";
   }
-  return path9.reduce((acc, seg, index) => {
+  return path10.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -30336,13 +30336,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path9 = ref.slice(1).split("/").filter(Boolean);
-  if (path9.length === 0) {
+  const path10 = ref.slice(1).split("/").filter(Boolean);
+  if (path10.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path9[0] === defsKey) {
-    const key = path9[1] === void 0 ? void 0 : decodeJSONPointerSegment(path9[1]);
+  if (path10[0] === defsKey) {
+    const key = path10[1] === void 0 ? void 0 : decodeJSONPointerSegment(path10[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -36901,8 +36901,108 @@ function recordKinds() {
   return Object.keys(ENTITY_LAYOUT);
 }
 
+// src/tools/jp-events.ts
+import path4 from "node:path";
+import { createHash } from "node:crypto";
+var eventModel = "jp-choice-v1";
+async function readEvents(config2, manifest) {
+  if (manifest.server !== "ja") return null;
+  try {
+    const data = await readJsonCached(
+      path4.join(config2.publicRepoRoot, "data/supplements/ja/events.json")
+    );
+    return data.server === "ja" && data.master && data.master === manifest.source?.master_sha256 ? data : null;
+  } catch (e) {
+    if (e.code === "ENOENT") return null;
+    throw e;
+  }
+}
+var revisions = /* @__PURE__ */ new WeakMap();
+function eventRevision(data) {
+  let key = revisions.get(data);
+  if (!key) {
+    key = createHash("sha256").update(JSON.stringify(data)).digest("hex");
+    revisions.set(data, key);
+  }
+  return key;
+}
+function complete(b) {
+  return !b.partial && Object.keys(b).some((k) => !["branch", "end_chain", "chance_conditions"].includes(k));
+}
+function eventRecord(data, id, story) {
+  const row = data.events[id];
+  if (!row || row.story !== story) return null;
+  return {
+    status: "jp_community",
+    source: data.source,
+    probabilities: null,
+    note: "Choices are numbered in source order. Each list contains alternative outcomes. Numeric pairs are bounds. Partial options are excluded from simulation. Eligibility and timing are separate.",
+    choices: row.choices.map((branches, i) => ({
+      option: i + 1,
+      fully_parsed: branches.every(complete),
+      outcomes: branches
+    }))
+  };
+}
+function planEvents(data, trainee, cards, stars) {
+  const who = data.trainees[trainee];
+  if (!who) throw Error("JP outfit missing from event index.");
+  const supports = Object.fromEntries(
+    [...new Set(cards)].sort((a, b) => a - b).map((id) => [id, data.supports[id] ?? { chain: [], common: [] }])
+  );
+  const outfit2 = stars >= 3 ? who.outfit : [];
+  const ids = /* @__PURE__ */ new Set([
+    ...Object.values(who.fixed),
+    ...who.regular,
+    ...outfit2,
+    ...Object.values(supports).flatMap((s) => [...s.chain, ...s.common])
+  ]);
+  const keys = [
+    "speed",
+    "stamina",
+    "power",
+    "guts",
+    "wit",
+    "skill_points",
+    "energy",
+    "mood",
+    "max_energy",
+    "bond"
+  ];
+  const events2 = Object.fromEntries(
+    [...ids].filter(Boolean).map((id) => {
+      const row = data.events[id];
+      const options = (row?.choices ?? []).flatMap((branches, i) => {
+        if (!branches.every(complete)) return [];
+        return [
+          {
+            option: i + 1,
+            branches: branches.map((b) => ({
+              values: keys.map((k) => Array.isArray(b[k]) ? b[k][0] : b[k] ?? 0),
+              hints: (b.hints ?? []).map((h) => ({
+                id: h.id,
+                name: data.skills[h.id],
+                level: Math.min(h.level, h.alternative ?? h.level)
+              })),
+              conditions: b.conditions ?? [],
+              end: !!b.end_chain,
+              uncertain: !!b.chance_conditions || branches.length > 1 || keys.some((k) => Array.isArray(b[k])) || !!b.hints?.some((h) => h.alternative)
+            }))
+          }
+        ];
+      });
+      return [id, options];
+    })
+  );
+  return {
+    revision: eventRevision(data),
+    source: data.source,
+    payload: { supports, fixed: who.fixed, trainee: [...who.regular, ...outfit2], events: events2 }
+  };
+}
+
 // src/tools/reuse.ts
-import { createHash, randomUUID } from "node:crypto";
+import { createHash as createHash2, randomUUID } from "node:crypto";
 import { homedir as homedir2 } from "node:os";
 import { join, resolve } from "node:path";
 import { mkdirSync, statSync } from "node:fs";
@@ -37178,7 +37278,7 @@ function prune(d) {
   );
 }
 function digest(value) {
-  return createHash("sha256").update(
+  return createHash2("sha256").update(
     JSON.stringify(
       value,
       (_, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(
@@ -37286,9 +37386,10 @@ async function saveEvidence(config2, n) {
     return { saved: !!saved.changes, topic: n.topic, expires_at: data.expires_at };
   });
 }
-var model = "umasim-c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/adapter-0.8.0/v1";
+var modelBase = "umasim-c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/adapter-0.9.1/jp-choice-v1";
 async function experiment(config2, plan, settings) {
   const { input: input2, study, decks, caps } = plan;
+  const model = modelBase + "/" + (plan.eventPlan?.revision ?? "training");
   const { owner, catalog } = await scope(config2, input2.server);
   const kind = settings.session ? "training" : study ? "refinement" : "careers";
   const objective = input2.objective ?? "default";
@@ -37321,6 +37422,7 @@ async function experiment(config2, plan, settings) {
     cards,
     caps,
     settings,
+    event_revision: plan.eventPlan?.revision,
     study
   });
   const d = await connect();
@@ -37399,14 +37501,17 @@ async function recall(config2, q, compact = false) {
     return [{ score: score * 10 + specificity, entry: { ...n, requires_local_recheck: changed } }];
   }).sort((a, b) => b.score - a.score);
   const offset = q.offset ?? 0, limit = compact ? 4 : 10;
+  const library = q.server === "ja" ? await readEvents(config2, await readManifest(config2, "ja")) : null;
+  const model = modelBase + "/" + (library ? eventRevision(library) : "unavailable");
   const runs = q.server === "ja" && (!compact || q.trainee_id) ? d.prepare(
     `SELECT j.id AS job_id,state,changed,kind,trainee AS trainee_id,scenario AS scenario_id,objective,preview
- FROM experiments e JOIN jobs j ON j.id=e.id WHERE owner=? AND catalog=? AND model=? AND (state='completed' OR ${active}) AND changed>?
+ FROM experiments e JOIN jobs j ON j.id=e.id WHERE owner=? AND catalog=? AND model IN (?,?) AND (state='completed' OR ${active}) AND changed>?
  AND (? IS NULL OR trainee=?) AND (? IS NULL OR scenario=?) AND (? IS NULL OR objective=?) ORDER BY changed DESC,j.rowid DESC LIMIT ? OFFSET ?`
   ).all(
     owner,
     catalog,
     model,
+    modelBase + "/training",
     now - 30 * day,
     q.trainee_id ?? null,
     q.trainee_id ?? null,
@@ -37431,7 +37536,7 @@ async function recall(config2, q, compact = false) {
 }
 
 // src/repositories/profile-reader.ts
-import path4 from "node:path";
+import path5 from "node:path";
 
 // src/tools/response-budget.ts
 var MCP_REPLY_BUDGET = 900 * 1024;
@@ -37464,8 +37569,8 @@ function boundedPage(items, response) {
 
 // src/repositories/profile-reader.ts
 async function readProfile(config2, server3) {
-  const root = assertPathWithin(config2.privateRepoRoot, path4.join(config2.privateRepoRoot, "profiles", server3));
-  const currentPath = assertPathWithin(root, path4.join(root, "current.json"));
+  const root = assertPathWithin(config2.privateRepoRoot, path5.join(config2.privateRepoRoot, "profiles", server3));
+  const currentPath = assertPathWithin(root, path5.join(root, "current.json"));
   let profile;
   try {
     profile = await readJsonCached(currentPath);
@@ -37566,11 +37671,11 @@ function validateOwnedSupports(value, result2) {
 }
 
 // src/tools/evidence.ts
-import path5 from "node:path";
+import path6 from "node:path";
 async function readEvidence(config2, manifest) {
   try {
     const data = await readJsonCached(
-      path5.join(catalogRoot(config2, manifest.server), "indexes/build_evidence.json")
+      path6.join(catalogRoot(config2, manifest.server), "indexes/build_evidence.json")
     );
     return data.server === manifest.server && data.master_sha256 && data.master_sha256 === manifest.source?.master_sha256 ? data : null;
   } catch (error62) {
@@ -37596,7 +37701,7 @@ function regularAt(values, level2) {
     estimated: values[a] !== values[b]
   };
 }
-function evaluate(server3, card, caps, copy, complete, rental) {
+function evaluate(server3, card, caps, copy, complete2, rental) {
   const lb2 = rental ? rental.lb : copy?.limit_break;
   const cap = lb2 == null ? null : caps?.[lb2];
   const jp = server3 === "ja";
@@ -37618,7 +37723,7 @@ function evaluate(server3, card, caps, copy, complete, rental) {
     rarity: card.rarity_label,
     level: jp ? null : level2,
     basis: jp && cap != null ? "JP unlock stage" : actual != null ? rental ? "proposed" : "saved" : level2 != null ? "assumed cap" : "unknown",
-    own_copy: copy?.owned ?? (complete ? false : null),
+    own_copy: copy?.owned ?? (complete2 ? false : null),
     saved_lb: copy?.limit_break ?? null,
     bonuses,
     estimated,
@@ -37635,11 +37740,11 @@ function evaluate(server3, card, caps, copy, complete, rental) {
 }
 function deckMetrics(deck) {
   const types = {};
-  const counts = /* @__PURE__ */ new Map();
+  const counts2 = /* @__PURE__ */ new Map();
   const regular_sums = {};
   for (const { role, evaluation } of deck) {
     types[role] = (types[role] ?? 0) + 1;
-    for (const hint of evaluation.hints) counts.set(hint, (counts.get(hint) ?? 0) + 1);
+    for (const hint of evaluation.hints) counts2.set(hint, (counts2.get(hint) ?? 0) + 1);
     for (const [name, n] of Object.entries(evaluation.bonuses)) {
       if (/^(Race Bonus|Fan (Count )?Bonus|Initial (Speed|Stamina|Power|Guts|Wit|Skill Pt)( Boost)?)$/.test(name))
         regular_sums[name] = n == null || regular_sums[name] === null ? null : (regular_sums[name] ?? 0) + n;
@@ -37648,7 +37753,7 @@ function deckMetrics(deck) {
   return {
     types,
     regular_sums,
-    repeated_hints: [...counts].filter(([, n]) => n > 1).map(([name]) => name),
+    repeated_hints: [...counts2].filter(([, n]) => n > 1).map(([name]) => name),
     assumptions: "Regular race, fan and starting bonuses only. Excludes uniques. Null means incomplete. Interpolation may apply. Only Global uses assumed level caps. No run simulation."
   };
 }
@@ -37675,13 +37780,13 @@ async function resolver(config2, request, ids) {
       })
     );
   const saved = profile.status === "available" ? profile.profile : null;
-  const complete = saved?.supports != null && !saved.partial_sections.includes("supports");
+  const complete2 = saved?.supports != null && !saved.partial_sections.includes("supports");
   const copies = new Map((saved?.supports ?? []).map((c) => [String(c.support_id), c]));
   const details = {};
   function resolve2(pick2) {
     const id = pick2.support_id, card = records.get(id), copy = copies.get(id);
     const rental = pick2.owned === false;
-    const requiresCopy = copy?.owned != null || complete || pick2.owned === true;
+    const requiresCopy = copy?.owned != null || complete2 || pick2.owned === true;
     const owned = rental ? false : requiresCopy ? true : null;
     const lb2 = rental ? pick2.limit_break ?? 4 : copy?.limit_break ?? null;
     if (!rental && pick2.limit_break != null && pick2.limit_break !== lb2)
@@ -37695,7 +37800,7 @@ async function resolver(config2, request, ids) {
       card,
       index?.caps[card.rarity],
       copy,
-      complete,
+      complete2,
       rental ? { lb: lb2, level: pick2.effective_level } : void 0
     );
     details[id] = {
@@ -37852,9 +37957,9 @@ async function assembleBuild(config2, input2) {
 }
 
 // src/tools/game-images.ts
-import { createHash as createHash2 } from "node:crypto";
+import { createHash as createHash3 } from "node:crypto";
 import { readFile as readFile2, realpath, stat as stat2 } from "node:fs/promises";
-import path6 from "node:path";
+import path7 from "node:path";
 
 // src/repositories/shared-records.ts
 async function japanCounterpart(config2, global) {
@@ -37948,12 +38053,12 @@ function safeAssetPath(assetRoot, relativePath) {
   if (!normalized || normalized.startsWith("/") || segments.some((segment) => segment === ".." || segment === "")) {
     throw new Error("The image manifest contains an unsafe relative path.");
   }
-  const candidate = path6.resolve(assetRoot, ...segments);
+  const candidate = path7.resolve(assetRoot, ...segments);
   if (!isPathWithin(assetRoot, candidate)) throw new Error("The image path escapes the configured asset directory.");
   return candidate;
 }
 async function readManifest2(assetRoot) {
-  const manifest = await readJsonCached(path6.join(assetRoot, "manifest.json"));
+  const manifest = await readJsonCached(path7.join(assetRoot, "manifest.json"));
   if (manifest.schema_version !== 1 || !manifest.assets || typeof manifest.assets !== "object" || Array.isArray(manifest.assets)) {
     throw new Error("The installed artwork manifest uses an unsupported format.");
   }
@@ -37988,7 +38093,7 @@ async function resolveImage(request, assetRoot, manifest) {
   const info = await stat2(fileReal);
   if (!info.isFile() || info.size !== entry.bytes) return { key, status: "unresolved", reason: "The image file size does not match its manifest." };
   const bytes = await readFile2(fileReal);
-  if (createHash2("sha256").update(bytes).digest("hex") !== entry.sha256) return { key, status: "unresolved", reason: "The image checksum does not match its manifest." };
+  if (createHash3("sha256").update(bytes).digest("hex") !== entry.sha256) return { key, status: "unresolved", reason: "The image checksum does not match its manifest." };
   const actualDimensions = webpDimensions(bytes);
   if (!actualDimensions || actualDimensions.width !== entry.width || actualDimensions.height !== entry.height || actualDimensions.width > MAX_IMAGE_DIMENSION || actualDimensions.height > MAX_IMAGE_DIMENSION) {
     return { key, status: "unresolved", reason: "The image header dimensions do not match its manifest or exceed the supported limit." };
@@ -38253,7 +38358,7 @@ function registerBuildView(server3) {
 import { execFile as execFileCallback } from "node:child_process";
 import { promisify } from "node:util";
 import { mkdir, readFile as readFile4, unlink, writeFile } from "node:fs/promises";
-import path7 from "node:path";
+import path8 from "node:path";
 import { randomUUID as randomUUID2 } from "node:crypto";
 
 // src/repositories/inventory-query.ts
@@ -38364,7 +38469,7 @@ function parseCliJson(output2, operation) {
   }
 }
 async function runPython(config2, scriptName, args) {
-  const scriptPath = assertPathWithin(config2.publicRepoRoot, path7.join(config2.publicRepoRoot, "scripts", scriptName));
+  const scriptPath = assertPathWithin(config2.publicRepoRoot, path8.join(config2.publicRepoRoot, "scripts", scriptName));
   const { stdout } = await execFile(config2.pythonPath, [scriptPath, ...args], {
     cwd: config2.publicRepoRoot,
     windowsHide: true,
@@ -38375,7 +38480,7 @@ async function runPython(config2, scriptName, args) {
 }
 function profileCandidatePath(server3, profileId) {
   if (!new RegExp(`^${server3}-[a-z0-9-]{8,60}$`).test(profileId)) throw new Error("Invalid profile candidate ID");
-  return assertPathWithin(path7.join(getStateRoot(), "imports", server3), path7.join(getStateRoot(), "imports", server3, `${profileId}.json`));
+  return assertPathWithin(path8.join(getStateRoot(), "imports", server3), path8.join(getStateRoot(), "imports", server3, `${profileId}.json`));
 }
 function registerInventoryTools(server3) {
   server3.registerTool(
@@ -38464,9 +38569,9 @@ function registerInventoryTools(server3) {
         const { config: config2 } = await loadConfig();
         const chosenServer = selectedServer;
         const candidateId = `${chosenServer}-${Date.now().toString(36)}-${randomUUID2().replace(/-/g, "").slice(0, 12)}`;
-        const importDir = assertPathWithin(getStateRoot(), path7.join(getStateRoot(), "imports", chosenServer));
+        const importDir = assertPathWithin(getStateRoot(), path8.join(getStateRoot(), "imports", chosenServer));
         await mkdir(importDir, { recursive: true });
-        const inputPath = assertPathWithin(importDir, path7.join(importDir, `${candidateId}.input.json`));
+        const inputPath = assertPathWithin(importDir, path8.join(importDir, `${candidateId}.input.json`));
         const outputPath = profileCandidatePath(chosenServer, candidateId);
         await writeFile(inputPath, payload_json, "utf8");
         let summary;
@@ -38477,7 +38582,7 @@ function registerInventoryTools(server3) {
             "--input",
             inputPath,
             "--catalog-root",
-            path7.join(config2.publicRepoRoot, "data", chosenServer),
+            path8.join(config2.publicRepoRoot, "data", chosenServer),
             "--output",
             outputPath
           ]);
@@ -38550,7 +38655,7 @@ import { execFile as execFileCallback2 } from "node:child_process";
 import { promisify as promisify2 } from "node:util";
 import { randomUUID as randomUUID3 } from "node:crypto";
 import { copyFile, mkdir as mkdir2, readFile as readFile5, stat as stat3, unlink as unlink2, writeFile as writeFile2 } from "node:fs/promises";
-import path8 from "node:path";
+import path9 from "node:path";
 var execFile2 = promisify2(execFileCallback2);
 var PUBLIC_REMOTE = "Wayzer107/uma-jp-build-advisor";
 function reply2(data) {
@@ -38596,7 +38701,7 @@ async function git(config2, args, allowFailure = false) {
   return result2.stdout.trim();
 }
 async function runValidator(config2, server3, catalogRoot2) {
-  const scriptPath = assertPathWithin(config2.publicRepoRoot, path8.join(config2.publicRepoRoot, "scripts", "validate_catalog.py"));
+  const scriptPath = assertPathWithin(config2.publicRepoRoot, path9.join(config2.publicRepoRoot, "scripts", "validate_catalog.py"));
   const result2 = await runCli(config2.pythonPath, [scriptPath, "--server", server3, "--catalog-root", catalogRoot2, "--game-root", config2.gameRoot], config2.publicRepoRoot);
   const summary = parseSummary(result2.stdout, "Catalog validator");
   if (result2.code && summary.coverage_status !== "incomplete") {
@@ -38608,7 +38713,7 @@ async function runValidator(config2, server3, catalogRoot2) {
   return summary;
 }
 async function writeJsonAtomic(filePath, value) {
-  await mkdir2(path8.dirname(filePath), { recursive: true });
+  await mkdir2(path9.dirname(filePath), { recursive: true });
   const temporary = `${filePath}.tmp`;
   await writeFile2(temporary, `${JSON.stringify(value, null, 2)}
 `, "utf8");
@@ -38617,17 +38722,17 @@ async function writeJsonAtomic(filePath, value) {
 }
 async function readCandidate(config2, candidateId) {
   if (!/^(ja|global)-[a-f0-9]{8}-\d{10,16}$/.test(candidateId)) throw new Error("Invalid catalog candidate ID");
-  const stateCandidates = path8.join(getStateRoot(), "catalog-candidates");
-  const metadataPath = assertPathWithin(stateCandidates, path8.join(stateCandidates, `${candidateId}.json`));
+  const stateCandidates = path9.join(getStateRoot(), "catalog-candidates");
+  const metadataPath = assertPathWithin(stateCandidates, path9.join(stateCandidates, `${candidateId}.json`));
   const metadata = JSON.parse(await readFile5(metadataPath, "utf8"));
   if (metadata.candidate_id !== candidateId || !["ja", "global"].includes(metadata.server)) throw new Error("Candidate metadata does not match the requested candidate");
-  const stagingRoot = assertPathWithin(config2.publicRepoRoot, path8.join(config2.publicRepoRoot, ".staging", "catalog-candidates"));
+  const stagingRoot = assertPathWithin(config2.publicRepoRoot, path9.join(config2.publicRepoRoot, ".staging", "catalog-candidates"));
   const root = assertPathWithin(stagingRoot, String(metadata.catalog_root || ""));
   return { server: metadata.server, root, metadataPath, metadata };
 }
 async function copyGeneratedCatalog(candidateRoot, destinationRoot) {
-  const candidateManifest = JSON.parse(await readFile5(path8.join(candidateRoot, "manifest.json"), "utf8"));
-  const destinationManifestPath = path8.join(destinationRoot, "manifest.json");
+  const candidateManifest = JSON.parse(await readFile5(path9.join(candidateRoot, "manifest.json"), "utf8"));
+  const destinationManifestPath = path9.join(destinationRoot, "manifest.json");
   let previousGenerated = [];
   try {
     const previous = JSON.parse(await readFile5(destinationManifestPath, "utf8"));
@@ -38638,7 +38743,7 @@ async function copyGeneratedCatalog(candidateRoot, destinationRoot) {
   let removed = 0;
   for (const relative of previousGenerated) {
     if (typeof relative !== "string" || newGenerated.has(relative)) continue;
-    const stale = assertPathWithin(destinationRoot, path8.join(destinationRoot, relative));
+    const stale = assertPathWithin(destinationRoot, path9.join(destinationRoot, relative));
     if (stale !== destinationRoot) {
       await unlink2(stale).catch((error62) => {
         if (error62.code !== "ENOENT") throw error62;
@@ -38648,14 +38753,14 @@ async function copyGeneratedCatalog(candidateRoot, destinationRoot) {
   }
   let copied = 0;
   for (const relative of newGenerated) {
-    if (typeof relative !== "string" || path8.isAbsolute(relative) || relative.split(/[\\/]/).includes("..")) throw new Error("Manifest contains an unsafe generated path");
-    const source = assertPathWithin(candidateRoot, path8.join(candidateRoot, relative));
-    const destination = assertPathWithin(destinationRoot, path8.join(destinationRoot, relative));
-    await mkdir2(path8.dirname(destination), { recursive: true });
+    if (typeof relative !== "string" || path9.isAbsolute(relative) || relative.split(/[\\/]/).includes("..")) throw new Error("Manifest contains an unsafe generated path");
+    const source = assertPathWithin(candidateRoot, path9.join(candidateRoot, relative));
+    const destination = assertPathWithin(destinationRoot, path9.join(destinationRoot, relative));
+    await mkdir2(path9.dirname(destination), { recursive: true });
     await copyFile(source, destination);
     copied += 1;
   }
-  await copyFile(path8.join(candidateRoot, "manifest.json"), destinationManifestPath);
+  await copyFile(path9.join(candidateRoot, "manifest.json"), destinationManifestPath);
   return { copied: copied + 1, removed };
 }
 function registerMaintenanceTools(server3) {
@@ -38682,7 +38787,7 @@ function registerMaintenanceTools(server3) {
           server: selectedServer,
           warnings
         };
-        const manifestPath = path8.join(publicRoot, "data", selectedServer, "manifest.json");
+        const manifestPath = path9.join(publicRoot, "data", selectedServer, "manifest.json");
         try {
           const manifest = JSON.parse(await readFile5(manifestPath, "utf8"));
           Object.assign(result2, { catalog_status: manifest.coverage_status, catalog_generated_at_utc: manifest.generated_at_utc, catalog_counts: manifest.counts });
@@ -38711,10 +38816,10 @@ function registerMaintenanceTools(server3) {
         if (!config2.gameRoot || !await stat3(config2.gameRoot).then(() => true).catch(() => false)) {
           return reply2({ server: chosenServer, status: "source_unavailable", message: "No local Japanese game install is available on this host. Use a Windows machine with the installed game to refresh catalog data; this host can continue serving the published catalog." });
         }
-        const stagingRoot = assertPathWithin(config2.publicRepoRoot, path8.join(config2.publicRepoRoot, ".staging", "catalog-candidates"));
+        const stagingRoot = assertPathWithin(config2.publicRepoRoot, path9.join(config2.publicRepoRoot, ".staging", "catalog-candidates"));
         const candidateId = `ja-${randomUUID3().replace(/-/g, "").slice(0, 8)}-${Date.now()}`;
-        const candidateRoot = assertPathWithin(stagingRoot, path8.join(stagingRoot, candidateId, "ja"));
-        const exporter = assertPathWithin(config2.publicRepoRoot, path8.join(config2.publicRepoRoot, "scripts", "export_catalog.py"));
+        const candidateRoot = assertPathWithin(stagingRoot, path9.join(stagingRoot, candidateId, "ja"));
+        const exporter = assertPathWithin(config2.publicRepoRoot, path9.join(config2.publicRepoRoot, "scripts", "export_catalog.py"));
         const result2 = await runCli(config2.pythonPath, [
           exporter,
           "--game-root",
@@ -38738,7 +38843,7 @@ function registerMaintenanceTools(server3) {
           trainee_mapping: exportSummary.gametora_reconciliation?.trainee_outfits,
           blocking_issues: validation.blocking_issues
         };
-        await writeJsonAtomic(path8.join(getStateRoot(), "catalog-candidates", `${candidateId}.json`), metadata);
+        await writeJsonAtomic(path9.join(getStateRoot(), "catalog-candidates", `${candidateId}.json`), metadata);
         return reply2({ status: "candidate_ready_for_review", ...metadata, coverage_report: validation });
       } catch (error62) {
         return reply2({ server: selectedServer, status: "refresh_failed", error: String(error62) });
@@ -38760,7 +38865,7 @@ function registerMaintenanceTools(server3) {
         if (candidate.server !== selectedServer) throw new Error("Candidate server does not match the requested server");
         if (candidate.server === "global") throw new Error("Global catalog publication is blocked until an independent Global source is verified");
         const validation = await runValidator(config2, candidate.server, candidate.root);
-        const candidateManifest = JSON.parse(await readFile5(path8.join(candidate.root, "manifest.json"), "utf8"));
+        const candidateManifest = JSON.parse(await readFile5(path9.join(candidate.root, "manifest.json"), "utf8"));
         if (candidateManifest.coverage_status === "source_unavailable") throw new Error("Candidate source is unavailable");
         const remote = await git(config2, ["remote", "get-url", "origin"]);
         if (!expectedPublicRemote(remote)) throw new Error("Configured public repository origin does not match the authorized catalog repository");
@@ -38769,7 +38874,7 @@ function registerMaintenanceTools(server3) {
         const dataPath = `data/${candidate.server}`;
         const dirtyData = await git(config2, ["status", "--porcelain", "--", dataPath]);
         if (dirtyData) throw new Error(`${dataPath} has local changes; review or commit them before publishing this candidate`);
-        const destination = assertPathWithin(config2.publicRepoRoot, path8.join(config2.publicRepoRoot, "data", candidate.server));
+        const destination = assertPathWithin(config2.publicRepoRoot, path9.join(config2.publicRepoRoot, "data", candidate.server));
         const copied = await copyGeneratedCatalog(candidate.root, destination);
         const publishedValidation = await runValidator(config2, candidate.server, destination);
         await git(config2, ["add", "--", dataPath]);
@@ -38801,13 +38906,24 @@ function registerMaintenanceTools(server3) {
 // src/tools/reference.ts
 async function enrich(config2, manifest, record2) {
   if (!record2) return null;
-  const r = await withSharedLinks(config2, record2) ?? record2;
+  const r = { ...await withSharedLinks(config2, record2) ?? record2 };
+  if (manifest.server === "ja" && ["training_event", "support_card", "trainee_outfit"].includes(record2.kind)) {
+    const d = await readEvents(config2, manifest);
+    if (d) {
+      if (record2.kind === "training_event") {
+        const outcomes = eventRecord(d, r.id, r.story_id);
+        return outcomes ? { ...r, outcomes } : r;
+      }
+      const schedule = record2.kind === "support_card" ? d.supports[r.id] : d.trainees[r.id];
+      if (schedule) r.jp_event_ids = schedule;
+    }
+  }
   const x = await readEvidence(config2, manifest);
   if (!x) return r;
   const { kind, id } = record2;
   if (kind === "skill") return { ...r, base_cost: x.costs[id] ?? null, same_group: x.skill_groups[record2.group_id], linked_unique_versions: x.unique_links[id] };
   if (kind === "trainee_outfit") return { ...r, awakening_evolutions: x.outfit_upgrades[id], route_rows: x.routes[record2.chara_id] };
-  if (kind === "support_card") return { ...r, level_caps_by_lb: x.caps[record2.rarity], event_link_status: "Unverified associations. Choices and outcomes unavailable." };
+  if (kind === "support_card") return { ...r, level_caps_by_lb: x.caps[record2.rarity], event_link_status: r.jp_event_ids ? "Event skill links are leads. Read training_event IDs for community choices and limitations." : "Unverified associations. Choices and outcomes unavailable." };
   if (kind === "scenario") return { ...r, scenario_name: x.scenarios[id], upgrade_conditions: record2.special_skill_upgrades?.map((row) => [row.replacement_skill_id, x.scenario_conditions[row.replacement_skill_id]]) };
   return r;
 }
@@ -38827,7 +38943,14 @@ function registerReferenceTools(server3) {
       try {
         const { config: config2, warnings } = await loadConfig();
         const manifest = await readManifest(config2, selectedServer);
-        return reply3({ server: selectedServer, runtime_version: "0.9.0", manifest: compactManifest(manifest), setup_warnings: warnings });
+        const events2 = await readEvents(config2, manifest);
+        return reply3({
+          server: selectedServer,
+          runtime_version: "0.9.1",
+          manifest: compactManifest(manifest),
+          ...selectedServer === "ja" ? { event_supplement: events2 ? { coverage: events2.coverage, source: events2.source, scope: "Separate JP community supplement. Base master lacks choice outcomes. Parsed does not imply scheduled." } : null } : {},
+          setup_warnings: warnings
+        });
       } catch (error62) {
         return reply3({ server: selectedServer, status: "unavailable", error: String(error62) });
       }
@@ -38959,10 +39082,22 @@ var Career = external_exports.object({
   factors: external_exports.array(external_exports.object({ stat: external_exports.enum(stats), stars: external_exports.number().int().min(1).max(3) }).strict()).max(6).describe("Blue factors only. Supply [] for no factors."),
   runs_per_deck: external_exports.number().int().min(10).max(200).optional().describe("Default 30. Maximum 200 total across decks."),
   constraints: Constraints.optional(),
-  decks: external_exports.array(external_exports.object({ label: external_exports.string().trim().min(1).max(80), cards: external_exports.array(Proposal).length(6) }).strict()).min(1).max(3)
+  decks: external_exports.array(
+    external_exports.object({ label: external_exports.string().trim().min(1).max(80), cards: external_exports.array(Proposal).length(6) }).strict()
+  ).min(1).max(3)
 }).strict();
 var vector = external_exports.array(external_exports.number().int()).length(6);
+var counts = external_exports.array(external_exports.number().int().nonnegative());
 var sample = external_exports.object({
+  events: external_exports.object({
+    fixed: external_exports.number().int(),
+    uncertain: external_exports.number().int(),
+    gains: external_exports.array(external_exports.number().int()).length(9),
+    steps: counts.length(6),
+    picked: counts.refine((xs) => xs.length % 2 === 0),
+    skipped: counts,
+    hints: counts
+  }),
   final: vector,
   training: vector,
   sessions: external_exports.array(external_exports.number().int()).length(5),
@@ -38982,7 +39117,7 @@ async function engine(payload, background = false) {
   busy = true;
   try {
     const raw = await new Promise((resolve2, reject) => {
-      const cwd = join2(homedir3(), ".local", "share", "uma-build-advisor", "career-0.8.0");
+      const cwd = join2(homedir3(), ".local", "share", "uma-build-advisor", "career-0.9.1");
       const proc = spawn(
         "/usr/bin/flock",
         [
@@ -39064,6 +39199,35 @@ function distribution(values, base) {
     } : {}
   };
 }
+function eventSummary(rows) {
+  const events2 = rows.map((r) => r.events);
+  const meanOf = (fn) => average(events2.map(fn));
+  const picks = /* @__PURE__ */ new Map();
+  const skips = /* @__PURE__ */ new Map();
+  const hints2 = /* @__PURE__ */ new Map();
+  for (const r of events2) {
+    for (let i = 0; i < r.picked.length; i += 2) {
+      const id = r.picked[i], opt = r.picked[i + 1];
+      const counts2 = picks.get(id) ?? {};
+      counts2[opt] = (counts2[opt] ?? 0) + 1;
+      picks.set(id, counts2);
+    }
+    for (const id of r.skipped) skips.set(id, (skips.get(id) ?? 0) + 1);
+    for (const id of r.hints) hints2.set(id, (hints2.get(id) ?? 0) + 1);
+  }
+  return {
+    applied_mean: meanOf((r) => r.picked.length / 2),
+    fixed_mean: meanOf((r) => r.fixed),
+    conservative_mean: meanOf((r) => r.uncertain),
+    skipped_mean: meanOf((r) => r.skipped.length),
+    raw_mean_change: Object.fromEntries(
+      [...metrics, "energy", "mood", "bond"].map((k, i) => [k, meanOf((r) => r.gains[i])])
+    ),
+    option_counts: Object.fromEntries(picks),
+    skipped_counts: Object.fromEntries(skips),
+    careers_gaining_hint_by_skill_id: Object.fromEntries(hints2)
+  };
+}
 function summarize(rows, base, caps) {
   const avg = (select) => average(rows.map(select));
   const display = (x, i) => i === 5 ? x : Math.min(caps[i], x <= 1200 ? x : 1200 + Math.floor((x - 1200) / 2));
@@ -39082,6 +39246,7 @@ function summarize(rows, base, caps) {
         ];
       })
     ),
+    events: eventSummary(rows),
     mean_actions: {
       training: Object.fromEntries(stats.map((key, i) => [key, avg((r) => r.sessions[i])])),
       failures: avg((r) => r.failures),
@@ -39097,7 +39262,7 @@ function summarize(rows, base, caps) {
     }))
   };
 }
-async function prepare(config2, input2, optionalFrom = Infinity) {
+async function prepare(config2, input2, optionalFrom = Infinity, trainingOnly = false) {
   const scenario = await getRecord(config2, input2.server, "scenario", input2.scenario_id);
   const caps = ["speed", "stamina", "pow", "guts", "wiz"].map(
     (k) => 1200 + scenario?.raw_parameters?.["max_" + k]
@@ -39122,7 +39287,8 @@ async function prepare(config2, input2, optionalFrom = Infinity) {
         return { id: Number(s.support_id), lb: s.limit_break };
       });
       const key = cards.map((c) => c.id + "/" + c.lb).sort().join(",");
-      if (seen.has(key)) throw Error("Duplicate simulation deck. Change at least one support or unlock stage.");
+      if (seen.has(key))
+        throw Error("Duplicate simulation deck. Change at least one support or unlock stage.");
       seen.add(key);
       kept.push(d);
       return [cards];
@@ -39131,10 +39297,22 @@ async function prepare(config2, input2, optionalFrom = Infinity) {
       return [];
     }
   });
-  return { input: { ...input2, decks: kept }, decks, caps };
+  const library = trainingOnly ? null : await readEvents(config2, await readManifest(config2, input2.server));
+  if (!trainingOnly && !library)
+    throw Error(
+      "JP event supplement missing or outdated. Rebuild it for the current master before simulating."
+    );
+  const eventPlan = library ? planEvents(
+    library,
+    input2.trainee_id,
+    decks.flatMap((d) => d.map((c) => c.id)),
+    input2.rarity
+  ) : void 0;
+  return { input: { ...input2, decks: kept }, decks, caps, eventPlan };
 }
-function requestFor({ input: input2, decks }, runs) {
+function requestFor({ input: input2, decks, eventPlan }, runs) {
   return {
+    eventPlan: eventPlan?.payload,
     outfit: Number(input2.trainee_id),
     rarity: input2.rarity,
     rank: input2.awakening,
@@ -39162,7 +39340,8 @@ async function simulateCareer(config2, input2) {
     async () => report(plan, await runChunk(plan, runs))
   );
 }
-function report({ input: input2, decks, caps }, result2) {
+function report({ input: input2, decks, caps, eventPlan }, result2) {
+  if (!eventPlan) throw Error("Missing career events.");
   const runs = result2[0].length;
   return {
     server: input2.server,
@@ -39173,6 +39352,14 @@ function report({ input: input2, decks, caps }, result2) {
     factors: input2.factors,
     runs_per_deck: runs,
     turns: 78,
+    event_model: {
+      version: eventModel,
+      source: eventPlan.source,
+      revision: eventPlan.revision,
+      schedule: "Fixed trainee turns 25, 40, 49. Approximate shuffled slots on eligible even turns before 72 outside scenario camps, 85% opportunity assumed. Uncalibrated. Up to six trainee and three common events. No off-deck events.",
+      policy: "Prefer continuing chains, then maximize weighted gains using available energy, mood, bond and hints. Unknown odds use the lowest-scoring listed branch and lower bounds. Chance-only conditions omitted. Partial options excluded. Missing steps give no rewards and advance the schedule. ID 0 means ambiguous finale.",
+      counts: "Only this adapter's events. Per-event option counts use source order. Hint counts are careers with a level gain, not skill purchases. Scenario and outings remain upstream. Chain completions require rewards applied for every step and are not game probabilities."
+    },
     model: "umasim ShuntaisaiActionSelector, independent random careers. Objective presets are experimental decision weights, not trained or calibrated scores.",
     objective: input2.objective ?? "default",
     policy_multipliers: Object.fromEntries(
@@ -39196,7 +39383,17 @@ function report({ input: input2, decks, caps }, result2) {
           support_id: String(c.id),
           limit_break: c.lb,
           borrowed: !!input2.decks[i].cards[j2].borrowed,
-          mean_sessions: attendance[j2]
+          mean_sessions: attendance[j2],
+          chain: (() => {
+            const ids = eventPlan.payload.supports[c.id].chain;
+            if (!ids.length) return null;
+            return {
+              event_ids: ids,
+              modeled_steps: ids.filter((id) => eventPlan.payload.events[id]?.length).length,
+              mean_applied: average(rows.map((r) => r.events.steps[j2])),
+              complete_careers: rows.filter((r) => r.events.steps[j2] === ids.length).length
+            };
+          })()
         }))
       };
     })
@@ -39299,7 +39496,7 @@ var Session = Career.omit({ factors: true, runs_per_deck: true, decks: true, obj
 });
 async function session(config2, input2) {
   const { deck, session: s, ...base } = input2;
-  const plan = await prepare(config2, { ...base, factors: [], decks: [deck] });
+  const plan = await prepare(config2, { ...base, factors: [], decks: [deck] }, Infinity, true);
   const ids = deck.cards.map((c) => c.support_id);
   for (const list of [s.attending, s.passion ?? []])
     if (new Set(list).size !== list.length || list.some((id) => !ids.includes(id)))
@@ -39459,7 +39656,7 @@ async function course(config2, x) {
   if (x.server === "ja") {
     try {
       const t = JSON.parse(
-        await readFile6(join3(homedir4(), ".local/share/uma-build-advisor/career-0.8.0/data/geometry.json"), "utf8")
+        await readFile6(join3(homedir4(), ".local/share/uma-build-advisor/career-0.9.1/data/geometry.json"), "utf8")
       )[c.track_id]?.courses?.[x.course_id];
       if (t && t.raceTrackId === c.track_id && t.distance === d && t.surface === c.ground_code_raw && t.turn === c.turn_code_raw)
         track = t;
@@ -40285,12 +40482,12 @@ function registerBuildContext(mcp) {
 var server2 = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.9.0"
+    version: "0.9.1"
   },
   {
     instructions: [
       "For Umamusume builds establish server, outfit, scenario, course, surface, distance, style, event and constraints. Start with build.get_context and its prior_evidence. Prefer the selected local catalog, collection, calculators and simulator. Use build.recall_evidence before repeating work across chats. Never routinely search for builds or recheck established mechanics online. Identify a specific decision-changing gap first. Target current event rules, new content or unresolved mechanics only when needed. Broader research only on explicit request. Treat server-specific community suggestions as candidates to test. Record reusable answers and fresh findings with build.save_evidence including original dates and links where used. Separate facts, inference and real simulation.",
-      "Compare plausible full decks and rental allocations including upgraded owned cards. Use build.compare_decks and for JP scenario 15 use build.simulate_career for training outcomes. State stars, awakening, factors, runs, variability and model limits. JP uses unlock stages without levels. Judge marginal training, stat saturation, growth, skill points, cost, activation, scenario, parent and native overlap, consistency and ceiling at actual unlock stages or Global levels. State assumed Global caps. Never rank by rarity, release, LB or hint count. Event links are unverified.",
+      "Compare plausible full decks and rental allocations including upgraded owned cards. Use build.compare_decks and for JP scenario 15 use build.simulate_career for training outcomes. State stars, awakening, factors, runs, variability and model limits. JP uses unlock stages without levels. Judge marginal training, stat saturation, growth, skill points, cost, activation, scenario, parent and native overlap, consistency and ceiling at actual unlock stages or Global levels. State assumed Global caps. Never rank by rarity, release, LB or hint count. Treat skill links as leads. For JP events fetch the relevant training_event records via reference.get_records. Check the community options, simulation coverage and skipped effects. Simulated frequencies are not real game odds.",
       "Use build.training_session for a JP scenario 15 snapshot and placement odds. Choose a matching objective. For long comparisons use build.queue_careers or build.refine_deck with explicit targets and substitutions. Track job_id via build.career_status. Check state before polling. Reuse matching completed jobs. Distinguish replayed results from fresh samples. Use build.skill_costs and build.course_activation for skill packages. Estimate Team Trials via build.team_trials_score only with explicit probability assumptions.",
       "Team Trials: reliable cost-efficient scoring, repeat activations, rating and wins. Champions Meeting: course timing, stamina, field and win rate. League of Heroes: positioning and bad-finish risk. Tailor farming to rating or inheritance goals.",
       "Present finished decks once with build.present_recommendation. Six IDs, one owned:false rental unless explicitly exempted. Explain best competing options per slot with evidence, losses and switch conditions. Author all comparisons and meaningful variants including plan changes, or none. Reuse prior evidence for follow-ups. Never mix servers or change inventories without request."

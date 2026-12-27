@@ -3,6 +3,7 @@ import { z } from "zod";
 import { loadConfig } from "../config.js";
 import { compactManifest, getRecord, recordKinds, readManifest, searchRecords, type RecordKind, type Server } from "../repositories/catalog-reader.js";
 import { withSharedLinks } from "../repositories/shared-records.js";
+import { readEvents, eventRecord } from "./jp-events.js";
 import { readEvidence } from "./evidence.js";
 import type { AdvisorConfig } from "../config.js";
 import type { CatalogManifest, CatalogRecord } from "../repositories/catalog-reader.js";
@@ -11,13 +12,24 @@ import { boundedPage } from "./response-budget.js";
 // Stale clients can still reach the new joins through existing exact-record tools.
 async function enrich(config:AdvisorConfig,manifest:CatalogManifest,record:CatalogRecord|null) {
   if (!record) return null;
-  const r=await withSharedLinks(config,record) ?? record;
+  const r={...(await withSharedLinks(config,record) ?? record)};
+  if(manifest.server==="ja" && ["training_event","support_card","trainee_outfit"].includes(record.kind)) {
+    const d=await readEvents(config,manifest);
+    if(d){
+      if(record.kind==="training_event"){
+        const outcomes=eventRecord(d,r.id,r.story_id);
+        return outcomes?{...r,outcomes}:r;
+      }
+      const schedule=record.kind==="support_card"?d.supports[r.id]:d.trainees[r.id];
+      if(schedule)r.jp_event_ids=schedule;
+    }
+  }
   const x=await readEvidence(config,manifest);
   if(!x) return r;
   const {kind,id}=record;
   if(kind==="skill") return {...r,base_cost:x.costs[id]??null,same_group:x.skill_groups[record.group_id],linked_unique_versions:x.unique_links[id]};
   if(kind==="trainee_outfit") return {...r,awakening_evolutions:x.outfit_upgrades[id],route_rows:x.routes[record.chara_id]};
-  if(kind==="support_card") return {...r,level_caps_by_lb:x.caps[record.rarity],event_link_status:"Unverified associations. Choices and outcomes unavailable."};
+  if(kind==="support_card") return {...r,level_caps_by_lb:x.caps[record.rarity],event_link_status:r.jp_event_ids?"Event skill links are leads. Read training_event IDs for community choices and limitations.":"Unverified associations. Choices and outcomes unavailable."};
   if(kind==="scenario") return {...r,scenario_name:x.scenarios[id],upgrade_conditions:record.special_skill_upgrades?.map((row:any)=>[row.replacement_skill_id,x.scenario_conditions[row.replacement_skill_id]])};
   return r;
 }
@@ -39,7 +51,9 @@ export function registerReferenceTools(server: McpServer): void {
       try {
         const { config, warnings } = await loadConfig();
         const manifest = await readManifest(config, selectedServer as Server);
-        return reply({ server: selectedServer, runtime_version: "0.9.0", manifest: compactManifest(manifest), setup_warnings: warnings });
+        const events=await readEvents(config,manifest);
+        return reply({ server: selectedServer, runtime_version: "0.9.1", manifest: compactManifest(manifest),
+          ...(selectedServer==="ja"?{event_supplement:events?{coverage:events.coverage,source:events.source,scope:"Separate JP community supplement. Base master lacks choice outcomes. Parsed does not imply scheduled."}:null}:{}), setup_warnings: warnings });
       } catch (error) {
         return reply({ server: selectedServer, status: "unavailable", error: String(error) });
       }

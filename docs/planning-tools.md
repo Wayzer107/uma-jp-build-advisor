@@ -1,4 +1,4 @@
-# Planning tools · 0.9.0
+# Planning tools · 0.9.1
 
 ## Start with prior evidence
 
@@ -31,6 +31,10 @@ Only research a specific missing fact that could change the decision, such as a 
 | 7 | Estimate credited Team Trials points | build.team_trials_score | JP and Global |
 
 For example, ask the advisor to compare two long-distance decks using your JP collection. Ask for a 30-run pilot with your trainee stars, awakening and blue factors. Set a Stamina floor, specify which other stats must be preserved and compare gross skill points. Ask for 1,000 confirmation runs per deck. Then price the skill package using the actual hint levels. Check the course before treating any skill as useful.
+
+### JP event evidence
+
+Review the [event schedule and its assumptions](../simulator/README.md#jp-event-model-in-091) for quick requests, queued careers and refinement. Fetch JP training_event records for choices and check the simulated option counts and skipped IDs before recommending a chain-dependent skill. Confirm that the card, outfit and event IDs match. Never add exclusive branches together.
 
 ### Background simulations
 
@@ -76,6 +80,6 @@ The two server-specific indexes contain the selected client's team_stadium_raw_s
 
 ## Operating the Pi worker
 
-Build the [local simulator](../simulator/README.md), including the upstream race source directory for geometry. Install its complete output under the service user's private career-0.8.0 directory. Build the server with corepack pnpm build in mcp-server. Use Node 22.23 or newer with node:sqlite. Install deploy/uma-career-worker.service.example as uma-career-worker.service after replacing the user placeholder and verifying the Node path. Enable it with systemd. The worker does not need tunnel credentials or network access.
+Build the [local simulator](../simulator/README.md), including the upstream race source directory for geometry. Install its complete output under the service user's private career-0.9.1 directory. Build the server with corepack pnpm build in mcp-server. Use Node 22.23 or newer with node:sqlite. Install deploy/uma-career-worker.service.example as uma-career-worker.service after replacing the user placeholder and verifying the Node path. Enable it with systemd. The worker does not need tunnel credentials or network access.
 
 Jobs are private in ~/.local/state/uma-build-advisor/jobs-v1. Keep this directory out of version control and public exports. The worker stores validated setup and intermediate samples for active jobs. It drops the samples at completion and expires cancelled or failed jobs after 24 hours and completed reports after up to 30 days. Avoid upgrading engine versions mid-job. The foreground and worker each use one bounded JVM. Check systemd, then build.career_status and a short comparison. Validate the worker separately from the account plugin and tunnel.

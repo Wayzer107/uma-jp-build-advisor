@@ -15,7 +15,8 @@ private data class Factor(val stat: String, val stars: Int)
 @Serializable
 private data class Request(
     val outfit: Int, val rarity: Int, val rank: Int, val runs: Int,
-    val factors: List<Factor>, val decks: List<List<Copy>>, val weights: List<Double> = List(7) { 1.0 }, val session: Session? = null
+    val factors: List<Factor>, val decks: List<List<Copy>>, val weights: List<Double> = List(7) { 1.0 }, val session: Session? = null,
+    val eventPlan: EventPlan? = null
 )
 
 private fun invalid(reason: String): Nothing {
@@ -57,10 +58,14 @@ fun main() = runBlocking {
             guts = o.guts * w[3], wisdom = o.wisdom * w[4], skillPt = o.skillPt * w[5],
             skillHint = o.skillHint * w[6], hintSkill = o.hintSkill * w[6])
     }.toTypedArray()
+    val eventPlan = input.eventPlan ?: invalid("events")
     val results = decks.map { deck ->
         val samples = List(input.runs) {
+            lateinit var events: JpEvents
             val (summary, history) = Simulator(Scenario.SHUNTAISAI, chara, deck, factors)
-                .simulateWithHistory(ShuntaisaiActionSelector(*options))
+                .simulateWithHistory(ShuntaisaiActionSelector(*options), eventsProducer = {
+                    JpEvents(it, eventPlan, w).also { model -> events = model }
+                })
             check(history.size == 78)
             val training = history.filter { it.action is Training }
             val gains = training.map { it.actionResult.status.vector() }
@@ -76,6 +81,7 @@ fun main() = runBlocking {
                 put("outings", summary.outingCount)
                 put("races", summary.raceCount)
                 put("hints", summary.trainingHintCount)
+                put("events", events.summary())
             }
         }
         JsonArray(samples)

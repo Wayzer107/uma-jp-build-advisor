@@ -2,6 +2,10 @@
 
 This repository is the public, versioned source for static Umamusume game facts used by the private ChatGPT Build Advisor. The advisor keeps user inventory and training progress in a separate private repository.
 
+## JP events · 0.9.1
+
+Read [choice coverage, simulation assumptions and source hashes](simulator/README.md#jp-event-model-in-091). JP event records now include matched options and reward branches. Simulation reports expose applied and skipped events, card chain coverage and skill hint gains.
+
 ## Reusable evidence · 0.9.0
 
 Start with the selected collection, catalog, calculators and simulation history. The first page of `build.get_context` includes prior evidence. Use `build.recall_evidence` to find answers and completed jobs across conversations. Record new reusable findings with `build.save_evidence`. Simulation tools automatically check matching experiments. [Scope, retention and fresh runs](docs/planning-tools.md).
@@ -23,7 +27,7 @@ For JP scenario 15 the advisor can compare one to three proposed decks across re
 
 ## Current state
 
-The Japanese and Global catalogs come from their respective game clients. The December snapshots include 572 Japanese and 283 Global supports, 276 and 118 trainee outfits, and 2,255 and 1,007 skills. Consult each manifest for current counts and gaps. Both catalogs lack structured event outcomes.
+The Japanese and Global catalogs come from their respective game clients. The December snapshots include 572 Japanese and 283 Global supports, 276 and 118 trainee outfits, and 2,255 and 1,007 skills. Consult each manifest for current counts and gaps. The base catalogs lack structured event outcomes. JP has a [separate community event supplement](simulator/README.md#jp-event-model-in-091) for reference and career calculations.
 
 Global search accepts Japanese aliases for records present in Global. The advisor reuses Japanese artwork for matched IDs and marks supplemental Japanese event links as unconfirmed. Global text, unlock levels, effects, skill conditions and inventory remain local to Global. For example, the same card can have identical regular bonuses and different unique-effect unlock requirements.
 

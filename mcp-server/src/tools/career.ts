@@ -4,7 +4,8 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
 import type { AdvisorConfig } from "../config.js";
-import { getRecord } from "../repositories/catalog-reader.js";
+import { readEvents, planEvents, eventModel } from "./jp-events.js";
+import { getRecord, readManifest } from "../repositories/catalog-reader.js";
 import { Constraints, ID, Proposal } from "../types/recommendation.js";
 import { resolver, asPick } from "./assemble-build.js";
 
@@ -48,14 +49,26 @@ export const Career = z
       .describe("Default 30. Maximum 200 total across decks."),
     constraints: Constraints.optional(),
     decks: z
-      .array(z.object({ label: z.string().trim().min(1).max(80), cards: z.array(Proposal).length(6) }).strict())
+      .array(
+        z.object({ label: z.string().trim().min(1).max(80), cards: z.array(Proposal).length(6) }).strict(),
+      )
       .min(1)
       .max(3),
   })
   .strict();
 
 const vector = z.array(z.number().int()).length(6);
+const counts = z.array(z.number().int().nonnegative());
 const sample = z.object({
+  events: z.object({
+    fixed: z.number().int(),
+    uncertain: z.number().int(),
+    gains: z.array(z.number().int()).length(9),
+    steps: counts.length(6),
+    picked: counts.refine((xs) => xs.length % 2 === 0),
+    skipped: counts,
+    hints: counts,
+  }),
   final: vector,
   training: vector,
   sessions: z.array(z.number().int()).length(5),
@@ -77,7 +90,7 @@ export async function engine(payload: object, background = false): Promise<any> 
   busy = true;
   try {
     const raw = await new Promise<string>((resolve, reject) => {
-      const cwd = join(homedir(), ".local", "share", "uma-build-advisor", "career-0.8.0");
+      const cwd = join(homedir(), ".local", "share", "uma-build-advisor", "career-0.9.1");
       // One small, short-lived JVM. The fixed lock covers separate MCP sessions on the Pi.
       const proc = spawn(
         "/usr/bin/flock",
@@ -163,6 +176,37 @@ function distribution(values: number[], base?: number[]) {
   };
 }
 
+function eventSummary(rows: Sample[]) {
+  const events = rows.map((r) => r.events);
+  const meanOf = (fn: (r: Sample["events"]) => number) => average(events.map(fn));
+  const picks = new Map<number, Record<number, number>>();
+  const skips = new Map<number, number>();
+  const hints = new Map<number, number>();
+  for (const r of events) {
+    for (let i = 0; i < r.picked.length; i += 2) {
+      const id = r.picked[i],
+        opt = r.picked[i + 1];
+      const counts = picks.get(id) ?? {};
+      counts[opt] = (counts[opt] ?? 0) + 1;
+      picks.set(id, counts);
+    }
+    for (const id of r.skipped) skips.set(id, (skips.get(id) ?? 0) + 1);
+    for (const id of r.hints) hints.set(id, (hints.get(id) ?? 0) + 1);
+  }
+  return {
+    applied_mean: meanOf((r) => r.picked.length / 2),
+    fixed_mean: meanOf((r) => r.fixed),
+    conservative_mean: meanOf((r) => r.uncertain),
+    skipped_mean: meanOf((r) => r.skipped.length),
+    raw_mean_change: Object.fromEntries(
+      [...metrics, "energy", "mood", "bond"].map((k, i) => [k, meanOf((r) => r.gains[i])]),
+    ),
+    option_counts: Object.fromEntries(picks),
+    skipped_counts: Object.fromEntries(skips),
+    careers_gaining_hint_by_skill_id: Object.fromEntries(hints),
+  };
+}
+
 function summarize(rows: Sample[], base: Sample[] | undefined, caps: number[]) {
   const avg = (select: (r: Sample) => number) => average(rows.map(select));
   const display = (x: number, i: number) =>
@@ -182,6 +226,7 @@ function summarize(rows: Sample[], base: Sample[] | undefined, caps: number[]) {
         ];
       }),
     ),
+    events: eventSummary(rows),
     mean_actions: {
       training: Object.fromEntries(stats.map((key, i) => [key, avg((r) => r.sessions[i])])),
       failures: avg((r) => r.failures),
@@ -199,7 +244,12 @@ function summarize(rows: Sample[], base: Sample[] | undefined, caps: number[]) {
 }
 
 export type CareerInput = z.infer<typeof Career>;
-export async function prepare(config: AdvisorConfig, input: CareerInput, optionalFrom = Infinity) {
+export async function prepare(
+  config: AdvisorConfig,
+  input: CareerInput,
+  optionalFrom = Infinity,
+  trainingOnly = false,
+) {
   const scenario = await getRecord(config, input.server, "scenario", input.scenario_id);
   const caps = ["speed", "stamina", "pow", "guts", "wiz"].map(
     (k) => 1200 + scenario?.raw_parameters?.["max_" + k],
@@ -227,7 +277,8 @@ export async function prepare(config: AdvisorConfig, input: CareerInput, optiona
         .map((c) => c.id + "/" + c.lb)
         .sort()
         .join(",");
-      if (seen.has(key)) throw Error("Duplicate simulation deck. Change at least one support or unlock stage.");
+      if (seen.has(key))
+        throw Error("Duplicate simulation deck. Change at least one support or unlock stage.");
       seen.add(key);
       kept.push(d);
       return [cards];
@@ -236,11 +287,25 @@ export async function prepare(config: AdvisorConfig, input: CareerInput, optiona
       return [];
     }
   });
-  return { input: { ...input, decks: kept }, decks, caps };
+  const library = trainingOnly ? null : await readEvents(config, await readManifest(config, input.server));
+  if (!trainingOnly && !library)
+    throw Error(
+      "JP event supplement missing or outdated. Rebuild it for the current master before simulating.",
+    );
+  const eventPlan = library
+    ? planEvents(
+        library,
+        input.trainee_id,
+        decks.flatMap((d) => d.map((c) => c.id)),
+        input.rarity,
+      )
+    : undefined;
+  return { input: { ...input, decks: kept }, decks, caps, eventPlan };
 }
 export type Prepared = Awaited<ReturnType<typeof prepare>>;
-export function requestFor({ input, decks }: Prepared, runs: number) {
+export function requestFor({ input, decks, eventPlan }: Prepared, runs: number) {
   return {
+    eventPlan: eventPlan?.payload,
     outfit: Number(input.trainee_id),
     rarity: input.rarity,
     rank: input.awakening,
@@ -265,7 +330,8 @@ export async function simulateCareer(config: AdvisorConfig, input: CareerInput) 
     report(plan, await runChunk(plan, runs)),
   );
 }
-export function report({ input, decks, caps }: Prepared, result: Sample[][]) {
+export function report({ input, decks, caps, eventPlan }: Prepared, result: Sample[][]) {
+  if (!eventPlan) throw Error("Missing career events.");
   const runs = result[0].length;
   return {
     server: input.server,
@@ -276,6 +342,17 @@ export function report({ input, decks, caps }: Prepared, result: Sample[][]) {
     factors: input.factors,
     runs_per_deck: runs,
     turns: 78,
+    event_model: {
+      version: eventModel,
+      source: eventPlan.source,
+      revision: eventPlan.revision,
+      schedule:
+        "Fixed trainee turns 25, 40, 49. Approximate shuffled slots on eligible even turns before 72 outside scenario camps, 85% opportunity assumed. Uncalibrated. Up to six trainee and three common events. No off-deck events.",
+      policy:
+        "Prefer continuing chains, then maximize weighted gains using available energy, mood, bond and hints. Unknown odds use the lowest-scoring listed branch and lower bounds. Chance-only conditions omitted. Partial options excluded. Missing steps give no rewards and advance the schedule. ID 0 means ambiguous finale.",
+      counts:
+        "Only this adapter's events. Per-event option counts use source order. Hint counts are careers with a level gain, not skill purchases. Scenario and outings remain upstream. Chain completions require rewards applied for every step and are not game probabilities.",
+    },
     model:
       "umasim ShuntaisaiActionSelector, independent random careers. Objective presets are experimental decision weights, not trained or calibrated scores.",
     objective: input.objective ?? "default",
@@ -301,6 +378,16 @@ export function report({ input, decks, caps }: Prepared, result: Sample[][]) {
           limit_break: c.lb,
           borrowed: !!input.decks[i].cards[j].borrowed,
           mean_sessions: attendance[j],
+          chain: (() => {
+            const ids = eventPlan.payload.supports[c.id].chain;
+            if (!ids.length) return null;
+            return {
+              event_ids: ids,
+              modeled_steps: ids.filter((id) => eventPlan.payload.events[id]?.length).length,
+              mean_applied: average(rows.map((r) => r.events.steps[j])),
+              complete_careers: rows.filter((r) => r.events.steps[j] === ids.length).length,
+            };
+          })(),
         })),
       };
     }),

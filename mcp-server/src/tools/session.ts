@@ -53,7 +53,7 @@ export const Session = Career.omit({ factors: true, runs_per_deck: true, decks: 
 });
 export async function session(config: AdvisorConfig, input: z.infer<typeof Session>) {
   const { deck, session: s, ...base } = input;
-  const plan = await prepare(config, { ...base, factors: [], decks: [deck] });
+  const plan = await prepare(config, { ...base, factors: [], decks: [deck] }, Infinity, true);
   const ids = deck.cards.map((c) => c.support_id);
   for (const list of [s.attending, s.passion ?? []])
     if (new Set(list).size !== list.length || list.some((id) => !ids.includes(id)))

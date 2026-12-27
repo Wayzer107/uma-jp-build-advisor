@@ -10,6 +10,12 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
+## Release 0.9.1 · JP events
+
+The [JP event supplement](../../simulator/README.md#jp-event-model-in-091) adds source-identified options to MCP reference reads without altering the installed master snapshot or Global. The JVM in career-0.9.1 replaces generic random rewards with the JP event plan. Use the updated worker unit lock. Preserve the prior directory for rollback. Update the supplement alongside future JP master changes. The model and data revision isolate cache reuse.
+
+Windows builds, nine workflow checks, 20 controlled early-stop careers and all event owner, story and hint joins passed. On Pi staging the two-deck sync, replay, 130-career multi-chunk queue and 60-career refinement passed. The schedule, omitted options and conservative outcomes are approximations. No new race engine, gameplay calibration or native mobile verification.
+
 ## Release 0.9.0 · 2026-12-27
 
 [Evidence reuse](../planning-tools.md) supersedes every earlier instruction to browse routinely. First use local game data, collection, calculations, saved findings and simulation reports. Only search online to resolve a decision-changing gap or when explicitly asked. The Pi worker and server share additive SQLite tables in the existing private state directory. Keep that directory out of both source and plugin releases. The simulator binary directory stays career-0.8.0. No automatic import of older conversations. No new race model.
