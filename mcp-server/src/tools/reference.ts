@@ -39,7 +39,7 @@ export function registerReferenceTools(server: McpServer): void {
       try {
         const { config, warnings } = await loadConfig();
         const manifest = await readManifest(config, selectedServer as Server);
-        return reply({ server: selectedServer, runtime_version: "0.6.0", manifest: compactManifest(manifest), setup_warnings: warnings });
+        return reply({ server: selectedServer, runtime_version: "0.7.0", manifest: compactManifest(manifest), setup_warnings: warnings });
       } catch (error) {
         return reply({ server: selectedServer, status: "unavailable", error: String(error) });
       }

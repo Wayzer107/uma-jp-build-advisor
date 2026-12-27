@@ -2,6 +2,10 @@
 
 This repository is the public, versioned source for static Umamusume game facts used by the private ChatGPT Build Advisor. The advisor keeps user inventory and training progress in a separate private repository.
 
+## Career simulation
+
+For JP scenario 15 the advisor can compare one to three proposed decks across repeated 78-turn careers. See the [simulator guide](simulator/README.md) for setup, source and limitations. JP uses performance unlock stages only. Global uses its own support levels and static deck comparisons.
+
 ## Server separation
 
 - Japanese-server records belong under `data/ja/` and must come from verified Japanese game data.

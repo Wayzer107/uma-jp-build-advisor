@@ -11,10 +11,11 @@ import { BuildRecommendationSchema, BuildInputSchema, recommendationText } from 
 import { loadGameImages, type ImageRequest } from "./game-images.js";
 import { MCP_REPLY_BUDGET } from "./response-budget.js";
 
-const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.6.0.html";
+const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.7.0.html";
 // Existing ChatGPT connections may retain a previous tool descriptor. Keep
 // those resource addresses readable rather than breaking presentation.
 const BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.6.0.html",
   "ui://uma-build-advisor/build-view-v0.5.0.html",
   "ui://uma-build-advisor/build-view-v0.4.6.html",
   "ui://uma-build-advisor/build-view.html",
@@ -67,7 +68,7 @@ export function registerBuildView(server: McpServer): void {
         text: await readFile(fileURLToPath(new URL("./ui/index.html", import.meta.url)), "utf8"),
         _meta: {
           ui: { csp: { resourceDomains: ["blob:"] } },
-          "openai/widgetDescription": "Compare Umamusume decks, select a support for level bonuses, reasons and alternatives, or ask a follow-up. The tool also returns the complete text recommendation; a brief chat summary can accompany this view.",
+          "openai/widgetDescription": "Compare Umamusume decks, select a support for unlock bonuses, reasons and alternatives, or ask a follow-up. The tool also returns the complete text recommendation; a brief chat summary can accompany this view.",
         },
       }],
     }),

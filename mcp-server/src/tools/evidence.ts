@@ -60,6 +60,7 @@ export function regularAt(values: Record<string, number>, level: number | null) 
 }
 
 export function evaluate(
+  server: "ja" | "global",
   card: CatalogRecord,
   caps: number[] | undefined,
   copy: Copy | undefined,
@@ -68,10 +69,14 @@ export function evaluate(
 ): Evaluation {
   const lb = rental ? rental.lb : copy?.limit_break;
   const cap = lb == null ? null : caps?.[lb];
-  const actual = rental ? rental.level : copy?.level;
+  const jp = server === "ja";
+  // JP removed card levels in October 2025. Only the lookup table still uses them.
+  const actual = jp ? null : rental ? rental.level : copy?.level;
   const level = actual ?? cap ?? null;
   if (level != null && (!Number.isInteger(level) || level < 1 || level > (cap ?? caps?.[4] ?? 50)))
-    throw Error("Support " + card.id + ": invalid level " + level + " for LB" + (lb ?? "?") + ". Check this copy.");
+    throw Error(
+      "Support " + card.id + ": invalid level " + level + " for LB" + (lb ?? "?") + ". Check this copy.",
+    );
   const bonuses: Evaluation["bonuses"] = {};
   const estimated: string[] = [];
   for (const effect of card.effects ?? []) {
@@ -82,13 +87,26 @@ export function evaluate(
   }
   return {
     rarity: card.rarity_label,
-    level,
-    basis: actual != null ? (rental ? "proposed" : "saved") : level != null ? "assumed cap" : "unknown",
+    level: jp ? null : level,
+    basis:
+      jp && cap != null
+        ? "JP unlock stage"
+        : actual != null
+          ? rental
+            ? "proposed"
+            : "saved"
+          : level != null
+            ? "assumed cap"
+            : "unknown",
     own_copy: copy?.owned ?? (complete ? false : null),
     saved_lb: copy?.limit_break ?? null,
     bonuses,
     estimated,
     unique: (card.unique_effect_rows ?? []).map((row: any) => {
+      if (jp)
+        return (
+          "No level gate · " + (row.description_text?.ja || label(row.description_text) || "condition unavailable")
+        );
       const req = row.level_requirement_raw;
       const state = level == null || req == null ? "unknown" : level >= req ? "unlocked" : "locked";
       return (
@@ -122,6 +140,6 @@ export function deckMetrics(deck: { role: string; evaluation: Evaluation }[]) {
     regular_sums,
     repeated_hints: [...counts].filter(([, n]) => n > 1).map(([name]) => name),
     assumptions:
-      "Regular race, fan and starting bonuses only. Excludes uniques. Null means incomplete. Assumed caps and interpolated values may apply. No run simulation.",
+      "Regular race, fan and starting bonuses only. Excludes uniques. Null means incomplete. Interpolation may apply. Only Global uses assumed level caps. No run simulation.",
   };
 }

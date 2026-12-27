@@ -10,6 +10,12 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
+## Release 0.7.0 · 2026-12-27
+
+JP uses performance unlock stages throughout evidence, comparison, plans and presentation. Historical saved support levels are irrelevant on JP. Global levels remain separate. [Career worker](../../simulator/README.md) for JP scenario 15 runs on demand under the service user with Java 21. Keep the pinned directory alongside the server installation. No profile migration. The Build View still accepts older resource URIs.
+
+Pre-deployment checks passed for the workflow suite and touch layouts. The Pi staging server ran two 30-career decks, rejected Global, wrong scenario, duplicate, over-budget and JP level inputs. Native mobile rendering and real gameplay accuracy remain unverified.
+
 ## Release 0.6.0 · 2026-12-27
 
 See [workflow](../inventory-profile.md#build-lookup-and-presentation) and [regressions](../recommendation-evaluation.md). Both catalog indexes use their own matching master hashes. Verified discovery includes build.get_context, build.compare_decks and model-authored comparisons, with Build View v0.6.0 and older URI aliases. No fallback choices are generated. A connected reference.get_manifest response now includes runtime_version to distinguish runtime from stale schemas. After future releases, use Refresh tools on the existing linked MCP app in ChatGPT Plugins settings. Do not recreate the tunnel or change the account audience. Historical evidence below describes older builds.

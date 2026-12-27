@@ -37067,13 +37067,16 @@ function regularAt(values, level2) {
     estimated: values[a] !== values[b]
   };
 }
-function evaluate(card, caps, copy, complete, rental) {
+function evaluate(server3, card, caps, copy, complete, rental) {
   const lb2 = rental ? rental.lb : copy?.limit_break;
   const cap = lb2 == null ? null : caps?.[lb2];
-  const actual = rental ? rental.level : copy?.level;
+  const jp = server3 === "ja";
+  const actual = jp ? null : rental ? rental.level : copy?.level;
   const level2 = actual ?? cap ?? null;
   if (level2 != null && (!Number.isInteger(level2) || level2 < 1 || level2 > (cap ?? caps?.[4] ?? 50)))
-    throw Error("Support " + card.id + ": invalid level " + level2 + " for LB" + (lb2 ?? "?") + ". Check this copy.");
+    throw Error(
+      "Support " + card.id + ": invalid level " + level2 + " for LB" + (lb2 ?? "?") + ". Check this copy."
+    );
   const bonuses = {};
   const estimated = [];
   for (const effect of card.effects ?? []) {
@@ -37084,13 +37087,15 @@ function evaluate(card, caps, copy, complete, rental) {
   }
   return {
     rarity: card.rarity_label,
-    level: level2,
-    basis: actual != null ? rental ? "proposed" : "saved" : level2 != null ? "assumed cap" : "unknown",
+    level: jp ? null : level2,
+    basis: jp && cap != null ? "JP unlock stage" : actual != null ? rental ? "proposed" : "saved" : level2 != null ? "assumed cap" : "unknown",
     own_copy: copy?.owned ?? (complete ? false : null),
     saved_lb: copy?.limit_break ?? null,
     bonuses,
     estimated,
     unique: (card.unique_effect_rows ?? []).map((row) => {
+      if (jp)
+        return "No level gate \xB7 " + (row.description_text?.ja || label(row.description_text) || "condition unavailable");
       const req = row.level_requirement_raw;
       const state = level2 == null || req == null ? "unknown" : level2 >= req ? "unlocked" : "locked";
       return "Lv " + (req ?? "?") + " (" + state + ") " + (row.description_text?.ja || label(row.description_text) || "condition unavailable");
@@ -37115,7 +37120,7 @@ function deckMetrics(deck) {
     types,
     regular_sums,
     repeated_hints: [...counts].filter(([, n]) => n > 1).map(([name]) => name),
-    assumptions: "Regular race, fan and starting bonuses only. Excludes uniques. Null means incomplete. Assumed caps and interpolated values may apply. No run simulation."
+    assumptions: "Regular race, fan and starting bonuses only. Excludes uniques. Null means incomplete. Interpolation may apply. Only Global uses assumed level caps. No run simulation."
   };
 }
 
@@ -37152,9 +37157,12 @@ async function resolver(config2, request, ids) {
     const lb2 = rental ? pick2.limit_break ?? 4 : copy?.limit_break ?? null;
     if (!rental && pick2.limit_break != null && pick2.limit_break !== lb2)
       throw Error("Support " + id + ": saved LB is " + (lb2 ?? "unknown") + ". Omit owned limit_break.");
+    if (server3 === "ja" && pick2.effective_level != null)
+      throw Error("JP uses unlock stages. Omit effective_level and use limit_break for rentals.");
     if (!rental && pick2.effective_level != null && copy?.level != null && pick2.effective_level !== copy.level)
       throw Error("Support " + id + ": use saved level " + copy.level + ".");
     const evaluation = evaluate(
+      server3,
       card,
       index?.caps[card.rarity],
       copy,
@@ -37164,7 +37172,15 @@ async function resolver(config2, request, ids) {
     details[id] = {
       rarity: evaluation.rarity,
       unique: evaluation.unique,
-      stats: (card.effects ?? []).map((e) => ({ name: effectName(e), values: e.values_by_level }))
+      stats: (card.effects ?? []).map((e) => ({
+        name: effectName(e),
+        values: server3 === "ja" ? Object.fromEntries(
+          (index?.caps[card.rarity] ?? []).map((key, i) => [
+            i,
+            regularAt(e.values_by_level, key).value ?? "?"
+          ])
+        ) : e.values_by_level
+      }))
     };
     return {
       support_id: id,
@@ -37175,7 +37191,7 @@ async function resolver(config2, request, ids) {
       reason: pick2.reason,
       owned,
       limit_break: lb2,
-      effective_level: rental ? pick2.effective_level ?? null : copy?.level ?? null,
+      effective_level: server3 === "ja" ? null : rental ? pick2.effective_level ?? null : copy?.level ?? null,
       evaluation,
       effects: Object.entries(evaluation.bonuses).map(
         ([name, n]) => name + " " + (evaluation.estimated.includes(name) ? "~" : "") + (n ?? "?")
@@ -37260,7 +37276,8 @@ async function assembleBuild(config2, input2) {
       if (!p.comparisons?.length) continue;
       deck[i].comparisons = p.comparisons.map((c) => {
         const card = api.resolve(asPick(c, c.reason, p));
-        if (c.verdict === "rejected" && card.owned === true && card.evaluation.own_copy !== true) card.owned = null;
+        if (c.verdict === "rejected" && card.owned === true && card.evaluation.own_copy !== true)
+          card.owned = null;
         if (c.verdict !== "rejected") {
           if (c.support_id === p.support_id && card.limit_break === deck[i].limit_break && card.effective_level === deck[i].effective_level)
             throw Error("Unchanged substitution #" + c.support_id);
@@ -37309,7 +37326,7 @@ async function assembleBuild(config2, input2) {
 var Evaluation = external_exports.object({
   rarity: external_exports.string(),
   level: external_exports.number().nullable(),
-  basis: external_exports.enum(["saved", "proposed", "assumed cap", "unknown"]),
+  basis: external_exports.enum(["saved", "proposed", "assumed cap", "JP unlock stage", "unknown"]),
   own_copy: external_exports.boolean().nullable(),
   saved_lb: external_exports.number().nullable(),
   bonuses: external_exports.record(external_exports.string(), external_exports.number().nullable()),
@@ -37447,7 +37464,7 @@ function describe3(s) {
   const e = s.evaluation;
   return [
     s.name + " #" + s.support_id + " \xB7 " + e.rarity + " " + s.role,
-    (s.owned === false ? "Rental" + (s.borrowed_from ? " from " + s.borrowed_from : "") + " (own copy " + status(e.own_copy) + ", LB" + (e.saved_lb ?? "?") + ")" : status(e.own_copy)) + " LB" + (s.limit_break ?? "?") + " Lv " + (e.level ?? "?") + " (" + e.basis + ")",
+    (s.owned === false ? "Rental" + (s.borrowed_from ? " from " + s.borrowed_from : "") + " (own copy " + status(e.own_copy) + ", LB" + (e.saved_lb ?? "?") + ")" : status(e.own_copy)) + " LB" + (s.limit_break ?? "?") + (e.basis === "JP unlock stage" || e.basis === "unknown" && e.level === null ? "" : " Lv " + (e.level ?? "?")) + " (" + e.basis + ")",
     s.reason,
     s.effects.join(", "),
     ...e.unique,
@@ -37763,8 +37780,9 @@ function registerGameImageTools(server3) {
 }
 
 // src/tools/build-view.ts
-var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.6.0.html";
+var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.7.0.html";
 var BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.6.0.html",
   "ui://uma-build-advisor/build-view-v0.5.0.html",
   "ui://uma-build-advisor/build-view-v0.4.6.html",
   "ui://uma-build-advisor/build-view.html",
@@ -37810,7 +37828,7 @@ function registerBuildView(server3) {
         text: await readFile3(fileURLToPath(new URL("./ui/index.html", import.meta.url)), "utf8"),
         _meta: {
           ui: { csp: { resourceDomains: ["blob:"] } },
-          "openai/widgetDescription": "Compare Umamusume decks, select a support for level bonuses, reasons and alternatives, or ask a follow-up. The tool also returns the complete text recommendation; a brief chat summary can accompany this view."
+          "openai/widgetDescription": "Compare Umamusume decks, select a support for unlock bonuses, reasons and alternatives, or ask a follow-up. The tool also returns the complete text recommendation; a brief chat summary can accompany this view."
         }
       }]
     })
@@ -38494,7 +38512,7 @@ function registerReferenceTools(server3) {
       try {
         const { config: config2, warnings } = await loadConfig();
         const manifest = await readManifest(config2, selectedServer);
-        return reply3({ server: selectedServer, runtime_version: "0.6.0", manifest: compactManifest(manifest), setup_warnings: warnings });
+        return reply3({ server: selectedServer, runtime_version: "0.7.0", manifest: compactManifest(manifest), setup_warnings: warnings });
       } catch (error62) {
         return reply3({ server: selectedServer, status: "unavailable", error: String(error62) });
       }
@@ -38595,6 +38613,238 @@ function registerReferenceTools(server3) {
       }
     }
   );
+}
+
+// src/tools/career.ts
+import { spawn } from "node:child_process";
+import { homedir as homedir2 } from "node:os";
+import { join } from "node:path";
+var stats = ["speed", "stamina", "power", "guts", "wit"];
+var metrics = [...stats, "skill_points"];
+var revision = "c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956";
+var Career = external_exports.object({
+  server: external_exports.literal("ja"),
+  scenario_id: external_exports.literal("15"),
+  trainee_id: ID,
+  rarity: external_exports.number().int().min(1).max(5).describe("Trainee stars for this experiment"),
+  awakening: external_exports.number().int().min(1).max(5),
+  factors: external_exports.array(external_exports.object({ stat: external_exports.enum(stats), stars: external_exports.number().int().min(1).max(3) }).strict()).max(6).describe("Blue factors only. Supply [] for no factors."),
+  runs_per_deck: external_exports.number().int().min(10).max(200).optional().describe("Default 30. Maximum 200 total across decks."),
+  constraints: Constraints.optional(),
+  decks: external_exports.array(external_exports.object({ label: external_exports.string().trim().min(1).max(80), cards: external_exports.array(Proposal).length(6) }).strict()).min(1).max(3)
+}).strict();
+var vector = external_exports.array(external_exports.number().int()).length(6);
+var sample = external_exports.object({
+  final: vector,
+  training: vector,
+  sessions: external_exports.array(external_exports.number().int()).length(5),
+  withCard: vector,
+  friend: vector,
+  failures: external_exports.number(),
+  rainbows: external_exports.number(),
+  rests: external_exports.number(),
+  outings: external_exports.number(),
+  races: external_exports.number(),
+  hints: external_exports.number()
+});
+var unavailable2 = "Local career simulator unavailable. Use build.compare_decks for static evidence only.";
+var busy = false;
+async function execute(payload, count, runs) {
+  if (busy) throw Error("Career simulator busy. Retry after the current batch finishes.");
+  busy = true;
+  try {
+    const raw = await new Promise((resolve, reject) => {
+      const cwd = join(homedir2(), ".local", "share", "uma-build-advisor", "career-0.7.0");
+      const proc = spawn(
+        "/usr/bin/flock",
+        [
+          "-n",
+          "-E",
+          "75",
+          "-F",
+          "career.lock",
+          "/usr/bin/java",
+          "-XX:ActiveProcessorCount=2",
+          "-XX:+UseSerialGC",
+          "-XX:TieredStopAtLevel=1",
+          "-Xms24m",
+          "-Xmx128m",
+          "-XX:MaxMetaspaceSize=72m",
+          "-XX:ReservedCodeCacheSize=32m",
+          "-cp",
+          "lib/*",
+          "CareerKt"
+        ],
+        {
+          cwd,
+          env: { LANG: "C.UTF-8" },
+          stdio: ["pipe", "pipe", "ignore"],
+          timeout: 26e3,
+          killSignal: "SIGKILL"
+        }
+      );
+      let data = "";
+      proc.on("error", () => reject(Error(unavailable2)));
+      proc.stdout.setEncoding("utf8").on("data", (chunk) => {
+        data += chunk;
+        if (data.length > 512e3) proc.kill("SIGKILL");
+      });
+      proc.stdin.on("error", () => {
+      });
+      proc.on("close", (code, signal) => {
+        if (code === 0) resolve(data);
+        else if (code === 75) reject(Error("Career simulator busy. Retry later."));
+        else if (signal) reject(Error("Career batch interrupted. Try fewer runs."));
+        else reject(Error(unavailable2));
+      });
+      proc.stdin.end(JSON.stringify(payload) + "\n");
+    });
+    let decoded;
+    try {
+      decoded = JSON.parse(raw);
+    } catch {
+      throw Error(unavailable2);
+    }
+    if (decoded?.error === "outfit")
+      throw Error("Unsupported JP outfit, stars or awakening combination in the simulator.");
+    if (decoded?.error === "goals") throw Error("Missing career goals in the simulator.");
+    if (/^card:\d+$/.test(decoded?.error))
+      throw Error("Unsupported JP card or stage in simulator #" + decoded.error.split(":")[1]);
+    const result2 = external_exports.array(external_exports.array(sample).length(runs)).length(count).safeParse(decoded?.samples);
+    if (!result2.success) throw Error("Incomplete simulation batch. No estimates available.");
+    return result2.data;
+  } finally {
+    busy = false;
+  }
+}
+var mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+var round = (x) => Math.round(x * 10) / 10;
+var average = (a) => round(mean(a));
+function distribution(values, base) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const at = (p) => sorted[Math.ceil(p * sorted.length) - 1];
+  function varianceOfMean(xs) {
+    const m = mean(xs);
+    return xs.reduce((sum, n) => sum + (n - m) ** 2, 0) / (xs.length * (xs.length - 1));
+  }
+  return {
+    mean: average(values),
+    p10: at(0.1),
+    p50: at(0.5),
+    p90: at(0.9),
+    ...base ? {
+      delta: round(mean(values) - mean(base)),
+      delta_se: round(Math.sqrt(varianceOfMean(values) + varianceOfMean(base)))
+    } : {}
+  };
+}
+function summarize(rows, base, caps) {
+  const avg = (select) => average(rows.map(select));
+  const display = (x, i) => i === 5 ? x : Math.min(caps[i], x <= 1200 ? x : 1200 + Math.floor((x - 1200) / 2));
+  return {
+    estimated_finish: Object.fromEntries(
+      metrics.map((name, i) => {
+        const project = (row) => display(row.final[i], i);
+        return [
+          name,
+          {
+            ...distribution(rows.map(project), base?.map(project)),
+            raw_mean: avg((r) => r.final[i]),
+            training_raw_mean: avg((r) => r.training[i]),
+            ...i === 5 ? {} : { at_base_cap: rows.filter((r) => project(r) === caps[i]).length }
+          }
+        ];
+      })
+    ),
+    mean_actions: {
+      training: Object.fromEntries(stats.map((key, i) => [key, avg((r) => r.sessions[i])])),
+      failures: avg((r) => r.failures),
+      friendship_sessions: avg((r) => r.rainbows),
+      hint_sessions: avg((r) => r.hints),
+      rests: avg((r) => r.rests),
+      outings: avg((r) => r.outings),
+      race_turns: avg((r) => r.races)
+    },
+    attendance: Array.from({ length: 6 }, (_, i) => ({
+      training: avg((r) => r.withCard[i]),
+      friendship: avg((r) => r.friend[i])
+    }))
+  };
+}
+async function simulateCareer(config2, input2) {
+  const runs = input2.runs_per_deck ?? 30;
+  if (runs * input2.decks.length > 200) throw Error("Maximum 200 careers per batch. Reduce runs_per_deck.");
+  const scenario = await getRecord(config2, input2.server, "scenario", input2.scenario_id);
+  const caps = ["speed", "stamina", "pow", "guts", "wiz"].map(
+    (k) => 1200 + scenario?.raw_parameters?.["max_" + k]
+  );
+  if (!caps.every((c) => Number.isInteger(c) && c >= 1200)) throw Error("Missing JP scenario caps.");
+  const api = await resolver(
+    config2,
+    { server: input2.server, trainee: { id: input2.trainee_id }, constraints: input2.constraints },
+    input2.decks.flatMap((d) => d.cards.map((c) => c.support_id))
+  );
+  const seen = /* @__PURE__ */ new Set();
+  const decks = input2.decks.map((d) => {
+    const slots = d.cards.map((c) => api.resolve(asPick(c, "simulation")));
+    api.validate(slots, d.label);
+    const cards = slots.map((s) => {
+      if (s.owned === null || s.limit_break == null || s.evaluation.basis !== "JP unlock stage")
+        throw Error(
+          "Need confirmed ownership and JP unlock stage for #" + s.support_id + " or an explicit rental."
+        );
+      return { id: Number(s.support_id), lb: s.limit_break };
+    });
+    const key = cards.map((c) => c.id + "/" + c.lb).sort().join(",");
+    if (seen.has(key)) throw Error("Duplicate simulation deck. Change at least one support or unlock stage.");
+    seen.add(key);
+    return cards;
+  });
+  const result2 = await execute(
+    {
+      outfit: Number(input2.trainee_id),
+      rarity: input2.rarity,
+      rank: input2.awakening,
+      factors: input2.factors,
+      runs,
+      decks
+    },
+    decks.length,
+    runs
+  );
+  return {
+    server: input2.server,
+    scenario_id: input2.scenario_id,
+    trainee_id: input2.trainee_id,
+    rarity: input2.rarity,
+    awakening: input2.awakening,
+    factors: input2.factors,
+    runs_per_deck: runs,
+    turns: 78,
+    model: "umasim ShuntaisaiActionSelector default policy, independent random careers",
+    source: "https://github.com/mee1080/umasim/tree/" + revision,
+    adapter: "https://github.com/Wayzer107/uma-jp-build-advisor/tree/main/simulator",
+    base_caps: Object.fromEntries(stats.map((s, i) => [s, caps[i]])),
+    interpretation: [
+      "P10/50/90 are nearest-rank percentiles. Delta compares means to the first deck. Delta_se is sampling standard error, excluding model error. Small differences are inconclusive.",
+      "Estimated stats halve raw gains above 1200 at finish and use base scenario caps. Per-turn rounding and inherited cap increases excluded. at_base_cap counts runs. Skill points are gross.",
+      "Training raw means sum selected training action results only. Attendance counts chosen sessions, including failed attempts. It cannot isolate a card's causal effect.",
+      "Pinned community data, automated choices and approximate events. Only supplied blue factors. No skill purchasing, full inheritance, race outcomes or win rates."
+    ],
+    decks: result2.map((rows, i) => {
+      const { attendance, ...summary } = summarize(rows, i ? result2[0] : void 0, caps);
+      return {
+        label: input2.decks[i].label,
+        ...summary,
+        cards: decks[i].map((c, j2) => ({
+          support_id: String(c.id),
+          limit_break: c.lb,
+          borrowed: !!input2.decks[i].cards[j2].borrowed,
+          mean_sessions: attendance[j2]
+        }))
+      };
+    })
+  };
 }
 
 // src/tools/build-context.ts
@@ -38740,7 +38990,8 @@ async function readBuildContext(config2, input2) {
     return !input2.source_filter || !skill_ids.length || card?.skills.some((s) => skill_ids.includes(String(s)));
   });
   const rented = (id) => input2.pool === "rental" || input2.pool !== "owned" && copies.get(id)?.owned !== true;
-  const summarize = (r) => evaluate(
+  const summarize2 = (r) => evaluate(
+    server3,
     r,
     extra?.caps[r.rarity],
     copies.get(String(r.id)),
@@ -38755,7 +39006,7 @@ async function readBuildContext(config2, input2) {
           const r = await getRecord(config2, server3, "support_card", id);
           if (!r) return;
           const e = r.effects?.find((e2) => e2.type_code === input2.sort_effect);
-          const n = e ? summarize(r).bonuses[effectName(e)] : 0;
+          const n = e ? summarize2(r).bonuses[effectName(e)] : 0;
           if (n != null) metric.set(id, n);
         })
       );
@@ -38779,7 +39030,7 @@ async function readBuildContext(config2, input2) {
   async function project(id) {
     const r = await getRecord(config2, server3, "support_card", id);
     if (!r) return { id, status: "unavailable" };
-    const ev = summarize(r);
+    const ev = summarize2(r);
     const data = {
       id,
       name: r.name,
@@ -38788,7 +39039,7 @@ async function readBuildContext(config2, input2) {
       rarity: ev.rarity,
       owned: ev.own_copy,
       lb: ev.saved_lb,
-      level: copies.get(id)?.level ?? null,
+      level: server3 === "ja" ? void 0 : copies.get(id)?.level ?? null,
       rental: rented(id) ? input2.rental_lb ?? 4 : void 0
     };
     if (!full && !(named.has(id) && !input2.detail)) {
@@ -38807,13 +39058,13 @@ async function readBuildContext(config2, input2) {
           ev.own_copy,
           ev.saved_lb,
           data.rental ?? null,
-          ev.level,
+          server3 === "ja" ? data.rental ?? data.lb : ev.level,
           ev.basis,
           ...codes.map((code) => Object.hasOwn(bonuses, code) ? bonuses[code] : 0)
         ];
       return {
         ...data,
-        at: ev.level,
+        at: server3 === "ja" ? data.rental ?? data.lb : ev.level,
         basis: ev.basis,
         estimated_codes: (r.effects ?? []).filter((e) => ev.estimated.includes(effectName(e))).map((e) => e.type_code),
         bonuses,
@@ -38829,7 +39080,7 @@ async function readBuildContext(config2, input2) {
       evaluation: ev,
       group_members: r.group_members,
       unique_components_raw: r.unique_effect_rows?.map((x) => x.components),
-      lb_caps: caps,
+      lb_caps: server3 === "ja" ? void 0 : caps,
       by_lb: caps && Object.fromEntries(
         (r.effects ?? []).map((e) => [
           effectName(e),
@@ -38867,7 +39118,17 @@ async function readBuildContext(config2, input2) {
     requested_skills: skills2,
     cards: rows,
     effect_codes: legend,
-    matrix_columns: matrix ? ["id", "name", "type", "owned", "saved LB", "rental LB", "level", "basis", ...codes] : void 0,
+    matrix_columns: matrix ? [
+      "id",
+      "name",
+      "type",
+      "owned",
+      "saved LB",
+      "rental LB",
+      server3 === "ja" ? "evaluated LB" : "level",
+      "basis",
+      ...codes
+    ] : void 0,
     pagination: {
       total: all.length,
       offset,
@@ -38880,7 +39141,7 @@ async function readBuildContext(config2, input2) {
       }))
     },
     selection: "Unranked. Explicit matches first regardless of filters, then character order or requested regular effect. Check conflicts. All includes potential rentals. Use pool rental for upgrades.",
-    fields: "lb/level are saved. rental is proposed LB. At missing level assume LB cap only when known. Between checkpoints use floored linear estimates, before unlock 0, after final hold. Unique activation separate. Event links are unverified, possibly exclusive. Same group is not proof of upgrade. Costs before discounts. Raw values are not decoded.",
+    fields: (server3 === "ja" ? "JP has no support levels. lb is saved unlock stage, rental proposed stage, at evaluated stage. All uniques lack a level gate. " : "lb/level are saved. rental is proposed LB. At missing level assume LB cap only when known. ") + "Between checkpoints use floored linear estimates, before unlock 0, after final hold. Unique activation separate. Event links are unverified, possibly exclusive. Same group is not proof of upgrade. Costs before discounts. Raw values are not decoded.",
     formats: trainee || scenario_id ? "Skills [id,name,rank]. Conditions [num,sub_num,id,text]. Goals [row,scenario group,turn,condition type,id,value1,value2,race instance,name]. Check conditional routes. Use reference.get_records for source rows." : void 0
   }));
   if (byType && result2.cards.length !== page.length)
@@ -38901,7 +39162,8 @@ async function compare(config2, input2) {
     input2.decks.flatMap((d) => d.cards.map((c) => c.support_id))
   );
   const scenario = input2.scenario_id ? await getRecord(config2, input2.server, "scenario", input2.scenario_id) : null;
-  if (input2.scenario_id && !scenario) throw Error("Unknown scenario on " + input2.server + ": " + input2.scenario_id);
+  if (input2.scenario_id && !scenario)
+    throw Error("Unknown scenario on " + input2.server + ": " + input2.scenario_id);
   const native = new Set(api.trainee.available_skills?.map((s) => s.skill_id));
   const bases = new Set(scenario?.special_skill_upgrades?.map((s) => s.base_skill_id));
   const cards = {};
@@ -38909,7 +39171,7 @@ async function compare(config2, input2) {
     const slots = d.cards.map((c) => api.resolve(asPick(c, "comparison")));
     api.validate(slots, d.label);
     const keys = slots.map((s) => {
-      const key = s.support_id + (s.owned === false ? "/rental/" + s.limit_break + "/" + s.evaluation.level : "/saved");
+      const key = s.support_id + (s.owned === false ? "/rental/" + s.limit_break + (input2.server === "ja" ? "" : "/" + s.evaluation.level) : "/saved");
       cards[key] = { name: s.name, role: s.role, ...s.evaluation };
       return key;
     });
@@ -38974,6 +39236,16 @@ async function reply4(read) {
 }
 function registerBuildContext(mcp) {
   mcp.registerTool(
+    "build.simulate_career",
+    {
+      title: "Simulate JP Shuntaisai training careers",
+      description: "JP scenario 15 only. Run 78-turn umasim careers for one to three proposed decks of six cards, one borrowed:true by default. Use saved JP unlock stages. No card levels. Specify trainee stars, awakening and blue factors ([] for none). Returns estimated finish distributions, skill points, training, friendship and differences from the first deck with sampling error. No race prediction.",
+      annotations: { ...annotations, idempotentHint: false },
+      inputSchema: Career
+    },
+    (input2) => reply4((config2) => simulateCareer(config2, input2))
+  );
+  mcp.registerTool(
     "build.get_context",
     {
       title: "Inspect collection, trainee and support evidence",
@@ -39001,12 +39273,12 @@ function registerBuildContext(mcp) {
 var server2 = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.6.0"
+    version: "0.7.0"
   },
   {
     instructions: [
       "For Umamusume builds establish server, outfit, scenario, course, surface, distance, style, event and constraints. Use build.get_context and current JP Japanese or Global strategy research together. Cross-check official rules and reasoned tests with that catalog. Cite dated links. Separate facts, inference and real simulation.",
-      "Compare plausible full decks and rental allocations including upgraded owned cards. Use build.compare_decks when useful. Judge marginal training, stat saturation, growth, skill points, cost, activation, scenario, parent and native overlap, consistency and ceiling at actual levels. State assumed caps. Never rank by rarity, release, LB or hint count. Event links are unverified.",
+      "Compare plausible full decks and rental allocations including upgraded owned cards. Use build.compare_decks and for JP scenario 15 use build.simulate_career for training outcomes. State stars, awakening, factors, runs, variability and model limits. JP uses unlock stages without levels. Judge marginal training, stat saturation, growth, skill points, cost, activation, scenario, parent and native overlap, consistency and ceiling at actual unlock stages or Global levels. State assumed Global caps. Never rank by rarity, release, LB or hint count. Event links are unverified.",
       "Team Trials: reliable cost-efficient scoring, repeat activations, rating and wins. Champions Meeting: course timing, stamina, field and win rate. League of Heroes: positioning and bad-finish risk. Tailor farming to rating or inheritance goals.",
       "Present finished decks once with build.present_recommendation. Six IDs, one owned:false rental unless explicitly exempted. Explain best competing options per slot with evidence, losses and switch conditions. Author all comparisons and meaningful variants including plan changes, or none. Reuse prior evidence for follow-ups. Never mix servers or change inventories without request."
     ].join(" ")

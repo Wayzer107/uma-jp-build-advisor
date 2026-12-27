@@ -164,7 +164,7 @@ function AppView() {
   const [message, setMessage] = useState("");
   const [cardMessage, setCardMessage] = useState(false);
   const { app, isConnected, error } = useApp({
-    appInfo: { name: "Umamusume Build Advisor", version: "0.6.0" },
+    appInfo: { name: "Umamusume Build Advisor", version: "0.7.0" },
     capabilities: {},
     onAppCreated: (createdApp) => {
       createdApp.ontoolresult = (result) => {
@@ -355,7 +355,7 @@ function AppView() {
         {slot && <section className="panel card-panel" key={slot.support_id} id="card-panel" tabIndex={-1} aria-label="Card details">
           <div className="section-heading">
             <div>
-              <div className="eyebrow">{facts?.rarity} {slot.role} · #{slot.support_id}{slot.evaluation && " · Lv " + (slot.evaluation.level ?? "?") + " · " + slot.evaluation.basis}</div>
+              <div className="eyebrow">{facts?.rarity} {slot.role} · #{slot.support_id}{slot.evaluation && recommendation.server === "global" && " · Lv " + (slot.evaluation.level ?? "?") + " · " + slot.evaluation.basis}</div>
               <h2><ExternalLink href={slot.gametora_url}>{slot.name}</ExternalLink></h2>
             </div>
             <button type="button" className="secondary" aria-label="Close card details" onClick={() => {
@@ -371,16 +371,16 @@ function AppView() {
           <div className="detail-grid">
             <div>
               {slot.owned===false && slot.evaluation && <p>Saved copy · {slot.evaluation.own_copy===null ? "unknown" : slot.evaluation.own_copy ? "LB"+(slot.evaluation.saved_lb??"?") : "not owned"}</p>}
-              <h3>Regular bonuses at this level</h3>
+              <h3>Regular bonuses at this {recommendation.server === "ja" ? "unlock stage" : "level"}</h3>
               <p>{slot.effects.join(" · ") || "No verified values"}</p>
-              <p className="muted">~ interpolated between recorded levels. Unique effects shown separately.</p>
+              <p className="muted">~ estimated between recorded checkpoints. Unique effects shown separately.</p>
               {slot.evaluation?.unique.map((text,i)=><p key={i}>{text}</p>)}
-              <details><summary>All level checkpoints</summary>
+              <details><summary>{recommendation.server === "ja" ? "All unlock stages" : "All level checkpoints"}</summary>
               {facts?.stats.length ? <>
-                <p className="muted">Catalog values by level. Only recorded checkpoints are shown.</p>
+                <p className="muted">{recommendation.server === "ja" ? "LB0–4 show performance unlocks. JP has no card levels." : "Catalog values by level. Only recorded checkpoints are shown."}</p>
                 <dl className="bonuses">{facts.stats.map((stat, i) => <div key={i}>
                   <dt>{stat.name}</dt>
-                  <dd>{Object.entries(stat.values).map(([level, value]) => <span key={level}>Lv {level} → <b>{value}</b></span>)}</dd>
+                  <dd>{Object.entries(stat.values).map(([level, value]) => <span key={level}>{recommendation.server === "ja" ? "LB" : "Lv "}{level} → <b>{value}</b></span>)}</dd>
                 </div>)}</dl>
 
               </> : <p>{slot.effects.join(" · ") || "No verified bonus data available."}</p>}
@@ -410,7 +410,7 @@ function AppView() {
                 <p>#{s.support_id} · {s.evaluation.rarity} {s.role}</p>
                 {c.verdict==="rejected" && j===1 && s.owned!==false && s.evaluation.own_copy===false ? <p>Not owned</p> : <Ownership item={s}/>}
                 {s.owned===false && <p>Own copy {s.evaluation.own_copy===null ? "unknown" : s.evaluation.own_copy ? "LB"+(s.evaluation.saved_lb??"?") : "absent"}</p>}
-                <p>Lv {s.evaluation.level ?? "?"} · {s.evaluation.basis}</p>
+                {recommendation.server === "global" && <p>Lv {s.evaluation.level ?? "?"} · {s.evaluation.basis}</p>}
               </div>)}</div>
               <table className="compare-table"><thead><tr><th>Regular</th><th>Current</th><th>Other</th></tr></thead>
                 <tbody>{names.map(name=><tr key={name}><th scope="row">{name}</th>{both.map((s,j)=>

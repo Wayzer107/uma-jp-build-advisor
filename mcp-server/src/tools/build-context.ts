@@ -26,6 +26,7 @@ import {
   readEvidence,
   type Copy,
 } from "./evidence.js";
+import { Career, simulateCareer } from "./career.js";
 import { asPick, resolver } from "./assemble-build.js";
 
 const roles = ["Speed", "Stamina", "Power", "Guts", "Wit", "Pal", "Group"] as const;
@@ -175,7 +176,8 @@ export async function readBuildContext(config: AdvisorConfig, input: z.infer<typ
   };
   if (manifest.coverage_status === "source_unavailable") return status;
   const profile = saved.status === "available" ? saved.profile : null;
-  const known = (key: "supports" | "trainees") => profile?.[key] != null && !profile.partial_sections.includes(key);
+  const known = (key: "supports" | "trainees") =>
+    profile?.[key] != null && !profile.partial_sections.includes(key);
   const copies = new Map(((profile?.supports as Copy[]) ?? []).map((c) => [String(c.support_id), c]));
   const [index, extra, traineeIds, lookups, scenario] = await Promise.all([
     readIndex(config, server, "support_card"),
@@ -220,6 +222,7 @@ export async function readBuildContext(config: AdvisorConfig, input: z.infer<typ
     input.pool === "rental" || (input.pool !== "owned" && copies.get(id)?.owned !== true);
   const summarize = (r: CatalogRecord) =>
     evaluate(
+      server,
       r,
       extra?.caps[r.rarity],
       copies.get(String(r.id)),
@@ -276,7 +279,7 @@ export async function readBuildContext(config: AdvisorConfig, input: z.infer<typ
       rarity: ev.rarity,
       owned: ev.own_copy,
       lb: ev.saved_lb,
-      level: copies.get(id)?.level ?? null,
+      level: server === "ja" ? undefined : (copies.get(id)?.level ?? null),
       rental: rented(id) ? (input.rental_lb ?? 4) : undefined,
     };
     if (!full && !(named.has(id) && !input.detail)) {
@@ -295,13 +298,13 @@ export async function readBuildContext(config: AdvisorConfig, input: z.infer<typ
           ev.own_copy,
           ev.saved_lb,
           data.rental ?? null,
-          ev.level,
+          server === "ja" ? (data.rental ?? data.lb) : ev.level,
           ev.basis,
           ...codes.map((code) => (Object.hasOwn(bonuses, code) ? bonuses[code] : 0)),
         ];
       return {
         ...data,
-        at: ev.level,
+        at: server === "ja" ? (data.rental ?? data.lb) : ev.level,
         basis: ev.basis,
         estimated_codes: (r.effects ?? [])
           .filter((e: any) => ev.estimated.includes(effectName(e)))
@@ -319,7 +322,7 @@ export async function readBuildContext(config: AdvisorConfig, input: z.infer<typ
       evaluation: ev,
       group_members: r.group_members,
       unique_components_raw: r.unique_effect_rows?.map((x: any) => x.components),
-      lb_caps: caps,
+      lb_caps: server === "ja" ? undefined : caps,
       by_lb:
         caps &&
         Object.fromEntries(
@@ -366,7 +369,17 @@ export async function readBuildContext(config: AdvisorConfig, input: z.infer<typ
     cards: rows,
     effect_codes: legend,
     matrix_columns: matrix
-      ? ["id", "name", "type", "owned", "saved LB", "rental LB", "level", "basis", ...codes]
+      ? [
+          "id",
+          "name",
+          "type",
+          "owned",
+          "saved LB",
+          "rental LB",
+          server === "ja" ? "evaluated LB" : "level",
+          "basis",
+          ...codes,
+        ]
       : undefined,
     pagination: {
       total: all.length,
@@ -388,7 +401,10 @@ export async function readBuildContext(config: AdvisorConfig, input: z.infer<typ
     selection:
       "Unranked. Explicit matches first regardless of filters, then character order or requested regular effect. Check conflicts. All includes potential rentals. Use pool rental for upgrades.",
     fields:
-      "lb/level are saved. rental is proposed LB. At missing level assume LB cap only when known. Between checkpoints use floored linear estimates, before unlock 0, after final hold. Unique activation separate. Event links are unverified, possibly exclusive. Same group is not proof of upgrade. Costs before discounts. Raw values are not decoded.",
+      (server === "ja"
+        ? "JP has no support levels. lb is saved unlock stage, rental proposed stage, at evaluated stage. All uniques lack a level gate. "
+        : "lb/level are saved. rental is proposed LB. At missing level assume LB cap only when known. ") +
+      "Between checkpoints use floored linear estimates, before unlock 0, after final hold. Unique activation separate. Event links are unverified, possibly exclusive. Same group is not proof of upgrade. Costs before discounts. Raw values are not decoded.",
     formats:
       trainee || scenario_id
         ? "Skills [id,name,rank]. Conditions [num,sub_num,id,text]. Goals [row,scenario group,turn,condition type,id,value1,value2,race instance,name]. Check conditional routes. Use reference.get_records for source rows."
@@ -419,7 +435,8 @@ async function compare(config: AdvisorConfig, input: z.infer<typeof Compare>) {
     input.decks.flatMap((d) => d.cards.map((c) => c.support_id)),
   );
   const scenario = input.scenario_id ? await getRecord(config, input.server, "scenario", input.scenario_id) : null;
-  if (input.scenario_id && !scenario) throw Error("Unknown scenario on " + input.server + ": " + input.scenario_id);
+  if (input.scenario_id && !scenario)
+    throw Error("Unknown scenario on " + input.server + ": " + input.scenario_id);
   const native = new Set(api.trainee.available_skills?.map((s: any) => s.skill_id));
   const bases = new Set(scenario?.special_skill_upgrades?.map((s: any) => s.base_skill_id));
   const cards: Record<string, unknown> = {};
@@ -428,7 +445,10 @@ async function compare(config: AdvisorConfig, input: z.infer<typeof Compare>) {
     api.validate(slots, d.label);
     const keys = slots.map((s) => {
       const key =
-        s.support_id + (s.owned === false ? "/rental/" + s.limit_break + "/" + s.evaluation.level : "/saved");
+        s.support_id +
+        (s.owned === false
+          ? "/rental/" + s.limit_break + (input.server === "ja" ? "" : "/" + s.evaluation.level)
+          : "/saved");
       cards[key] = { name: s.name, role: s.role, ...s.evaluation };
       return key;
     });
@@ -498,6 +518,17 @@ async function reply(read: (config: AdvisorConfig) => Promise<object>) {
   }
 }
 export function registerBuildContext(mcp: McpServer) {
+  mcp.registerTool(
+    "build.simulate_career",
+    {
+      title: "Simulate JP Shuntaisai training careers",
+      description:
+        "JP scenario 15 only. Run 78-turn umasim careers for one to three proposed decks of six cards, one borrowed:true by default. Use saved JP unlock stages. No card levels. Specify trainee stars, awakening and blue factors ([] for none). Returns estimated finish distributions, skill points, training, friendship and differences from the first deck with sampling error. No race prediction.",
+      annotations: { ...annotations, idempotentHint: false },
+      inputSchema: Career,
+    },
+    (input) => reply((config) => simulateCareer(config, input)),
+  );
   mcp.registerTool(
     "build.get_context",
     {

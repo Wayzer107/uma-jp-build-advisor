@@ -49,7 +49,9 @@ export const Constraints = z
     excluded_ids: z.array(ID).optional(),
     rental_id: ID.optional(),
     rental_count: z.union([z.literal(0), z.literal(1)]).optional(),
-    exception_reason: text.optional().describe("Required for zero rentals. Only explicit user or mode exceptions."),
+    exception_reason: text
+      .optional()
+      .describe("Required for zero rentals. Only explicit user or mode exceptions."),
     preferences: strings.optional(),
   })
   .strict();
@@ -176,8 +178,9 @@ function describe(s: z.infer<typeof Resolved>) {
       : status(e.own_copy)) +
       " LB" +
       (s.limit_break ?? "?") +
-      " Lv " +
-      (e.level ?? "?") +
+      (e.basis === "JP unlock stage" || (e.basis === "unknown" && e.level === null)
+        ? ""
+        : " Lv " + (e.level ?? "?")) +
       " (" +
       e.basis +
       ")",

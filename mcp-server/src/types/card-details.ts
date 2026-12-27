@@ -3,7 +3,7 @@ import { z } from "zod";
 export const Evaluation = z.object({
   rarity: z.string(),
   level: z.number().nullable(),
-  basis: z.enum(["saved", "proposed", "assumed cap", "unknown"]),
+  basis: z.enum(["saved", "proposed", "assumed cap", "JP unlock stage", "unknown"]),
   own_copy: z.boolean().nullable(),
   saved_lb: z.number().nullable(),
   bonuses: z.record(z.string(), z.number().nullable()),

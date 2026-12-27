@@ -141,7 +141,7 @@ test("discovery, current and cached resource aliases", async () => {
   const descriptor = tools.find((t) => t.name === present);
   assert.ok(descriptor.inputSchema.properties.variants);
   assert.ok(descriptor.outputSchema.properties.metrics);
-  for (const suffix of ["-v0.6.0", "-v0.5.0", ""]) {
+  for (const suffix of ["-v0.7.0", "-v0.6.0", "-v0.5.0", ""]) {
     const { contents } = await client.readResource({ uri: "ui://uma-build-advisor/build-view" + suffix + ".html" });
     assert.match(contents[0].text, /Ask for more comparisons/);
   }
@@ -163,11 +163,12 @@ test("all candidates reachable once on each server, exact IDs, saved levels, mis
     } while (offset != null);
     assert.equal(found.size, total);
     const r = await context({ server, support_queries: ["30001"], pool: "rental", rental_lb: 0 });
-    assert.match(r.cards[0].evaluation.unique[0], server === "ja" ? /^Lv 1 / : /^Lv 30 /);
+    assert.match(r.cards[0].evaluation.unique[0], server === "ja" ? /^No level gate / : /^Lv 30 /);
   }
   const r = await context({ support_queries: ["10001", "10003", "10002", "30020", "10004", "30272"] });
   const byId = Object.fromEntries(r.cards.map((c) => [c.id, c.evaluation]));
-  assert.equal(byId["10001"].level, 23);
+  assert.equal(byId["10001"].level, null);
+  assert.equal(byId["10001"].basis, "JP unlock stage");
   assert.equal(byId["10003"].level, null);
   assert.equal(byId["10003"].bonuses["Friendship Bonus"], null);
   assert.ok(byId["10002"].bonuses["Specialty Rate Boost"] > byId["30020"].bonuses["Specialty Rate Boost"]);
@@ -182,7 +183,7 @@ test("Summer Bamboo: real activation gates, duplication, scenario upgrade and un
     skill_ids: ["200342", "201312", "201382", "202751"],
   });
   const [almond, flash, biko, king, ssr, rare] = r.cards.map((c) => c.evaluation);
-  assert.deepEqual([almond.level, flash.level, flash.basis], [50, 35, "assumed cap"]);
+  assert.deepEqual([almond.level, flash.level, flash.basis], [null, null, "JP unlock stage"]);
   assert.deepEqual(
     [flash.bonuses["Friendship Bonus"], flash.bonuses["Training Bonus"], flash.bonuses["Specialty Rate Boost"]],
     [27, 11, 57],
@@ -227,8 +228,8 @@ test("rental upgrade, coordinated changes, plan-specific comparisons, bonuses an
     v = p.variants[0];
   assert.equal(v.deck[1].owned, false);
   assert.equal(v.deck[1].evaluation.saved_lb, 1);
-  assert.equal(v.deck[1].evaluation.level, 50);
-  assert.equal(v.deck[5].effective_level, 23);
+  assert.equal(v.deck[1].limit_break, 4);
+  assert.equal(v.deck[5].effective_level, null);
   assert.equal(v.deck[2].comparisons, undefined);
   assert.equal(p.deck[2].comparisons[0].verdict, "rejected");
   assert.equal(p.deck[5].comparisons[0].card.limit_break, 3);
@@ -321,7 +322,7 @@ test("explicit mode exception, deliberate coordinated distribution and revised r
   };
   const deck = (await ok(present, { ...base, variants: [v] })).structuredContent.variants[0];
   assert.equal(deck.metrics.types.Speed, 3);
-  assert.equal(deck.deck[5].evaluation.level, 40);
+  assert.equal(deck.deck[5].limit_break, 2);
 });
 test("partial support section preserves uncertainty and event choices remain model-authored", async () => {
   profile.partial_sections = ["supports"];

@@ -11,7 +11,7 @@ import type {
   Proposal,
 } from "../types/recommendation.js";
 import { validateOwnedSupports } from "./ownership-validation.js";
-import { deckMetrics, effectName, evaluate, readEvidence, type Copy } from "./evidence.js";
+import { deckMetrics, effectName, evaluate, regularAt, readEvidence, type Copy } from "./evidence.js";
 
 type Rules = BuildInput["constraints"];
 type Request = { server: Server; trainee: { id: string }; constraints?: Rules };
@@ -52,9 +52,12 @@ export async function resolver(config: AdvisorConfig, request: Request, ids: str
     const lb = rental ? (pick.limit_break ?? 4) : (copy?.limit_break ?? null);
     if (!rental && pick.limit_break != null && pick.limit_break !== lb)
       throw Error("Support " + id + ": saved LB is " + (lb ?? "unknown") + ". Omit owned limit_break.");
+    if (server === "ja" && pick.effective_level != null)
+      throw Error("JP uses unlock stages. Omit effective_level and use limit_break for rentals.");
     if (!rental && pick.effective_level != null && copy?.level != null && pick.effective_level !== copy.level)
       throw Error("Support " + id + ": use saved level " + copy.level + ".");
     const evaluation = evaluate(
+      server,
       card,
       index?.caps[card.rarity],
       copy,
@@ -64,7 +67,18 @@ export async function resolver(config: AdvisorConfig, request: Request, ids: str
     details[id] = {
       rarity: evaluation.rarity,
       unique: evaluation.unique,
-      stats: (card.effects ?? []).map((e: any) => ({ name: effectName(e), values: e.values_by_level })),
+      stats: (card.effects ?? []).map((e: any) => ({
+        name: effectName(e),
+        values:
+          server === "ja"
+            ? Object.fromEntries(
+                (index?.caps[card.rarity] ?? []).map((key, i) => [
+                  i,
+                  regularAt(e.values_by_level, key).value ?? "?",
+                ]),
+              )
+            : e.values_by_level,
+      })),
     };
     return {
       support_id: id,
@@ -75,7 +89,7 @@ export async function resolver(config: AdvisorConfig, request: Request, ids: str
       reason: pick.reason,
       owned,
       limit_break: lb,
-      effective_level: rental ? (pick.effective_level ?? null) : (copy?.level ?? null),
+      effective_level: server === "ja" ? null : rental ? (pick.effective_level ?? null) : (copy?.level ?? null),
       evaluation,
       effects: Object.entries(evaluation.bonuses).map(
         ([name, n]) => name + " " + (evaluation.estimated.includes(name) ? "~" : "") + (n ?? "?"),
@@ -169,7 +183,8 @@ export async function assembleBuild(config: AdvisorConfig, input: BuildInput) {
       if (!p.comparisons?.length) continue;
       deck[i].comparisons = p.comparisons.map((c) => {
         const card = api.resolve(asPick(c, c.reason, p));
-        if (c.verdict === "rejected" && card.owned === true && card.evaluation.own_copy !== true) card.owned = null;
+        if (c.verdict === "rejected" && card.owned === true && card.evaluation.own_copy !== true)
+          card.owned = null;
         if (c.verdict !== "rejected") {
           if (
             c.support_id === p.support_id &&
