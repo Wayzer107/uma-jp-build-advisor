@@ -2,6 +2,10 @@
 
 This repository is the public, versioned source for static Umamusume game facts used by the private ChatGPT Build Advisor. The advisor keeps user inventory and training progress in a separate private repository.
 
+## Simulation and planning tools · 0.8.0
+
+See the [combined workflow and tool guide](docs/planning-tools.md) for background jobs, objective-specific training, automatic candidate refinement, training snapshots, placement probabilities, skill budgets, course windows and Team Trials estimates.
+
 ## Career simulation
 
 For JP scenario 15 the advisor can compare one to three proposed decks across repeated 78-turn careers. See the [simulator guide](simulator/README.md) for setup, source and limitations. JP uses performance unlock stages only. Global uses its own support levels and static deck comparisons.

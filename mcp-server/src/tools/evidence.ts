@@ -10,6 +10,8 @@ type Index = {
   master_sha256: string;
   caps: Record<string, number[]>;
   costs: Record<string, number>;
+  trials?: number[][];
+  trials_bonus?: number[][];
   skill_groups: Record<string, number[]>;
   unique_links: Record<string, number[]>;
   outfit_upgrades: Record<string, { rank: number; skill_id: number; conditions: unknown }[]>;

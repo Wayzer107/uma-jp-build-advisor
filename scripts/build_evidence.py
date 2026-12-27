@@ -42,6 +42,10 @@ def build_evidence(db, server, master_hash):
             groups[group].append(skill)
     return {
         "server": server, "master_sha256": master_hash,
+        "trials": [[kind, a, b, points] for kind, a, b, points in rows(
+            "team_stadium_raw_score", "condition_type, condition_value_1, condition_value_2, score")],
+        "trials_bonus": [[kind, a, b, rate] for kind, a, b, rate in rows(
+            "team_stadium_score_bonus", "condition_type, condition_value_1, condition_value_2, score_rate")],
         "caps": {rarity: levels for rarity, *levels in rows(
             "support_card_limit", "rarity, limit_0, limit_1, limit_2, limit_3, limit_4")},
         "costs": {k: v for k, v in rows("single_mode_skill_need_point", "id, need_skill_point")},

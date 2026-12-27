@@ -15,7 +15,7 @@ private data class Factor(val stat: String, val stars: Int)
 @Serializable
 private data class Request(
     val outfit: Int, val rarity: Int, val rank: Int, val runs: Int,
-    val factors: List<Factor>, val decks: List<List<Copy>>
+    val factors: List<Factor>, val decks: List<List<Copy>>, val weights: List<Double> = List(7) { 1.0 }, val session: Session? = null
 )
 
 private fun invalid(reason: String): Nothing {
@@ -46,10 +46,21 @@ fun main() = runBlocking {
             card
         }
     }
+    if (input.session != null) {
+        println(snapshot(input.session, chara, decks.single()))
+        return@runBlocking
+    }
+    val w = input.weights
+    require(w.size == 7 && w.all { it in 0.1..3.0 })
+    val options = ShuntaisaiActionSelector.defaultOptions.map { o ->
+        o.copy(speed = o.speed * w[0], stamina = o.stamina * w[1], power = o.power * w[2],
+            guts = o.guts * w[3], wisdom = o.wisdom * w[4], skillPt = o.skillPt * w[5],
+            skillHint = o.skillHint * w[6], hintSkill = o.hintSkill * w[6])
+    }.toTypedArray()
     val results = decks.map { deck ->
         val samples = List(input.runs) {
             val (summary, history) = Simulator(Scenario.SHUNTAISAI, chara, deck, factors)
-                .simulateWithHistory(ShuntaisaiActionSelector())
+                .simulateWithHistory(ShuntaisaiActionSelector(*options))
             check(history.size == 78)
             val training = history.filter { it.action is Training }
             val gains = training.map { it.actionResult.status.vector() }

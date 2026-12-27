@@ -11,9 +11,9 @@ var __commonJS = (cb, mod) => function __require() {
     throw mod = 0, e;
   }
 };
-var __export = (target, all) => {
+var __export = (target2, all) => {
   for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
+    __defProp(target2, name, { get: all[name], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -23,12 +23,12 @@ var __copyProps = (to, from, except, desc) => {
   }
   return to;
 };
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+var __toESM = (mod, isNodeMode, target2) => (target2 = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
   // If the importer is in node compatibility mode or this is not an ESM
   // file that has been converted to a CommonJS file using a Babel-
   // compatible transform (i.e. "__esModule" has not been set), then set
   // "default" to the CommonJS "module.exports" for node compatibility.
-  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target2, "default", { value: mod, enumerable: true }) : target2,
   mod
 ));
 
@@ -1182,7 +1182,7 @@ var require_util = __commonJS({
     }
     exports.evaluatedPropsToName = evaluatedPropsToName;
     function setEvaluated(gen, props, ps) {
-      Object.keys(ps).forEach((p) => gen.assign((0, codegen_1._)`${props}${(0, codegen_1.getProperty)(p)}`, true));
+      Object.keys(ps).forEach((p2) => gen.assign((0, codegen_1._)`${props}${(0, codegen_1.getProperty)(p2)}`, true));
     }
     exports.setEvaluated = setEvaluated;
     var snippets = {};
@@ -1755,11 +1755,11 @@ var require_code2 = __commonJS({
     }
     exports.noPropertyInData = noPropertyInData;
     function allSchemaProperties(schemaMap) {
-      return schemaMap ? Object.keys(schemaMap).filter((p) => p !== "__proto__") : [];
+      return schemaMap ? Object.keys(schemaMap).filter((p2) => p2 !== "__proto__") : [];
     }
     exports.allSchemaProperties = allSchemaProperties;
     function schemaProperties(it, schemaMap) {
-      return allSchemaProperties(schemaMap).filter((p) => !(0, util_1.alwaysValidSchema)(it, schemaMap[p]));
+      return allSchemaProperties(schemaMap).filter((p2) => !(0, util_1.alwaysValidSchema)(it, schemaMap[p2]));
     }
     exports.schemaProperties = schemaProperties;
     function callValidateCode({ schemaCode, data, it: { gen, topSchemaRef, schemaPath, errorPath }, it }, func, context, passSchema) {
@@ -2237,12 +2237,12 @@ var require_resolve = __commonJS({
     function getFullPath(resolver2, id = "", normalize2) {
       if (normalize2 !== false)
         id = normalizeId(id);
-      const p = resolver2.parse(id);
-      return _getFullPath(resolver2, p);
+      const p2 = resolver2.parse(id);
+      return _getFullPath(resolver2, p2);
     }
     exports.getFullPath = getFullPath;
-    function _getFullPath(resolver2, p) {
-      const serialized = resolver2.serialize(p);
+    function _getFullPath(resolver2, p2) {
+      const serialized = resolver2.serialize(p2);
       return serialized.split("#")[0] + "#";
     }
     exports._getFullPath = _getFullPath;
@@ -3017,11 +3017,11 @@ var require_compile = __commonJS({
       return sch || this.schemas[ref] || resolveSchema.call(this, root, ref);
     }
     function resolveSchema(root, ref) {
-      const p = this.opts.uriResolver.parse(ref);
-      const refPath = (0, resolve_1._getFullPath)(this.opts.uriResolver, p);
+      const p2 = this.opts.uriResolver.parse(ref);
+      const refPath = (0, resolve_1._getFullPath)(this.opts.uriResolver, p2);
       let baseId = (0, resolve_1.getFullPath)(this.opts.uriResolver, root.baseId, void 0);
       if (Object.keys(root.schema).length > 0 && refPath === baseId) {
-        return getJsonPointer.call(this, p, root);
+        return getJsonPointer.call(this, p2, root);
       }
       const id = (0, resolve_1.normalizeId)(refPath);
       const schOrRef = this.refs[id] || this.schemas[id];
@@ -3029,7 +3029,7 @@ var require_compile = __commonJS({
         const sch = resolveSchema.call(this, root, schOrRef);
         if (typeof (sch === null || sch === void 0 ? void 0 : sch.schema) !== "object")
           return;
-        return getJsonPointer.call(this, p, sch);
+        return getJsonPointer.call(this, p2, sch);
       }
       if (typeof (schOrRef === null || schOrRef === void 0 ? void 0 : schOrRef.schema) !== "object")
         return;
@@ -3043,7 +3043,7 @@ var require_compile = __commonJS({
           baseId = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, schId);
         return new SchemaEnv({ schema, schemaId, root, baseId });
       }
-      return getJsonPointer.call(this, p, schOrRef);
+      return getJsonPointer.call(this, p2, schOrRef);
     }
     exports.resolveSchema = resolveSchema;
     var PREVENT_SCOPE_CHANGE = /* @__PURE__ */ new Set([
@@ -3874,57 +3874,57 @@ var require_fast_uri = __commonJS({
       return serialize(resolved, schemelessOptions);
     }
     function resolveComponent(base, relative, options, skipNormalization) {
-      const target = {};
+      const target2 = {};
       if (!skipNormalization) {
         base = parse3(serialize(base, options), options);
         relative = parse3(serialize(relative, options), options);
       }
       options = options || {};
       if (!options.tolerant && relative.scheme) {
-        target.scheme = relative.scheme;
-        target.userinfo = relative.userinfo;
-        target.host = relative.host;
-        target.port = relative.port;
-        target.path = removeDotSegments(relative.path || "");
-        target.query = relative.query;
+        target2.scheme = relative.scheme;
+        target2.userinfo = relative.userinfo;
+        target2.host = relative.host;
+        target2.port = relative.port;
+        target2.path = removeDotSegments(relative.path || "");
+        target2.query = relative.query;
       } else {
         if (relative.userinfo !== void 0 || relative.host !== void 0 || relative.port !== void 0) {
-          target.userinfo = relative.userinfo;
-          target.host = relative.host;
-          target.port = relative.port;
-          target.path = removeDotSegments(relative.path || "");
-          target.query = relative.query;
+          target2.userinfo = relative.userinfo;
+          target2.host = relative.host;
+          target2.port = relative.port;
+          target2.path = removeDotSegments(relative.path || "");
+          target2.query = relative.query;
         } else {
           if (!relative.path) {
-            target.path = base.path;
+            target2.path = base.path;
             if (relative.query !== void 0) {
-              target.query = relative.query;
+              target2.query = relative.query;
             } else {
-              target.query = base.query;
+              target2.query = base.query;
             }
           } else {
             if (relative.path[0] === "/") {
-              target.path = removeDotSegments(relative.path);
+              target2.path = removeDotSegments(relative.path);
             } else {
               if ((base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0) && !base.path) {
-                target.path = "/" + relative.path;
+                target2.path = "/" + relative.path;
               } else if (!base.path) {
-                target.path = relative.path;
+                target2.path = relative.path;
               } else {
-                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative.path;
+                target2.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative.path;
               }
-              target.path = removeDotSegments(target.path);
+              target2.path = removeDotSegments(target2.path);
             }
-            target.query = relative.query;
+            target2.query = relative.query;
           }
-          target.userinfo = base.userinfo;
-          target.host = base.host;
-          target.port = base.port;
+          target2.userinfo = base.userinfo;
+          target2.host = base.host;
+          target2.port = base.port;
         }
-        target.scheme = base.scheme;
+        target2.scheme = base.scheme;
       }
-      target.fragment = relative.fragment;
-      return target;
+      target2.fragment = relative.fragment;
+      return target2;
     }
     function equal(uriA, uriB, options) {
       const normalizedA = normalizeComparableURI(uriA, options);
@@ -4445,9 +4445,9 @@ var require_core = __commonJS({
             this.addSchema(_schema, ref, meta3);
         }
         async function _loadSchema(ref) {
-          const p = this._loading[ref];
-          if (p)
-            return p;
+          const p2 = this._loading[ref];
+          if (p2)
+            return p2;
           try {
             return await (this._loading[ref] = loadSchema(ref));
           } finally {
@@ -5929,12 +5929,12 @@ var require_additionalProperties = __commonJS({
             const propsSchema = (0, util_1.schemaRefOrVal)(it, parentSchema.properties, "properties");
             definedProp = (0, code_1.isOwnProperty)(gen, propsSchema, key);
           } else if (props.length) {
-            definedProp = (0, codegen_1.or)(...props.map((p) => (0, codegen_1._)`${key} === ${p}`));
+            definedProp = (0, codegen_1.or)(...props.map((p2) => (0, codegen_1._)`${key} === ${p2}`));
           } else {
             definedProp = codegen_1.nil;
           }
           if (patProps.length) {
-            definedProp = (0, codegen_1.or)(definedProp, ...patProps.map((p) => (0, codegen_1._)`${(0, code_1.usePattern)(cxt, p)}.test(${key})`));
+            definedProp = (0, codegen_1.or)(definedProp, ...patProps.map((p2) => (0, codegen_1._)`${(0, code_1.usePattern)(cxt, p2)}.test(${key})`));
           }
           return (0, codegen_1.not)(definedProp);
         }
@@ -6014,7 +6014,7 @@ var require_properties = __commonJS({
         if (it.opts.unevaluated && allProps.length && it.props !== true) {
           it.props = util_1.mergeEvaluated.props(gen, (0, util_1.toHash)(allProps), it.props);
         }
-        const properties = allProps.filter((p) => !(0, util_1.alwaysValidSchema)(it, schema[p]));
+        const properties = allProps.filter((p2) => !(0, util_1.alwaysValidSchema)(it, schema[p2]));
         if (properties.length === 0)
           return;
         const valid = gen.name("valid");
@@ -6064,7 +6064,7 @@ var require_patternProperties = __commonJS({
         const { gen, schema, data, parentSchema, it } = cxt;
         const { opts } = it;
         const patterns = (0, code_1.allSchemaProperties)(schema);
-        const alwaysValidPatterns = patterns.filter((p) => (0, util_1.alwaysValidSchema)(it, schema[p]));
+        const alwaysValidPatterns = patterns.filter((p2) => (0, util_1.alwaysValidSchema)(it, schema[p2]));
         if (patterns.length === 0 || alwaysValidPatterns.length === patterns.length && (!it.opts.unevaluated || it.props === true)) {
           return;
         }
@@ -6887,8 +6887,8 @@ var require_formats = __commonJS({
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatNames = exports.fastFormats = exports.fullFormats = void 0;
-    function fmtDef(validate2, compare2) {
-      return { validate: validate2, compare: compare2 };
+    function fmtDef(validate2, compare3) {
+      return { validate: validate2, compare: compare3 };
     }
     exports.fullFormats = {
       // date: http://tools.ietf.org/html/rfc3339#section-5.6
@@ -7627,18 +7627,18 @@ var ParseStatus = class _ParseStatus {
     if (this.value !== "aborted")
       this.value = "aborted";
   }
-  static mergeArray(status2, results) {
+  static mergeArray(status3, results) {
     const arrayValue = [];
     for (const s of results) {
       if (s.status === "aborted")
         return INVALID;
       if (s.status === "dirty")
-        status2.dirty();
+        status3.dirty();
       arrayValue.push(s.value);
     }
-    return { status: status2.value, value: arrayValue };
+    return { status: status3.value, value: arrayValue };
   }
-  static async mergeObjectAsync(status2, pairs) {
+  static async mergeObjectAsync(status3, pairs) {
     const syncPairs = [];
     for (const pair of pairs) {
       const key = await pair.key;
@@ -7648,9 +7648,9 @@ var ParseStatus = class _ParseStatus {
         value
       });
     }
-    return _ParseStatus.mergeObjectSync(status2, syncPairs);
+    return _ParseStatus.mergeObjectSync(status3, syncPairs);
   }
-  static mergeObjectSync(status2, pairs) {
+  static mergeObjectSync(status3, pairs) {
     const finalObject = {};
     for (const pair of pairs) {
       const { key, value } = pair;
@@ -7659,14 +7659,14 @@ var ParseStatus = class _ParseStatus {
       if (value.status === "aborted")
         return INVALID;
       if (key.status === "dirty")
-        status2.dirty();
+        status3.dirty();
       if (value.status === "dirty")
-        status2.dirty();
+        status3.dirty();
       if (key.value !== "__proto__" && (typeof value.value !== "undefined" || pair.alwaysSet)) {
         finalObject[key.value] = value.value;
       }
     }
-    return { status: status2.value, value: finalObject };
+    return { status: status3.value, value: finalObject };
   }
 };
 var INVALID = Object.freeze({
@@ -8018,8 +8018,8 @@ var ZodType = class {
       description
     });
   }
-  pipe(target) {
-    return ZodPipeline.create(this, target);
+  pipe(target2) {
+    return ZodPipeline.create(this, target2);
   }
   readonly() {
     return ZodReadonly.create(this);
@@ -8126,7 +8126,7 @@ var ZodString = class _ZodString2 extends ZodType {
       });
       return INVALID;
     }
-    const status2 = new ParseStatus();
+    const status3 = new ParseStatus();
     let ctx = void 0;
     for (const check2 of this._def.checks) {
       if (check2.kind === "min") {
@@ -8140,7 +8140,7 @@ var ZodString = class _ZodString2 extends ZodType {
             exact: false,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "max") {
         if (input2.data.length > check2.value) {
@@ -8153,7 +8153,7 @@ var ZodString = class _ZodString2 extends ZodType {
             exact: false,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "length") {
         const tooBig = input2.data.length > check2.value;
@@ -8179,7 +8179,7 @@ var ZodString = class _ZodString2 extends ZodType {
               message: check2.message
             });
           }
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "email") {
         if (!emailRegex.test(input2.data)) {
@@ -8189,7 +8189,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "emoji") {
         if (!emojiRegex) {
@@ -8202,7 +8202,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "uuid") {
         if (!uuidRegex.test(input2.data)) {
@@ -8212,7 +8212,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "nanoid") {
         if (!nanoidRegex.test(input2.data)) {
@@ -8222,7 +8222,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "cuid") {
         if (!cuidRegex.test(input2.data)) {
@@ -8232,7 +8232,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "cuid2") {
         if (!cuid2Regex.test(input2.data)) {
@@ -8242,7 +8242,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "ulid") {
         if (!ulidRegex.test(input2.data)) {
@@ -8252,7 +8252,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "url") {
         try {
@@ -8264,7 +8264,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "regex") {
         check2.regex.lastIndex = 0;
@@ -8276,7 +8276,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "trim") {
         input2.data = input2.data.trim();
@@ -8288,7 +8288,7 @@ var ZodString = class _ZodString2 extends ZodType {
             validation: { includes: check2.value, position: check2.position },
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "toLowerCase") {
         input2.data = input2.data.toLowerCase();
@@ -8302,7 +8302,7 @@ var ZodString = class _ZodString2 extends ZodType {
             validation: { startsWith: check2.value },
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "endsWith") {
         if (!input2.data.endsWith(check2.value)) {
@@ -8312,7 +8312,7 @@ var ZodString = class _ZodString2 extends ZodType {
             validation: { endsWith: check2.value },
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "datetime") {
         const regex = datetimeRegex(check2);
@@ -8323,7 +8323,7 @@ var ZodString = class _ZodString2 extends ZodType {
             validation: "datetime",
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "date") {
         const regex = dateRegex;
@@ -8334,7 +8334,7 @@ var ZodString = class _ZodString2 extends ZodType {
             validation: "date",
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "time") {
         const regex = timeRegex(check2);
@@ -8345,7 +8345,7 @@ var ZodString = class _ZodString2 extends ZodType {
             validation: "time",
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "duration") {
         if (!durationRegex.test(input2.data)) {
@@ -8355,7 +8355,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "ip") {
         if (!isValidIP(input2.data, check2.version)) {
@@ -8365,7 +8365,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "jwt") {
         if (!isValidJWT(input2.data, check2.alg)) {
@@ -8375,7 +8375,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "cidr") {
         if (!isValidCidr(input2.data, check2.version)) {
@@ -8385,7 +8385,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "base64") {
         if (!base64Regex.test(input2.data)) {
@@ -8395,7 +8395,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "base64url") {
         if (!base64urlRegex.test(input2.data)) {
@@ -8405,13 +8405,13 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else {
         util.assertNever(check2);
       }
     }
-    return { status: status2.value, value: input2.data };
+    return { status: status3.value, value: input2.data };
   }
   _regex(regex, validation, message) {
     return this.refinement((data) => regex.test(data), {
@@ -8687,7 +8687,7 @@ var ZodNumber = class _ZodNumber extends ZodType {
       return INVALID;
     }
     let ctx = void 0;
-    const status2 = new ParseStatus();
+    const status3 = new ParseStatus();
     for (const check2 of this._def.checks) {
       if (check2.kind === "int") {
         if (!util.isInteger(input2.data)) {
@@ -8698,7 +8698,7 @@ var ZodNumber = class _ZodNumber extends ZodType {
             received: "float",
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "min") {
         const tooSmall = check2.inclusive ? input2.data < check2.value : input2.data <= check2.value;
@@ -8712,7 +8712,7 @@ var ZodNumber = class _ZodNumber extends ZodType {
             exact: false,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "max") {
         const tooBig = check2.inclusive ? input2.data > check2.value : input2.data >= check2.value;
@@ -8726,7 +8726,7 @@ var ZodNumber = class _ZodNumber extends ZodType {
             exact: false,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "multipleOf") {
         if (floatSafeRemainder(input2.data, check2.value) !== 0) {
@@ -8736,7 +8736,7 @@ var ZodNumber = class _ZodNumber extends ZodType {
             multipleOf: check2.value,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "finite") {
         if (!Number.isFinite(input2.data)) {
@@ -8745,13 +8745,13 @@ var ZodNumber = class _ZodNumber extends ZodType {
             code: ZodIssueCode.not_finite,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else {
         util.assertNever(check2);
       }
     }
-    return { status: status2.value, value: input2.data };
+    return { status: status3.value, value: input2.data };
   }
   gte(value, message) {
     return this.setLimit("min", value, true, errorUtil.toString(message));
@@ -8916,7 +8916,7 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
       return this._getInvalidInput(input2);
     }
     let ctx = void 0;
-    const status2 = new ParseStatus();
+    const status3 = new ParseStatus();
     for (const check2 of this._def.checks) {
       if (check2.kind === "min") {
         const tooSmall = check2.inclusive ? input2.data < check2.value : input2.data <= check2.value;
@@ -8929,7 +8929,7 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
             inclusive: check2.inclusive,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "max") {
         const tooBig = check2.inclusive ? input2.data > check2.value : input2.data >= check2.value;
@@ -8942,7 +8942,7 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
             inclusive: check2.inclusive,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "multipleOf") {
         if (input2.data % check2.value !== BigInt(0)) {
@@ -8952,13 +8952,13 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
             multipleOf: check2.value,
             message: check2.message
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else {
         util.assertNever(check2);
       }
     }
-    return { status: status2.value, value: input2.data };
+    return { status: status3.value, value: input2.data };
   }
   _getInvalidInput(input2) {
     const ctx = this._getOrReturnCtx(input2);
@@ -9116,7 +9116,7 @@ var ZodDate = class _ZodDate extends ZodType {
       });
       return INVALID;
     }
-    const status2 = new ParseStatus();
+    const status3 = new ParseStatus();
     let ctx = void 0;
     for (const check2 of this._def.checks) {
       if (check2.kind === "min") {
@@ -9130,7 +9130,7 @@ var ZodDate = class _ZodDate extends ZodType {
             minimum: check2.value,
             type: "date"
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (check2.kind === "max") {
         if (input2.data.getTime() > check2.value) {
@@ -9143,14 +9143,14 @@ var ZodDate = class _ZodDate extends ZodType {
             maximum: check2.value,
             type: "date"
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else {
         util.assertNever(check2);
       }
     }
     return {
-      status: status2.value,
+      status: status3.value,
       value: new Date(input2.data.getTime())
     };
   }
@@ -9336,7 +9336,7 @@ ZodVoid.create = (params) => {
 };
 var ZodArray = class _ZodArray extends ZodType {
   _parse(input2) {
-    const { ctx, status: status2 } = this._processInputParams(input2);
+    const { ctx, status: status3 } = this._processInputParams(input2);
     const def = this._def;
     if (ctx.parsedType !== ZodParsedType.array) {
       addIssueToContext(ctx, {
@@ -9359,7 +9359,7 @@ var ZodArray = class _ZodArray extends ZodType {
           exact: true,
           message: def.exactLength.message
         });
-        status2.dirty();
+        status3.dirty();
       }
     }
     if (def.minLength !== null) {
@@ -9372,7 +9372,7 @@ var ZodArray = class _ZodArray extends ZodType {
           exact: false,
           message: def.minLength.message
         });
-        status2.dirty();
+        status3.dirty();
       }
     }
     if (def.maxLength !== null) {
@@ -9385,20 +9385,20 @@ var ZodArray = class _ZodArray extends ZodType {
           exact: false,
           message: def.maxLength.message
         });
-        status2.dirty();
+        status3.dirty();
       }
     }
     if (ctx.common.async) {
       return Promise.all([...ctx.data].map((item, i) => {
         return def.type._parseAsync(new ParseInputLazyPath(ctx, item, ctx.path, i));
       })).then((result3) => {
-        return ParseStatus.mergeArray(status2, result3);
+        return ParseStatus.mergeArray(status3, result3);
       });
     }
     const result2 = [...ctx.data].map((item, i) => {
       return def.type._parseSync(new ParseInputLazyPath(ctx, item, ctx.path, i));
     });
-    return ParseStatus.mergeArray(status2, result2);
+    return ParseStatus.mergeArray(status3, result2);
   }
   get element() {
     return this._def.type;
@@ -9487,7 +9487,7 @@ var ZodObject = class _ZodObject extends ZodType {
       });
       return INVALID;
     }
-    const { status: status2, ctx } = this._processInputParams(input2);
+    const { status: status3, ctx } = this._processInputParams(input2);
     const { shape, keys: shapeKeys } = this._getCached();
     const extraKeys = [];
     if (!(this._def.catchall instanceof ZodNever && this._def.unknownKeys === "strip")) {
@@ -9522,7 +9522,7 @@ var ZodObject = class _ZodObject extends ZodType {
             code: ZodIssueCode.unrecognized_keys,
             keys: extraKeys
           });
-          status2.dirty();
+          status3.dirty();
         }
       } else if (unknownKeys === "strip") {
       } else {
@@ -9556,10 +9556,10 @@ var ZodObject = class _ZodObject extends ZodType {
         }
         return syncPairs;
       }).then((syncPairs) => {
-        return ParseStatus.mergeObjectSync(status2, syncPairs);
+        return ParseStatus.mergeObjectSync(status3, syncPairs);
       });
     } else {
-      return ParseStatus.mergeObjectSync(status2, pairs);
+      return ParseStatus.mergeObjectSync(status3, pairs);
     }
   }
   get shape() {
@@ -10041,7 +10041,7 @@ function mergeValues(a, b) {
 }
 var ZodIntersection = class extends ZodType {
   _parse(input2) {
-    const { status: status2, ctx } = this._processInputParams(input2);
+    const { status: status3, ctx } = this._processInputParams(input2);
     const handleParsed = (parsedLeft, parsedRight) => {
       if (isAborted(parsedLeft) || isAborted(parsedRight)) {
         return INVALID;
@@ -10054,9 +10054,9 @@ var ZodIntersection = class extends ZodType {
         return INVALID;
       }
       if (isDirty(parsedLeft) || isDirty(parsedRight)) {
-        status2.dirty();
+        status3.dirty();
       }
-      return { status: status2.value, value: merged.data };
+      return { status: status3.value, value: merged.data };
     };
     if (ctx.common.async) {
       return Promise.all([
@@ -10094,7 +10094,7 @@ ZodIntersection.create = (left, right, params) => {
 };
 var ZodTuple = class _ZodTuple extends ZodType {
   _parse(input2) {
-    const { status: status2, ctx } = this._processInputParams(input2);
+    const { status: status3, ctx } = this._processInputParams(input2);
     if (ctx.parsedType !== ZodParsedType.array) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
@@ -10122,7 +10122,7 @@ var ZodTuple = class _ZodTuple extends ZodType {
         exact: false,
         type: "array"
       });
-      status2.dirty();
+      status3.dirty();
     }
     const items = [...ctx.data].map((item, itemIndex) => {
       const schema = this._def.items[itemIndex] || this._def.rest;
@@ -10132,10 +10132,10 @@ var ZodTuple = class _ZodTuple extends ZodType {
     }).filter((x) => !!x);
     if (ctx.common.async) {
       return Promise.all(items).then((results) => {
-        return ParseStatus.mergeArray(status2, results);
+        return ParseStatus.mergeArray(status3, results);
       });
     } else {
-      return ParseStatus.mergeArray(status2, items);
+      return ParseStatus.mergeArray(status3, items);
     }
   }
   get items() {
@@ -10167,7 +10167,7 @@ var ZodRecord = class _ZodRecord extends ZodType {
     return this._def.valueType;
   }
   _parse(input2) {
-    const { status: status2, ctx } = this._processInputParams(input2);
+    const { status: status3, ctx } = this._processInputParams(input2);
     if (ctx.parsedType !== ZodParsedType.object) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
@@ -10187,9 +10187,9 @@ var ZodRecord = class _ZodRecord extends ZodType {
       });
     }
     if (ctx.common.async) {
-      return ParseStatus.mergeObjectAsync(status2, pairs);
+      return ParseStatus.mergeObjectAsync(status3, pairs);
     } else {
-      return ParseStatus.mergeObjectSync(status2, pairs);
+      return ParseStatus.mergeObjectSync(status3, pairs);
     }
   }
   get element() {
@@ -10220,7 +10220,7 @@ var ZodMap = class extends ZodType {
     return this._def.valueType;
   }
   _parse(input2) {
-    const { status: status2, ctx } = this._processInputParams(input2);
+    const { status: status3, ctx } = this._processInputParams(input2);
     if (ctx.parsedType !== ZodParsedType.map) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
@@ -10247,11 +10247,11 @@ var ZodMap = class extends ZodType {
             return INVALID;
           }
           if (key.status === "dirty" || value.status === "dirty") {
-            status2.dirty();
+            status3.dirty();
           }
           finalMap.set(key.value, value.value);
         }
-        return { status: status2.value, value: finalMap };
+        return { status: status3.value, value: finalMap };
       });
     } else {
       const finalMap = /* @__PURE__ */ new Map();
@@ -10262,11 +10262,11 @@ var ZodMap = class extends ZodType {
           return INVALID;
         }
         if (key.status === "dirty" || value.status === "dirty") {
-          status2.dirty();
+          status3.dirty();
         }
         finalMap.set(key.value, value.value);
       }
-      return { status: status2.value, value: finalMap };
+      return { status: status3.value, value: finalMap };
     }
   }
 };
@@ -10280,7 +10280,7 @@ ZodMap.create = (keyType, valueType, params) => {
 };
 var ZodSet = class _ZodSet extends ZodType {
   _parse(input2) {
-    const { status: status2, ctx } = this._processInputParams(input2);
+    const { status: status3, ctx } = this._processInputParams(input2);
     if (ctx.parsedType !== ZodParsedType.set) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
@@ -10300,7 +10300,7 @@ var ZodSet = class _ZodSet extends ZodType {
           exact: false,
           message: def.minSize.message
         });
-        status2.dirty();
+        status3.dirty();
       }
     }
     if (def.maxSize !== null) {
@@ -10313,7 +10313,7 @@ var ZodSet = class _ZodSet extends ZodType {
           exact: false,
           message: def.maxSize.message
         });
-        status2.dirty();
+        status3.dirty();
       }
     }
     const valueType = this._def.valueType;
@@ -10323,10 +10323,10 @@ var ZodSet = class _ZodSet extends ZodType {
         if (element.status === "aborted")
           return INVALID;
         if (element.status === "dirty")
-          status2.dirty();
+          status3.dirty();
         parsedSet.add(element.value);
       }
-      return { status: status2.value, value: parsedSet };
+      return { status: status3.value, value: parsedSet };
     }
     const elements = [...ctx.data.values()].map((item, i) => valueType._parse(new ParseInputLazyPath(ctx, item, ctx.path, i)));
     if (ctx.common.async) {
@@ -10657,15 +10657,15 @@ var ZodEffects = class extends ZodType {
     return this._def.schema._def.typeName === ZodFirstPartyTypeKind.ZodEffects ? this._def.schema.sourceType() : this._def.schema;
   }
   _parse(input2) {
-    const { status: status2, ctx } = this._processInputParams(input2);
+    const { status: status3, ctx } = this._processInputParams(input2);
     const effect = this._def.effect || null;
     const checkCtx = {
       addIssue: (arg) => {
         addIssueToContext(ctx, arg);
         if (arg.fatal) {
-          status2.abort();
+          status3.abort();
         } else {
-          status2.dirty();
+          status3.dirty();
         }
       },
       get path() {
@@ -10677,7 +10677,7 @@ var ZodEffects = class extends ZodType {
       const processed = effect.transform(ctx.data, checkCtx);
       if (ctx.common.async) {
         return Promise.resolve(processed).then(async (processed2) => {
-          if (status2.value === "aborted")
+          if (status3.value === "aborted")
             return INVALID;
           const result2 = await this._def.schema._parseAsync({
             data: processed2,
@@ -10688,12 +10688,12 @@ var ZodEffects = class extends ZodType {
             return INVALID;
           if (result2.status === "dirty")
             return DIRTY(result2.value);
-          if (status2.value === "dirty")
+          if (status3.value === "dirty")
             return DIRTY(result2.value);
           return result2;
         });
       } else {
-        if (status2.value === "aborted")
+        if (status3.value === "aborted")
           return INVALID;
         const result2 = this._def.schema._parseSync({
           data: processed,
@@ -10704,7 +10704,7 @@ var ZodEffects = class extends ZodType {
           return INVALID;
         if (result2.status === "dirty")
           return DIRTY(result2.value);
-        if (status2.value === "dirty")
+        if (status3.value === "dirty")
           return DIRTY(result2.value);
         return result2;
       }
@@ -10729,17 +10729,17 @@ var ZodEffects = class extends ZodType {
         if (inner.status === "aborted")
           return INVALID;
         if (inner.status === "dirty")
-          status2.dirty();
+          status3.dirty();
         executeRefinement(inner.value);
-        return { status: status2.value, value: inner.value };
+        return { status: status3.value, value: inner.value };
       } else {
         return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((inner) => {
           if (inner.status === "aborted")
             return INVALID;
           if (inner.status === "dirty")
-            status2.dirty();
+            status3.dirty();
           return executeRefinement(inner.value).then(() => {
-            return { status: status2.value, value: inner.value };
+            return { status: status3.value, value: inner.value };
           });
         });
       }
@@ -10757,13 +10757,13 @@ var ZodEffects = class extends ZodType {
         if (result2 instanceof Promise) {
           throw new Error(`Asynchronous transform encountered during synchronous parse operation. Use .parseAsync instead.`);
         }
-        return { status: status2.value, value: result2 };
+        return { status: status3.value, value: result2 };
       } else {
         return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((base) => {
           if (!isValid(base))
             return INVALID;
           return Promise.resolve(effect.transform(base.value, checkCtx)).then((result2) => ({
-            status: status2.value,
+            status: status3.value,
             value: result2
           }));
         });
@@ -10941,7 +10941,7 @@ var ZodBranded = class extends ZodType {
 };
 var ZodPipeline = class _ZodPipeline extends ZodType {
   _parse(input2) {
-    const { status: status2, ctx } = this._processInputParams(input2);
+    const { status: status3, ctx } = this._processInputParams(input2);
     if (ctx.common.async) {
       const handleAsync = async () => {
         const inResult = await this._def.in._parseAsync({
@@ -10952,7 +10952,7 @@ var ZodPipeline = class _ZodPipeline extends ZodType {
         if (inResult.status === "aborted")
           return INVALID;
         if (inResult.status === "dirty") {
-          status2.dirty();
+          status3.dirty();
           return DIRTY(inResult.value);
         } else {
           return this._def.out._parseAsync({
@@ -10972,7 +10972,7 @@ var ZodPipeline = class _ZodPipeline extends ZodType {
       if (inResult.status === "aborted")
         return INVALID;
       if (inResult.status === "dirty") {
-        status2.dirty();
+        status3.dirty();
         return {
           status: "dirty",
           value: inResult.value
@@ -11578,8 +11578,8 @@ function defineLazy(object3, key, getter) {
 function objectClone(obj) {
   return Object.create(Object.getPrototypeOf(obj), Object.getOwnPropertyDescriptors(obj));
 }
-function assignProp(target, prop, value) {
-  Object.defineProperty(target, prop, {
+function assignProp(target2, prop, value) {
+  Object.defineProperty(target2, prop, {
     value,
     writable: true,
     enumerable: true,
@@ -11593,8 +11593,8 @@ function rawShape(def) {
 function sourceShape(schema) {
   return rawShape(schema._zod.def) ?? schema._zod.def.shape;
 }
-function deferProp(target, key, getter) {
-  Object.defineProperty(target, key, {
+function deferProp(target2, key, getter) {
+  Object.defineProperty(target2, key, {
     get() {
       const value = getter();
       assignProp(this, key, value);
@@ -11604,36 +11604,36 @@ function deferProp(target, key, getter) {
     configurable: true
   });
 }
-function putProp(target, key, value) {
-  if (key in target)
-    assignProp(target, key, value);
+function putProp(target2, key, value) {
+  if (key in target2)
+    assignProp(target2, key, value);
   else
-    target[key] = value;
+    target2[key] = value;
 }
-function mirrorShape(target, source, keys, wrap) {
+function mirrorShape(target2, source, keys, wrap) {
   const raw = sourceShape(source);
   for (const key of keys) {
     const desc = Object.getOwnPropertyDescriptor(raw, key);
     if (!desc.enumerable)
       continue;
     if (desc.get) {
-      deferProp(target, key, () => {
+      deferProp(target2, key, () => {
         const value = source._zod.def.shape[key];
         return wrap ? wrap(value, key) : value;
       });
     } else
-      putProp(target, key, wrap ? wrap(desc.value, key) : desc.value);
+      putProp(target2, key, wrap ? wrap(desc.value, key) : desc.value);
   }
 }
-function mirrorProps(target, source) {
+function mirrorProps(target2, source) {
   for (const key of Reflect.ownKeys(source)) {
     const desc = Object.getOwnPropertyDescriptor(source, key);
     if (!desc.enumerable)
       continue;
     if (desc.get)
-      deferProp(target, key, () => source[key]);
+      deferProp(target2, key, () => source[key]);
     else
-      putProp(target, key, desc.value);
+      putProp(target2, key, desc.value);
   }
 }
 function mergeDefs(...defs) {
@@ -11812,35 +11812,35 @@ function normalizeParams(_params) {
   return params;
 }
 function createTransparentProxy(getter) {
-  let target;
+  let target2;
   return new Proxy({}, {
     get(_, prop, receiver) {
-      target ?? (target = getter());
-      return Reflect.get(target, prop, receiver);
+      target2 ?? (target2 = getter());
+      return Reflect.get(target2, prop, receiver);
     },
     set(_, prop, value, receiver) {
-      target ?? (target = getter());
-      return Reflect.set(target, prop, value, receiver);
+      target2 ?? (target2 = getter());
+      return Reflect.set(target2, prop, value, receiver);
     },
     has(_, prop) {
-      target ?? (target = getter());
-      return Reflect.has(target, prop);
+      target2 ?? (target2 = getter());
+      return Reflect.has(target2, prop);
     },
     deleteProperty(_, prop) {
-      target ?? (target = getter());
-      return Reflect.deleteProperty(target, prop);
+      target2 ?? (target2 = getter());
+      return Reflect.deleteProperty(target2, prop);
     },
     ownKeys(_) {
-      target ?? (target = getter());
-      return Reflect.ownKeys(target);
+      target2 ?? (target2 = getter());
+      return Reflect.ownKeys(target2);
     },
     getOwnPropertyDescriptor(_, prop) {
-      target ?? (target = getter());
-      return Reflect.getOwnPropertyDescriptor(target, prop);
+      target2 ?? (target2 = getter());
+      return Reflect.getOwnPropertyDescriptor(target2, prop);
     },
     defineProperty(_, prop, descriptor) {
-      target ?? (target = getter());
-      return Reflect.defineProperty(target, prop, descriptor);
+      target2 ?? (target2 = getter());
+      return Reflect.defineProperty(target2, prop, descriptor);
     }
   });
 }
@@ -12323,10 +12323,10 @@ function $constructor(name, initializer3, proto, params) {
       let up = own2;
       while (up && up !== ctorProto)
         up = Object.getPrototypeOf(up);
-      const target = up ?? own2;
-      if (!initialized.has(target)) {
-        initialized.add(target);
-        members(target, protoMembers);
+      const target2 = up ?? own2;
+      if (!initialized.has(target2)) {
+        initialized.add(target2);
+        members(target2, protoMembers);
       }
     }
     const proto2 = _.prototype;
@@ -14598,7 +14598,7 @@ var $ZodUnion = /* @__PURE__ */ $constructor("$ZodUnion", (inst, def) => {
   defineLazyInternal(inst, "pattern", (zod) => {
     if (zod.def.options.every((o) => o._zod.pattern)) {
       const patterns = zod.def.options.map((o) => o._zod.pattern);
-      return new RegExp(`^(${patterns.map((p) => cleanRegex(p.source)).join("|")})$`);
+      return new RegExp(`^(${patterns.map((p2) => cleanRegex(p2.source)).join("|")})$`);
     }
     return void 0;
   });
@@ -17042,7 +17042,7 @@ var error7 = () => {
         const expected = TypeDictionary[issue2.expected] ?? issue2.expected;
         const receivedType = parsedType(issue2.input);
         const received = TypeDictionary[receivedType] ?? receivedType;
-        const postfix = ["\u0627", "\u0648", "\u06C6", "\u0648\u0648", "\u06D5", "\u06CC", "\u06CE"].some((p) => received.endsWith(p)) ? "\u06CC\u06D5" : "\u06D5";
+        const postfix = ["\u0627", "\u0648", "\u06C6", "\u0648\u0648", "\u06D5", "\u06CC", "\u06CE"].some((p2) => received.endsWith(p2)) ? "\u06CC\u06D5" : "\u06D5";
         const isEnglish = /^[a-zA-Z]+$/.test(received);
         if (receivedType === "null" || receivedType === "undefined")
           return `\u062F\u0627\u0648\u0627\u06A9\u0631\u0627\u0648\u06D5`;
@@ -23753,9 +23753,9 @@ var $ZodRegistry = class {
     return this;
   }
   get(schema) {
-    const p = schema._zod.parent;
-    if (p) {
-      const pm = { ...this.get(p) ?? {} };
+    const p2 = schema._zod.parent;
+    if (p2) {
+      const pm = { ...this.get(p2) ?? {} };
       delete pm.id;
       const f = { ...pm, ...this._map.get(schema) };
       return Object.keys(f).length ? f : void 0;
@@ -23838,8 +23838,8 @@ function withParser(schema, parser) {
     installCompiledUserMethods(clone2, schema, parser);
   return clone2;
 }
-function installCompiledUserMethods(target, source, parser) {
-  const targetAny = target;
+function installCompiledUserMethods(target2, source, parser) {
+  const targetAny = target2;
   const sourceAny = source;
   if (typeof sourceAny.safeParse === "function") {
     const originalSafeParse = sourceAny.safeParse;
@@ -26442,26 +26442,26 @@ function _stringFormat(Class2, format, fnOrRegex, _params = {}) {
 }
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/to-json-schema.js
-function assignProps(target, ...sources) {
+function assignProps(target2, ...sources) {
   for (const source of sources) {
     for (const key of Reflect.ownKeys(source)) {
       if (Object.prototype.propertyIsEnumerable.call(source, key)) {
-        assignProp(target, key, source[key]);
+        assignProp(target2, key, source[key]);
       }
     }
   }
-  return target;
+  return target2;
 }
 function initializeContext(params) {
-  let target = params?.target ?? "draft-2020-12";
-  if (target === "draft-4")
-    target = "draft-04";
-  if (target === "draft-7")
-    target = "draft-07";
+  let target2 = params?.target ?? "draft-2020-12";
+  if (target2 === "draft-4")
+    target2 = "draft-04";
+  if (target2 === "draft-7")
+    target2 = "draft-07";
   return {
     processors: params.processors ?? {},
     metadataRegistry: params?.metadata ?? globalRegistry,
-    target,
+    target: target2,
     unrepresentable: params?.unrepresentable ?? "throw",
     override: params?.override ?? (() => {
     }),
@@ -26964,8 +26964,8 @@ var createToJSONSchemaMethod = (schema, processors = {}) => (params) => {
   return finalize(ctx, schema);
 };
 var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) => {
-  const { libraryOptions, target } = params ?? {};
-  const ctx = initializeContext({ ...libraryOptions ?? {}, target, io, processors });
+  const { libraryOptions, target: target2 } = params ?? {};
+  const ctx = initializeContext({ ...libraryOptions ?? {}, target: target2, io, processors });
   processSchema(schema, ctx);
   extractDefs(ctx, schema);
   return finalize(ctx, schema);
@@ -27072,7 +27072,7 @@ var exactPatterns = /* @__PURE__ */ new Map([
   [base64Charset, base64],
   [base64urlCharset, base64url]
 ]);
-var exactPattern = (p) => exactPatterns.get(p) ?? p;
+var exactPattern = (p2) => exactPatterns.get(p2) ?? p2;
 var stringProcessor = (schema, ctx, _json, _params) => {
   const json2 = _json;
   json2.type = "string";
@@ -28803,8 +28803,8 @@ var ZodType2 = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
   catch(params) {
     return _catch2(this, params);
   },
-  pipe(target) {
-    return pipe(this, target);
+  pipe(target2) {
+    return pipe(this, target2);
   },
   readonly() {
     return readonly(this);
@@ -30762,7 +30762,7 @@ function convertBaseSchema(schema, ctx) {
         }
         if (schema.additionalProperties === false) {
           const propertyKeys = Object.keys(shape);
-          const patterns = patternKeys.map((p) => new RegExp(p));
+          const patterns = patternKeys.map((p2) => new RegExp(p2));
           const basePatternSchema = zodSchema;
           zodSchema = zodSchema.check((payload) => {
             if (!isPlainObject(payload.value))
@@ -32568,8 +32568,8 @@ var UrlElicitationRequiredError = class extends McpError {
 };
 
 // node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
-function isTerminal(status2) {
-  return status2 === "completed" || status2 === "failed" || status2 === "cancelled";
+function isTerminal(status3) {
+  return status3 === "completed" || status3 === "failed" || status3 === "cancelled";
 }
 
 // node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/Options.js
@@ -34488,7 +34488,7 @@ var Protocol = class {
           }
         };
       }
-      const cancel = (reason) => {
+      const cancel2 = (reason) => {
         this._responseHandlers.delete(messageId);
         this._progressHandlers.delete(messageId);
         this._cleanupTimeout(messageId);
@@ -34522,10 +34522,10 @@ var Protocol = class {
         }
       });
       options?.signal?.addEventListener("abort", () => {
-        cancel(options?.signal?.reason);
+        cancel2(options?.signal?.reason);
       });
       const timeout = options?.timeout ?? DEFAULT_REQUEST_TIMEOUT_MSEC;
-      const timeoutHandler = () => cancel(McpError.fromError(ErrorCode.RequestTimeout, "Request timed out", { timeout }));
+      const timeoutHandler = () => cancel2(McpError.fromError(ErrorCode.RequestTimeout, "Request timed out", { timeout }));
       this._setupTimeout(messageId, timeout, options?.maxTotalTimeout, timeoutHandler, options?.resetTimeoutOnProgress ?? false);
       const relatedTaskId = relatedTask?.taskId;
       if (relatedTaskId) {
@@ -34811,8 +34811,8 @@ var Protocol = class {
         }
         return task;
       },
-      storeTaskResult: async (taskId, status2, result2) => {
-        await taskStore.storeTaskResult(taskId, status2, result2, sessionId);
+      storeTaskResult: async (taskId, status3, result2) => {
+        await taskStore.storeTaskResult(taskId, status3, result2, sessionId);
         const task = await taskStore.getTask(taskId, sessionId);
         if (task) {
           const notification = TaskStatusNotificationSchema.parse({
@@ -34828,15 +34828,15 @@ var Protocol = class {
       getTaskResult: (taskId) => {
         return taskStore.getTaskResult(taskId, sessionId);
       },
-      updateTaskStatus: async (taskId, status2, statusMessage) => {
+      updateTaskStatus: async (taskId, status3, statusMessage) => {
         const task = await taskStore.getTask(taskId, sessionId);
         if (!task) {
           throw new McpError(ErrorCode.InvalidParams, `Task "${taskId}" not found - it may have been cleaned up`);
         }
         if (isTerminal(task.status)) {
-          throw new McpError(ErrorCode.InvalidParams, `Cannot update task "${taskId}" from terminal status "${task.status}" to "${status2}". Terminal states (completed, failed, cancelled) cannot transition to other states.`);
+          throw new McpError(ErrorCode.InvalidParams, `Cannot update task "${taskId}" from terminal status "${task.status}" to "${status3}". Terminal states (completed, failed, cancelled) cannot transition to other states.`);
         }
-        await taskStore.updateTaskStatus(taskId, status2, statusMessage, sessionId);
+        await taskStore.updateTaskStatus(taskId, status3, statusMessage, sessionId);
         const updatedTask = await taskStore.getTask(taskId, sessionId);
         if (updatedTask) {
           const notification = TaskStatusNotificationSchema.parse({
@@ -36727,12 +36727,12 @@ async function loadConfig() {
   if (!config2.gameRoot) warnings.push("No local Japanese game install is configured; catalog refresh is unavailable on this host.");
   return { config: config2, configPath, configFileExists, warnings };
 }
-function isPathWithin(root, target) {
-  const relative = path2.relative(path2.resolve(root), path2.resolve(target));
+function isPathWithin(root, target2) {
+  const relative = path2.relative(path2.resolve(root), path2.resolve(target2));
   return relative === "" || !relative.startsWith(`..${path2.sep}`) && relative !== ".." && !path2.isAbsolute(relative);
 }
-function assertPathWithin(root, target) {
-  const resolved = path2.resolve(target);
+function assertPathWithin(root, target2) {
+  const resolved = path2.resolve(target2);
   if (!isPathWithin(root, resolved)) {
     throw new Error("Requested path resolves outside the configured repository root");
   }
@@ -37251,15 +37251,15 @@ async function assembleBuild(config2, input2) {
     trainee,
     generated_at,
     server: server3,
-    target,
+    target: target2,
     scenario,
     constraints,
     evidence_checked_at,
     ...guide
   } = input2;
-  const ids = (p) => [
-    p.support_id,
-    ...(p.comparisons ?? []).map((c) => c.support_id)
+  const ids = (p2) => [
+    p2.support_id,
+    ...(p2.comparisons ?? []).map((c) => c.support_id)
   ];
   const api = await resolver(config2, input2, [
     ...picks.flatMap(ids),
@@ -37272,18 +37272,18 @@ async function assembleBuild(config2, input2) {
     const key = deck.map((s) => [s.support_id, s.owned === false, s.limit_break, s.effective_level].join("/")).sort().join(",");
     if (signatures.has(key)) throw Error(label2 + " repeats a deck. Omit duplicate variants.");
     signatures.add(key);
-    for (const [i, p] of list.entries()) {
-      if (!p.comparisons?.length) continue;
-      deck[i].comparisons = p.comparisons.map((c) => {
-        const card = api.resolve(asPick(c, c.reason, p));
+    for (const [i, p2] of list.entries()) {
+      if (!p2.comparisons?.length) continue;
+      deck[i].comparisons = p2.comparisons.map((c) => {
+        const card = api.resolve(asPick(c, c.reason, p2));
         if (c.verdict === "rejected" && card.owned === true && card.evaluation.own_copy !== true)
           card.owned = null;
         if (c.verdict !== "rejected") {
-          if (c.support_id === p.support_id && card.limit_break === deck[i].limit_break && card.effective_level === deck[i].effective_level)
+          if (c.support_id === p2.support_id && card.limit_break === deck[i].limit_break && card.effective_level === deck[i].effective_level)
             throw Error("Unchanged substitution #" + c.support_id);
           api.validate(
             deck.map((s, j2) => i === j2 ? card : s),
-            label2 + " swap #" + p.support_id + " to #" + c.support_id
+            label2 + " swap #" + p2.support_id + " to #" + c.support_id
           );
         }
         return { ...c, card };
@@ -37294,7 +37294,7 @@ async function assembleBuild(config2, input2) {
   const main = plan("Primary", picks, guide);
   const recommendation = {
     server: server3,
-    target,
+    target: target2,
     scenario,
     constraints,
     evidence_checked_at,
@@ -37303,11 +37303,11 @@ async function assembleBuild(config2, input2) {
     ...main,
     variants: variants.map(({ label: label2, tradeoff, changes, reviews = [], ...overrides }) => {
       const edits = new Map(changes.map((c) => [c.replace_id, c]));
-      if (edits.size !== changes.length || changes.some((c) => !picks.some((p) => p.support_id === c.replace_id)))
+      if (edits.size !== changes.length || changes.some((c) => !picks.some((p2) => p2.support_id === c.replace_id)))
         throw Error(label2 + ": replace each original ID at most once.");
-      const next = picks.map(({ comparisons, ...p }) => {
-        const edit = edits.get(p.support_id);
-        return edit ? asPick(edit, edit.reason, p) : p;
+      const next = picks.map(({ comparisons, ...p2 }) => {
+        const edit = edits.get(p2.support_id);
+        return edit ? asPick(edit, edit.reason, p2) : p2;
       });
       if (new Set(reviews.map((r) => r.support_id)).size !== reviews.length)
         throw Error(label2 + ": duplicate review.");
@@ -37665,8 +37665,8 @@ async function resolveImage(request, assetRoot, manifest) {
     return { key, status: "unresolved", reason: "The artwork manifest identity does not match the requested catalog record." };
   }
   if (entry.status !== "available") {
-    const status2 = entry.status === "missing" || entry.status === "unresolved" ? entry.status : "unavailable";
-    return { key, status: status2, reason: typeof entry.reason === "string" ? entry.reason : "No verified derivative is available." };
+    const status3 = entry.status === "missing" || entry.status === "unresolved" ? entry.status : "unavailable";
+    return { key, status: status3, reason: typeof entry.reason === "string" ? entry.reason : "No verified derivative is available." };
   }
   if (entry.mime_type !== "image/webp" || typeof entry.relative_path !== "string" || !Number.isInteger(entry.width) || !Number.isInteger(entry.height) || !Number.isInteger(entry.bytes) || typeof entry.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(entry.sha256)) {
     return { key, status: "unresolved", reason: "The artwork manifest entry is incomplete or uses an unsupported image format." };
@@ -37704,7 +37704,7 @@ async function resolveImage(request, assetRoot, manifest) {
 }
 function result(payload) {
   const summary = {
-    assets: payload.assets.map(({ key, status: status2, width, height, reason }) => ({ key, status: status2, width, height, reason })),
+    assets: payload.assets.map(({ key, status: status3, width, height, reason }) => ({ key, status: status3, width, height, reason })),
     next_offset: payload.next_offset,
     has_more: payload.has_more,
     requested: payload.requested
@@ -37780,8 +37780,9 @@ function registerGameImageTools(server3) {
 }
 
 // src/tools/build-view.ts
-var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.7.0.html";
+var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.8.0.html";
 var BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.7.0.html",
   "ui://uma-build-advisor/build-view-v0.6.0.html",
   "ui://uma-build-advisor/build-view-v0.5.0.html",
   "ui://uma-build-advisor/build-view-v0.4.6.html",
@@ -38512,7 +38513,7 @@ function registerReferenceTools(server3) {
       try {
         const { config: config2, warnings } = await loadConfig();
         const manifest = await readManifest(config2, selectedServer);
-        return reply3({ server: selectedServer, runtime_version: "0.7.0", manifest: compactManifest(manifest), setup_warnings: warnings });
+        return reply3({ server: selectedServer, runtime_version: "0.8.0", manifest: compactManifest(manifest), setup_warnings: warnings });
       } catch (error62) {
         return reply3({ server: selectedServer, status: "unavailable", error: String(error62) });
       }
@@ -38622,8 +38623,18 @@ import { join } from "node:path";
 var stats = ["speed", "stamina", "power", "guts", "wit"];
 var metrics = [...stats, "skill_points"];
 var revision = "c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956";
+var policies = {
+  default: [1, 1, 1, 1, 1, 1, 1],
+  sprint: [1.22, 0.42, 1.28, 1.15, 1.05, 1, 1],
+  mile: [1.18, 0.65, 1.23, 1.08, 1.1, 1, 1],
+  medium: [1.1, 1.05, 1.08, 1, 1, 1, 1],
+  long: [1.04, 1.6, 1, 0.93, 0.98, 1, 1],
+  team_trials: [1, 0.86, 0.96, 0.92, 1.18, 1.38, 1.55],
+  rating: [1.1, 1.06, 1.1, 1.12, 1.1, 1.22, 1.08]
+};
 var Career = external_exports.object({
   server: external_exports.literal("ja"),
+  objective: external_exports.enum(["default", "sprint", "mile", "medium", "long", "team_trials", "rating"]).optional(),
   scenario_id: external_exports.literal("15"),
   trainee_id: ID,
   rarity: external_exports.number().int().min(1).max(5).describe("Trainee stars for this experiment"),
@@ -38649,12 +38660,12 @@ var sample = external_exports.object({
 });
 var unavailable2 = "Local career simulator unavailable. Use build.compare_decks for static evidence only.";
 var busy = false;
-async function execute(payload, count, runs) {
+async function engine(payload, background = false) {
   if (busy) throw Error("Career simulator busy. Retry after the current batch finishes.");
   busy = true;
   try {
     const raw = await new Promise((resolve, reject) => {
-      const cwd = join(homedir2(), ".local", "share", "uma-build-advisor", "career-0.7.0");
+      const cwd = join(homedir2(), ".local", "share", "uma-build-advisor", "career-0.8.0");
       const proc = spawn(
         "/usr/bin/flock",
         [
@@ -38662,7 +38673,7 @@ async function execute(payload, count, runs) {
           "-E",
           "75",
           "-F",
-          "career.lock",
+          background ? "batch.lock" : "career.lock",
           "/usr/bin/java",
           "-XX:ActiveProcessorCount=2",
           "-XX:+UseSerialGC",
@@ -38710,9 +38721,7 @@ async function execute(payload, count, runs) {
     if (decoded?.error === "goals") throw Error("Missing career goals in the simulator.");
     if (/^card:\d+$/.test(decoded?.error))
       throw Error("Unsupported JP card or stage in simulator #" + decoded.error.split(":")[1]);
-    const result2 = external_exports.array(external_exports.array(sample).length(runs)).length(count).safeParse(decoded?.samples);
-    if (!result2.success) throw Error("Incomplete simulation batch. No estimates available.");
-    return result2.data;
+    return decoded;
   } finally {
     busy = false;
   }
@@ -38722,7 +38731,7 @@ var round = (x) => Math.round(x * 10) / 10;
 var average = (a) => round(mean(a));
 function distribution(values, base) {
   const sorted = [...values].sort((a, b) => a - b);
-  const at = (p) => sorted[Math.ceil(p * sorted.length) - 1];
+  const at = (p2) => sorted[Math.ceil(p2 * sorted.length) - 1];
   function varianceOfMean(xs) {
     const m = mean(xs);
     return xs.reduce((sum, n) => sum + (n - m) ** 2, 0) / (xs.length * (xs.length - 1));
@@ -38771,9 +38780,7 @@ function summarize(rows, base, caps) {
     }))
   };
 }
-async function simulateCareer(config2, input2) {
-  const runs = input2.runs_per_deck ?? 30;
-  if (runs * input2.decks.length > 200) throw Error("Maximum 200 careers per batch. Reduce runs_per_deck.");
+async function prepare(config2, input2, optionalFrom = Infinity) {
   const scenario = await getRecord(config2, input2.server, "scenario", input2.scenario_id);
   const caps = ["speed", "stamina", "pow", "guts", "wiz"].map(
     (k) => 1200 + scenario?.raw_parameters?.["max_" + k]
@@ -38785,33 +38792,56 @@ async function simulateCareer(config2, input2) {
     input2.decks.flatMap((d) => d.cards.map((c) => c.support_id))
   );
   const seen = /* @__PURE__ */ new Set();
-  const decks = input2.decks.map((d) => {
-    const slots = d.cards.map((c) => api.resolve(asPick(c, "simulation")));
-    api.validate(slots, d.label);
-    const cards = slots.map((s) => {
-      if (s.owned === null || s.limit_break == null || s.evaluation.basis !== "JP unlock stage")
-        throw Error(
-          "Need confirmed ownership and JP unlock stage for #" + s.support_id + " or an explicit rental."
-        );
-      return { id: Number(s.support_id), lb: s.limit_break };
-    });
-    const key = cards.map((c) => c.id + "/" + c.lb).sort().join(",");
-    if (seen.has(key)) throw Error("Duplicate simulation deck. Change at least one support or unlock stage.");
-    seen.add(key);
-    return cards;
+  const kept = [];
+  const decks = input2.decks.flatMap((d, i) => {
+    try {
+      const slots = d.cards.map((c) => api.resolve(asPick(c, "simulation")));
+      api.validate(slots, d.label);
+      const cards = slots.map((s) => {
+        if (s.owned === null || s.limit_break == null || s.evaluation.basis !== "JP unlock stage")
+          throw Error(
+            "Need confirmed ownership and JP unlock stage for #" + s.support_id + " or an explicit rental."
+          );
+        return { id: Number(s.support_id), lb: s.limit_break };
+      });
+      const key = cards.map((c) => c.id + "/" + c.lb).sort().join(",");
+      if (seen.has(key)) throw Error("Duplicate simulation deck. Change at least one support or unlock stage.");
+      seen.add(key);
+      kept.push(d);
+      return [cards];
+    } catch (e) {
+      if (i < optionalFrom) throw e;
+      return [];
+    }
   });
-  const result2 = await execute(
-    {
-      outfit: Number(input2.trainee_id),
-      rarity: input2.rarity,
-      rank: input2.awakening,
-      factors: input2.factors,
-      runs,
-      decks
-    },
-    decks.length,
-    runs
-  );
+  return { input: { ...input2, decks: kept }, decks, caps };
+}
+function requestFor({ input: input2, decks }, runs) {
+  return {
+    outfit: Number(input2.trainee_id),
+    rarity: input2.rarity,
+    rank: input2.awakening,
+    factors: input2.factors,
+    runs,
+    decks,
+    weights: policies[input2.objective ?? "default"]
+  };
+}
+async function runChunk(plan, runs, background = false) {
+  const decoded = await engine(requestFor(plan, runs), background);
+  const result2 = external_exports.array(external_exports.array(sample).length(runs)).length(plan.decks.length).safeParse(decoded?.samples);
+  if (!result2.success) throw Error("Incomplete simulation batch. No estimates available.");
+  return result2.data;
+}
+async function simulateCareer(config2, input2) {
+  const runs = input2.runs_per_deck ?? 30;
+  if (runs * input2.decks.length > 200)
+    throw Error("Maximum 200 synchronous careers. Use build.queue_careers for larger batches.");
+  const plan = await prepare(config2, input2);
+  return report(plan, await runChunk(plan, runs));
+}
+function report({ input: input2, decks, caps }, result2) {
+  const runs = result2[0].length;
   return {
     server: input2.server,
     scenario_id: input2.scenario_id,
@@ -38821,7 +38851,11 @@ async function simulateCareer(config2, input2) {
     factors: input2.factors,
     runs_per_deck: runs,
     turns: 78,
-    model: "umasim ShuntaisaiActionSelector default policy, independent random careers",
+    model: "umasim ShuntaisaiActionSelector, independent random careers. Objective presets are experimental decision weights, not trained or calibrated scores.",
+    objective: input2.objective ?? "default",
+    policy_multipliers: Object.fromEntries(
+      [...metrics, "hint"].map((k, i) => [k, policies[input2.objective ?? "default"][i]])
+    ),
     source: "https://github.com/mee1080/umasim/tree/" + revision,
     adapter: "https://github.com/Wayzer107/uma-jp-build-advisor/tree/main/simulator",
     base_caps: Object.fromEntries(stats.map((s, i) => [s, caps[i]])),
@@ -38845,6 +38879,554 @@ async function simulateCareer(config2, input2) {
       };
     })
   };
+}
+
+// src/tools/refine.ts
+var metrics2 = ["speed", "stamina", "power", "guts", "wit", "skill_points"];
+var target = external_exports.number().int().positive().max(99999);
+var Refine = Career.omit({ decks: true, runs_per_deck: true }).extend({
+  baseline: Career.shape.decks.element,
+  substitutions: external_exports.array(external_exports.object({ replace_id: ID, card: Proposal }).strict()).min(1).max(12).describe(
+    "Legal individual replacements. Supply alternatives across multiple slots to allow automatic recombination. Explicit borrowed:true for a rental."
+  ),
+  other_decks: external_exports.array(Career.shape.decks.element).max(3).optional().describe("Additional complete proposals, including rental reallocations."),
+  metric: external_exports.enum(metrics2).describe("Maximize this mean after minimizing total average shortfall to any supplied stat floors."),
+  floors: external_exports.object({
+    speed: target.optional(),
+    stamina: target.optional(),
+    power: target.optional(),
+    guts: target.optional(),
+    wit: target.optional()
+  }).strict().optional(),
+  screening_runs: external_exports.number().int().min(10).max(40).optional(),
+  confirmation_runs: external_exports.number().int().min(20).max(5e3).optional()
+});
+async function design(config2, x) {
+  const {
+    baseline,
+    substitutions,
+    other_decks = [],
+    metric,
+    floors,
+    screening_runs: screen = 30,
+    confirmation_runs: confirm = 300,
+    ...context
+  } = x;
+  const make = (indices) => {
+    const cards = baseline.cards.slice();
+    for (const i of indices) {
+      const change = substitutions[i];
+      const slot = baseline.cards.findIndex((c) => c.support_id === change.replace_id);
+      if (slot < 0) throw Error("Replacement must target a baseline ID.");
+      cards[slot] = change.card;
+    }
+    return { label: indices.map((i) => "swap" + (i + 1)).join("+"), cards };
+  };
+  const decks = [baseline, ...substitutions.map((_, i) => make([i])), ...other_decks];
+  const first = decks.length;
+  const parents = /* @__PURE__ */ new Map();
+  for (let i = 0; i < substitutions.length; i++)
+    for (let j2 = 0; j2 < i; j2++) {
+      if (substitutions[i].replace_id === substitutions[j2].replace_id) continue;
+      const deck = make([j2, i]);
+      parents.set(deck.label, [j2 + 1, i + 1]);
+      decks.push(deck);
+    }
+  const plan = await prepare(config2, { ...context, decks }, first);
+  const pairs = plan.input.decks.slice(first).map((d) => parents.get(d.label));
+  for (const [k, v] of Object.entries(floors ?? {})) {
+    if (v != null && v > plan.caps[metrics2.indexOf(k)])
+      throw Error("Target above modeled base cap for " + k);
+  }
+  const study = { first, pairs, metric, floors, screen, confirm };
+  const total = (first + Math.min(3, pairs.length)) * screen + 2 * confirm;
+  return { plan: { ...plan, study }, total };
+}
+
+// src/tools/session.ts
+var stat4 = external_exports.enum(["speed", "stamina", "power", "guts", "wit"]);
+var num = (max, min = 0) => external_exports.number().int().min(min).max(max);
+var teaching = external_exports.string().regex(
+  /^(none|(?:KIZUNA|TOKUI|HINT|JORYOKU|TAIRYOKU|TOKKA|KENSAN|KYORYOKU|FUKUTSU|RYODO)(?:\+(?:KIZUNA|TOKUI|HINT|JORYOKU|TAIRYOKU|TOKKA|KENSAN|KYORYOKU|FUKUTSU|RYODO))?)$/
+);
+var Session = Career.omit({ factors: true, runs_per_deck: true, decks: true, objective: true }).extend({
+  deck: Career.shape.decks.element,
+  session: external_exports.object({
+    facility: stat4,
+    levels: external_exports.array(num(5, 1)).length(5).describe("Facility levels, always Speed, Stamina, Power, Guts, Wit."),
+    turn: num(78, 3),
+    energy: num(120),
+    max_energy: num(120, 100).optional(),
+    motivation: num(2, -2),
+    attending: external_exports.array(ID).max(5).describe("Support IDs present at this facility."),
+    bonds: external_exports.array(num(100)).length(6).describe("Bond in deck order."),
+    friendship_counts: external_exports.array(num(78)).length(6).optional(),
+    passion: external_exports.array(ID).max(6).optional(),
+    fans: num(1e7).optional(),
+    stats: external_exports.array(num(99999)).length(6).optional().describe("Five raw stats and unspent SP."),
+    performance_levels: external_exports.array(num(10, 1)).length(5).optional(),
+    gauges: external_exports.array(num(5)).length(5).optional(),
+    assignments: external_exports.array(external_exports.enum(["speed", "stamina", "power", "guts", "wit", "none"])).length(6).optional().describe("Performance for each deck slot. Omit to use the engine assignment."),
+    teachings: external_exports.array(teaching).length(5).optional().describe("In stat order. Use none, teaching name or CURRENT+TRANSFORMED_FROM."),
+    guests: external_exports.array(stat4).max(5).optional().describe("Attending guest performance types."),
+    presentation: external_exports.array(num(300)).length(3).optional().describe("Friendship, specialty and hint rate bonuses. Initial [0,20,0]."),
+    assistance: num(50).optional(),
+    skill_counts: external_exports.array(num(100)).length(3).optional().describe("Speed, recovery, acceleration skill counts."),
+    draws: num(1e4, 500).optional()
+  }).strict()
+});
+async function session(config2, input2) {
+  const { deck, session: s, ...base } = input2;
+  const plan = await prepare(config2, { ...base, factors: [], decks: [deck] });
+  const ids = deck.cards.map((c) => c.support_id);
+  for (const list of [s.attending, s.passion ?? []])
+    if (new Set(list).size !== list.length || list.some((id) => !ids.includes(id)))
+      throw Error("Supply distinct IDs from this deck.");
+  if (s.energy > (s.max_energy ?? 100) || s.attending.length + (s.guests?.length ?? 0) > 5)
+    throw Error("Check energy and the five-member facility limit.");
+  const data = await engine({
+    ...requestFor(plan, 1),
+    session: { ...s, attending: s.attending.map(Number), passion: s.passion?.map(Number) }
+  });
+  if (data?.error || !data?.success)
+    throw Error("Invalid training state. Maximum performance level is six without SSR Azuma.");
+  const draws = s.draws ?? 2e3;
+  return {
+    server: "ja",
+    scenario_id: "15",
+    facility: s.facility,
+    draws,
+    gain_order: ["speed", "stamina", "power", "guts", "wit", "skill_points", "energy"],
+    ...data,
+    probability_order: ["speed", "stamina", "power", "guts", "wit"],
+    maximum_sampling_se: 0.5 / Math.sqrt(draws),
+    assumptions: "Gains are raw on success, before caps and energy clipping. Base plus scenario. Friendship histograms use counts 0\u20136. Placement probabilities use independent reshuffles of this state before action choice, not conditioned on supplied attendees. Simulated guests and any omitted assignments can vary. Omitted bonuses use initial presentation, no teachings, level 1 performances, empty gauges, zero prior counts, stats and skills. No subsequent events.",
+    source: "https://github.com/mee1080/umasim/tree/c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956",
+    adapter: "https://github.com/Wayzer107/uma-jp-build-advisor/tree/main/simulator"
+  };
+}
+
+// src/tools/costs.ts
+var Costs = external_exports.object({
+  server: external_exports.enum(["ja", "global"]),
+  skill_ids: external_exports.array(ID).min(1).max(40).describe("Skills to buy. Unique consecutive positive group ranks are expanded automatically."),
+  hints: external_exports.array(external_exports.object({ id: ID, level: external_exports.number().int().min(0).max(5) })).max(120).optional().describe("Hint level for each individual purchase step, including prerequisites. Omitted steps use zero."),
+  learned: external_exports.array(ID).max(120).optional(),
+  fast_learner: external_exports.boolean().optional(),
+  budget: external_exports.number().int().min(0).max(99999).optional(),
+  expand_prerequisites: external_exports.boolean().optional().describe("Default true. False prices only listed purchase steps.")
+}).strict();
+async function costs(config2, x) {
+  const idx = await readEvidence(config2, await readManifest(config2, x.server));
+  if (!idx) throw Error("Missing matching skill cost index.");
+  const hints2 = new Map(x.hints?.map((v) => [v.id, v.level]));
+  if (hints2.size !== (x.hints?.length ?? 0)) throw Error("Supply each hint once.");
+  const learned = new Set(x.learned);
+  const get = async (id) => {
+    const s = await getRecord(config2, x.server, "skill", id);
+    if (!s) throw Error("Unknown skill #" + id + " on " + x.server);
+    return s;
+  };
+  for (const id of learned) await get(id);
+  const steps = /* @__PURE__ */ new Map(), chains = {};
+  for (const id of x.skill_ids) {
+    const s = await get(id);
+    const rate = s.raw_game_row?.group_rate;
+    const chain = [];
+    if (x.expand_prerequisites !== false && rate > 1) {
+      const ids = idx.skill_groups[s.group_id] ?? [];
+      const related = await Promise.all(ids.filter((k) => idx.costs[k] != null).map((k) => get(String(k))));
+      for (let n = 1; n < rate; n++) {
+        const lower = related.filter((r) => r.raw_game_row?.group_rate === n);
+        if (lower.length !== 1 || rate > 3 || ![1, 2].includes(s.rarity) || lower[0].rarity !== 1)
+          throw Error(
+            "Ambiguous prerequisite for #" + id + ". Check the purchase path and specify individual steps with expand_prerequisites=false."
+          );
+        chain.push(lower[0]);
+      }
+    }
+    chain.push(s);
+    chains[id] = chain.map((v) => String(v.id));
+    const already = chain.reduce((last, r, i) => learned.has(String(r.id)) ? i : last, -1);
+    for (const [i, r] of chain.entries()) {
+      const key = String(r.id), base = idx.costs[key];
+      if (i <= already || steps.get(key)?.learned) {
+        steps.set(key, { id: key, name: r.name, learned: true, cost: 0 });
+        continue;
+      }
+      if (!Number.isInteger(base) || base <= 0 || r.raw_game_row?.group_rate < 1)
+        throw Error(
+          "No standard purchase cost for #" + key + ". Exclude unique, removal or evolution-only steps."
+        );
+      const hint = hints2.get(key) ?? 0;
+      const discount = [0, 10, 20, 30, 35, 40][hint] + (x.fast_learner ? 10 : 0);
+      steps.set(key, {
+        id: key,
+        name: r.name,
+        base,
+        hint,
+        discount_percent: discount,
+        cost: Math.floor(base * (100 - discount) / 100)
+      });
+    }
+  }
+  const list = [...steps.values()];
+  const total = list.reduce((n, r) => n + r.cost, 0);
+  return {
+    server: x.server,
+    chains,
+    steps: list,
+    total,
+    remaining: x.budget == null ? void 0 : x.budget - total,
+    affordable: x.budget == null ? void 0 : x.budget >= total,
+    unused_hints: [...hints2.keys()].filter((k) => !steps.has(k) || steps.get(k).learned),
+    assumptions: "Standard per-step hint discounts 0/10/20/30/35/40%, plus Fast Learner 10 points, rounded down separately. Missing hints use zero. Shared steps purchased once. Positive same-group rank chains are inferred, not proof of availability. Verify special paths and scenario discounts separately.",
+    source: "https://umas.gg/tools/optimizer"
+  };
+}
+
+// src/tools/course.ts
+import { homedir as homedir3 } from "node:os";
+import { join as join2 } from "node:path";
+import { readFile as readFile6 } from "node:fs/promises";
+var Course = external_exports.object({
+  server: external_exports.enum(["ja", "global"]),
+  course_id: ID,
+  skill_ids: external_exports.array(ID).min(1).max(20),
+  style: external_exports.enum(["front", "pace", "late", "end"]).optional(),
+  ground_condition: external_exports.number().int().min(1).max(4).optional(),
+  acceleration_m: external_exports.number().int().min(1).max(600).optional().describe("Optional assumed length in metres of acceleration starting at two-thirds distance."),
+  speed_mps: external_exports.number().min(1).max(40).optional().describe("Optional constant running speed for duration overlap estimates.")
+}).strict();
+var round2 = (x) => Math.round(x * 10) / 10;
+var compare = (a, op, b) => op === "==" ? a === b : op === "!=" ? a !== b : op === ">" ? a > b : op === "<" ? a < b : op === ">=" ? a >= b : a <= b;
+function windows(grid, cond) {
+  const unknown2 = /* @__PURE__ */ new Set();
+  const options = cond.split("@").map(
+    (group) => group.split("&").filter(Boolean).map((term) => {
+      const m = term.match(/^([a-z0-9_]+)(==|!=|>=|<=|>|<)(-?\d+)$/);
+      if (!m || !Object.hasOwn(grid[0], m[1])) {
+        unknown2.add(term);
+        return () => true;
+      }
+      return (point) => compare(point[m[1]], m[2], Number(m[3]));
+    })
+  );
+  const ranges = [];
+  grid.forEach((point, i) => {
+    if (!options.some((o) => o.every((test) => test(point)))) return;
+    const prev = ranges.at(-1);
+    if (prev?.[1] === i) prev[1]++;
+    else ranges.push([i, i + 1]);
+  });
+  return { ranges, unresolved: [...unknown2], random: cond.includes("random") };
+}
+async function course(config2, x) {
+  const c = await getRecord(config2, x.server, "race_course", x.course_id);
+  if (!c || !Number.isInteger(c.distance_m) || c.distance_m < 1 || c.distance_m > 5e3)
+    throw Error("Unknown course. Use race_course ID, not race ID.");
+  const d = c.distance_m;
+  let track;
+  if (x.server === "ja") {
+    try {
+      const t = JSON.parse(
+        await readFile6(join2(homedir3(), ".local/share/uma-build-advisor/career-0.8.0/data/geometry.json"), "utf8")
+      )[c.track_id]?.courses?.[x.course_id];
+      if (t && t.raceTrackId === c.track_id && t.distance === d && t.surface === c.ground_code_raw && t.turn === c.turn_code_raw)
+        track = t;
+    } catch {
+    }
+  }
+  const phases = [0, d / 6, d * 2 / 3, d * 5 / 6, d];
+  const grid = Array.from({ length: d }, (_, i) => {
+    const m = i + 0.5;
+    const phase = phases.findIndex((p2) => p2 > m) - 1;
+    const fraction = (m - phases[phase]) / (phases[phase + 1] - phases[phase]);
+    const rate = Math.floor(m * 100 / d);
+    const point = {
+      always: 1,
+      course_distance: d,
+      track_id: c.track_id,
+      rotation: c.turn_code_raw,
+      ground_type: c.ground_code_raw,
+      distance_type: track?.distanceType ?? (d <= 1400 ? 1 : d <= 1800 ? 2 : d <= 2400 ? 3 : 4),
+      is_basis_distance: +(d % 400 === 0),
+      phase,
+      phase_random: phase,
+      distance_rate: rate,
+      remain_distance: Math.floor(d - m),
+      phase_firsthalf: fraction < 0.5 ? phase : -1,
+      phase_firsthalf_random: fraction < 0.5 ? phase : -1,
+      phase_laterhalf: fraction >= 0.5 ? phase : -1,
+      phase_laterhalf_random: fraction >= 0.5 ? phase : -1,
+      phase_firstquarter_random: fraction < 0.25 ? phase : -1
+    };
+    if (x.style) point.running_style = ["front", "pace", "late", "end"].indexOf(x.style) + 1;
+    if (x.ground_condition) point.ground_condition = x.ground_condition;
+    if (track) {
+      const ci = track.corners.findIndex((k) => m >= k.start && m < k.start + k.length);
+      const last = track.corners.at(-1);
+      const straight = track.straights.some((s) => s.start <= m && s.end > m);
+      const corner = ci < 0 ? 0 : 1 + (16 + ci - track.corners.length) % 4;
+      const slope = track.slopes.find((k) => m >= k.start && m < k.start + k.length)?.slope ?? 0;
+      Object.assign(point, {
+        corner,
+        corner_random: corner,
+        all_corner_random: +(ci >= 0),
+        straight_random: +straight,
+        phase_straight_random: straight ? phase : -1,
+        is_finalcorner: +!!(last && m >= last.start),
+        is_finalcorner_random: +!!(last && ci === track.corners.length - 1),
+        is_finalcorner_laterhalf: +!!(last && m >= last.start + last.length / 2),
+        is_last_straight: +(m >= (track.straights.at(-1)?.start ?? Infinity)),
+        slope: slope > 0 ? 1 : slope < 0 ? 2 : 0,
+        up_slope_random: +(slope > 0),
+        down_slope_random: +(slope < 0)
+      });
+    }
+    return point;
+  });
+  const skills2 = await Promise.all(
+    x.skill_ids.map(async (id) => {
+      const skill = await getRecord(config2, x.server, "skill", id);
+      if (!skill) throw Error("Unknown skill #" + id + " on " + x.server);
+      const raw = skill.raw_game_row;
+      const branches = [1, 2].flatMap((n) => {
+        const gate = skill.activation?.["precondition_" + n] ?? "";
+        const expression = skill.activation?.["condition_" + n] ?? "";
+        if (!gate && !expression) return [];
+        const pre = windows(grid, gate);
+        const possible = windows(
+          grid,
+          expression.replace(/\bdistance_rate_after_random==(\d+)/g, "distance_rate>=$1")
+        );
+        const ranges = possible.ranges.map(([a, b]) => [Math.max(a, pre.ranges[0]?.[0] ?? d), b]).filter(([a, b]) => a < b);
+        const time3 = raw?.["float_ability_time_" + n];
+        const seconds = time3 > 0 ? time3 / 1e4 * d / 1e3 : void 0;
+        const reach = seconds && x.speed_mps ? seconds * x.speed_mps : 0;
+        const overlap = x.acceleration_m ? ranges.reduce(
+          (total, [a, b]) => total + Math.max(0, Math.min(b, phases[2] + x.acceleration_m) - Math.max(a, phases[2] - reach)),
+          0
+        ) : void 0;
+        return [
+          {
+            branch: n,
+            precondition: gate,
+            condition: expression,
+            unresolved: [...pre.unresolved, ...possible.unresolved],
+            window_m: ranges,
+            eligible_m: ranges.reduce((v, [a, b]) => v + b - a, 0),
+            random: pre.random || expression.includes("random"),
+            duration_s: seconds,
+            possible_start_m_overlapping_acceleration: overlap == null ? void 0 : round2(overlap),
+            effect_types: [1, 2, 3].map((i) => raw?.["ability_type_" + n + "_" + i]).filter((v) => v > 0)
+          }
+        ];
+      });
+      return {
+        id,
+        name: skill.name,
+        branches,
+        status: !branches.length ? "no decoded trigger" : branches.some((b) => b.eligible_m) ? "possible under modeled gates" : "excluded by modeled gates"
+      };
+    })
+  );
+  return {
+    server: x.server,
+    course_id: x.course_id,
+    distance_m: d,
+    phase_boundaries_m: phases.map(round2),
+    style: x.style,
+    acceleration_m: x.acceleration_m,
+    speed_mps: x.speed_mps,
+    geometry: track ? "Matched pinned JP course" : "No geometry. Corner, slope and straight checks unresolved.",
+    assumptions: "One-metre bins at midpoints. Candidate windows, not activation probabilities. Random gates show possible regions only. Unresolved terms are allowed, preconditions use earliest possible prior position. No field, cooldown, skill chaining or race physics. Overlap counts eligible starting metres under the specified acceleration assumption, using duration only with supplied speed.",
+    source: "https://github.com/mee1080/umasim/tree/c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/race",
+    skills: skills2
+  };
+}
+
+// src/tools/trials.ts
+var p = external_exports.number().min(0).max(1);
+var Trials = external_exports.object({
+  server: external_exports.enum(["ja", "global"]),
+  skills: external_exports.array(
+    external_exports.object({
+      id: ID,
+      probabilities: external_exports.array(p).min(1).max(8).describe(
+        "Marginal probabilities of each credited activation, e.g. [0.8,0.2] for first and second. Use only one unless repeats score on this server."
+      ),
+      unique_level: external_exports.number().int().min(1).max(10).optional(),
+      spent: external_exports.number().int().positive().optional()
+    })
+  ).max(80),
+  place_probabilities: external_exports.array(p).min(1).max(12).optional().describe("Probability for first, second, etc. Must sum to 1."),
+  start_dash: p.optional(),
+  mid_position: p.optional(),
+  late_position: p.optional(),
+  ace: external_exports.boolean().optional(),
+  other_personal_bonus_percent: external_exports.number().min(0).max(500).optional().describe("Assumed additive percent for this runner excluding ace."),
+  team_win: p.optional().describe("Optional probability of this race's team win. Add once per team.")
+}).strict();
+async function trials(config2, x) {
+  const idx = await readEvidence(config2, await readManifest(config2, x.server));
+  if (!idx?.trials?.length) throw Error("No matching Team Trials table.");
+  function score(type, a, b = 0) {
+    const row = idx?.trials?.find((r) => r[0] === type && r[1] === a && r[2] === b);
+    if (!row) throw Error("No matching server scoring rule for " + [type, a, b]);
+    return row[3];
+  }
+  if (new Set(x.skills.map((s) => s.id)).size !== x.skills.length)
+    throw Error("Group repeat activations under one skill ID.");
+  const groups = /* @__PURE__ */ new Set();
+  const skills2 = await Promise.all(
+    x.skills.map(async (s) => {
+      const r = await getRecord(config2, x.server, "skill", s.id);
+      if (!r || ![1, 2, 3, 4, 5, 6].includes(r.rarity)) throw Error("Missing skill or scoring tier for #" + s.id);
+      if (r.group_id && groups.has(r.group_id))
+        throw Error("Supply only the final credited skill per skill group. Check #" + s.id);
+      if (r.group_id) groups.add(r.group_id);
+      const unique = [3, 4, 5].includes(r.rarity);
+      if (unique !== (s.unique_level != null))
+        throw Error("Specify unique_level only for intrinsic uniques. Check #" + s.id);
+      if (s.probabilities.some((v, i, a) => i > 0 && v > a[i - 1]))
+        throw Error("Successive activation probabilities must not increase.");
+      const points = score(8, r.rarity, s.unique_level);
+      const triggers = s.probabilities.reduce((n, a) => n + a, 0);
+      return {
+        id: s.id,
+        name: r.name,
+        per_activation: points,
+        expected_triggers: triggers,
+        expected: points * triggers,
+        points_per_sp: s.spent ? points * triggers / s.spent : void 0
+      };
+    })
+  );
+  const place = x.place_probabilities;
+  if (place && Math.abs(place.reduce((a, b) => a + b, 0) - 1) > 1e-5)
+    throw Error("Place probabilities must sum to 1.");
+  const parts = {
+    skills: skills2.reduce((n, s) => n + s.expected, 0),
+    finish: place?.reduce((n, v, i) => n + v * score(3, i + 1), 0) ?? 0,
+    start_dash: score(7, 1) * (x.start_dash ?? 0),
+    mid_position: score(9, 1) * (x.mid_position ?? 0),
+    late_position: score(9, 2) * (x.late_position ?? 0)
+  };
+  const ace = idx.trials_bonus?.find((r) => r[0] === 1 && r[1] === 1)?.[3];
+  if (x.ace && ace == null) throw Error("Missing ace bonus.");
+  const bonus = (x.ace ? ace / 100 : 0) + (x.other_personal_bonus_percent ?? 0);
+  const personal = Number((Object.values(parts).reduce((a, b) => a + b, 0) * (1 + bonus / 100)).toFixed(5));
+  const team = score(10, 1, 1) * (x.team_win ?? 0);
+  return {
+    server: x.server,
+    skills: skills2,
+    components: parts,
+    personal_bonus_percent: bonus,
+    expected_personal: personal,
+    expected_team_win_component: team,
+    modeled_subtotal: personal + team,
+    assumptions: "One runner in one race. User-provided marginal scored probabilities. No independence assumption or race prediction. Missing components count as zero. Personal bonuses modeled additively before rounding. Team win is separate. Excludes team placement combos, margins, time adjustments, penalties, streaks and unprovided bonuses. Confirm repeat scoring rules on your server."
+  };
+}
+
+// src/tools/career-jobs.ts
+import { randomUUID as randomUUID3 } from "node:crypto";
+import { homedir as homedir4 } from "node:os";
+import { join as join3 } from "node:path";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+var Queue = Career.extend({ runs_per_deck: external_exports.number().int().min(10).max(5e3) });
+var JobId = external_exports.object({ job_id: external_exports.string().uuid() }).strict();
+var dir = join3(homedir4(), ".local", "state", "uma-build-advisor", "jobs-v1");
+var pid = join3(dir, "worker.pid");
+var active = "state IN ('queued','running')";
+var db;
+async function connect() {
+  if (!db) {
+    const { DatabaseSync } = await import("node:sqlite");
+    mkdirSync(dir, { recursive: true, mode: 448 });
+    const conn = new DatabaseSync(join3(dir, "private.sqlite"));
+    conn.exec(`PRAGMA busy_timeout=3000;
+ CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, created INTEGER, changed INTEGER,state TEXT,plan TEXT,done INTEGER,total INTEGER,result TEXT);
+ CREATE TABLE IF NOT EXISTS chunks(job TEXT, start INTEGER, samples TEXT, PRIMARY KEY(job,start));`);
+    db = conn;
+  }
+  return db;
+}
+function online() {
+  try {
+    const n = Number(readFileSync(pid, "utf8"));
+    if (!Number.isInteger(n) || n < 2) return false;
+    process.kill(n, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function transaction(d, f) {
+  d.exec("BEGIN IMMEDIATE");
+  try {
+    const r = f();
+    d.exec("COMMIT");
+    return r;
+  } catch (e) {
+    d.exec("ROLLBACK");
+    throw e;
+  }
+}
+async function enqueue(config2, input2) {
+  if (!online()) throw Error("Background worker offline. Short simulations remain available.");
+  return submit(await prepare(config2, input2), input2.runs_per_deck * input2.decks.length);
+}
+async function refine2(config2, x) {
+  const { plan, total } = await design(config2, x);
+  return submit(plan, total);
+}
+async function submit(plan, total) {
+  if (!online()) throw Error("Background worker offline.");
+  const d = await connect();
+  const id = transaction(d, () => {
+    const text2 = JSON.stringify({ ...plan, input: { ...plan.input, constraints: void 0 } });
+    if (text2.length > 2e5) throw Error("Request too large.");
+    const match = d.prepare("SELECT id FROM jobs WHERE " + active + " AND plan=?").get(text2);
+    if (match) return String(match.id);
+    if (Number(d.prepare("SELECT count(*) AS n FROM jobs WHERE " + active).get()?.n) >= 4)
+      throw Error("Queue full. Check active jobs before retrying.");
+    const key = randomUUID3();
+    const now = Date.now();
+    d.prepare("INSERT INTO jobs VALUES(?,?,?,'queued',?,0,?,NULL)").run(key, now, now, text2, total);
+    return key;
+  });
+  return status2(id);
+}
+async function status2(id) {
+  const d = await connect();
+  const fields = "id AS job_id,state,done AS completed_careers,total AS requested_careers,datetime(created/1000,'unixepoch') AS created_utc,datetime(changed/1000,'unixepoch') AS updated_utc";
+  if (!id)
+    return {
+      worker_online: online(),
+      jobs: d.prepare("SELECT " + fields + " FROM jobs ORDER BY created DESC LIMIT 20").all()
+    };
+  const row = d.prepare("SELECT " + fields + ",result FROM jobs WHERE id=?").get(id);
+  if (!row) throw Error("Unknown or expired job. Results are retained for 24 hours.");
+  const { result: result2, ...summary } = row;
+  return { ...summary, worker_online: online(), result: result2 ? JSON.parse(String(result2)) : void 0 };
+}
+function finish(d, id, state, result2) {
+  transaction(d, () => {
+    d.prepare("UPDATE jobs SET state=?,plan=NULL,changed=?,result=? WHERE id=? AND " + active).run(
+      state,
+      Date.now(),
+      result2 ? JSON.stringify(result2) : null,
+      id
+    );
+    d.prepare("DELETE FROM chunks WHERE job=?").run(id);
+  });
+}
+async function cancel(id) {
+  const d = await connect();
+  finish(d, id, "cancelled");
+  return status2(id);
 }
 
 // src/tools/build-context.ts
@@ -38943,14 +39525,14 @@ async function readBuildContext(config2, input2) {
     per_type
   } = input2;
   const [manifest, saved] = await Promise.all([readManifest(config2, server3), readProfile(config2, server3)]);
-  const status2 = {
+  const status3 = {
     server: server3,
     catalog_status: manifest.coverage_status,
     catalog_generated_at_utc: manifest.generated_at_utc,
     unavailable_fields: manifest.unavailable_fields,
     inventory: inventorySummary(saved)
   };
-  if (manifest.coverage_status === "source_unavailable") return status2;
+  if (manifest.coverage_status === "source_unavailable") return status3;
   const profile = saved.status === "available" ? saved.profile : null;
   const known = (key) => profile?.[key] != null && !profile.partial_sections.includes(key);
   const copies = new Map((profile?.supports ?? []).map((c) => [String(c.support_id), c]));
@@ -39096,7 +39678,7 @@ async function readBuildContext(config2, input2) {
   const cards = [];
   for (let i = 0; i < page.length; i += 10) cards.push(...await Promise.all(page.slice(i, i + 10).map(project)));
   const result2 = boundedPage(cards, (rows) => ({
-    ...status2,
+    ...status3,
     evidence_index: extra ? "matched" : "missing or mismatched",
     trainee: trainee ? {
       query: trainee,
@@ -39155,7 +39737,7 @@ var Compare = external_exports.object({
   constraints: Constraints.optional(),
   decks: external_exports.array(external_exports.object({ label: query, cards: external_exports.array(Proposal).length(6) })).min(1).max(6)
 }).strict();
-async function compare(config2, input2) {
+async function compare2(config2, input2) {
   const api = await resolver(
     config2,
     { ...input2, trainee: { id: input2.trainee_id } },
@@ -39236,10 +39818,90 @@ async function reply4(read) {
 }
 function registerBuildContext(mcp) {
   mcp.registerTool(
+    "build.refine_deck",
+    {
+      title: "Queue a JP deck refinement",
+      description: "Start a JP Shuntaisai study. Supply a legal baseline, individual substitutions across slots and optionally up to three other complete decks. Screen marginal changes, automatically combine compatible swaps against stated floors and metric, then confirm a finalist on fresh runs. Returns job_id for build.career_status.",
+      annotations: { ...annotations, readOnlyHint: false, idempotentHint: false },
+      inputSchema: Refine
+    },
+    (input2) => reply4((config2) => refine2(config2, input2))
+  );
+  mcp.registerTool(
+    "build.training_session",
+    {
+      title: "Calculate JP training and placement odds",
+      description: "JP scenario 15. Calculate a specified training session plus placement and friendship probabilities from reshuffling the same snapshot. Enter six support bonds in deck order, attendees, turn, training levels, energy and motivation. Specify performance state for scenario bonuses.",
+      annotations: { ...annotations, idempotentHint: false },
+      inputSchema: Session
+    },
+    (input2) => reply4((config2) => session(config2, input2))
+  );
+  mcp.registerTool(
+    "build.skill_costs",
+    {
+      title: "Calculate a skill point budget",
+      description: "JP or Global. Price a package by skill IDs, including inferred standard prerequisites, hints, Fast Learner, learned steps and optional remaining budget. Verify uncertain upgrade chains.",
+      annotations: { ...annotations, idempotentHint: true },
+      inputSchema: Costs
+    },
+    (input2) => reply4((config2) => costs(config2, input2))
+  );
+  mcp.registerTool(
+    "build.course_activation",
+    {
+      title: "Analyze course-specific skill windows",
+      description: "Select a race_course ID and skill IDs. Resolve statically testable gates and possible activation windows including JP geometry when matched. Flag unknown or field-dependent conditions. Optional assumed acceleration distance and speed for overlap.",
+      annotations: { ...annotations, idempotentHint: true },
+      inputSchema: Course
+    },
+    (input2) => reply4((config2) => course(config2, input2))
+  );
+  mcp.registerTool(
+    "build.team_trials_score",
+    {
+      title: "Estimate Team Trials points",
+      description: "JP or Global. Use server scoring tables and explicit probabilities for credited skill activations, finishing place, start and positioning to compute an expected subtotal. No invented race probabilities.",
+      annotations: { ...annotations, idempotentHint: true },
+      inputSchema: Trials
+    },
+    (input2) => reply4((config2) => trials(config2, input2))
+  );
+  mcp.registerTool(
+    "build.queue_careers",
+    {
+      title: "Queue JP career simulations",
+      description: "Start a private JP scenario 15 background job for 10\u20135000 careers per deck, one to three decks. Same inputs as build.simulate_career. Returns a job_id for build.career_status. Active identical requests share a job.",
+      annotations: { ...annotations, readOnlyHint: false, idempotentHint: false },
+      inputSchema: Queue
+    },
+    (input2) => reply4((config2) => enqueue(config2, input2))
+  );
+  mcp.registerTool(
+    "build.career_status",
+    {
+      title: "Inspect background simulation results",
+      description: "Pass job_id to read progress and the final full result, or omit to list recent jobs. Check state. Results expire after 24 hours.",
+      annotations,
+      inputSchema: JobId.partial()
+    },
+    (input2) => reply4(() => status2(input2.job_id))
+  );
+  mcp.registerTool(
+    "build.cancel_careers",
+    {
+      title: "Cancel a background simulation",
+      description: "Cancel a specific queued or running job. Its partial samples are discarded. Already completed results are preserved.",
+      annotations: { ...annotations, readOnlyHint: false, destructiveHint: true },
+      inputSchema: JobId
+    },
+    (input2) => reply4(() => cancel(input2.job_id))
+  );
+  mcp.registerTool(
     "build.simulate_career",
     {
       title: "Simulate JP Shuntaisai training careers",
-      description: "JP scenario 15 only. Run 78-turn umasim careers for one to three proposed decks of six cards, one borrowed:true by default. Use saved JP unlock stages. No card levels. Specify trainee stars, awakening and blue factors ([] for none). Returns estimated finish distributions, skill points, training, friendship and differences from the first deck with sampling error. No race prediction.",
+      description: "JP scenario 15 only. Select an objective or default. Maximum 200 total, use build.queue_careers above this. Run 78-turn umasim careers for one to three proposed decks of six cards, one borrowed:true by default. Use saved JP unlock stages. No card levels. Specify trainee stars, awakening and blue factors ([] for none). Returns estimated finish distributions, skill points, training, friendship and differences from the first deck with sampling error. No race prediction.",
       annotations: { ...annotations, idempotentHint: false },
       inputSchema: Career
     },
@@ -39265,7 +39927,7 @@ function registerBuildContext(mcp) {
       inputSchema: Compare,
       outputSchema: CompareResult
     },
-    (input2) => reply4((config2) => compare(config2, input2))
+    (input2) => reply4((config2) => compare2(config2, input2))
   );
 }
 
@@ -39273,12 +39935,13 @@ function registerBuildContext(mcp) {
 var server2 = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.7.0"
+    version: "0.8.0"
   },
   {
     instructions: [
       "For Umamusume builds establish server, outfit, scenario, course, surface, distance, style, event and constraints. Use build.get_context and current JP Japanese or Global strategy research together. Cross-check official rules and reasoned tests with that catalog. Cite dated links. Separate facts, inference and real simulation.",
       "Compare plausible full decks and rental allocations including upgraded owned cards. Use build.compare_decks and for JP scenario 15 use build.simulate_career for training outcomes. State stars, awakening, factors, runs, variability and model limits. JP uses unlock stages without levels. Judge marginal training, stat saturation, growth, skill points, cost, activation, scenario, parent and native overlap, consistency and ceiling at actual unlock stages or Global levels. State assumed Global caps. Never rank by rarity, release, LB or hint count. Event links are unverified.",
+      "Use build.training_session for a JP scenario 15 snapshot and placement odds. Choose a matching objective. For long comparisons use build.queue_careers or build.refine_deck with explicit targets and substitutions. Track job_id via build.career_status. Wait for completion before interpreting results. Use build.skill_costs and build.course_activation for skill packages. Estimate Team Trials via build.team_trials_score only with explicit probability assumptions.",
       "Team Trials: reliable cost-efficient scoring, repeat activations, rating and wins. Champions Meeting: course timing, stamina, field and win rate. League of Heroes: positioning and bad-finish risk. Tailor farming to rating or inheritance goals.",
       "Present finished decks once with build.present_recommendation. Six IDs, one owned:false rental unless explicitly exempted. Explain best competing options per slot with evidence, losses and switch conditions. Author all comparisons and meaningful variants including plan changes, or none. Reuse prior evidence for follow-ups. Never mix servers or change inventories without request."
     ].join(" ")

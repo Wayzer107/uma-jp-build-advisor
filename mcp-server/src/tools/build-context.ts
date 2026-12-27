@@ -26,6 +26,12 @@ import {
   readEvidence,
   type Copy,
 } from "./evidence.js";
+import { Refine } from "./refine.js";
+import { Session, session } from "./session.js";
+import { Costs, costs } from "./costs.js";
+import { Course, course } from "./course.js";
+import { Trials, trials } from "./trials.js";
+import { refine, Queue, JobId, enqueue, status, cancel } from "./career-jobs.js";
 import { Career, simulateCareer } from "./career.js";
 import { asPick, resolver } from "./assemble-build.js";
 
@@ -519,11 +525,99 @@ async function reply(read: (config: AdvisorConfig) => Promise<object>) {
 }
 export function registerBuildContext(mcp: McpServer) {
   mcp.registerTool(
+    "build.refine_deck",
+    {
+      title: "Queue a JP deck refinement",
+      description:
+        "Start a JP Shuntaisai study. Supply a legal baseline, individual substitutions across slots and optionally up to three other complete decks. Screen marginal changes, automatically combine compatible swaps against stated floors and metric, then confirm a finalist on fresh runs. Returns job_id for build.career_status.",
+      annotations: { ...annotations, readOnlyHint: false, idempotentHint: false },
+      inputSchema: Refine,
+    },
+    (input) => reply((config) => refine(config, input)),
+  );
+  mcp.registerTool(
+    "build.training_session",
+    {
+      title: "Calculate JP training and placement odds",
+      description:
+        "JP scenario 15. Calculate a specified training session plus placement and friendship probabilities from reshuffling the same snapshot. Enter six support bonds in deck order, attendees, turn, training levels, energy and motivation. Specify performance state for scenario bonuses.",
+      annotations: { ...annotations, idempotentHint: false },
+      inputSchema: Session,
+    },
+    (input) => reply((config) => session(config, input)),
+  );
+  mcp.registerTool(
+    "build.skill_costs",
+    {
+      title: "Calculate a skill point budget",
+      description:
+        "JP or Global. Price a package by skill IDs, including inferred standard prerequisites, hints, Fast Learner, learned steps and optional remaining budget. Verify uncertain upgrade chains.",
+      annotations: { ...annotations, idempotentHint: true },
+      inputSchema: Costs,
+    },
+    (input) => reply((config) => costs(config, input)),
+  );
+  mcp.registerTool(
+    "build.course_activation",
+    {
+      title: "Analyze course-specific skill windows",
+      description:
+        "Select a race_course ID and skill IDs. Resolve statically testable gates and possible activation windows including JP geometry when matched. Flag unknown or field-dependent conditions. Optional assumed acceleration distance and speed for overlap.",
+      annotations: { ...annotations, idempotentHint: true },
+      inputSchema: Course,
+    },
+    (input) => reply((config) => course(config, input)),
+  );
+  mcp.registerTool(
+    "build.team_trials_score",
+    {
+      title: "Estimate Team Trials points",
+      description:
+        "JP or Global. Use server scoring tables and explicit probabilities for credited skill activations, finishing place, start and positioning to compute an expected subtotal. No invented race probabilities.",
+      annotations: { ...annotations, idempotentHint: true },
+      inputSchema: Trials,
+    },
+    (input) => reply((config) => trials(config, input)),
+  );
+  mcp.registerTool(
+    "build.queue_careers",
+    {
+      title: "Queue JP career simulations",
+      description:
+        "Start a private JP scenario 15 background job for 10–5000 careers per deck, one to three decks. Same inputs as build.simulate_career. Returns a job_id for build.career_status. Active identical requests share a job.",
+      annotations: { ...annotations, readOnlyHint: false, idempotentHint: false },
+      inputSchema: Queue,
+    },
+    (input) => reply((config) => enqueue(config, input)),
+  );
+  mcp.registerTool(
+    "build.career_status",
+    {
+      title: "Inspect background simulation results",
+      description:
+        "Pass job_id to read progress and the final full result, or omit to list recent jobs. Check state. Results expire after 24 hours.",
+      annotations,
+      inputSchema: JobId.partial(),
+    },
+    (input) => reply(() => status(input.job_id)),
+  );
+  mcp.registerTool(
+    "build.cancel_careers",
+    {
+      title: "Cancel a background simulation",
+      description:
+        "Cancel a specific queued or running job. Its partial samples are discarded. Already completed results are preserved.",
+      annotations: { ...annotations, readOnlyHint: false, destructiveHint: true },
+      inputSchema: JobId,
+    },
+    (input) => reply(() => cancel(input.job_id)),
+  );
+  mcp.registerTool(
     "build.simulate_career",
     {
       title: "Simulate JP Shuntaisai training careers",
       description:
-        "JP scenario 15 only. Run 78-turn umasim careers for one to three proposed decks of six cards, one borrowed:true by default. Use saved JP unlock stages. No card levels. Specify trainee stars, awakening and blue factors ([] for none). Returns estimated finish distributions, skill points, training, friendship and differences from the first deck with sampling error. No race prediction.",
+        "JP scenario 15 only. Select an objective or default. Maximum 200 total, use build.queue_careers above this. Run 78-turn umasim careers for one to three proposed decks of six cards, one borrowed:true by default. Use saved JP unlock stages. No card levels. Specify trainee stars, awakening and blue factors ([] for none). Returns estimated finish distributions, skill points, training, friendship and differences from the first deck with sampling error. No race prediction.",
       annotations: { ...annotations, idempotentHint: false },
       inputSchema: Career,
     },

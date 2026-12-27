@@ -1,0 +1,18 @@
+[Unit]
+Description=Umamusume career simulation queue
+After=local-fs.target
+[Service]
+Type=simple
+User=YOUR_LINUX_USER
+WorkingDirectory=/home/YOUR_LINUX_USER/Sources/uma
+ExecStart=/usr/bin/flock -n -F /home/YOUR_LINUX_USER/.local/share/uma-build-advisor/career-0.8.0/worker.lock /usr/local/bin/node mcp-server/dist/career-worker.js
+Restart=on-failure
+RestartSec=10
+Nice=10
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+RestrictAddressFamilies=AF_UNIX
+[Install]
+WantedBy=multi-user.target

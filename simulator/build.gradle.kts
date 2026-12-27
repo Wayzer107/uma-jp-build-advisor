@@ -26,7 +26,22 @@ kotlin {
     }
 }
 
+// Extract the pinned JP track geometry, without linking the race engine.
+val sourceTrack = upstream.resolve("race/src/commonMain/kotlin/io/github/mee1080/umasim/race/data/rawData.kt")
+val geometry = layout.buildDirectory.file("geometry.json")
+val extractTracks = tasks.register("extractTracks") {
+    inputs.file(sourceTrack)
+    outputs.file(geometry)
+    doLast {
+        val quotes = "\"".repeat(3)
+        val data = sourceTrack.readText().substringAfter("rawCourseData = " + quotes).substringBefore(quotes).trim()
+        check(data.startsWith("{") && data.endsWith("}"))
+        geometry.get().asFile.writeText(data)
+    }
+}
 tasks.register<Sync>("installDist") {
+    dependsOn(extractTracks)
+    from(geometry) { into("data") }
     into(layout.buildDirectory.dir("install/career"))
     into("lib") {
         from(tasks.named("jvmJar"))

@@ -10,6 +10,12 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
+## Release 0.8.0 · 2026-12-27
+
+See the [combined workflow](../planning-tools.md). The Pi needs the new versioned local JVM files including geometry and a separate systemd career worker. The queue stays outside the repositories. The worker uses a low-priority process and checkpointed, rotating batches. Node 22.23.3 includes node:sqlite. Preserve active jobs on upgrades. Update both evidence indexes with their own master hashes for Team Trials.
+
+Staging verified two 1,000-run decks across a worker restart, active request reuse, cancellation, all six experimental policies and a 185-run adaptive study. No race engine or native mobile validation.
+
 ## Release 0.7.0 · 2026-12-27
 
 JP uses performance unlock stages throughout evidence, comparison, plans and presentation. Historical saved support levels are irrelevant on JP. Global levels remain separate. [Career worker](../../simulator/README.md) for JP scenario 15 runs on demand under the service user with Java 21. Keep the pinned directory alongside the server installation. No profile migration. The Build View still accepts older resource URIs.

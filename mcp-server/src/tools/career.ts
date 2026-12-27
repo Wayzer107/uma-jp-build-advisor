@@ -10,9 +10,20 @@ import { resolver, asPick } from "./assemble-build.js";
 const stats = ["speed", "stamina", "power", "guts", "wit"] as const;
 const metrics = [...stats, "skill_points"];
 const revision = "c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956";
+// Multipliers on the upstream policy's stage-specific marginal weights.
+export const policies = {
+  default: [1, 1, 1, 1, 1, 1, 1],
+  sprint: [1.22, 0.42, 1.28, 1.15, 1.05, 1, 1],
+  mile: [1.18, 0.65, 1.23, 1.08, 1.1, 1, 1],
+  medium: [1.1, 1.05, 1.08, 1, 1, 1, 1],
+  long: [1.04, 1.6, 1, 0.93, 0.98, 1, 1],
+  team_trials: [1, 0.86, 0.96, 0.92, 1.18, 1.38, 1.55],
+  rating: [1.1, 1.06, 1.1, 1.12, 1.1, 1.22, 1.08],
+};
 export const Career = z
   .object({
     server: z.literal("ja"),
+    objective: z.enum(["default", "sprint", "mile", "medium", "long", "team_trials", "rating"]).optional(),
     scenario_id: z.literal("15"),
     trainee_id: ID,
     rarity: z.number().int().min(1).max(5).describe("Trainee stars for this experiment"),
@@ -50,16 +61,16 @@ const sample = z.object({
   races: z.number(),
   hints: z.number(),
 });
-type Sample = z.infer<typeof sample>;
+export type Sample = z.infer<typeof sample>;
 const unavailable = "Local career simulator unavailable. Use build.compare_decks for static evidence only.";
 let busy = false;
 
-async function execute(payload: object, count: number, runs: number) {
+export async function engine(payload: object, background = false): Promise<any> {
   if (busy) throw Error("Career simulator busy. Retry after the current batch finishes.");
   busy = true;
   try {
     const raw = await new Promise<string>((resolve, reject) => {
-      const cwd = join(homedir(), ".local", "share", "uma-build-advisor", "career-0.7.0");
+      const cwd = join(homedir(), ".local", "share", "uma-build-advisor", "career-0.8.0");
       // One small, short-lived JVM. The fixed lock covers separate MCP sessions on the Pi.
       const proc = spawn(
         "/usr/bin/flock",
@@ -68,7 +79,7 @@ async function execute(payload: object, count: number, runs: number) {
           "-E",
           "75",
           "-F",
-          "career.lock",
+          background ? "batch.lock" : "career.lock",
           "/usr/bin/java",
           "-XX:ActiveProcessorCount=2",
           "-XX:+UseSerialGC",
@@ -115,9 +126,7 @@ async function execute(payload: object, count: number, runs: number) {
     if (decoded?.error === "goals") throw Error("Missing career goals in the simulator.");
     if (/^card:\d+$/.test(decoded?.error))
       throw Error("Unsupported JP card or stage in simulator #" + decoded.error.split(":")[1]);
-    const result = z.array(z.array(sample).length(runs)).length(count).safeParse(decoded?.samples);
-    if (!result.success) throw Error("Incomplete simulation batch. No estimates available.");
-    return result.data;
+    return decoded;
   } finally {
     busy = false;
   }
@@ -182,9 +191,8 @@ function summarize(rows: Sample[], base: Sample[] | undefined, caps: number[]) {
   };
 }
 
-export async function simulateCareer(config: AdvisorConfig, input: z.infer<typeof Career>) {
-  const runs = input.runs_per_deck ?? 30;
-  if (runs * input.decks.length > 200) throw Error("Maximum 200 careers per batch. Reduce runs_per_deck.");
+export type CareerInput = z.infer<typeof Career>;
+export async function prepare(config: AdvisorConfig, input: CareerInput, optionalFrom = Infinity) {
   const scenario = await getRecord(config, input.server, "scenario", input.scenario_id);
   const caps = ["speed", "stamina", "pow", "guts", "wiz"].map(
     (k) => 1200 + scenario?.raw_parameters?.["max_" + k],
@@ -196,36 +204,60 @@ export async function simulateCareer(config: AdvisorConfig, input: z.infer<typeo
     input.decks.flatMap((d) => d.cards.map((c) => c.support_id)),
   );
   const seen = new Set<string>();
-  const decks = input.decks.map((d) => {
-    const slots = d.cards.map((c) => api.resolve(asPick(c, "simulation")));
-    api.validate(slots, d.label);
-    const cards = slots.map((s) => {
-      if (s.owned === null || s.limit_break == null || s.evaluation.basis !== "JP unlock stage")
-        throw Error(
-          "Need confirmed ownership and JP unlock stage for #" + s.support_id + " or an explicit rental.",
-        );
-      return { id: Number(s.support_id), lb: s.limit_break };
-    });
-    const key = cards
-      .map((c) => c.id + "/" + c.lb)
-      .sort()
-      .join(",");
-    if (seen.has(key)) throw Error("Duplicate simulation deck. Change at least one support or unlock stage.");
-    seen.add(key);
-    return cards;
+  const kept: CareerInput["decks"] = [];
+  const decks = input.decks.flatMap((d, i) => {
+    try {
+      const slots = d.cards.map((c) => api.resolve(asPick(c, "simulation")));
+      api.validate(slots, d.label);
+      const cards = slots.map((s) => {
+        if (s.owned === null || s.limit_break == null || s.evaluation.basis !== "JP unlock stage")
+          throw Error(
+            "Need confirmed ownership and JP unlock stage for #" + s.support_id + " or an explicit rental.",
+          );
+        return { id: Number(s.support_id), lb: s.limit_break };
+      });
+      const key = cards
+        .map((c) => c.id + "/" + c.lb)
+        .sort()
+        .join(",");
+      if (seen.has(key)) throw Error("Duplicate simulation deck. Change at least one support or unlock stage.");
+      seen.add(key);
+      kept.push(d);
+      return [cards];
+    } catch (e) {
+      if (i < optionalFrom) throw e;
+      return [];
+    }
   });
-  const result = await execute(
-    {
-      outfit: Number(input.trainee_id),
-      rarity: input.rarity,
-      rank: input.awakening,
-      factors: input.factors,
-      runs,
-      decks,
-    },
-    decks.length,
+  return { input: { ...input, decks: kept }, decks, caps };
+}
+export type Prepared = Awaited<ReturnType<typeof prepare>>;
+export function requestFor({ input, decks }: Prepared, runs: number) {
+  return {
+    outfit: Number(input.trainee_id),
+    rarity: input.rarity,
+    rank: input.awakening,
+    factors: input.factors,
     runs,
-  );
+    decks,
+    weights: policies[input.objective ?? "default"],
+  };
+}
+export async function runChunk(plan: Prepared, runs: number, background = false) {
+  const decoded = await engine(requestFor(plan, runs), background);
+  const result = z.array(z.array(sample).length(runs)).length(plan.decks.length).safeParse(decoded?.samples);
+  if (!result.success) throw Error("Incomplete simulation batch. No estimates available.");
+  return result.data;
+}
+export async function simulateCareer(config: AdvisorConfig, input: CareerInput) {
+  const runs = input.runs_per_deck ?? 30;
+  if (runs * input.decks.length > 200)
+    throw Error("Maximum 200 synchronous careers. Use build.queue_careers for larger batches.");
+  const plan = await prepare(config, input);
+  return report(plan, await runChunk(plan, runs));
+}
+export function report({ input, decks, caps }: Prepared, result: Sample[][]) {
+  const runs = result[0].length;
   return {
     server: input.server,
     scenario_id: input.scenario_id,
@@ -235,7 +267,12 @@ export async function simulateCareer(config: AdvisorConfig, input: z.infer<typeo
     factors: input.factors,
     runs_per_deck: runs,
     turns: 78,
-    model: "umasim ShuntaisaiActionSelector default policy, independent random careers",
+    model:
+      "umasim ShuntaisaiActionSelector, independent random careers. Objective presets are experimental decision weights, not trained or calibrated scores.",
+    objective: input.objective ?? "default",
+    policy_multipliers: Object.fromEntries(
+      [...metrics, "hint"].map((k, i) => [k, policies[input.objective ?? "default"][i]]),
+    ),
     source: "https://github.com/mee1080/umasim/tree/" + revision,
     adapter: "https://github.com/Wayzer107/uma-jp-build-advisor/tree/main/simulator",
     base_caps: Object.fromEntries(stats.map((s, i) => [s, caps[i]])),

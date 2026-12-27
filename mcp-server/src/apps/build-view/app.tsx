@@ -164,7 +164,7 @@ function AppView() {
   const [message, setMessage] = useState("");
   const [cardMessage, setCardMessage] = useState(false);
   const { app, isConnected, error } = useApp({
-    appInfo: { name: "Umamusume Build Advisor", version: "0.7.0" },
+    appInfo: { name: "Umamusume Build Advisor", version: "0.8.0" },
     capabilities: {},
     onAppCreated: (createdApp) => {
       createdApp.ontoolresult = (result) => {

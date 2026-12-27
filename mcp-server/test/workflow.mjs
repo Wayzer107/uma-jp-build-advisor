@@ -141,7 +141,7 @@ test("discovery, current and cached resource aliases", async () => {
   const descriptor = tools.find((t) => t.name === present);
   assert.ok(descriptor.inputSchema.properties.variants);
   assert.ok(descriptor.outputSchema.properties.metrics);
-  for (const suffix of ["-v0.7.0", "-v0.6.0", "-v0.5.0", ""]) {
+  for (const suffix of ["-v0.8.0", "-v0.7.0", "-v0.6.0", "-v0.5.0", ""]) {
     const { contents } = await client.readResource({ uri: "ui://uma-build-advisor/build-view" + suffix + ".html" });
     assert.match(contents[0].text, /Ask for more comparisons/);
   }
