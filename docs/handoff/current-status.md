@@ -16,6 +16,8 @@ See the [combined workflow](../planning-tools.md). The Pi needs the new versione
 
 Staging verified two 1,000-run decks across a worker restart, active request reuse, cancellation, all six experimental policies and a 185-run adaptive study. No race engine or native mobile validation.
 
+Deployed 2173bb87 with the worker enabled, private plugin updated in place and tool list refreshed on ChatGPT web. The installed skill matched the published source. A fresh Codex session discovered 26 tools including the app-only image route. All eight new tools were invoked through the installed connection. Retrieved the completed 240-career mile comparison from a second session, cancelled a separate test job, and confirmed an 80-career study with four screening decks. The Pi also completed a 185-career study while serving interactive calculators. Both server catalogs and profiles were readable. The nine packaged workflow checks, four touch layouts and control-plane health checks passed. The pinned geometry matched 137 of 140 JP course records. Global geometry remains unresolved.
+
 ## Release 0.7.0 · 2026-12-27
 
 JP uses performance unlock stages throughout evidence, comparison, plans and presentation. Historical saved support levels are irrelevant on JP. Global levels remain separate. [Career worker](../../simulator/README.md) for JP scenario 15 runs on demand under the service user with Java 21. Keep the pinned directory alongside the server installation. No profile migration. The Build View still accepts older resource URIs.
