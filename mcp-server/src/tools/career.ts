@@ -1,3 +1,4 @@
+import { memoize } from "./reuse.js";
 import { spawn } from "node:child_process";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -23,6 +24,12 @@ export const policies = {
 export const Career = z
   .object({
     server: z.literal("ja"),
+    fresh: z
+      .boolean()
+      .optional()
+      .describe(
+        "Default false reuses matching results, including across chats. Set true for independent new samples.",
+      ),
     objective: z.enum(["default", "sprint", "mile", "medium", "long", "team_trials", "rating"]).optional(),
     scenario_id: z.literal("15"),
     trainee_id: ID,
@@ -254,7 +261,9 @@ export async function simulateCareer(config: AdvisorConfig, input: CareerInput) 
   if (runs * input.decks.length > 200)
     throw Error("Maximum 200 synchronous careers. Use build.queue_careers for larger batches.");
   const plan = await prepare(config, input);
-  return report(plan, await runChunk(plan, runs));
+  return memoize(config, plan, { weights: policies[input.objective ?? "default"] }, async () =>
+    report(plan, await runChunk(plan, runs)),
+  );
 }
 export function report({ input, decks, caps }: Prepared, result: Sample[][]) {
   const runs = result[0].length;

@@ -146,4 +146,4 @@ Do not add or commit `profiles/`, local export files, credentials, game files, o
 
 Call `maintenance.preview_catalog_refresh` for `ja` to extract the installed Japanese game data and current GameTora identifier feed into a staging candidate. Review the candidate and coverage. `maintenance.publish_catalog_update` copies only the selected catalog and pushes it to the configured public origin. It refuses Global publication until a separate Global source is verified.
 
-Strategy advice still requires fresh web research on each recommendation. The local catalog supplies game facts; web sources supply current strategy context. If the MCP App view is unavailable, the tool still returns a full text summary in chat.
+Use the private evidence history, catalog, collection and simulation tools first. Search only for a specific decision-changing gap or when requested. If the MCP App view is unavailable, the tool still returns a full text summary in chat.

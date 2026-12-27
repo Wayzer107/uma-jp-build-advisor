@@ -164,7 +164,7 @@ function AppView() {
   const [message, setMessage] = useState("");
   const [cardMessage, setCardMessage] = useState(false);
   const { app, isConnected, error } = useApp({
-    appInfo: { name: "Umamusume Build Advisor", version: "0.8.0" },
+    appInfo: { name: "Umamusume Build Advisor", version: "0.9.0" },
     capabilities: {},
     onAppCreated: (createdApp) => {
       createdApp.ontoolresult = (result) => {
@@ -248,7 +248,7 @@ function AppView() {
 
   const bySource = useMemo(() => {
     if (!recommendation) return [];
-    const order = ["community", "official", "game_data", "inference"];
+    const order = ["game_data", "official", "community", "inference"];
     return [...recommendation.sources].sort((a, b) => order.indexOf(a.source_type) - order.indexOf(b.source_type));
   }, [recommendation]);
 
@@ -266,7 +266,7 @@ function AppView() {
     }[mode];
     const prompt = [
       `Umamusume · ${server}. ${action} Keep this server.`,
-      "Reuse displayed evidence, research missing or changed strategy and check my saved collection. Present a completed revision once with build.present_recommendation, respecting rental constraints.",
+      "Reuse displayed evidence and build.recall_evidence across chats. Check my collection and calculators first. Only research a specific unresolved decision or an explicit research request. Present a completed revision once with build.present_recommendation, respecting rental constraints.",
       direction && "My preference: " + direction,
       JSON.stringify({
         server: recommendation.server, scenario: recommendation.scenario, target: recommendation.target,
@@ -488,6 +488,7 @@ function AppView() {
 
       <section className="section panel evidence-panel">
         <div className="section-heading"><div><div className="eyebrow">SOURCES</div><h2>Evidence used</h2></div><span className="checked-at">Checked {formatDate(recommendation.evidence_checked_at)}</span></div>
+        {!bySource.length && <p>See the plan and assumptions for local evidence. No external links supplied.</p>}
         <div className="source-list">{bySource.map((source, index) => <article className="source-item" key={`${source.url}-${index}`}><div className={`source-tag ${source.source_type}`}>{source.source_type.replace("_", " ")}</div><div><h3><ExternalLink href={source.url}>{source.title}</ExternalLink></h3><p>{source.context}</p><span>{source.confidence_note} · {formatDate(source.retrieved_at)}</span></div></article>)}</div>
       </section>
       <footer>Recommendation generated {formatDate(recommendation.generated_at)} · Catalog facts and live strategy advice are cited separately.</footer>

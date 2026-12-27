@@ -2,7 +2,7 @@
 
 ## Mission
 
-Maintain Umamusume Build Advisor as a ChatGPT-first reference and build-advice project. The public repository owns versioned server catalogs and executable code. The private repository owns the user's Japan and Global inventories, veteran/legacy data, raw imports, and history. Recommendations combine those sources with fresh, server-specific community research.
+Maintain Umamusume Build Advisor as a ChatGPT-first reference and build-advice project. The public repository owns versioned server catalogs and executable code. The private repository owns the user's Japan and Global inventories, veteran/legacy data, raw imports, and history. Use the collection, catalog, calculators, simulator and private evidence history first.
 
 ## Source of truth and server boundaries
 
@@ -11,7 +11,7 @@ Maintain Umamusume Build Advisor as a ChatGPT-first reference and build-advice p
 - Global facts require a separately verified Global source. Never copy a Japanese record, release date, availability, balance value, or strategy into Global.
 - Read the catalog records for support effects, hints, event-skill links, trainee stats and aptitudes, skills, races, scenarios, and inheritance factors. A GameTora ID mapping is an identifier link, not a substitute for catalog facts.
 - Respect each manifest's coverage state and field-level gaps. The current Japanese catalog is incomplete for event-choice/reward outcomes; the current Global source may be unavailable.
-- For every build recommendation, research current strategy evidence for the selected server. Prefer current JP community guides and discussion for Japan, including Japanese-language material, relevant Reddit discussion, and UmaGuide content only when it covers the Japanese server. Treat individual social posts as anecdotal. Use Game8 or another commercial guide only with independent corroboration. Cite sources and dates.
+- Before repeating work, use build.get_context and build.recall_evidence. Save reusable findings with original dates and URLs using build.save_evidence. No routine web searches. Identify a specific choice affected by unresolved event rules, new content or mechanics before targeted server-specific research. Broaden only on explicit request. Test community ideas locally. Keep cached notes and jobs private.
 - If the selected catalog lacks a fact, report the gap. Do not silently fill it from a live guide or the other server.
 
 ## Private data and credentials

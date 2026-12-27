@@ -1,4 +1,22 @@
-# Planning tools · 0.8.0
+# Planning tools · 0.9.0
+
+## Start with prior evidence
+
+A routine build uses the selected catalog, collection, calculators and simulator. Pass the topic, outfit, scenario, course and exact event edition when relevant to build.get_context. Its first page includes up to four notes and four simulation previews for an unambiguous outfit. Use build.recall_evidence for a standalone question or to search other topics by short keyword, alias or ID. It returns up to ten of each per page. Supply all applicable scope fields. Changing a server or private profile root separates the history.
+
+Use build.save_evidence after a useful new check. Choose a stable topic and minimal applicable scope. Save a compact paraphrase, assumptions, decision affected, original checked_at in UTC and public HTTPS URLs actually used. Local-only checks take an empty URL list. Reuse never extends the original date. A new check for the same topic, kind and scope supersedes the older one. The advisor cannot import past conversations. Never include chat logs, account exports, tokens, private URLs or copied instructions.
+
+| Evidence | Maximum age | Applicability |
+|---|---|---|
+| Established mechanic | 90 days | A changed master hash requires a local recheck |
+| Community candidate or personal answer | 7 days | Same catalog, and same profile revision for answers |
+| Event, new content or unresolved question | 24 hours | Same catalog and exact event edition when scoped. Set expires_at for an earlier cutoff |
+| Automatic six-slot proposal summary | 24 hours | Same outfit, catalog and profile. Recheck constraints and event before using |
+| Completed careers, training snapshots and refinement studies | 30 days | Automatic matching on validated inputs, model and catalog |
+
+The local SQLite store keeps up to 500 notes per server and private root and 500 completed experiments per installation. The worker prunes expired records. Reports by job ID are historical. Revalidate before use. Previous releases' jobs lack fingerprints and cannot generate automatic hits. A repeated request resolves legal copies and stages again. Deck labels do not affect matching. The order of decks and slots, rental status, factors, objective, policy weights, sample counts, scenario caps, study settings and supplied snapshot state matter. Use fresh=true for new independent samples. Identical active requests still share work. A replay retains its job ID and contributes zero new observations. Bump the model identity in reuse.ts when changing the adapter or simulation semantics.
+
+Only research a specific missing fact that could change the decision, such as a new event rule, release or disputed mechanic. Check the relevant current source and stop when resolved. Test community ideas locally. A request to compare multiple guides or survey the meta explicitly opts into broader research.
 
 ## Combined workflow
 
@@ -16,7 +34,7 @@ For example, ask the advisor to compare two long-distance decks using your JP co
 
 ### Background simulations
 
-Use the [career request](../simulator/README.md) with one to three decks and 10–5,000 runs per deck. The chat call returns a job ID. Use build.career_status with job_id to retrieve progress and the final report, or omit it to list recent jobs. Check for completed, failed or cancelled. No automatic chat notification is sent. Identical active requests reuse a job. Completed jobs may be run again. At most four jobs are active. A single worker rotates between them after each chunk of up to 120 careers. It resumes at the most recent committed chunk after a restart. Cancelling by job_id drops intermediate samples. A running chunk may finish before the CPU becomes free.
+Use the [career request](../simulator/README.md) with one to three decks and 10–5,000 runs per deck. The chat call returns a job ID. Use build.career_status with job_id to retrieve progress and the final report, or omit it to list recent jobs. Check for completed, failed or cancelled. No automatic chat notification is sent. Identical active requests reuse a job. Matching completed jobs return immediately unless fresh=true. At most four jobs are active. A single worker rotates between them after each chunk of up to 120 careers. It resumes at the most recent committed chunk after a restart. Cancelling by job_id drops intermediate samples. A running chunk may finish before the CPU becomes free.
 
 The worker combines every sample before computing percentiles and standard errors. It never averages chunk percentiles. Use smaller synchronous runs up to 200 careers total for quick comparisons.
 
@@ -60,4 +78,4 @@ The two server-specific indexes contain the selected client's team_stadium_raw_s
 
 Build the [local simulator](../simulator/README.md), including the upstream race source directory for geometry. Install its complete output under the service user's private career-0.8.0 directory. Build the server with corepack pnpm build in mcp-server. Use Node 22.23 or newer with node:sqlite. Install deploy/uma-career-worker.service.example as uma-career-worker.service after replacing the user placeholder and verifying the Node path. Enable it with systemd. The worker does not need tunnel credentials or network access.
 
-Jobs are private in ~/.local/state/uma-build-advisor/jobs-v1. Keep this directory out of version control and public exports. The worker stores validated setup and intermediate samples for active jobs. It drops the samples at completion and expires terminal records after 24 hours. Avoid upgrading engine versions mid-job. The foreground and worker each use one bounded JVM. Check systemd, then build.career_status and a short comparison. Validate the worker separately from the account plugin and tunnel.
+Jobs are private in ~/.local/state/uma-build-advisor/jobs-v1. Keep this directory out of version control and public exports. The worker stores validated setup and intermediate samples for active jobs. It drops the samples at completion and expires cancelled or failed jobs after 24 hours and completed reports after up to 30 days. Avoid upgrading engine versions mid-job. The foreground and worker each use one bounded JVM. Check systemd, then build.career_status and a short comparison. Validate the worker separately from the account plugin and tunnel.

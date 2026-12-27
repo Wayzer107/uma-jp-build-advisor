@@ -1,3 +1,4 @@
+import { memoize } from "./reuse.js";
 import type { AdvisorConfig } from "../config.js";
 import { z } from "zod";
 import { Career, prepare, requestFor, engine } from "./career.js";
@@ -59,25 +60,32 @@ export async function session(config: AdvisorConfig, input: z.infer<typeof Sessi
       throw Error("Supply distinct IDs from this deck.");
   if (s.energy > (s.max_energy ?? 100) || s.attending.length + (s.guests?.length ?? 0) > 5)
     throw Error("Check energy and the five-member facility limit.");
-  const data = await engine({
-    ...requestFor(plan, 1),
-    session: { ...s, attending: s.attending.map(Number), passion: s.passion?.map(Number) },
-  });
-  if (data?.error || !data?.success)
-    throw Error("Invalid training state. Maximum performance level is six without SSR Azuma.");
-  const draws = s.draws ?? 2000;
-  return {
-    server: "ja",
-    scenario_id: "15",
-    facility: s.facility,
-    draws,
-    gain_order: ["speed", "stamina", "power", "guts", "wit", "skill_points", "energy"],
-    ...data,
-    probability_order: ["speed", "stamina", "power", "guts", "wit"],
-    maximum_sampling_se: 0.5 / Math.sqrt(draws),
-    assumptions:
-      "Gains are raw on success, before caps and energy clipping. Base plus scenario. Friendship histograms use counts 0–6. Placement probabilities use independent reshuffles of this state before action choice, not conditioned on supplied attendees. Simulated guests and any omitted assignments can vary. Omitted bonuses use initial presentation, no teachings, level 1 performances, empty gauges, zero prior counts, stats and skills. No subsequent events.",
-    source: "https://github.com/mee1080/umasim/tree/c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956",
-    adapter: "https://github.com/Wayzer107/uma-jp-build-advisor/tree/main/simulator",
-  };
+  return memoize(
+    config,
+    plan,
+    { weights: requestFor(plan, 1).weights, session: { ...s, draws: s.draws ?? 2000 } },
+    async () => {
+      const data = await engine({
+        ...requestFor(plan, 1),
+        session: { ...s, attending: s.attending.map(Number), passion: s.passion?.map(Number) },
+      });
+      if (data?.error || !data?.success)
+        throw Error("Invalid training state. Maximum performance level is six without SSR Azuma.");
+      const draws = s.draws ?? 2000;
+      return {
+        server: "ja",
+        scenario_id: "15",
+        facility: s.facility,
+        draws,
+        gain_order: ["speed", "stamina", "power", "guts", "wit", "skill_points", "energy"],
+        ...data,
+        probability_order: ["speed", "stamina", "power", "guts", "wit"],
+        maximum_sampling_se: 0.5 / Math.sqrt(draws),
+        assumptions:
+          "Gains are raw on success, before caps and energy clipping. Base plus scenario. Friendship histograms use counts 0–6. Placement probabilities use independent reshuffles of this state before action choice, not conditioned on supplied attendees. Simulated guests and any omitted assignments can vary. Omitted bonuses use initial presentation, no teachings, level 1 performances, empty gauges, zero prior counts, stats and skills. No subsequent events.",
+        source: "https://github.com/mee1080/umasim/tree/c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956",
+        adapter: "https://github.com/Wayzer107/uma-jp-build-advisor/tree/main/simulator",
+      };
+    },
+  );
 }

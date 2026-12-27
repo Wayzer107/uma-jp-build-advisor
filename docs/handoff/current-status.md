@@ -10,6 +10,10 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
+## Release 0.9.0 · 2026-12-27
+
+[Evidence reuse](../planning-tools.md) supersedes every earlier instruction to browse routinely. First use local game data, collection, calculations, saved findings and simulation reports. Only search online to resolve a decision-changing gap or when explicitly asked. The Pi worker and server share additive SQLite tables in the existing private state directory. Keep that directory out of both source and plugin releases. The simulator binary directory stays career-0.8.0. No automatic import of older conversations. No new race model.
+
 ## Release 0.8.0 · 2026-12-27
 
 See the [combined workflow](../planning-tools.md). The Pi needs the new versioned local JVM files including geometry and a separate systemd career worker. The queue stays outside the repositories. The worker uses a low-priority process and checkpointed, rotating batches. Node 22.23.3 includes node:sqlite. Preserve active jobs on upgrades. Update both evidence indexes with their own master hashes for Team Trials.

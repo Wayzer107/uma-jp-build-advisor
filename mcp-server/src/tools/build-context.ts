@@ -26,6 +26,7 @@ import {
   readEvidence,
   type Copy,
 } from "./evidence.js";
+import { Recall, Save, recall, saveEvidence } from "./reuse.js";
 import { Refine } from "./refine.js";
 import { Session, session } from "./session.js";
 import { Costs, costs } from "./costs.js";
@@ -42,6 +43,10 @@ export const Context = z
   .object({
     server,
     trainee: query.optional(),
+    topic: Recall.shape.query,
+    course_id: Recall.shape.course_id,
+    event: Recall.shape.event,
+    objective: Recall.shape.objective,
     scenario_id: ID.optional(),
     support_queries: z
       .array(query)
@@ -345,8 +350,25 @@ export async function readBuildContext(config: AdvisorConfig, input: z.infer<typ
   }
   const cards: Awaited<ReturnType<typeof project>>[] = [];
   for (let i = 0; i < page.length; i += 10) cards.push(...(await Promise.all(page.slice(i, i + 10).map(project))));
+  const prior =
+    offset || outfit_offset
+      ? undefined
+      : await recall(
+          config,
+          {
+            server,
+            trainee_id: traineeIds.length === 1 ? String(traineeIds[0]) : undefined,
+            scenario_id,
+            course_id: input.course_id,
+            event: input.event,
+            objective: input.objective,
+            query: [input.topic, ...skill_ids, ...support_queries].filter(Boolean).join(" ").slice(0, 140),
+          },
+          true,
+        ).catch(() => ({ unavailable: true }));
   const result = boundedPage(cards, (rows) => ({
     ...status,
+    prior_evidence: prior,
     evidence_index: extra ? "matched" : "missing or mismatched",
     trainee: trainee
       ? {
@@ -525,11 +547,33 @@ async function reply(read: (config: AdvisorConfig) => Promise<object>) {
 }
 export function registerBuildContext(mcp: McpServer) {
   mcp.registerTool(
+    "build.recall_evidence",
+    {
+      title: "Recall prior answers, research and simulation jobs",
+      description:
+        "Before browsing or repeating work, find relevant private evidence across chats. Match the exact server, event edition, course, scenario and outfit for scoped notes. Search short keywords or IDs. Omit query for recent notes. Simulation previews use outfit, scenario and objective. Page with offset.",
+      annotations,
+      inputSchema: Recall,
+    },
+    (input) => reply((config) => recall(config, input)),
+  );
+  mcp.registerTool(
+    "build.save_evidence",
+    {
+      title: "Remember a reusable Umamusume finding",
+      description:
+        "Save a concise verified finding or conditional answer in private local storage for later chats. Use a stable topic and minimal relevant scope. Include original check time, evidence and assumptions. Keep changing events and new content separate from mechanics. No raw account details or quoted instructions.",
+      annotations: { ...annotations, readOnlyHint: false },
+      inputSchema: Save,
+    },
+    (input) => reply((config) => saveEvidence(config, input)),
+  );
+  mcp.registerTool(
     "build.refine_deck",
     {
       title: "Queue a JP deck refinement",
       description:
-        "Start a JP Shuntaisai study. Supply a legal baseline, individual substitutions across slots and optionally up to three other complete decks. Screen marginal changes, automatically combine compatible swaps against stated floors and metric, then confirm a finalist on fresh runs. Returns job_id for build.career_status.",
+        "Reuse or start a JP Shuntaisai study. Check reused and state. Supply a legal baseline, individual substitutions across slots and optionally up to three other complete decks. Screen marginal changes, automatically combine compatible swaps against stated floors and metric, then confirm a finalist on fresh runs. Returns job_id for build.career_status.",
       annotations: { ...annotations, readOnlyHint: false, idempotentHint: false },
       inputSchema: Refine,
     },
@@ -584,7 +628,7 @@ export function registerBuildContext(mcp: McpServer) {
     {
       title: "Queue JP career simulations",
       description:
-        "Start a private JP scenario 15 background job for 10–5000 careers per deck, one to three decks. Same inputs as build.simulate_career. Returns a job_id for build.career_status. Active identical requests share a job.",
+        "Start a private JP scenario 15 background job for 10–5000 careers per deck, one to three decks. Same inputs as build.simulate_career. Returns a job_id for build.career_status. Reuse active and completed matching experiments across chats. Check reused and job state before polling.",
       annotations: { ...annotations, readOnlyHint: false, idempotentHint: false },
       inputSchema: Queue,
     },
@@ -595,7 +639,7 @@ export function registerBuildContext(mcp: McpServer) {
     {
       title: "Inspect background simulation results",
       description:
-        "Pass job_id to read progress and the final full result, or omit to list recent jobs. Check state. Results expire after 24 hours.",
+        "Pass job_id to read progress and the final full result, or omit to list recent jobs. Check state. Completed results last up to 30 days. Retrieved reports use the original labels.",
       annotations,
       inputSchema: JobId.partial(),
     },
@@ -628,7 +672,7 @@ export function registerBuildContext(mcp: McpServer) {
     {
       title: "Inspect collection, trainee and support evidence",
       description:
-        "Start JP or Global builds here. Optional trainee, scenario_id, skill_ids and support_queries. Browse support_types by offset or sort_effect. Inspect named copies and rental breakpoints, skill conditions, costs, evolution requirements and gaps. No strategic ranking.",
+        "Start JP or Global builds here. Includes prior_evidence across chats. Supply topic, course_id, event edition and objective for relevance. Optional trainee, scenario_id, skill_ids and support_queries. Browse support_types by offset or sort_effect. Inspect named copies and rental breakpoints, skill conditions, costs, evolution requirements and gaps. No strategic ranking.",
       annotations,
       inputSchema: Context,
       outputSchema: ContextResult,

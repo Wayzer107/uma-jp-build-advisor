@@ -34,7 +34,7 @@ const Guidance = z.object({
   legacy_candidates: z.array(Legacy),
   assumptions: strings,
   confidence: Confidence,
-  sources: z.array(Source),
+  sources: z.array(Source).describe("Use [] for local evidence without links. For reused sources preserve original dates."),
   training: strings.optional(),
   evolutions: strings.optional(),
   event_choices: strings.optional(),
@@ -93,7 +93,7 @@ const Pick = Card.partial()
       .array(Comparison)
       .max(8)
       .optional()
-      .describe("Only researched comparisons. Empty is valid. Single swaps inherit rental status."),
+      .describe("Only evidence-backed comparisons. Empty is valid. Single swaps inherit rental status."),
   })
   .strict();
 const Trainee = z.object({ id: ID, name: z.string(), gametora_url: link.optional(), reason: text });

@@ -1,32 +1,17 @@
 import { design, advance, Refine, type JobPlan } from "./refine.js";
 import { randomUUID } from "node:crypto";
-import { homedir } from "node:os";
+import { dir, active, connect, transaction, prune, experiment, ownerKey } from "./reuse.js";
+import { loadConfig, type AdvisorConfig } from "../config.js";
 import { join } from "node:path";
-import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { writeFileSync, readFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 import type { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
-import type { AdvisorConfig } from "../config.js";
-import { Career, prepare, runChunk, report, type Prepared, type Sample } from "./career.js";
+import { Career, policies, prepare, runChunk, report, type Sample } from "./career.js";
 
 export const Queue = Career.extend({ runs_per_deck: z.number().int().min(10).max(5000) });
 export const JobId = z.object({ job_id: z.string().uuid() }).strict();
-const dir = join(homedir(), ".local", "state", "uma-build-advisor", "jobs-v1");
 const pid = join(dir, "worker.pid");
-const active = "state IN ('queued','running')";
-let db: DatabaseSync;
-async function connect() {
-  if (!db) {
-    const { DatabaseSync } = await import("node:sqlite");
-    mkdirSync(dir, { recursive: true, mode: 0o700 });
-    const conn = new DatabaseSync(join(dir, "private.sqlite"));
-    conn.exec(`PRAGMA busy_timeout=3000;
- CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, created INTEGER, changed INTEGER,state TEXT,plan TEXT,done INTEGER,total INTEGER,result TEXT);
- CREATE TABLE IF NOT EXISTS chunks(job TEXT, start INTEGER, samples TEXT, PRIMARY KEY(job,start));`);
-    db = conn;
-  }
-  return db;
-}
 function online() {
   try {
     const n = Number(readFileSync(pid, "utf8"));
@@ -37,55 +22,59 @@ function online() {
     return false;
   }
 }
-function transaction<T>(d: DatabaseSync, f: () => T) {
-  d.exec("BEGIN IMMEDIATE");
-  try {
-    const r = f();
-    d.exec("COMMIT");
-    return r;
-  } catch (e) {
-    d.exec("ROLLBACK");
-    throw e;
-  }
-}
 export async function enqueue(config: AdvisorConfig, input: z.infer<typeof Queue>) {
-  if (!online()) throw Error("Background worker offline. Short simulations remain available.");
-  return submit(await prepare(config, input), input.runs_per_deck * input.decks.length);
+  return submit(config, await prepare(config, input), input.runs_per_deck * input.decks.length);
 }
 export async function refine(config: AdvisorConfig, x: z.infer<typeof Refine>) {
   const { plan, total } = await design(config, x);
-  return submit(plan, total);
+  return submit(config, plan, total);
 }
-async function submit(plan: JobPlan, total: number) {
-  if (!online()) throw Error("Background worker offline.");
-  const d = await connect();
-  const id = transaction(d, () => {
+async function submit(config: AdvisorConfig, plan: JobPlan, total: number) {
+  const { d, match, record } = await experiment(config, plan, {
+    weights: policies[plan.input.objective ?? "default"],
+  });
+  const { id, reused } = transaction(d, () => {
     const text = JSON.stringify({ ...plan, input: { ...plan.input, constraints: undefined } });
     if (text.length > 200000) throw Error("Request too large.");
-    const match = d.prepare("SELECT id FROM jobs WHERE " + active + " AND plan=?").get(text);
-    if (match) return String(match.id);
+    const prior = match();
+    if (prior) return { id: String(prior.id), reused: true };
+    if (!online()) throw Error("Background worker offline.");
     if (Number(d.prepare("SELECT count(*) AS n FROM jobs WHERE " + active).get()?.n) >= 4)
       throw Error("Queue full. Check active jobs before retrying.");
     const key = randomUUID();
     const now = Date.now();
     d.prepare("INSERT INTO jobs VALUES(?,?,?,'queued',?,0,?,NULL)").run(key, now, now, text, total);
-    return key;
+    record(key);
+    return { id: key, reused: false };
   });
-  return status(id);
+  return { ...(await status(id)), reused };
 }
 export async function status(id?: string) {
   const d = await connect();
   const fields =
     "id AS job_id,state,done AS completed_careers,total AS requested_careers,datetime(created/1000,'unixepoch') AS created_utc,datetime(changed/1000,'unixepoch') AS updated_utc";
+  const owner = ownerKey((await loadConfig()).config, "ja");
+  const visible =
+    " AND (id NOT IN (SELECT id FROM experiments) OR id IN (SELECT id FROM experiments WHERE owner=?)) AND (" +
+    active +
+    " OR changed>=? - CASE WHEN state='completed' THEN 2592000000 ELSE 86400000 END)";
   if (!id)
     return {
       worker_online: online(),
-      jobs: d.prepare("SELECT " + fields + " FROM jobs ORDER BY created DESC LIMIT 20").all(),
+      jobs: d
+        .prepare("SELECT " + fields + " FROM jobs WHERE 1" + visible + " ORDER BY created DESC LIMIT 20")
+        .all(owner, Date.now()),
     };
-  const row = d.prepare("SELECT " + fields + ",result FROM jobs WHERE id=?").get(id);
-  if (!row) throw Error("Unknown or expired job. Results are retained for 24 hours.");
+  const row = d.prepare("SELECT " + fields + ",result FROM jobs WHERE id=?" + visible).get(id, owner, Date.now());
+  if (!row) throw Error("Unknown or expired job. Completed results last up to 30 days.");
   const { result, ...summary } = row;
-  return { ...summary, worker_online: online(), result: result ? JSON.parse(String(result)) : undefined };
+  return {
+    ...summary,
+    interpretation:
+      "Original inputs and labels. Revalidate against current catalog and collection before applying historical results.",
+    worker_online: online(),
+    result: result ? JSON.parse(String(result)) : undefined,
+  };
 }
 function finish(d: DatabaseSync, id: string, state: string, result?: unknown) {
   transaction(d, () => {
@@ -100,6 +89,7 @@ function finish(d: DatabaseSync, id: string, state: string, result?: unknown) {
 }
 export async function cancel(id: string) {
   const d = await connect();
+  await status(id);
   finish(d, id, "cancelled");
   return status(id);
 }
@@ -176,7 +166,7 @@ export async function runWorker() {
   let cleanup = 0;
   for (;;) {
     if (Date.now() > cleanup) {
-      d.prepare("DELETE FROM jobs WHERE NOT (" + active + ") AND changed<?").run(Date.now() - 86400000);
+      transaction(d, () => prune(d));
       cleanup = Date.now() + 60000;
     }
     if (!(await step(d))) await delay(1500);

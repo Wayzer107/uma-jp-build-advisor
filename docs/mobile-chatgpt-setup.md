@@ -65,11 +65,11 @@ The API listens on loopback by default at port 8787. It requires a random bearer
 ## Configure the optional Custom GPT Action
 
 1. From ChatGPT on the web, create a Custom GPT if your current plan and workspace permissions allow it. Check the current [GPT creation and usage requirements](https://help.openai.com/en/articles/8554397-gpts).
-2. Enable web search for the GPT. Build recommendations must check current Japanese-server strategy evidence at request time; static catalog facts and live strategy advice have different sources.
+2. Web search is optional for targeted current gaps and explicit research requests. Start with the local facts. The separate Actions API has no persistent MCP evidence tools.
 3. In the GPT's Actions configuration, import the complete OpenAPI file mcp-server/openapi/uma-build-advisor-actions.yaml. Replace its example server URL with the HTTPS hostname shown by tailscale funnel status.
 4. Select API Key authentication with Bearer auth type. Enter the token from /etc/uma-build-advisor/actions.env in the GPT's secret field. Never paste the token into chat, source control, or a public issue.
 5. Paste the full contents of docs/mobile-gpt-instructions.md into the GPT's Instructions field and save it. If the GPT Actions experience is available in your mobile client, open the GPT there and verify an authenticated catalog lookup and recommendation.
-6. Start with a server-specific question, for example: “For Japanese server, suggest a medium-distance build for [trainee] for [scenario]. Use only cards I own or identify rental needs, and cite current JP strategy sources.”
+6. Start with a server-specific question, for example: “For Japanese server, suggest a medium-distance build for [trainee] for [scenario]. Use only cards I own or identify rental needs, and explain the evidence.”
 
 ## Action API contract
 
