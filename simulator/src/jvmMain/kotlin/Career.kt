@@ -57,28 +57,25 @@ fun main() = runBlocking {
             guts = o.guts * w[3], wisdom = o.wisdom * w[4], skillPt = o.skillPt * w[5],
             skillHint = o.skillHint * w[6], hintSkill = o.hintSkill * w[6])
     }.toTypedArray()
-    val results = decks.map { deck ->
-        val samples = List(input.runs) {
-            val (summary, history) = Simulator(Scenario.SHUNTAISAI, chara, deck, factors)
-                .simulateWithHistory(ShuntaisaiActionSelector(*options))
-            check(history.size == 78)
-            val training = history.filter { it.action is Training }
-            val gains = training.map { it.actionResult.status.vector() }
-            buildJsonObject {
-                vector("final", summary.status.vector())
-                vector("training", (0..5).map { i -> gains.sumOf { it[i] } })
-                vector("sessions", trainingType.map { summary.trainingCount.getValue(it) })
-                vector("withCard", deck.indices.map { summary.support[it].trainingCount })
-                vector("friend", deck.indices.map { summary.support[it].friendCount })
-                put("failures", training.count { !it.actionResult.success })
-                put("rainbows", training.count { (it.action as Training).friendTraining })
-                put("rests", summary.sleepCount)
-                put("outings", summary.outingCount)
-                put("races", summary.raceCount)
-                put("hints", summary.trainingHintCount)
-            }
+    val results = careerBatches(decks, input.runs) { deck ->
+        val (summary, history) = Simulator(Scenario.SHUNTAISAI, chara, deck, factors)
+            .simulateWithHistory(ShuntaisaiActionSelector(*options))
+        check(history.size == 78)
+        val training = history.filter { it.action is Training }
+        val gains = training.map { it.actionResult.status.vector() }
+        buildJsonObject {
+            vector("final", summary.status.vector())
+            vector("training", (0..5).map { i -> gains.sumOf { it[i] } })
+            vector("sessions", trainingType.map { summary.trainingCount.getValue(it) })
+            vector("withCard", deck.indices.map { summary.support[it].trainingCount })
+            vector("friend", deck.indices.map { summary.support[it].friendCount })
+            put("failures", training.count { !it.actionResult.success })
+            put("rainbows", training.count { (it.action as Training).friendTraining })
+            put("rests", summary.sleepCount)
+            put("outings", summary.outingCount)
+            put("races", summary.raceCount)
+            put("hints", summary.trainingHintCount)
         }
-        JsonArray(samples)
     }
     println(buildJsonObject { put("samples", JsonArray(results)) })
 }

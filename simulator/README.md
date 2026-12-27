@@ -14,6 +14,10 @@ JP has used performance unlocks since [October 7, 2025](https://umamusume.jp/new
 
 ## Reading the results
 
+The parallel adapter schedules independent careers from one deck at a time on up to three JVM threads per process. Each career has its own simulator, selector, event queue and history. Deck and sample order are preserved. For a serial control run, pass `-Duma.career.workers=1` before the Java main class. This setting also accepts 2 or 3. It affects scheduling only. An interactive call and a background chunk can overlap, so their combined demand can exceed the four cores on the Pi. The snapshot calculator bypasses this pool.
+
+Production requests continue to sample fresh randomness when executed. Matching the deck and objective alone does not reproduce an individual career. See the [controlled comparison](parallel-comparison.md) for what was held constant during verification.
+
 Every sample runs 78 turns using a fresh Shuntaisai selector with default or objective-adjusted weights and random events. This is a fixed automated play style. The engine is a community approximation with a separate frozen roster. Newly added cards, outfits, special effects and events may be missing or modeled differently. Unsupported records cause an error. Re-run the same comparison if a narrow result matters. Only the supplied blue factors enter the inheritance model. Goal races consume turns. The model does not resolve racing, choose skill purchases or predict winning.
 
 - `estimated_finish` reports nearest-rank percentiles, means and the number of runs at the scenario base cap. For five stats the display estimate halves points over 1200 at the end, rounds down, then limits the value to 1200 plus the JP scenario's recorded increase. Per-turn rounding and extra inherited cap increases are omitted. Skill points remain gross. Raw means are engine units, including any overshoot. Training raw means sum selected training action results and exclude later events.
