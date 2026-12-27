@@ -10,7 +10,11 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
-## Current release 0.5.0 · 2026-12-27
+## Release 0.6.0 · 2026-12-27
+
+See [workflow](../inventory-profile.md#build-lookup-and-presentation) and [regressions](../recommendation-evaluation.md). Both catalog indexes use their own matching master hashes. Current tool discovery should include build.get_context, build.compare_decks and model-authored comparisons, with Build View v0.6.0 and older URI aliases. No fallback choices are generated. A connected reference.get_manifest response now includes runtime_version to distinguish runtime from stale schemas. Refresh the existing custom MCP connection in Plugins after deployment and verify a fresh conversation separately. Do not recreate the tunnel or change the account audience. Historical evidence below describes older builds.
+
+## Historical release 0.5.0 · 2026-12-27
 
 The Pi runtime and the existing private account plugin are on 0.5.0. Account readback verified both manifests, automatic skill invocation metadata, an explicit reference to the existing registered app, the original private scope, unchanged default prompt and byte-identical app and tunnel bindings. The optional Actions service remains off.
 

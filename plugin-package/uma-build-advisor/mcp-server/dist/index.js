@@ -451,9 +451,9 @@ var require_codegen = __commonJS({
       }
     };
     var Label = class extends Node {
-      constructor(label) {
+      constructor(label2) {
         super();
-        this.label = label;
+        this.label = label2;
         this.names = {};
       }
       render({ _n }) {
@@ -461,14 +461,14 @@ var require_codegen = __commonJS({
       }
     };
     var Break = class extends Node {
-      constructor(label) {
+      constructor(label2) {
         super();
-        this.label = label;
+        this.label = label2;
         this.names = {};
       }
       render({ _n }) {
-        const label = this.label ? ` ${this.label}` : "";
-        return `break${label};` + _n;
+        const label2 = this.label ? ` ${this.label}` : "";
+        return `break${label2};` + _n;
       }
     };
     var Throw = class extends Node {
@@ -880,12 +880,12 @@ var require_codegen = __commonJS({
         return this._endBlockNode(For);
       }
       // `label` statement
-      label(label) {
-        return this._leafNode(new Label(label));
+      label(label2) {
+        return this._leafNode(new Label(label2));
       }
       // `break` statement
-      break(label) {
-        return this._leafNode(new Break(label));
+      break(label2) {
+        return this._leafNode(new Break(label2));
       }
       // `return` statement
       return(value) {
@@ -2234,26 +2234,26 @@ var require_resolve = __commonJS({
       }
       return count;
     }
-    function getFullPath(resolver, id2 = "", normalize2) {
+    function getFullPath(resolver2, id = "", normalize2) {
       if (normalize2 !== false)
-        id2 = normalizeId(id2);
-      const p = resolver.parse(id2);
-      return _getFullPath(resolver, p);
+        id = normalizeId(id);
+      const p = resolver2.parse(id);
+      return _getFullPath(resolver2, p);
     }
     exports.getFullPath = getFullPath;
-    function _getFullPath(resolver, p) {
-      const serialized = resolver.serialize(p);
+    function _getFullPath(resolver2, p) {
+      const serialized = resolver2.serialize(p);
       return serialized.split("#")[0] + "#";
     }
     exports._getFullPath = _getFullPath;
     var TRAILING_SLASH_HASH = /#\/?$/;
-    function normalizeId(id2) {
-      return id2 ? id2.replace(TRAILING_SLASH_HASH, "") : "";
+    function normalizeId(id) {
+      return id ? id.replace(TRAILING_SLASH_HASH, "") : "";
     }
     exports.normalizeId = normalizeId;
-    function resolveUrl(resolver, baseId, id2) {
-      id2 = normalizeId(id2);
-      return resolver.resolve(baseId, id2);
+    function resolveUrl(resolver2, baseId, id) {
+      id = normalizeId(id);
+      return resolver2.resolve(baseId, id);
     }
     exports.resolveUrl = resolveUrl;
     var ANCHOR = /^[a-z_][-a-z0-9._]*$/i;
@@ -2849,10 +2849,10 @@ var require_ref_error = __commonJS({
     Object.defineProperty(exports, "__esModule", { value: true });
     var resolve_1 = require_resolve();
     var MissingRefError = class extends Error {
-      constructor(resolver, baseId, ref, msg) {
+      constructor(resolver2, baseId, ref, msg) {
         super(msg || `can't resolve reference ${ref} from id ${baseId}`);
-        this.missingRef = (0, resolve_1.resolveUrl)(resolver, baseId, ref);
-        this.missingSchema = (0, resolve_1.normalizeId)((0, resolve_1.getFullPath)(resolver, this.missingRef));
+        this.missingRef = (0, resolve_1.resolveUrl)(resolver2, baseId, ref);
+        this.missingSchema = (0, resolve_1.normalizeId)((0, resolve_1.getFullPath)(resolver2, this.missingRef));
       }
     };
     exports.default = MissingRefError;
@@ -3023,8 +3023,8 @@ var require_compile = __commonJS({
       if (Object.keys(root.schema).length > 0 && refPath === baseId) {
         return getJsonPointer.call(this, p, root);
       }
-      const id2 = (0, resolve_1.normalizeId)(refPath);
-      const schOrRef = this.refs[id2] || this.schemas[id2];
+      const id = (0, resolve_1.normalizeId)(refPath);
+      const schOrRef = this.refs[id] || this.schemas[id];
       if (typeof schOrRef == "string") {
         const sch = resolveSchema.call(this, root, schOrRef);
         if (typeof (sch === null || sch === void 0 ? void 0 : sch.schema) !== "object")
@@ -3035,7 +3035,7 @@ var require_compile = __commonJS({
         return;
       if (!schOrRef.validate)
         compileSchema.call(this, schOrRef);
-      if (id2 === (0, resolve_1.normalizeId)(ref)) {
+      if (id === (0, resolve_1.normalizeId)(ref)) {
         const { schema } = schOrRef;
         const { schemaId } = this.opts;
         const schId = schema[schemaId];
@@ -3261,8 +3261,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path8) {
-      let input2 = path8;
+    function removeDotSegments(path9) {
+      let input2 = path9;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3671,8 +3671,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path8 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path8 && path8 !== "/" ? path8 : void 0;
+        const path9 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path9 && path9 !== "/" ? path9 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -4462,15 +4462,15 @@ var require_core = __commonJS({
             this.addSchema(sch, void 0, _meta, _validateSchema);
           return this;
         }
-        let id2;
+        let id;
         if (typeof schema === "object") {
           const { schemaId } = this.opts;
-          id2 = schema[schemaId];
-          if (id2 !== void 0 && typeof id2 != "string") {
+          id = schema[schemaId];
+          if (id !== void 0 && typeof id != "string") {
             throw new Error(`schema ${schemaId} must be string`);
           }
         }
-        key = (0, resolve_1.normalizeId)(key || id2);
+        key = (0, resolve_1.normalizeId)(key || id);
         this._checkUnique(key);
         this.schemas[key] = this._addSchema(schema, _meta, key, _validateSchema, true);
         return this;
@@ -4549,11 +4549,11 @@ var require_core = __commonJS({
           case "object": {
             const cacheKey = schemaKeyRef;
             this._cache.delete(cacheKey);
-            let id2 = schemaKeyRef[this.opts.schemaId];
-            if (id2) {
-              id2 = (0, resolve_1.normalizeId)(id2);
-              delete this.schemas[id2];
-              delete this.refs[id2];
+            let id = schemaKeyRef[this.opts.schemaId];
+            if (id) {
+              id = (0, resolve_1.normalizeId)(id);
+              delete this.schemas[id];
+              delete this.refs[id];
             }
             return this;
           }
@@ -4624,7 +4624,7 @@ var require_core = __commonJS({
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
         if (!errors || errors.length === 0)
           return "No errors";
-        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text, msg) => text + separator + msg);
+        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text2, msg) => text2 + separator + msg);
       }
       $dataMetaSchema(metaSchema, keywordsJsonPointers) {
         const rules = this.RULES.all;
@@ -4660,10 +4660,10 @@ var require_core = __commonJS({
         }
       }
       _addSchema(schema, meta3, baseId, validateSchema = this.opts.validateSchema, addSchema = this.opts.addUsedSchema) {
-        let id2;
+        let id;
         const { schemaId } = this.opts;
         if (typeof schema == "object") {
-          id2 = schema[schemaId];
+          id = schema[schemaId];
         } else {
           if (this.opts.jtd)
             throw new Error("schema must be object");
@@ -4673,7 +4673,7 @@ var require_core = __commonJS({
         let sch = this._cache.get(schema);
         if (sch !== void 0)
           return sch;
-        baseId = (0, resolve_1.normalizeId)(id2 || baseId);
+        baseId = (0, resolve_1.normalizeId)(id || baseId);
         const localRefs = resolve_1.getSchemaRefs.call(this, schema, baseId);
         sch = new compile_1.SchemaEnv({ schema, schemaId, meta: meta3, baseId, localRefs });
         this._cache.set(sch.schema, sch);
@@ -4686,9 +4686,9 @@ var require_core = __commonJS({
           this.validateSchema(schema, true);
         return sch;
       }
-      _checkUnique(id2) {
-        if (this.schemas[id2] || this.refs[id2]) {
-          throw new Error(`schema with key or id "${id2}" already exists`);
+      _checkUnique(id) {
+        if (this.schemas[id] || this.refs[id]) {
+          throw new Error(`schema with key or id "${id}" already exists`);
         }
       }
       _compileSchemaEnv(sch) {
@@ -6887,8 +6887,8 @@ var require_formats = __commonJS({
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatNames = exports.fastFormats = exports.fullFormats = void 0;
-    function fmtDef(validate2, compare) {
-      return { validate: validate2, compare };
+    function fmtDef(validate2, compare2) {
+      return { validate: validate2, compare: compare2 };
     }
     exports.fullFormats = {
       // date: http://tools.ietf.org/html/rfc3339#section-5.6
@@ -7572,8 +7572,8 @@ function getErrorMap() {
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path8, errorMaps, issueData } = params;
-  const fullPath = [...path8, ...issueData.path || []];
+  const { data, path: path9, errorMaps, issueData } = params;
+  const fullPath = [...path9, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -7627,18 +7627,18 @@ var ParseStatus = class _ParseStatus {
     if (this.value !== "aborted")
       this.value = "aborted";
   }
-  static mergeArray(status, results) {
+  static mergeArray(status2, results) {
     const arrayValue = [];
     for (const s of results) {
       if (s.status === "aborted")
         return INVALID;
       if (s.status === "dirty")
-        status.dirty();
+        status2.dirty();
       arrayValue.push(s.value);
     }
-    return { status: status.value, value: arrayValue };
+    return { status: status2.value, value: arrayValue };
   }
-  static async mergeObjectAsync(status, pairs) {
+  static async mergeObjectAsync(status2, pairs) {
     const syncPairs = [];
     for (const pair of pairs) {
       const key = await pair.key;
@@ -7648,9 +7648,9 @@ var ParseStatus = class _ParseStatus {
         value
       });
     }
-    return _ParseStatus.mergeObjectSync(status, syncPairs);
+    return _ParseStatus.mergeObjectSync(status2, syncPairs);
   }
-  static mergeObjectSync(status, pairs) {
+  static mergeObjectSync(status2, pairs) {
     const finalObject = {};
     for (const pair of pairs) {
       const { key, value } = pair;
@@ -7659,14 +7659,14 @@ var ParseStatus = class _ParseStatus {
       if (value.status === "aborted")
         return INVALID;
       if (key.status === "dirty")
-        status.dirty();
+        status2.dirty();
       if (value.status === "dirty")
-        status.dirty();
+        status2.dirty();
       if (key.value !== "__proto__" && (typeof value.value !== "undefined" || pair.alwaysSet)) {
         finalObject[key.value] = value.value;
       }
     }
-    return { status: status.value, value: finalObject };
+    return { status: status2.value, value: finalObject };
   }
 };
 var INVALID = Object.freeze({
@@ -7688,11 +7688,11 @@ var errorUtil;
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path8, key) {
+  constructor(parent, value, path9, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path8;
+    this._path = path9;
     this._key = key;
   }
   get path() {
@@ -8126,7 +8126,7 @@ var ZodString = class _ZodString2 extends ZodType {
       });
       return INVALID;
     }
-    const status = new ParseStatus();
+    const status2 = new ParseStatus();
     let ctx = void 0;
     for (const check2 of this._def.checks) {
       if (check2.kind === "min") {
@@ -8140,7 +8140,7 @@ var ZodString = class _ZodString2 extends ZodType {
             exact: false,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "max") {
         if (input2.data.length > check2.value) {
@@ -8153,7 +8153,7 @@ var ZodString = class _ZodString2 extends ZodType {
             exact: false,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "length") {
         const tooBig = input2.data.length > check2.value;
@@ -8179,7 +8179,7 @@ var ZodString = class _ZodString2 extends ZodType {
               message: check2.message
             });
           }
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "email") {
         if (!emailRegex.test(input2.data)) {
@@ -8189,7 +8189,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "emoji") {
         if (!emojiRegex) {
@@ -8202,7 +8202,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "uuid") {
         if (!uuidRegex.test(input2.data)) {
@@ -8212,7 +8212,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "nanoid") {
         if (!nanoidRegex.test(input2.data)) {
@@ -8222,7 +8222,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "cuid") {
         if (!cuidRegex.test(input2.data)) {
@@ -8232,7 +8232,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "cuid2") {
         if (!cuid2Regex.test(input2.data)) {
@@ -8242,7 +8242,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "ulid") {
         if (!ulidRegex.test(input2.data)) {
@@ -8252,7 +8252,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "url") {
         try {
@@ -8264,7 +8264,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "regex") {
         check2.regex.lastIndex = 0;
@@ -8276,7 +8276,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "trim") {
         input2.data = input2.data.trim();
@@ -8288,7 +8288,7 @@ var ZodString = class _ZodString2 extends ZodType {
             validation: { includes: check2.value, position: check2.position },
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "toLowerCase") {
         input2.data = input2.data.toLowerCase();
@@ -8302,7 +8302,7 @@ var ZodString = class _ZodString2 extends ZodType {
             validation: { startsWith: check2.value },
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "endsWith") {
         if (!input2.data.endsWith(check2.value)) {
@@ -8312,7 +8312,7 @@ var ZodString = class _ZodString2 extends ZodType {
             validation: { endsWith: check2.value },
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "datetime") {
         const regex = datetimeRegex(check2);
@@ -8323,7 +8323,7 @@ var ZodString = class _ZodString2 extends ZodType {
             validation: "datetime",
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "date") {
         const regex = dateRegex;
@@ -8334,7 +8334,7 @@ var ZodString = class _ZodString2 extends ZodType {
             validation: "date",
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "time") {
         const regex = timeRegex(check2);
@@ -8345,7 +8345,7 @@ var ZodString = class _ZodString2 extends ZodType {
             validation: "time",
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "duration") {
         if (!durationRegex.test(input2.data)) {
@@ -8355,7 +8355,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "ip") {
         if (!isValidIP(input2.data, check2.version)) {
@@ -8365,7 +8365,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "jwt") {
         if (!isValidJWT(input2.data, check2.alg)) {
@@ -8375,7 +8375,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "cidr") {
         if (!isValidCidr(input2.data, check2.version)) {
@@ -8385,7 +8385,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "base64") {
         if (!base64Regex.test(input2.data)) {
@@ -8395,7 +8395,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "base64url") {
         if (!base64urlRegex.test(input2.data)) {
@@ -8405,13 +8405,13 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else {
         util.assertNever(check2);
       }
     }
-    return { status: status.value, value: input2.data };
+    return { status: status2.value, value: input2.data };
   }
   _regex(regex, validation, message) {
     return this.refinement((data) => regex.test(data), {
@@ -8687,7 +8687,7 @@ var ZodNumber = class _ZodNumber extends ZodType {
       return INVALID;
     }
     let ctx = void 0;
-    const status = new ParseStatus();
+    const status2 = new ParseStatus();
     for (const check2 of this._def.checks) {
       if (check2.kind === "int") {
         if (!util.isInteger(input2.data)) {
@@ -8698,7 +8698,7 @@ var ZodNumber = class _ZodNumber extends ZodType {
             received: "float",
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "min") {
         const tooSmall = check2.inclusive ? input2.data < check2.value : input2.data <= check2.value;
@@ -8712,7 +8712,7 @@ var ZodNumber = class _ZodNumber extends ZodType {
             exact: false,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "max") {
         const tooBig = check2.inclusive ? input2.data > check2.value : input2.data >= check2.value;
@@ -8726,7 +8726,7 @@ var ZodNumber = class _ZodNumber extends ZodType {
             exact: false,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "multipleOf") {
         if (floatSafeRemainder(input2.data, check2.value) !== 0) {
@@ -8736,7 +8736,7 @@ var ZodNumber = class _ZodNumber extends ZodType {
             multipleOf: check2.value,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "finite") {
         if (!Number.isFinite(input2.data)) {
@@ -8745,13 +8745,13 @@ var ZodNumber = class _ZodNumber extends ZodType {
             code: ZodIssueCode.not_finite,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else {
         util.assertNever(check2);
       }
     }
-    return { status: status.value, value: input2.data };
+    return { status: status2.value, value: input2.data };
   }
   gte(value, message) {
     return this.setLimit("min", value, true, errorUtil.toString(message));
@@ -8916,7 +8916,7 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
       return this._getInvalidInput(input2);
     }
     let ctx = void 0;
-    const status = new ParseStatus();
+    const status2 = new ParseStatus();
     for (const check2 of this._def.checks) {
       if (check2.kind === "min") {
         const tooSmall = check2.inclusive ? input2.data < check2.value : input2.data <= check2.value;
@@ -8929,7 +8929,7 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
             inclusive: check2.inclusive,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "max") {
         const tooBig = check2.inclusive ? input2.data > check2.value : input2.data >= check2.value;
@@ -8942,7 +8942,7 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
             inclusive: check2.inclusive,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "multipleOf") {
         if (input2.data % check2.value !== BigInt(0)) {
@@ -8952,13 +8952,13 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
             multipleOf: check2.value,
             message: check2.message
           });
-          status.dirty();
+          status2.dirty();
         }
       } else {
         util.assertNever(check2);
       }
     }
-    return { status: status.value, value: input2.data };
+    return { status: status2.value, value: input2.data };
   }
   _getInvalidInput(input2) {
     const ctx = this._getOrReturnCtx(input2);
@@ -9116,7 +9116,7 @@ var ZodDate = class _ZodDate extends ZodType {
       });
       return INVALID;
     }
-    const status = new ParseStatus();
+    const status2 = new ParseStatus();
     let ctx = void 0;
     for (const check2 of this._def.checks) {
       if (check2.kind === "min") {
@@ -9130,7 +9130,7 @@ var ZodDate = class _ZodDate extends ZodType {
             minimum: check2.value,
             type: "date"
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "max") {
         if (input2.data.getTime() > check2.value) {
@@ -9143,14 +9143,14 @@ var ZodDate = class _ZodDate extends ZodType {
             maximum: check2.value,
             type: "date"
           });
-          status.dirty();
+          status2.dirty();
         }
       } else {
         util.assertNever(check2);
       }
     }
     return {
-      status: status.value,
+      status: status2.value,
       value: new Date(input2.data.getTime())
     };
   }
@@ -9336,7 +9336,7 @@ ZodVoid.create = (params) => {
 };
 var ZodArray = class _ZodArray extends ZodType {
   _parse(input2) {
-    const { ctx, status } = this._processInputParams(input2);
+    const { ctx, status: status2 } = this._processInputParams(input2);
     const def = this._def;
     if (ctx.parsedType !== ZodParsedType.array) {
       addIssueToContext(ctx, {
@@ -9359,7 +9359,7 @@ var ZodArray = class _ZodArray extends ZodType {
           exact: true,
           message: def.exactLength.message
         });
-        status.dirty();
+        status2.dirty();
       }
     }
     if (def.minLength !== null) {
@@ -9372,7 +9372,7 @@ var ZodArray = class _ZodArray extends ZodType {
           exact: false,
           message: def.minLength.message
         });
-        status.dirty();
+        status2.dirty();
       }
     }
     if (def.maxLength !== null) {
@@ -9385,20 +9385,20 @@ var ZodArray = class _ZodArray extends ZodType {
           exact: false,
           message: def.maxLength.message
         });
-        status.dirty();
+        status2.dirty();
       }
     }
     if (ctx.common.async) {
       return Promise.all([...ctx.data].map((item, i) => {
         return def.type._parseAsync(new ParseInputLazyPath(ctx, item, ctx.path, i));
       })).then((result3) => {
-        return ParseStatus.mergeArray(status, result3);
+        return ParseStatus.mergeArray(status2, result3);
       });
     }
     const result2 = [...ctx.data].map((item, i) => {
       return def.type._parseSync(new ParseInputLazyPath(ctx, item, ctx.path, i));
     });
-    return ParseStatus.mergeArray(status, result2);
+    return ParseStatus.mergeArray(status2, result2);
   }
   get element() {
     return this._def.type;
@@ -9487,7 +9487,7 @@ var ZodObject = class _ZodObject extends ZodType {
       });
       return INVALID;
     }
-    const { status, ctx } = this._processInputParams(input2);
+    const { status: status2, ctx } = this._processInputParams(input2);
     const { shape, keys: shapeKeys } = this._getCached();
     const extraKeys = [];
     if (!(this._def.catchall instanceof ZodNever && this._def.unknownKeys === "strip")) {
@@ -9522,7 +9522,7 @@ var ZodObject = class _ZodObject extends ZodType {
             code: ZodIssueCode.unrecognized_keys,
             keys: extraKeys
           });
-          status.dirty();
+          status2.dirty();
         }
       } else if (unknownKeys === "strip") {
       } else {
@@ -9556,10 +9556,10 @@ var ZodObject = class _ZodObject extends ZodType {
         }
         return syncPairs;
       }).then((syncPairs) => {
-        return ParseStatus.mergeObjectSync(status, syncPairs);
+        return ParseStatus.mergeObjectSync(status2, syncPairs);
       });
     } else {
-      return ParseStatus.mergeObjectSync(status, pairs);
+      return ParseStatus.mergeObjectSync(status2, pairs);
     }
   }
   get shape() {
@@ -10041,7 +10041,7 @@ function mergeValues(a, b) {
 }
 var ZodIntersection = class extends ZodType {
   _parse(input2) {
-    const { status, ctx } = this._processInputParams(input2);
+    const { status: status2, ctx } = this._processInputParams(input2);
     const handleParsed = (parsedLeft, parsedRight) => {
       if (isAborted(parsedLeft) || isAborted(parsedRight)) {
         return INVALID;
@@ -10054,9 +10054,9 @@ var ZodIntersection = class extends ZodType {
         return INVALID;
       }
       if (isDirty(parsedLeft) || isDirty(parsedRight)) {
-        status.dirty();
+        status2.dirty();
       }
-      return { status: status.value, value: merged.data };
+      return { status: status2.value, value: merged.data };
     };
     if (ctx.common.async) {
       return Promise.all([
@@ -10094,7 +10094,7 @@ ZodIntersection.create = (left, right, params) => {
 };
 var ZodTuple = class _ZodTuple extends ZodType {
   _parse(input2) {
-    const { status, ctx } = this._processInputParams(input2);
+    const { status: status2, ctx } = this._processInputParams(input2);
     if (ctx.parsedType !== ZodParsedType.array) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
@@ -10122,7 +10122,7 @@ var ZodTuple = class _ZodTuple extends ZodType {
         exact: false,
         type: "array"
       });
-      status.dirty();
+      status2.dirty();
     }
     const items = [...ctx.data].map((item, itemIndex) => {
       const schema = this._def.items[itemIndex] || this._def.rest;
@@ -10132,10 +10132,10 @@ var ZodTuple = class _ZodTuple extends ZodType {
     }).filter((x) => !!x);
     if (ctx.common.async) {
       return Promise.all(items).then((results) => {
-        return ParseStatus.mergeArray(status, results);
+        return ParseStatus.mergeArray(status2, results);
       });
     } else {
-      return ParseStatus.mergeArray(status, items);
+      return ParseStatus.mergeArray(status2, items);
     }
   }
   get items() {
@@ -10167,7 +10167,7 @@ var ZodRecord = class _ZodRecord extends ZodType {
     return this._def.valueType;
   }
   _parse(input2) {
-    const { status, ctx } = this._processInputParams(input2);
+    const { status: status2, ctx } = this._processInputParams(input2);
     if (ctx.parsedType !== ZodParsedType.object) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
@@ -10187,9 +10187,9 @@ var ZodRecord = class _ZodRecord extends ZodType {
       });
     }
     if (ctx.common.async) {
-      return ParseStatus.mergeObjectAsync(status, pairs);
+      return ParseStatus.mergeObjectAsync(status2, pairs);
     } else {
-      return ParseStatus.mergeObjectSync(status, pairs);
+      return ParseStatus.mergeObjectSync(status2, pairs);
     }
   }
   get element() {
@@ -10220,7 +10220,7 @@ var ZodMap = class extends ZodType {
     return this._def.valueType;
   }
   _parse(input2) {
-    const { status, ctx } = this._processInputParams(input2);
+    const { status: status2, ctx } = this._processInputParams(input2);
     if (ctx.parsedType !== ZodParsedType.map) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
@@ -10247,11 +10247,11 @@ var ZodMap = class extends ZodType {
             return INVALID;
           }
           if (key.status === "dirty" || value.status === "dirty") {
-            status.dirty();
+            status2.dirty();
           }
           finalMap.set(key.value, value.value);
         }
-        return { status: status.value, value: finalMap };
+        return { status: status2.value, value: finalMap };
       });
     } else {
       const finalMap = /* @__PURE__ */ new Map();
@@ -10262,11 +10262,11 @@ var ZodMap = class extends ZodType {
           return INVALID;
         }
         if (key.status === "dirty" || value.status === "dirty") {
-          status.dirty();
+          status2.dirty();
         }
         finalMap.set(key.value, value.value);
       }
-      return { status: status.value, value: finalMap };
+      return { status: status2.value, value: finalMap };
     }
   }
 };
@@ -10280,7 +10280,7 @@ ZodMap.create = (keyType, valueType, params) => {
 };
 var ZodSet = class _ZodSet extends ZodType {
   _parse(input2) {
-    const { status, ctx } = this._processInputParams(input2);
+    const { status: status2, ctx } = this._processInputParams(input2);
     if (ctx.parsedType !== ZodParsedType.set) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
@@ -10300,7 +10300,7 @@ var ZodSet = class _ZodSet extends ZodType {
           exact: false,
           message: def.minSize.message
         });
-        status.dirty();
+        status2.dirty();
       }
     }
     if (def.maxSize !== null) {
@@ -10313,7 +10313,7 @@ var ZodSet = class _ZodSet extends ZodType {
           exact: false,
           message: def.maxSize.message
         });
-        status.dirty();
+        status2.dirty();
       }
     }
     const valueType = this._def.valueType;
@@ -10323,10 +10323,10 @@ var ZodSet = class _ZodSet extends ZodType {
         if (element.status === "aborted")
           return INVALID;
         if (element.status === "dirty")
-          status.dirty();
+          status2.dirty();
         parsedSet.add(element.value);
       }
-      return { status: status.value, value: parsedSet };
+      return { status: status2.value, value: parsedSet };
     }
     const elements = [...ctx.data.values()].map((item, i) => valueType._parse(new ParseInputLazyPath(ctx, item, ctx.path, i)));
     if (ctx.common.async) {
@@ -10657,15 +10657,15 @@ var ZodEffects = class extends ZodType {
     return this._def.schema._def.typeName === ZodFirstPartyTypeKind.ZodEffects ? this._def.schema.sourceType() : this._def.schema;
   }
   _parse(input2) {
-    const { status, ctx } = this._processInputParams(input2);
+    const { status: status2, ctx } = this._processInputParams(input2);
     const effect = this._def.effect || null;
     const checkCtx = {
       addIssue: (arg) => {
         addIssueToContext(ctx, arg);
         if (arg.fatal) {
-          status.abort();
+          status2.abort();
         } else {
-          status.dirty();
+          status2.dirty();
         }
       },
       get path() {
@@ -10677,7 +10677,7 @@ var ZodEffects = class extends ZodType {
       const processed = effect.transform(ctx.data, checkCtx);
       if (ctx.common.async) {
         return Promise.resolve(processed).then(async (processed2) => {
-          if (status.value === "aborted")
+          if (status2.value === "aborted")
             return INVALID;
           const result2 = await this._def.schema._parseAsync({
             data: processed2,
@@ -10688,12 +10688,12 @@ var ZodEffects = class extends ZodType {
             return INVALID;
           if (result2.status === "dirty")
             return DIRTY(result2.value);
-          if (status.value === "dirty")
+          if (status2.value === "dirty")
             return DIRTY(result2.value);
           return result2;
         });
       } else {
-        if (status.value === "aborted")
+        if (status2.value === "aborted")
           return INVALID;
         const result2 = this._def.schema._parseSync({
           data: processed,
@@ -10704,7 +10704,7 @@ var ZodEffects = class extends ZodType {
           return INVALID;
         if (result2.status === "dirty")
           return DIRTY(result2.value);
-        if (status.value === "dirty")
+        if (status2.value === "dirty")
           return DIRTY(result2.value);
         return result2;
       }
@@ -10729,17 +10729,17 @@ var ZodEffects = class extends ZodType {
         if (inner.status === "aborted")
           return INVALID;
         if (inner.status === "dirty")
-          status.dirty();
+          status2.dirty();
         executeRefinement(inner.value);
-        return { status: status.value, value: inner.value };
+        return { status: status2.value, value: inner.value };
       } else {
         return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((inner) => {
           if (inner.status === "aborted")
             return INVALID;
           if (inner.status === "dirty")
-            status.dirty();
+            status2.dirty();
           return executeRefinement(inner.value).then(() => {
-            return { status: status.value, value: inner.value };
+            return { status: status2.value, value: inner.value };
           });
         });
       }
@@ -10757,13 +10757,13 @@ var ZodEffects = class extends ZodType {
         if (result2 instanceof Promise) {
           throw new Error(`Asynchronous transform encountered during synchronous parse operation. Use .parseAsync instead.`);
         }
-        return { status: status.value, value: result2 };
+        return { status: status2.value, value: result2 };
       } else {
         return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((base) => {
           if (!isValid(base))
             return INVALID;
           return Promise.resolve(effect.transform(base.value, checkCtx)).then((result2) => ({
-            status: status.value,
+            status: status2.value,
             value: result2
           }));
         });
@@ -10941,7 +10941,7 @@ var ZodBranded = class extends ZodType {
 };
 var ZodPipeline = class _ZodPipeline extends ZodType {
   _parse(input2) {
-    const { status, ctx } = this._processInputParams(input2);
+    const { status: status2, ctx } = this._processInputParams(input2);
     if (ctx.common.async) {
       const handleAsync = async () => {
         const inResult = await this._def.in._parseAsync({
@@ -10952,7 +10952,7 @@ var ZodPipeline = class _ZodPipeline extends ZodType {
         if (inResult.status === "aborted")
           return INVALID;
         if (inResult.status === "dirty") {
-          status.dirty();
+          status2.dirty();
           return DIRTY(inResult.value);
         } else {
           return this._def.out._parseAsync({
@@ -10972,7 +10972,7 @@ var ZodPipeline = class _ZodPipeline extends ZodType {
       if (inResult.status === "aborted")
         return INVALID;
       if (inResult.status === "dirty") {
-        status.dirty();
+        status2.dirty();
         return {
           status: "dirty",
           value: inResult.value
@@ -11647,10 +11647,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path8) {
-  if (!path8)
+function getElementAtPath(obj, path9) {
+  if (!path9)
     return obj;
-  return path8.reduce((acc, key) => acc?.[key], obj);
+  return path9.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -11990,11 +11990,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path8, issues) {
+function prefixIssues(path9, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path8);
+    iss.path.unshift(path9);
     return iss;
   });
 }
@@ -12456,16 +12456,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path8 = []) => {
+  const processError = (error63, path9 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path8, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path9, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else {
-        const fullpath = [...path8, ...issue2.path];
+        const fullpath = [...path9, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -12504,17 +12504,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result2 = { errors: [] };
-  const processError = (error63, path8 = []) => {
+  const processError = (error63, path9 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path8, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path9, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else {
-        const fullpath = [...path8, ...issue2.path];
+        const fullpath = [...path9, ...issue2.path];
         if (fullpath.length === 0) {
           result2.errors.push(mapper(issue2));
           continue;
@@ -12553,8 +12553,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path8 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path8) {
+  const path9 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path9) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -14448,15 +14448,15 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     const syms = normalized.symbolKeys;
     const doc = new Doc(["payload", "ctx"], { shape, inst, memo: memo2, syms });
     const parseStr = (k) => `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
-    const prefixStr = (id2, k) => `
-          let ${id2}_ab = false;
-          for (let i = 0; i < ${id2}.issues.length; i++) {
-            const iss = ${id2}.issues[i];
+    const prefixStr = (id, k) => `
+          let ${id}_ab = false;
+          for (let i = 0; i < ${id}.issues.length; i++) {
+            const iss = ${id}.issues[i];
             iss.path = iss.path ? [${k}, ...iss.path] : [${k}];
             payload.issues.push(iss);
-            if (iss.continue !== true) ${id2}_ab = true;
+            if (iss.continue !== true) ${id}_ab = true;
           }
-          if (${id2}_ab && ctx && ctx.abortEarly) {
+          if (${id}_ab && ctx && ctx.abortEarly) {
             payload.value = newResult;
             return payload;
           }`;
@@ -14470,34 +14470,34 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     for (const key of normalized.allKeys) {
       if (key === "__proto__")
         continue;
-      const id2 = ids[key];
+      const id = ids[key];
       const k = typeof key === "symbol" ? `syms[${syms.indexOf(key)}]` : esc(key);
       const isPresent = `${k} in input`;
       const schema = shape[key];
       const optin = schema?._zod?.optin;
       const isOptionalIn = optin !== void 0;
       const isOptionalOut = schema?._zod?.optout === "optional";
-      doc.write(`const ${id2} = ${parseStr(k)};`);
+      doc.write(`const ${id} = ${parseStr(k)};`);
       if (isOptionalIn && isOptionalOut) {
-        const assign = optin === "optional" ? `${id2}_present` : `${id2}.value !== undefined || ${id2}_present`;
+        const assign = optin === "optional" ? `${id}_present` : `${id}.value !== undefined || ${id}_present`;
         doc.write(`
-        const ${id2}_present = ${isPresent};
-        if (!${id2}.issues.length || ${id2}_present) {
-          if (${id2}.issues.length) {${prefixStr(id2, k)}
+        const ${id}_present = ${isPresent};
+        if (!${id}.issues.length || ${id}_present) {
+          if (${id}.issues.length) {${prefixStr(id, k)}
           }
 
           if (${assign}) {
-            newResult[${k}] = ${id2}.value;
+            newResult[${k}] = ${id}.value;
           }
         }
 
       `);
       } else if (!isOptionalIn) {
         doc.write(`
-        const ${id2}_present = ${isPresent};
-        if (${id2}.issues.length) {${prefixStr(id2, k)}
+        const ${id}_present = ${isPresent};
+        if (${id}.issues.length) {${prefixStr(id, k)}
         }
-        if (!${id2}_present && !${id2}.issues.length) {
+        if (!${id}_present && !${id}.issues.length) {
           payload.issues.push({
             code: "invalid_type",
             expected: "nonoptional",
@@ -14510,22 +14510,22 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
           }
         }
 
-        if (${id2}_present) {
-          newResult[${k}] = ${id2}.value;
+        if (${id}_present) {
+          newResult[${k}] = ${id}.value;
         }
 
       `);
       } else {
         doc.write(`
-        if (${id2}.issues.length) {${prefixStr(id2, k)}
+        if (${id}.issues.length) {${prefixStr(id, k)}
         }
       `);
         if (optin === "defaulted") {
-          doc.write(`newResult[${k}] = ${id2}.value;`);
+          doc.write(`newResult[${k}] = ${id}.value;`);
         } else {
           doc.write(`
-        if (${id2}.value !== undefined || ${isPresent}) {
-          newResult[${k}] = ${id2}.value;
+        if (${id}.value !== undefined || ${isPresent}) {
+          newResult[${k}] = ${id}.value;
         }
       `);
         }
@@ -20180,8 +20180,8 @@ function ko_default() {
 }
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/lt.js
-var capitalizeFirstCharacter = (text) => {
-  return text.charAt(0).toUpperCase() + text.slice(1);
+var capitalizeFirstCharacter = (text2) => {
+  return text2.charAt(0).toUpperCase() + text2.slice(1);
 };
 function getUnitTypeFromNumber(number4) {
   const abs = Math.abs(number4);
@@ -20803,11 +20803,11 @@ var error37 = () => {
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
         const sizing = getSizing(issue2.origin);
-        const shortName2 = issue2.origin === "date" ? "vroeg" : issue2.origin === "string" ? "kort" : "klein";
+        const shortName = issue2.origin === "date" ? "vroeg" : issue2.origin === "string" ? "kort" : "klein";
         if (sizing) {
-          return `Te ${shortName2}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing.unit} ${sizing.verb}`;
+          return `Te ${shortName}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing.unit} ${sizing.verb}`;
         }
-        return `Te ${shortName2}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} is`;
+        return `Te ${shortName}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} is`;
       }
       case "invalid_format": {
         const _issue = issue2;
@@ -24051,9 +24051,9 @@ function codePointLengthVar(doc, ctx, accessor, inDoubt) {
   doc.write(`const ${v} = typeof ${accessor} === "string" && ${inDoubt} ? ${cpLen}(${accessor}) : ${accessor}.length;`);
   return v;
 }
-function numericOperand(value, label) {
+function numericOperand(value, label2) {
   if (typeof value !== "number" || !Number.isFinite(value)) {
-    throw new ZodCompileUnsupportedError(`${label} bound of type ${typeof value}`);
+    throw new ZodCompileUnsupportedError(`${label2} bound of type ${typeof value}`);
   }
   return `${value}`;
 }
@@ -26553,26 +26553,26 @@ function extractDefs(ctx, schema) {
     return;
   const idToSchema = /* @__PURE__ */ new Map();
   for (const entry of ctx.seen.entries()) {
-    const id2 = ctx.metadataRegistry.get(entry[0])?.id;
-    if (id2) {
-      const existing = idToSchema.get(id2);
+    const id = ctx.metadataRegistry.get(entry[0])?.id;
+    if (id) {
+      const existing = idToSchema.get(id);
       if (existing && existing !== entry[0]) {
-        throw new Error(`Duplicate schema id "${id2}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);
+        throw new Error(`Duplicate schema id "${id}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);
       }
-      idToSchema.set(id2, entry[0]);
+      idToSchema.set(id, entry[0]);
     }
   }
   const makeURI = (entry) => {
     const defsSegment = ctx.target === "draft-2020-12" ? "$defs" : "definitions";
     if (ctx.external) {
       const externalId = ctx.external.registry.get(entry[0])?.id;
-      const uriGenerator = ctx.external.uri ?? ((id3) => id3);
+      const uriGenerator = ctx.external.uri ?? ((id2) => id2);
       if (externalId) {
         return { ref: uriGenerator(externalId) };
       }
-      const id2 = entry[1].defId ?? entry[1].schema.id ?? `schema${ctx.counter++}`;
-      entry[1].defId = id2;
-      return { defId: id2, ref: `${uriGenerator("__shared")}#/${defsSegment}/${encodeJSONPointerSegment(id2)}` };
+      const id = entry[1].defId ?? entry[1].schema.id ?? `schema${ctx.counter++}`;
+      entry[1].defId = id;
+      return { defId: id, ref: `${uriGenerator("__shared")}#/${defsSegment}/${encodeJSONPointerSegment(id)}` };
     }
     const uriPrefix = `#`;
     const defUriPrefix = `${uriPrefix}/${defsSegment}/`;
@@ -26620,8 +26620,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         continue;
       }
     }
-    const id2 = ctx.metadataRegistry.get(entry[0])?.id;
-    if (id2) {
+    const id = ctx.metadataRegistry.get(entry[0])?.id;
+    if (id) {
       extractToDef(entry);
       continue;
     }
@@ -26854,10 +26854,10 @@ function finalize(ctx, schema) {
   } else {
   }
   if (ctx.external?.uri) {
-    const id2 = ctx.external.registry.get(schema)?.id;
-    if (!id2)
+    const id = ctx.external.registry.get(schema)?.id;
+    if (!id)
       throw new Error("Schema is missing an `id` property");
-    result2.$id = ctx.external.uri(id2);
+    result2.$id = ctx.external.uri(id);
   }
   assignProps(result2, root.defId ? root.schema : root.def ?? root.schema);
   const rootMetaId = ctx.metadataRegistry.get(schema)?.id;
@@ -27463,7 +27463,7 @@ function stringifyKeyNames(bySchema, json2, visited) {
   const values = json2.enum ?? (json2.const !== void 0 ? [json2.const] : void 0);
   if (!numericType && !values?.some((v) => typeof v === "number"))
     return json2;
-  const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id: id2, ...rest } = json2;
+  const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id, ...rest } = json2;
   if (rest.enum)
     rest.enum = rest.enum.map((v) => typeof v === "number" ? String(v) : v);
   else if (typeof rest.const === "number")
@@ -28021,7 +28021,7 @@ function visit(schema, fnOrHandlers) {
   return run(schema);
 }
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
 function isZ4Schema(s) {
   const schema = s;
   return !!schema._zod;
@@ -28105,11 +28105,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path8) {
-  if (path8.length === 0) {
+function getDotPath(path9) {
+  if (path9.length === 0) {
     return "object root";
   }
-  return path8.reduce((acc, seg, index) => {
+  return path9.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -30336,13 +30336,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path8 = ref.slice(1).split("/").filter(Boolean);
-  if (path8.length === 0) {
+  const path9 = ref.slice(1).split("/").filter(Boolean);
+  if (path9.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path8[0] === defsKey) {
-    const key = path8[1] === void 0 ? void 0 : decodeJSONPointerSegment(path8[1]);
+  if (path9[0] === defsKey) {
+    const key = path9[1] === void 0 ? void 0 : decodeJSONPointerSegment(path9[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -31036,7 +31036,7 @@ function date4(params) {
   return _coercedDate(ZodDate2, params);
 }
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
 var LATEST_PROTOCOL_VERSION = "2025-11-25";
 var SUPPORTED_PROTOCOL_VERSIONS = [LATEST_PROTOCOL_VERSION, "2025-06-18", "2025-03-26", "2024-11-05", "2024-10-07"];
 var RELATED_TASK_META_KEY = "io.modelcontextprotocol/related-task";
@@ -32567,9 +32567,9 @@ var UrlElicitationRequiredError = class extends McpError {
   }
 };
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
-function isTerminal(status) {
-  return status === "completed" || status === "failed" || status === "cancelled";
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
+function isTerminal(status2) {
+  return status2 === "completed" || status2 === "failed" || status2 === "cancelled";
 }
 
 // node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/Options.js
@@ -33856,7 +33856,7 @@ var zodToJsonSchema = (schema, options) => {
   return combined;
 };
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
 function mapMiniTarget(t) {
   if (!t)
     return "draft-7";
@@ -33898,7 +33898,7 @@ function parseWithCompat(schema, data) {
   return result2.data;
 }
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
 var DEFAULT_REQUEST_TIMEOUT_MSEC = 6e4;
 var Protocol = class {
   constructor(_options) {
@@ -33948,15 +33948,15 @@ var Protocol = class {
               if (queuedMessage.type === "response" || queuedMessage.type === "error") {
                 const message = queuedMessage.message;
                 const requestId = message.id;
-                const resolver = this._requestResolvers.get(requestId);
-                if (resolver) {
+                const resolver2 = this._requestResolvers.get(requestId);
+                if (resolver2) {
                   this._requestResolvers.delete(requestId);
                   if (queuedMessage.type === "response") {
-                    resolver(message);
+                    resolver2(message);
                   } else {
                     const errorMessage = message;
                     const error62 = new McpError(errorMessage.error.code, errorMessage.error.message, errorMessage.error.data);
-                    resolver(error62);
+                    resolver2(error62);
                   }
                 } else {
                   const messageType = queuedMessage.type === "response" ? "Response" : "Error";
@@ -34296,14 +34296,14 @@ var Protocol = class {
   }
   _onresponse(response) {
     const messageId = Number(response.id);
-    const resolver = this._requestResolvers.get(messageId);
-    if (resolver) {
+    const resolver2 = this._requestResolvers.get(messageId);
+    if (resolver2) {
       this._requestResolvers.delete(messageId);
       if (isJSONRPCResultResponse(response)) {
-        resolver(response);
+        resolver2(response);
       } else {
         const error62 = new McpError(response.error.code, response.error.message, response.error.data);
-        resolver(error62);
+        resolver2(error62);
       }
       return;
     }
@@ -34749,9 +34749,9 @@ var Protocol = class {
       for (const message of messages) {
         if (message.type === "request" && isJSONRPCRequest(message.message)) {
           const requestId = message.message.id;
-          const resolver = this._requestResolvers.get(requestId);
-          if (resolver) {
-            resolver(new McpError(ErrorCode.InternalError, "Task cancelled or completed"));
+          const resolver2 = this._requestResolvers.get(requestId);
+          if (resolver2) {
+            resolver2(new McpError(ErrorCode.InternalError, "Task cancelled or completed"));
             this._requestResolvers.delete(requestId);
           } else {
             this._onerror(new Error(`Resolver missing for request ${requestId} during task ${taskId} cleanup`));
@@ -34811,8 +34811,8 @@ var Protocol = class {
         }
         return task;
       },
-      storeTaskResult: async (taskId, status, result2) => {
-        await taskStore.storeTaskResult(taskId, status, result2, sessionId);
+      storeTaskResult: async (taskId, status2, result2) => {
+        await taskStore.storeTaskResult(taskId, status2, result2, sessionId);
         const task = await taskStore.getTask(taskId, sessionId);
         if (task) {
           const notification = TaskStatusNotificationSchema.parse({
@@ -34828,15 +34828,15 @@ var Protocol = class {
       getTaskResult: (taskId) => {
         return taskStore.getTaskResult(taskId, sessionId);
       },
-      updateTaskStatus: async (taskId, status, statusMessage) => {
+      updateTaskStatus: async (taskId, status2, statusMessage) => {
         const task = await taskStore.getTask(taskId, sessionId);
         if (!task) {
           throw new McpError(ErrorCode.InvalidParams, `Task "${taskId}" not found - it may have been cleaned up`);
         }
         if (isTerminal(task.status)) {
-          throw new McpError(ErrorCode.InvalidParams, `Cannot update task "${taskId}" from terminal status "${task.status}" to "${status}". Terminal states (completed, failed, cancelled) cannot transition to other states.`);
+          throw new McpError(ErrorCode.InvalidParams, `Cannot update task "${taskId}" from terminal status "${task.status}" to "${status2}". Terminal states (completed, failed, cancelled) cannot transition to other states.`);
         }
-        await taskStore.updateTaskStatus(taskId, status, statusMessage, sessionId);
+        await taskStore.updateTaskStatus(taskId, status2, statusMessage, sessionId);
         const updatedTask = await taskStore.getTask(taskId, sessionId);
         if (updatedTask) {
           const notification = TaskStatusNotificationSchema.parse({
@@ -34875,7 +34875,7 @@ function mergeCapabilities(base, additional) {
   return result2;
 }
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
 var import_ajv = __toESM(require_ajv(), 1);
 var import_ajv_formats = __toESM(require_dist(), 1);
 function createDefaultAjvInstance() {
@@ -34943,7 +34943,7 @@ var AjvJsonSchemaValidator = class {
   }
 };
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
 var ExperimentalServerTasks = class {
   constructor(_server) {
     this._server = _server;
@@ -35031,7 +35031,7 @@ var ExperimentalServerTasks = class {
       if (hasPreviousToolUse) {
         const toolUseIds = new Set(previousContent.filter((c) => c.type === "tool_use").map((c) => c.id));
         const toolResultIds = new Set(lastContent.filter((c) => c.type === "tool_result").map((c) => c.toolUseId));
-        if (toolUseIds.size !== toolResultIds.size || ![...toolUseIds].every((id2) => toolResultIds.has(id2))) {
+        if (toolUseIds.size !== toolResultIds.size || ![...toolUseIds].every((id) => toolResultIds.has(id))) {
           throw new Error("ids of tool_result blocks and tool_use blocks from previous message do not match");
         }
       }
@@ -35156,7 +35156,7 @@ var ExperimentalServerTasks = class {
   }
 };
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
 function assertToolsCallTaskCapability(requests, method, entityName) {
   if (!requests) {
     throw new Error(`${entityName} does not support task creation (required for ${method})`);
@@ -35191,7 +35191,7 @@ function assertClientRequestTaskCapability(requests, method, entityName) {
   }
 }
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
 var Server = class extends Protocol {
   /**
    * Initializes this server with the given name and version information.
@@ -35200,10 +35200,10 @@ var Server = class extends Protocol {
     super(options);
     this._serverInfo = _serverInfo;
     this._loggingLevels = /* @__PURE__ */ new Map();
-    this.LOG_LEVEL_SEVERITY = new Map(LoggingLevelSchema.options.map((level, index) => [level, index]));
-    this.isMessageIgnored = (level, sessionId) => {
+    this.LOG_LEVEL_SEVERITY = new Map(LoggingLevelSchema.options.map((level2, index) => [level2, index]));
+    this.isMessageIgnored = (level2, sessionId) => {
       const currentLevel = this._loggingLevels.get(sessionId);
-      return currentLevel ? this.LOG_LEVEL_SEVERITY.get(level) < this.LOG_LEVEL_SEVERITY.get(currentLevel) : false;
+      return currentLevel ? this.LOG_LEVEL_SEVERITY.get(level2) < this.LOG_LEVEL_SEVERITY.get(currentLevel) : false;
     };
     this._capabilities = options?.capabilities ?? {};
     this._instructions = options?.instructions;
@@ -35213,8 +35213,8 @@ var Server = class extends Protocol {
     if (this._capabilities.logging) {
       this.setRequestHandler(SetLevelRequestSchema, async (request, extra) => {
         const transportSessionId = extra.sessionId || extra.requestInfo?.headers["mcp-session-id"] || void 0;
-        const { level } = request.params;
-        const parseResult = LoggingLevelSchema.safeParse(level);
+        const { level: level2 } = request.params;
+        const parseResult = LoggingLevelSchema.safeParse(level2);
         if (parseResult.success) {
           this._loggingLevels.set(transportSessionId, parseResult.data);
         }
@@ -35456,7 +35456,7 @@ var Server = class extends Protocol {
       if (hasPreviousToolUse) {
         const toolUseIds = new Set(previousContent.filter((c) => c.type === "tool_use").map((c) => c.id));
         const toolResultIds = new Set(lastContent.filter((c) => c.type === "tool_result").map((c) => c.toolUseId));
-        if (toolUseIds.size !== toolResultIds.size || ![...toolUseIds].every((id2) => toolResultIds.has(id2))) {
+        if (toolUseIds.size !== toolResultIds.size || ![...toolUseIds].every((id) => toolResultIds.has(id))) {
           throw new Error("ids of tool_result blocks and tool_use blocks from previous message do not match");
         }
       }
@@ -35562,7 +35562,7 @@ var Server = class extends Protocol {
   }
 };
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
 var COMPLETABLE_SYMBOL = /* @__PURE__ */ Symbol.for("mcp.completable");
 function isCompletable(schema) {
   return !!schema && typeof schema === "object" && COMPLETABLE_SYMBOL in schema;
@@ -35576,7 +35576,7 @@ var McpZodTypeKind;
   McpZodTypeKind2["Completable"] = "McpCompletable";
 })(McpZodTypeKind || (McpZodTypeKind = {}));
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
 var TOOL_NAME_REGEX = /^[A-Za-z0-9._-]{1,128}$/;
 function validateToolName(name) {
   const warnings = [];
@@ -35634,7 +35634,7 @@ function validateAndWarnToolName(name) {
   return result2.isValid;
 }
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/mcp-server.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/mcp-server.js
 var ExperimentalMcpServerTasks = class {
   constructor(_mcpServer) {
     this._mcpServer = _mcpServer;
@@ -35649,7 +35649,7 @@ var ExperimentalMcpServerTasks = class {
   }
 };
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
 function toolInputElementCount(value, max) {
   let count = 0;
   const stack = [value];
@@ -36252,14 +36252,14 @@ var McpServer = class {
     }
     return registeredPrompt;
   }
-  _createRegisteredTool(name, title, description, inputSchema2, outputSchema, annotations, execution, _meta, handler) {
+  _createRegisteredTool(name, title, description, inputSchema, outputSchema, annotations2, execution, _meta, handler) {
     validateAndWarnToolName(name);
     const registeredTool = {
       title,
       description,
-      inputSchema: getZodSchemaObject(inputSchema2),
+      inputSchema: getZodSchemaObject(inputSchema),
       outputSchema: getZodSchemaObject(outputSchema),
-      annotations,
+      annotations: annotations2,
       execution,
       _meta,
       handler,
@@ -36308,28 +36308,28 @@ var McpServer = class {
       throw new Error(`Tool ${name} is already registered`);
     }
     let description;
-    let inputSchema2;
+    let inputSchema;
     let outputSchema;
-    let annotations;
+    let annotations2;
     if (typeof rest[0] === "string") {
       description = rest.shift();
     }
     if (rest.length > 1) {
       const firstArg = rest[0];
       if (isZodRawShapeCompat(firstArg)) {
-        inputSchema2 = rest.shift();
+        inputSchema = rest.shift();
         if (rest.length > 1 && typeof rest[0] === "object" && rest[0] !== null && !isZodRawShapeCompat(rest[0])) {
-          annotations = rest.shift();
+          annotations2 = rest.shift();
         }
       } else if (typeof firstArg === "object" && firstArg !== null) {
         if (Object.values(firstArg).some((v) => typeof v === "object" && v !== null)) {
           throw new Error(`Tool ${name} expected a Zod schema or ToolAnnotations, but received an unrecognized object`);
         }
-        annotations = rest.shift();
+        annotations2 = rest.shift();
       }
     }
     const callback = rest[0];
-    return this._createRegisteredTool(name, void 0, description, inputSchema2, outputSchema, annotations, { taskSupport: "forbidden" }, void 0, callback);
+    return this._createRegisteredTool(name, void 0, description, inputSchema, outputSchema, annotations2, { taskSupport: "forbidden" }, void 0, callback);
   }
   /**
    * Registers a tool with a config object and callback.
@@ -36338,8 +36338,8 @@ var McpServer = class {
     if (this._registeredTools[name]) {
       throw new Error(`Tool ${name} is already registered`);
     }
-    const { title, description, inputSchema: inputSchema2, outputSchema, annotations, _meta } = config2;
-    return this._createRegisteredTool(name, title, description, inputSchema2, outputSchema, annotations, { taskSupport: "forbidden" }, _meta, cb);
+    const { title, description, inputSchema, outputSchema, annotations: annotations2, _meta } = config2;
+    return this._createRegisteredTool(name, title, description, inputSchema, outputSchema, annotations2, { taskSupport: "forbidden" }, _meta, cb);
   }
   prompt(name, ...rest) {
     if (this._registeredPrompts[name]) {
@@ -36490,10 +36490,10 @@ var EMPTY_COMPLETION_RESULT = {
   }
 };
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 import process2 from "node:process";
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
 var STDIO_DEFAULT_MAX_BUFFER_SIZE = 10 * 1024 * 1024;
 var ReadBuffer = class {
   constructor(options) {
@@ -36530,7 +36530,7 @@ function serializeMessage(message) {
   return JSON.stringify(message) + "\n";
 }
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 var StdioServerTransport = class {
   constructor(_stdin = process2.stdin, _stdout = process2.stdout, options) {
     this._stdin = _stdin;
@@ -36601,7 +36601,7 @@ var StdioServerTransport = class {
 import { readFile as readFile3 } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
-// node_modules/.pnpm/@modelcontextprotocol+ext-apps@2.0.4_@modelcontextprotocol+client@2.3.1_@modelcontextpr_6f3bb4b01d2000973e21735ba5aa8489/node_modules/@modelcontextprotocol/ext-apps/dist/src/server/index.js
+// node_modules/.pnpm/@modelcontextprotocol+ext-a_6f3bb4b01d2000973e21735ba5aa8489/node_modules/@modelcontextprotocol/ext-apps/dist/src/server/index.js
 var D = "ui/resourceUri";
 var L = "text/html;profile=mcp-app";
 function j(B, Q, F, V) {
@@ -36657,14 +36657,14 @@ async function readJsonCached(filePath) {
   const promise2 = (async () => {
     let before = version2;
     for (let attempt = 0; attempt < 3; attempt++) {
-      const text = await readFile(file2, "utf8");
+      const text2 = await readFile(file2, "utf8");
       const after = await fingerprint(file2);
       if (before !== after) {
         before = after;
         continue;
       }
-      const value = JSON.parse(text);
-      const bytes = Buffer.byteLength(text);
+      const value = JSON.parse(text2);
+      const bytes = Buffer.byteLength(text2);
       if (pending.get(file2)?.token === token && bytes <= MAX_SOURCE_BYTES) {
         forget(file2);
         entries.set(file2, { fingerprint: after, value, bytes });
@@ -36752,42 +36752,42 @@ var ENTITY_LAYOUT = {
   race_condition: { entity: "race_conditions", folder: "races/conditions" },
   inheritance_factor: { entity: "factors", folder: "factors" }
 };
-function catalogRoot(config2, server2) {
-  return assertPathWithin(config2.publicRepoRoot, path3.join(config2.publicRepoRoot, "data", server2));
+function catalogRoot(config2, server3) {
+  return assertPathWithin(config2.publicRepoRoot, path3.join(config2.publicRepoRoot, "data", server3));
 }
-async function readManifest(config2, server2) {
-  const root = catalogRoot(config2, server2);
+async function readManifest(config2, server3) {
+  const root = catalogRoot(config2, server3);
   const manifest = await readJsonCached(assertPathWithin(root, path3.join(root, "manifest.json")));
-  if (manifest.server !== server2) throw new Error(`Catalog server mismatch: expected ${server2}, found ${manifest.server}`);
+  if (manifest.server !== server3) throw new Error(`Catalog server mismatch: expected ${server3}, found ${manifest.server}`);
   return manifest;
 }
 function compactManifest(manifest) {
   const { generated_files, ...summary } = manifest;
   return summary;
 }
-async function readIndex(config2, server2, kind) {
-  const root = catalogRoot(config2, server2);
+async function readIndex(config2, server3, kind) {
+  const root = catalogRoot(config2, server3);
   return readJsonCached(assertPathWithin(root, path3.join(root, "indexes", `${ENTITY_LAYOUT[kind].entity}.json`)));
 }
 function normalizeName(value) {
   return value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
-async function getRecord(config2, server2, kind, id2) {
-  if (!/^\d+$/.test(id2)) return null;
-  const root = catalogRoot(config2, server2);
+async function getRecord(config2, server3, kind, id) {
+  if (!/^\d+$/.test(id)) return null;
+  const root = catalogRoot(config2, server3);
   const layout = ENTITY_LAYOUT[kind];
-  const recordPath = assertPathWithin(root, path3.join(root, layout.folder, `${id2}.json`));
+  const recordPath = assertPathWithin(root, path3.join(root, layout.folder, `${id}.json`));
   try {
     const record2 = await readJsonCached(recordPath);
-    if (record2.kind !== kind || String(record2.id) !== id2) return null;
-    if (kind === "skill" && record2.server === void 0 && record2.source?.table === "skill_data" && String(record2.source.row_id) === id2 && record2.kind_path === "skills") {
-      const localeMatches = server2 === "ja" ? !!record2.name_text?.ja : record2.name_text?.ja === null && record2.name_text?.en_source?.kind === "installed_master_text_data";
+    if (record2.kind !== kind || String(record2.id) !== id) return null;
+    if (kind === "skill" && record2.server === void 0 && record2.source?.table === "skill_data" && String(record2.source.row_id) === id && record2.kind_path === "skills") {
+      const localeMatches = server3 === "ja" ? !!record2.name_text?.ja : record2.name_text?.ja === null && record2.name_text?.en_source?.kind === "installed_master_text_data";
       if (!localeMatches) return null;
-      const [manifest, index] = await Promise.all([readManifest(config2, server2), readIndex(config2, server2, kind)]);
-      if (manifest.coverage_status === "source_unavailable" || index.by_id[id2] !== `skills/${id2}.json`) return null;
-      return { ...record2, server: server2 };
+      const [manifest, index] = await Promise.all([readManifest(config2, server3), readIndex(config2, server3, kind)]);
+      if (manifest.coverage_status === "source_unavailable" || index.by_id[id] !== `skills/${id}.json`) return null;
+      return { ...record2, server: server3 };
     }
-    return record2.server === server2 ? record2 : null;
+    return record2.server === server3 ? record2 : null;
   } catch (error62) {
     if (error62.code === "ENOENT") return null;
     throw error62;
@@ -36812,27 +36812,27 @@ var roles = new Map(Object.entries({
   \u53CB\u4EBA: "Pal",
   \u30B0\u30EB\u30FC\u30D7: "Group"
 }));
-function nameScores(index, text, scores, penalty) {
-  const exact = Object.hasOwn(index.by_name, text) ? index.by_name[text] : [];
-  const add = (id2, score) => scores.set(id2, Math.min(scores.get(id2) ?? Infinity, score + penalty));
-  for (const id2 of exact) add(id2, 0);
-  if (exact.length || text.length < 2) return;
-  const compact = text.replaceAll(" ", "");
-  const tokens = text.split(" ");
+function nameScores(index, text2, scores, penalty) {
+  const exact = Object.hasOwn(index.by_name, text2) ? index.by_name[text2] : [];
+  const add = (id, score) => scores.set(id, Math.min(scores.get(id) ?? Infinity, score + penalty));
+  for (const id of exact) add(id, 0);
+  if (exact.length || text2.length < 2) return;
+  const compact = text2.replaceAll(" ", "");
+  const tokens = text2.split(" ");
   for (const [name, ids] of Object.entries(index.by_name)) {
     const joined = name.replaceAll(" ", "");
-    const score = joined === compact ? 1 : name.startsWith(text) ? 2 : name.includes(text) ? 3 : joined.includes(compact) ? 4 : tokens.length > 1 && tokens.every((token) => name.includes(token)) ? 5 : null;
-    if (score !== null) for (const id2 of ids) add(id2, score);
+    const score = joined === compact ? 1 : name.startsWith(text2) ? 2 : name.includes(text2) ? 3 : joined.includes(compact) ? 4 : tokens.length > 1 && tokens.every((token) => name.includes(token)) ? 5 : null;
+    if (score !== null) for (const id of ids) add(id, score);
   }
 }
-async function matchingIds(config2, server2, kind, query2) {
-  const index = await readIndex(config2, server2, kind);
+async function matchingIds(config2, server3, kind, query2) {
+  const index = await readIndex(config2, server3, kind);
   const normalized = normalizeName(query2);
   const scores = /* @__PURE__ */ new Map();
   let role, rarity;
-  let text = normalized;
+  let text2 = normalized;
   if (kind === "support_card" && index.support_filters && !Object.hasOwn(index.by_name, normalized)) {
-    text = normalized.split(" ").filter((word) => {
+    text2 = normalized.split(" ").filter((word) => {
       if (!rarity && /^(ssr|sr|r)$/.test(word)) {
         rarity = word.toUpperCase();
         return false;
@@ -36844,44 +36844,44 @@ async function matchingIds(config2, server2, kind, query2) {
       return true;
     }).join(" ");
   }
-  const numeric = /^\d+$/.test(text);
+  const numeric = /^\d+$/.test(text2);
   if (numeric) {
-    if (index.by_id[text]) scores.set(text, 0);
-  } else if (text) {
-    nameScores(index, text, scores, 0);
-    if (server2 === "global" && ["support_card", "trainee_outfit", "skill"].includes(kind) && !Object.hasOwn(index.by_name, text)) {
+    if (index.by_id[text2]) scores.set(text2, 0);
+  } else if (text2) {
+    nameScores(index, text2, scores, 0);
+    if (server3 === "global" && ["support_card", "trainee_outfit", "skill"].includes(kind) && !Object.hasOwn(index.by_name, text2)) {
       const aliases = await readIndex(config2, "ja", kind).catch(() => null);
-      if (aliases) nameScores(aliases, text, scores, 0.5);
+      if (aliases) nameScores(aliases, text2, scores, 0.5);
     }
   } else if (role || rarity) {
-    for (const id2 of Object.keys(index.by_id)) scores.set(id2, 0);
+    for (const id of Object.keys(index.by_id)) scores.set(id, 0);
   }
-  const ids = [...scores.keys()].filter((id2) => {
-    const card = index.support_filters?.[id2];
-    return Object.hasOwn(index.by_id, id2) && (!role || card?.type === role) && (!rarity || card?.rarity === rarity);
-  }).sort((a, b) => scores.get(a) - scores.get(b) || Number(b) - Number(a));
+  const ids = [...scores.keys()].filter((id) => {
+    const card = index.support_filters?.[id];
+    return Object.hasOwn(index.by_id, id) && (!role || card?.type === role) && (!rarity || card?.rarity === rarity);
+  }).sort((a, b) => scores.get(a) - scores.get(b) || (index.support_filters?.[a]?.character_id ?? 0) - (index.support_filters?.[b]?.character_id ?? 0) || a.localeCompare(b));
   return { ids, numeric, mark: kind === "skill" ? query2.match(/[◎○◯×]/u)?.[0]?.replace("\u25EF", "\u25CB") : void 0 };
 }
 function matchesSkillMark(record2, mark) {
   return !mark || [record2.name, record2.name_text?.ja, record2.name_text?.en].some((name) => typeof name === "string" && name.replaceAll("\u25EF", "\u25CB").includes(mark));
 }
-async function searchRecords(config2, server2, kind, query2, limit = 20, selectedManifest) {
-  const manifest = selectedManifest ?? await readManifest(config2, server2);
-  if (manifest.server !== server2) throw new Error("Catalog manifest does not match the selected server.");
+async function searchRecords(config2, server3, kind, query2, limit = 20, selectedManifest) {
+  const manifest = selectedManifest ?? await readManifest(config2, server3);
+  if (manifest.server !== server3) throw new Error("Catalog manifest does not match the selected server.");
   if (manifest.coverage_status === "source_unavailable") return [];
-  const { ids, numeric, mark } = await matchingIds(config2, server2, kind, query2);
+  const { ids, numeric, mark } = await matchingIds(config2, server3, kind, query2);
   const summaries = [];
   const cap = Math.max(1, Math.min(limit, 50));
   for (let start = 0; start < ids.length && summaries.length < cap; start += 8) {
     const group = ids.slice(start, start + 8);
-    const records = await Promise.all(group.map((id2) => getRecord(config2, server2, kind, id2)));
+    const records = await Promise.all(group.map((id) => getRecord(config2, server3, kind, id)));
     for (const record2 of records) {
       if (!record2 || !matchesSkillMark(record2, mark)) continue;
-      const id2 = String(record2.id);
+      const id = String(record2.id);
       summaries.push({
-        id: id2,
+        id,
         kind,
-        server: server2,
+        server: server3,
         name: typeof record2.name === "string" ? record2.name : null,
         name_text: record2.name_text,
         title_text: record2.title_text,
@@ -36889,7 +36889,7 @@ async function searchRecords(config2, server2, kind, query2, limit = 20, selecte
         support_type: record2.support_type,
         rarity_label: record2.rarity_label,
         character_id: record2.character_id ?? record2.chara_id,
-        record_path: `${ENTITY_LAYOUT[kind].folder}/${id2}.json`,
+        record_path: `${ENTITY_LAYOUT[kind].folder}/${id}.json`,
         match_type: numeric ? "id" : "name"
       });
       if (summaries.length === cap) break;
@@ -36907,8 +36907,8 @@ import path4 from "node:path";
 // src/tools/response-budget.ts
 var MCP_REPLY_BUDGET = 900 * 1024;
 function replyBytes(data) {
-  const text = JSON.stringify(data);
-  return Buffer.byteLength(JSON.stringify({ content: [{ type: "text", text }], structuredContent: data }));
+  const text2 = JSON.stringify(data);
+  return Buffer.byteLength(JSON.stringify({ content: [{ type: "text", text: text2 }], structuredContent: data }));
 }
 function boundedPage(items, response) {
   const full = response([...items]);
@@ -36934,26 +36934,26 @@ function boundedPage(items, response) {
 }
 
 // src/repositories/profile-reader.ts
-async function readProfile(config2, server2) {
-  const root = assertPathWithin(config2.privateRepoRoot, path4.join(config2.privateRepoRoot, "profiles", server2));
+async function readProfile(config2, server3) {
+  const root = assertPathWithin(config2.privateRepoRoot, path4.join(config2.privateRepoRoot, "profiles", server3));
   const currentPath = assertPathWithin(root, path4.join(root, "current.json"));
   let profile;
   try {
     profile = await readJsonCached(currentPath);
   } catch (error62) {
     if (error62.code === "ENOENT") {
-      return { status: "missing", server: server2, message: `No ${server2} inventory profile is stored. Ownership is unknown, not empty.` };
+      return { status: "missing", server: server3, message: `No ${server3} inventory profile is stored. Ownership is unknown, not empty.` };
     }
-    if (error62 instanceof SyntaxError) return { status: "invalid", server: server2, message: `The saved ${server2} profile is not valid JSON.` };
+    if (error62 instanceof SyntaxError) return { status: "invalid", server: server3, message: `The saved ${server3} profile is not valid JSON.` };
     throw error62;
   }
   try {
-    if (profile.server !== server2 || profile.schema_version !== 1) {
-      return { status: "invalid", server: server2, message: `The saved ${server2} profile has an unexpected server or schema version.` };
+    if (profile.server !== server3 || profile.schema_version !== 1) {
+      return { status: "invalid", server: server3, message: `The saved ${server3} profile has an unexpected server or schema version.` };
     }
-    return { status: "available", server: server2, profile };
+    return { status: "available", server: server3, profile };
   } catch {
-    return { status: "invalid", server: server2, message: `The saved ${server2} profile is not valid JSON.` };
+    return { status: "invalid", server: server3, message: `The saved ${server3} profile is not valid JSON.` };
   }
 }
 var projections = /* @__PURE__ */ new WeakMap();
@@ -36975,8 +36975,8 @@ function compactProfile(profile) {
   projections.set(profile, value);
   return value;
 }
-async function readMcpProfile(config2, server2, options = {}) {
-  const result2 = await readProfile(config2, server2);
+async function readMcpProfile(config2, server3, options = {}) {
+  const result2 = await readProfile(config2, server3);
   if (result2.status !== "available") return result2;
   const profile = compactProfile(result2.profile);
   const offset = options.veteranOffset ?? 0;
@@ -36985,7 +36985,7 @@ async function readMcpProfile(config2, server2, options = {}) {
   try {
     return boundedPage(allVeterans?.slice(offset, offset + limit) ?? [], (veterans) => ({
       status: "available",
-      server: server2,
+      server: server3,
       profile_projection: "compact_v1",
       profile: {
         ...profile,
@@ -37004,16 +37004,11 @@ async function readMcpProfile(config2, server2, options = {}) {
       }
     }));
   } catch (error62) {
-    return { status: "unavailable", server: server2, message: String(error62) };
+    return { status: "unavailable", server: server3, message: String(error62) };
   }
 }
 
 // src/tools/ownership-validation.ts
-function validateBorrowedSupport(value) {
-  const rentals = value.deck.filter((slot) => slot.owned === false);
-  if (rentals.length > 1) return ["Select exactly one borrowed card. Replace additional rentals with owned supports."];
-  return rentals.length ? [] : ["The deck has no borrowed support card. Replace the weakest slot with the best card to borrow for this target and set owned: false on it, with borrowed_from and the limit break to look for."];
-}
 function validateOwnedSupports(value, result2) {
   const supports = result2.status === "available" ? result2.profile.supports : null;
   const errors = [];
@@ -37041,302 +37036,506 @@ function validateOwnedSupports(value, result2) {
   return errors;
 }
 
-// src/tools/assemble-build.ts
-var localizedLabel = (text) => text?.en || text?.ja;
-var shortName = (name) => name.replace(/^\[[^\]]+\]\s*/u, "") || name;
-function cardDetails(card) {
+// src/tools/evidence.ts
+import path5 from "node:path";
+async function readEvidence(config2, manifest) {
+  try {
+    const data = await readJsonCached(
+      path5.join(catalogRoot(config2, manifest.server), "indexes/build_evidence.json")
+    );
+    return data.server === manifest.server && data.master_sha256 && data.master_sha256 === manifest.source?.master_sha256 ? data : null;
+  } catch (error62) {
+    if (error62.code === "ENOENT") return null;
+    throw error62;
+  }
+}
+var label = (text2) => text2?.en || text2?.ja || "";
+var effectName = (effect) => label(effect.name_text) || "Effect " + effect.type_code;
+var hints = (card) => (card.hints_and_rewards ?? []).filter((x) => x.skill_ref_status === "resolved");
+var events = (card) => (card.event_skill_links_gametora ?? []).filter((x) => x.ref_status === "resolved");
+var skills = (links) => [...new Set(links.map((x) => (x.skill_name || "Skill") + " #" + x.skill_id))];
+function regularAt(values, level2) {
+  const keys = Object.keys(values).map(Number).sort((a2, b2) => a2 - b2);
+  if (!keys.length || level2 == null) return { value: null };
+  if (level2 < keys[0]) return { value: 0 };
+  if (values[level2] != null) return { value: values[level2] };
+  const high = keys.findIndex((n) => n > level2);
+  if (high < 0) return { value: values[keys[keys.length - 1]] };
+  const a = keys[high - 1], b = keys[high];
+  return {
+    value: Math.floor((values[a] * (b - level2) + values[b] * (level2 - a)) / (b - a)),
+    estimated: values[a] !== values[b]
+  };
+}
+function evaluate(card, caps, copy, complete, rental) {
+  const lb2 = rental ? rental.lb : copy?.limit_break;
+  const cap = lb2 == null ? null : caps?.[lb2];
+  const actual = rental ? rental.level : copy?.level;
+  const level2 = actual ?? cap ?? null;
+  if (level2 != null && (!Number.isInteger(level2) || level2 < 1 || level2 > (cap ?? caps?.[4] ?? 50)))
+    throw Error("Support " + card.id + ": invalid level " + level2 + " for LB" + (lb2 ?? "?") + ". Check this copy.");
+  const bonuses = {};
+  const estimated = [];
+  for (const effect of card.effects ?? []) {
+    const name = effectName(effect);
+    const result2 = regularAt(effect.values_by_level ?? {}, level2);
+    bonuses[name] = result2.value;
+    if (result2.estimated) estimated.push(name);
+  }
   return {
     rarity: card.rarity_label,
-    stats: card.effects.map((effect) => ({
-      name: localizedLabel(effect.name_text) ?? `Effect ${effect.type_code}`,
-      values: effect.values_by_level
-    })),
-    unique: card.unique_effect_rows.map((row) => `Lv ${row.level_requirement_raw} \xB7 ${localizedLabel(row.description_text) || localizedLabel(row.name_text) || "Unique effect"}`),
-    alternatives: []
+    level: level2,
+    basis: actual != null ? rental ? "proposed" : "saved" : level2 != null ? "assumed cap" : "unknown",
+    own_copy: copy?.owned ?? (complete ? false : null),
+    saved_lb: copy?.limit_break ?? null,
+    bonuses,
+    estimated,
+    unique: (card.unique_effect_rows ?? []).map((row) => {
+      const req = row.level_requirement_raw;
+      const state = level2 == null || req == null ? "unknown" : level2 >= req ? "unlocked" : "locked";
+      return "Lv " + (req ?? "?") + " (" + state + ") " + (row.description_text?.ja || label(row.description_text) || "condition unavailable");
+    }),
+    hints: skills(hints(card)),
+    event_leads: skills(events(card))
   };
 }
-function resolveSlot(pick2, card, copy, complete) {
-  const borrowed = pick2.owned === false;
-  const requiresCopy = pick2.owned === true || complete || copy?.owned === true;
-  const owned = borrowed ? false : requiresCopy ? true : null;
-  const links = [...card.hints_and_rewards, ...card.event_skill_links_gametora];
+function deckMetrics(deck) {
+  const types = {};
+  const counts = /* @__PURE__ */ new Map();
+  const regular_sums = {};
+  for (const { role, evaluation } of deck) {
+    types[role] = (types[role] ?? 0) + 1;
+    for (const hint of evaluation.hints) counts.set(hint, (counts.get(hint) ?? 0) + 1);
+    for (const [name, n] of Object.entries(evaluation.bonuses)) {
+      if (/^(Race Bonus|Fan (Count )?Bonus|Initial (Speed|Stamina|Power|Guts|Wit|Skill Pt)( Boost)?)$/.test(name))
+        regular_sums[name] = n == null || regular_sums[name] === null ? null : (regular_sums[name] ?? 0) + n;
+    }
+  }
   return {
-    support_id: pick2.support_id,
-    name: card.name,
-    role: card.support_type || pick2.role || "Support",
-    gametora_url: card.gametora?.url ?? null,
-    reason: pick2.reason,
-    owned,
-    borrowed_from: pick2.borrowed_from ?? (borrowed ? "Friend support" : null),
-    limit_break: pick2.limit_break ?? (borrowed ? 4 : copy?.limit_break ?? null),
-    effective_level: borrowed ? pick2.effective_level ?? null : copy?.level ?? null,
-    effects: pick2.effects?.length ? pick2.effects : card.effects.map((e) => localizedLabel(e.name_text)).filter(Boolean),
-    skills: pick2.skills?.length ? pick2.skills : [...new Set(links.map((link) => link.skill_name).filter(Boolean))]
+    types,
+    regular_sums,
+    repeated_hints: [...counts].filter(([, n]) => n > 1).map(([name]) => name),
+    assumptions: "Regular race, fan and starting bonuses only. Excludes uniques. Null means incomplete. Assumed caps and interpolated values may apply. No run simulation."
   };
 }
-function validateDeck(deck, cards, trainee) {
-  const errors = validateBorrowedSupport({ deck });
-  const characters = /* @__PURE__ */ new Set();
-  const seen = /* @__PURE__ */ new Set();
-  for (const { support_id: id2 } of deck) {
-    const card = cards.get(id2);
-    if (seen.has(id2)) errors.push(`Duplicate support ID ${id2}.`);
-    seen.add(id2);
-    if (card.support_type === "Group" || !card.character_id) continue;
-    if (trainee.chara_id === card.character_id) errors.push(`Support ${id2} matches the trainee.`);
-    if (characters.has(card.character_id)) errors.push(`Support ${id2} repeats a support character.`);
-    characters.add(card.character_id);
-  }
-  return errors;
-}
-function replacements(slot, deck, filters, copies, trainee) {
-  const used = new Set(deck.map((s) => s.support_id));
-  const blocked = /* @__PURE__ */ new Set([trainee.chara_id]);
-  for (const id2 of used) {
-    if (id2 !== slot.support_id && filters[id2]?.type !== "Group") blocked.add(filters[id2]?.character_id);
-  }
-  const original = filters[slot.support_id];
-  if (!original) return [];
-  const borrowed = slot.owned === false;
-  const choices = [];
-  for (const [id2, card] of Object.entries(filters)) {
-    if (used.has(id2) || card.type !== original.type || card.type !== "Group" && blocked.has(card.character_id)) continue;
-    const copy = copies.get(id2);
-    if (!borrowed && !copy?.owned) continue;
-    if (borrowed && (card.rarity !== "SSR" || copy?.limit_break === 4)) continue;
-    const shared = card.skills.filter((skill) => original.skills.includes(skill));
-    const lb = borrowed ? 4 : copy?.limit_break ?? null;
-    choices.push({ id: id2, card, shared, lb, borrowed });
-  }
-  const rarity = (s) => s === "SSR" ? 3 : s === "SR" ? 2 : 1;
-  return choices.sort((a, b) => b.shared.length - a.shared.length || rarity(b.card.rarity) - rarity(a.card.rarity) || (b.lb ?? -1) - (a.lb ?? -1) || (b.card.released ?? "").localeCompare(a.card.released ?? "") || Number(b.id) - Number(a.id)).slice(0, 3);
-}
-async function assembleBuild(config2, input2) {
-  const { server: server2 } = input2;
-  const explicitIds = /* @__PURE__ */ new Set([
-    ...input2.deck.map((s) => s.support_id),
-    ...(input2.variants ?? []).flatMap((v) => v.changes.map((c) => c.support_id))
+
+// src/tools/assemble-build.ts
+async function resolver(config2, request, ids) {
+  const { server: server3, constraints: rules } = request;
+  const [profile, trainee, manifest] = await Promise.all([
+    readProfile(config2, server3),
+    getRecord(config2, server3, "trainee_outfit", request.trainee.id),
+    readManifest(config2, server3)
   ]);
-  const cards = /* @__PURE__ */ new Map();
-  async function loadCards(ids) {
-    await Promise.all([...ids].filter((id2) => !cards.has(id2)).map(async (id2) => {
-      const card = await getRecord(config2, server2, "support_card", id2);
-      if (card) cards.set(id2, card);
-    }));
-  }
-  const [profile, trainee, index, manifest] = await Promise.all([
-    readProfile(config2, server2),
-    getRecord(config2, server2, "trainee_outfit", input2.trainee.id),
-    readIndex(config2, server2, "support_card"),
-    readManifest(config2, server2),
-    loadCards(explicitIds)
-  ]);
-  if (manifest.coverage_status === "source_unavailable" || !trainee) throw Error(`Unavailable catalog or trainee outfit ${input2.trainee.id}.`);
-  for (const id2 of explicitIds) if (!cards.has(id2)) throw Error(`Unknown support ID ${id2} on ${server2}.`);
-  const filters = index.support_filters ?? {};
+  if (manifest.coverage_status === "source_unavailable" || !trainee)
+    throw Error("Unavailable " + server3 + " catalog or trainee outfit " + request.trainee.id);
+  const index = await readEvidence(config2, manifest);
+  const records = /* @__PURE__ */ new Map();
+  const unique = [...new Set(ids)];
+  for (let i = 0; i < unique.length; i += 12)
+    await Promise.all(
+      unique.slice(i, i + 12).map(async (id) => {
+        const card = await getRecord(config2, server3, "support_card", id);
+        if (!card) throw Error("Unknown support ID " + id + " on " + server3 + ". Check the exact release.");
+        records.set(id, card);
+      })
+    );
   const saved = profile.status === "available" ? profile.profile : null;
   const complete = saved?.supports != null && !saved.partial_sections.includes("supports");
   const copies = new Map((saved?.supports ?? []).map((c) => [String(c.support_id), c]));
-  const resolve = (pick2) => resolveSlot(pick2, cards.get(pick2.support_id), copies.get(pick2.support_id), complete);
-  const validate2 = (deck2) => [...validateDeck(deck2, cards, trainee), ...validateOwnedSupports({ deck: deck2 }, profile)];
-  const deck = input2.deck.map(resolve);
-  const errors = validate2(deck);
-  if (errors.length) throw Error(errors.join("\n"));
-  const variants = [];
-  const signature = (slots) => slots.map((s) => s.support_id + (s.owned === false ? "*" : "")).sort().join(",");
-  const signatures = /* @__PURE__ */ new Set([signature(deck)]);
-  for (const proposal of input2.variants ?? []) {
-    const changes = new Map(proposal.changes.map((c) => [c.replace_id, c]));
-    if (changes.size !== proposal.changes.length || [...changes.keys()].some((id2) => !deck.some((s) => s.support_id === id2)))
-      throw Error(`${proposal.label}: replace each original support ID at most once.`);
-    const changed = deck.map((slot) => {
-      const change = changes.get(slot.support_id);
-      if (!change) return slot;
-      return resolve({
-        support_id: change.support_id,
-        reason: change.reason,
-        owned: change.borrowed ?? slot.owned === false ? false : void 0
-      });
-    });
-    const issues = validate2(changed);
-    if (issues.length) throw Error(`${proposal.label}: ${issues.join(" ")}`);
-    if (signatures.has(signature(changed))) throw Error(`${proposal.label} repeats an existing build.`);
-    signatures.add(signature(changed));
-    variants.push({ label: proposal.label, tradeoff: proposal.tradeoff, deck: changed });
-  }
   const details = {};
-  const addOptions = async (slots) => {
-    const ranked = slots.map((slot) => replacements(slot, slots, filters, copies, trainee));
-    await loadCards(new Set(ranked.flat().map((c) => c.id)));
-    return slots.map((slot, i) => {
-      const record2 = cards.get(slot.support_id);
-      const facts = cardDetails(record2);
-      for (const candidate of ranked[i]) {
-        const card = cards.get(candidate.id);
-        if (!card || card.support_type !== record2.support_type) continue;
-        const sharedNames = [...card.hints_and_rewards, ...card.event_skill_links_gametora].filter((link) => candidate.shared.includes(link.skill_id)).map((link) => link.skill_name).filter(Boolean);
-        const reason = `${card.rarity_label} ${card.support_type} \xB7 ${sharedNames.length ? "Also offers " + [...new Set(sharedNames)].slice(0, 3).join(", ") : "Same training type, different skill access"}.`;
-        const alternative = resolve({ support_id: candidate.id, reason, owned: candidate.borrowed ? false : true });
-        const next = slots.map((s, j2) => i === j2 ? alternative : s);
-        if (validate2(next).length) continue;
-        facts.alternatives.push({ id: candidate.id, name: card.name, lb: candidate.lb, borrowed: candidate.borrowed, shared: candidate.shared.length, reason });
-        if (facts.alternatives.length === 2) break;
+  function resolve(pick2) {
+    const id = pick2.support_id, card = records.get(id), copy = copies.get(id);
+    const rental = pick2.owned === false;
+    const requiresCopy = copy?.owned != null || complete || pick2.owned === true;
+    const owned = rental ? false : requiresCopy ? true : null;
+    const lb2 = rental ? pick2.limit_break ?? 4 : copy?.limit_break ?? null;
+    if (!rental && pick2.limit_break != null && pick2.limit_break !== lb2)
+      throw Error("Support " + id + ": saved LB is " + (lb2 ?? "unknown") + ". Omit owned limit_break.");
+    if (!rental && pick2.effective_level != null && copy?.level != null && pick2.effective_level !== copy.level)
+      throw Error("Support " + id + ": use saved level " + copy.level + ".");
+    const evaluation = evaluate(
+      card,
+      index?.caps[card.rarity],
+      copy,
+      complete,
+      rental ? { lb: lb2, level: pick2.effective_level } : void 0
+    );
+    details[id] = {
+      rarity: evaluation.rarity,
+      unique: evaluation.unique,
+      stats: (card.effects ?? []).map((e) => ({ name: effectName(e), values: e.values_by_level }))
+    };
+    return {
+      support_id: id,
+      name: card.name,
+      role: card.support_type || "Support",
+      gametora_url: card.gametora?.url ?? null,
+      borrowed_from: pick2.borrowed_from ?? null,
+      reason: pick2.reason,
+      owned,
+      limit_break: lb2,
+      effective_level: rental ? pick2.effective_level ?? null : copy?.level ?? null,
+      evaluation,
+      effects: Object.entries(evaluation.bonuses).map(
+        ([name, n]) => name + " " + (evaluation.estimated.includes(name) ? "~" : "") + (n ?? "?")
+      ),
+      skills: [
+        evaluation.hints.length && "Hints: " + evaluation.hints.join(", "),
+        evaluation.event_leads.length && "Unverified event leads: " + evaluation.event_leads.join(", ")
+      ].filter(Boolean)
+    };
+  }
+  function validate2(deck, context) {
+    const errors = validateOwnedSupports({ deck }, profile);
+    const ids2 = new Set(deck.map((s) => s.support_id));
+    if (ids2.size !== 6) errors.push("Supply six distinct support IDs.");
+    const rentals = deck.filter((s) => s.owned === false);
+    if (rules?.rental_count === 0 && !rules.exception_reason)
+      errors.push("Zero rentals requires an explicit exception_reason.");
+    if (rentals.length !== (rules?.rental_count ?? 1))
+      errors.push("Expected " + (rules?.rental_count ?? 1) + " rental(s). Mark each rental owned:false.");
+    if (rules?.rental_id && rentals[0]?.support_id !== rules.rental_id)
+      errors.push("Required rental #" + rules.rental_id);
+    for (const id of rules?.fixed_ids ?? []) if (!ids2.has(id)) errors.push("Missing fixed #" + id);
+    const seen = /* @__PURE__ */ new Set();
+    for (const id of ids2) {
+      if (rules?.excluded_ids?.includes(id)) errors.push("Excluded #" + id);
+      const card = records.get(id);
+      const characters = card.support_type === "Group" ? (card.group_members ?? []).map((m) => m.character_id) : [card.character_id];
+      for (const char of new Set(characters)) {
+        if (!char) continue;
+        if (char === trainee.chara_id) errors.push("Support #" + id + " conflicts with trainee.");
+        if (seen.has(char)) errors.push("Support #" + id + " repeats character " + char + ".");
+        seen.add(char);
       }
-      return facts;
-    });
+    }
+    if (errors.length) throw Error(context + ": " + errors.join(" "));
+  }
+  return { resolve, validate: validate2, details, trainee };
+}
+function asPick(change, reason, original) {
+  const borrowed = change.borrowed ?? original?.owned === false;
+  const same = borrowed && original?.owned === false && original.support_id === change.support_id;
+  if (!borrowed && change.effective_level != null)
+    throw Error("Proposed levels apply only to rentals. Check #" + change.support_id);
+  return {
+    support_id: change.support_id,
+    reason,
+    owned: borrowed ? false : void 0,
+    limit_break: change.limit_break ?? (same ? original.limit_break : void 0),
+    effective_level: change.effective_level ?? (same && change.limit_break == null ? original.effective_level : void 0),
+    borrowed_from: same ? original.borrowed_from : void 0
   };
-  const primary = await addOptions(deck);
-  const recommendations = deck.map((slot, i) => ({ slot, i, option: primary[i].alternatives[0] })).filter((c) => c.option && !["Pal", "Group"].includes(c.slot.role)).sort((a, b) => b.option.shared - a.option.shared || (b.option.lb ?? -1) - (a.option.lb ?? -1));
-  if (!variants.length && input2.variants === void 0) {
-    for (const borrowed of [false, true]) {
-      const candidate = recommendations.find((c) => c.option.borrowed === borrowed);
-      if (!candidate) continue;
-      const { slot, i, option } = candidate;
-      const replacement = resolve({ support_id: option.id, reason: option.reason, owned: !borrowed });
-      variants.push({
-        label: borrowed ? "Different borrow" : `Alternate ${slot.role}`,
-        tradeoff: `Catalog option \xB7 Replace ${shortName(slot.name)} with ${shortName(option.name)}. ${option.reason} Check the changed hints and bonuses against your goal.`,
-        deck: deck.map((s, j2) => i === j2 ? replacement : s)
+}
+async function assembleBuild(config2, input2) {
+  const {
+    deck: picks,
+    variants = [],
+    trainee,
+    generated_at,
+    server: server3,
+    target,
+    scenario,
+    constraints,
+    evidence_checked_at,
+    ...guide
+  } = input2;
+  const ids = (p) => [
+    p.support_id,
+    ...(p.comparisons ?? []).map((c) => c.support_id)
+  ];
+  const api = await resolver(config2, input2, [
+    ...picks.flatMap(ids),
+    ...variants.flatMap((v) => [...v.changes.flatMap(ids), ...(v.reviews ?? []).flatMap(ids)])
+  ]);
+  const signatures = /* @__PURE__ */ new Set();
+  function plan(label2, list, guidance) {
+    const deck = list.map(api.resolve);
+    api.validate(deck, label2);
+    const key = deck.map((s) => [s.support_id, s.owned === false, s.limit_break, s.effective_level].join("/")).sort().join(",");
+    if (signatures.has(key)) throw Error(label2 + " repeats a deck. Omit duplicate variants.");
+    signatures.add(key);
+    for (const [i, p] of list.entries()) {
+      if (!p.comparisons?.length) continue;
+      deck[i].comparisons = p.comparisons.map((c) => {
+        const card = api.resolve(asPick(c, c.reason, p));
+        if (c.verdict === "rejected" && card.owned === true && card.evaluation.own_copy !== true) card.owned = null;
+        if (c.verdict !== "rejected") {
+          if (c.support_id === p.support_id && card.limit_break === deck[i].limit_break && card.effective_level === deck[i].effective_level)
+            throw Error("Unchanged substitution #" + c.support_id);
+          api.validate(
+            deck.map((s, j2) => i === j2 ? card : s),
+            label2 + " swap #" + p.support_id + " to #" + c.support_id
+          );
+        }
+        return { ...c, card };
       });
     }
+    return { ...guidance, alternatives: guidance.alternatives ?? [], deck, metrics: deckMetrics(deck) };
   }
-  for (const [i, slot] of deck.entries()) details[slot.support_id] = primary[i];
-  await Promise.all(variants.map(async (variant, v) => {
-    const facts = await addOptions(variant.deck);
-    variant.deck.forEach((slot, i) => {
-      details[`${v + 1}:${slot.support_id}`] = facts[i];
-    });
-  }));
+  const main = plan("Primary", picks, guide);
   const recommendation = {
-    ...input2,
-    generated_at: input2.generated_at ?? (/* @__PURE__ */ new Date()).toISOString(),
-    trainee: { ...input2.trainee, name: trainee.name, gametora_url: trainee.gametora?.url ?? null },
-    alternatives: input2.alternatives ?? [],
-    deck,
-    variants
+    server: server3,
+    target,
+    scenario,
+    constraints,
+    evidence_checked_at,
+    generated_at: generated_at ?? (/* @__PURE__ */ new Date()).toISOString(),
+    trainee: { ...trainee, name: api.trainee.name, gametora_url: api.trainee.gametora?.url ?? null },
+    ...main,
+    variants: variants.map(({ label: label2, tradeoff, changes, reviews = [], ...overrides }) => {
+      const edits = new Map(changes.map((c) => [c.replace_id, c]));
+      if (edits.size !== changes.length || changes.some((c) => !picks.some((p) => p.support_id === c.replace_id)))
+        throw Error(label2 + ": replace each original ID at most once.");
+      const next = picks.map(({ comparisons, ...p }) => {
+        const edit = edits.get(p.support_id);
+        return edit ? asPick(edit, edit.reason, p) : p;
+      });
+      if (new Set(reviews.map((r) => r.support_id)).size !== reviews.length)
+        throw Error(label2 + ": duplicate review.");
+      for (const review of reviews) {
+        const pick2 = next.find((s) => s.support_id === review.support_id);
+        if (!pick2) throw Error(label2 + ": review a final ID, not #" + review.support_id);
+        Object.assign(pick2, review, { reason: review.reason ?? pick2.reason });
+      }
+      return { label: label2, tradeoff, ...plan(label2, next, { ...guide, alternatives: [], ...overrides }) };
+    })
   };
-  return { recommendation, details };
+  return { recommendation, details: api.details };
 }
 
+// src/types/card-details.ts
+var Evaluation = external_exports.object({
+  rarity: external_exports.string(),
+  level: external_exports.number().nullable(),
+  basis: external_exports.enum(["saved", "proposed", "assumed cap", "unknown"]),
+  own_copy: external_exports.boolean().nullable(),
+  saved_lb: external_exports.number().nullable(),
+  bonuses: external_exports.record(external_exports.string(), external_exports.number().nullable()),
+  estimated: external_exports.array(external_exports.string()),
+  unique: external_exports.array(external_exports.string()),
+  hints: external_exports.array(external_exports.string()),
+  event_leads: external_exports.array(external_exports.string())
+});
+var Metrics = external_exports.object({
+  types: external_exports.record(external_exports.string(), external_exports.number()),
+  regular_sums: external_exports.record(external_exports.string(), external_exports.number().nullable()),
+  repeated_hints: external_exports.array(external_exports.string()),
+  assumptions: external_exports.string()
+});
+
 // src/types/recommendation.ts
-var LinkedItem = external_exports.object({
-  id: external_exports.string(),
-  name: external_exports.string(),
-  gametora_url: external_exports.string().url().nullable().optional(),
-  reason: external_exports.string()
+var text = external_exports.string().trim().min(1);
+var ID = external_exports.string().regex(/^\d{1,12}$/);
+var lb = external_exports.number().int().min(0).max(4);
+var level = external_exports.number().int().min(1).max(50);
+var link = external_exports.string().url().nullable();
+var strings = external_exports.array(external_exports.string());
+var Confidence = external_exports.object({ level: external_exports.enum(["high", "medium", "low"]), explanation: external_exports.string() });
+var Source = external_exports.object({
+  url: external_exports.string().url(),
+  title: external_exports.string(),
+  source_type: external_exports.enum(["game_data", "official", "community", "inference"]),
+  context: external_exports.string(),
+  retrieved_at: external_exports.string().datetime(),
+  confidence_note: external_exports.string()
 });
-var Deck = external_exports.array(external_exports.object({
-  support_id: external_exports.string(),
+var Priority = external_exports.array(
+  external_exports.object({ name: external_exports.string(), target: external_exports.string().nullable().optional(), reason: external_exports.string() })
+);
+var Legacy = external_exports.object({
+  id: external_exports.string().nullable(),
   name: external_exports.string(),
-  gametora_url: external_exports.string().url().nullable(),
-  owned: external_exports.boolean().nullable(),
-  limit_break: external_exports.number().int().min(0).max(4).nullable(),
-  effective_level: external_exports.number().int().min(1).nullable(),
-  role: external_exports.string(),
+  gametora_url: link,
   reason: external_exports.string(),
-  effects: external_exports.array(external_exports.string()),
-  skills: external_exports.array(external_exports.string()),
-  borrowed_from: external_exports.string().nullable().optional()
-})).length(6).describe("Exactly six support slots. Exactly one must be a borrowed card (owned: false).");
-var BuildRecommendationSchema = external_exports.object({
-  server: external_exports.enum(["ja", "global"]),
-  scenario: external_exports.string(),
-  target: external_exports.string(),
-  generated_at: external_exports.string().datetime(),
-  evidence_checked_at: external_exports.string().datetime(),
-  trainee: LinkedItem,
-  deck: Deck,
-  variants: external_exports.array(external_exports.object({ label: external_exports.string(), tradeoff: external_exports.string(), deck: Deck })).max(2).optional(),
-  legacy_candidates: external_exports.array(external_exports.object({
-    id: external_exports.string().nullable(),
-    name: external_exports.string(),
-    gametora_url: external_exports.string().url().nullable(),
-    reason: external_exports.string(),
-    factors: external_exports.array(external_exports.string()),
-    skills: external_exports.array(external_exports.string()),
-    owned: external_exports.boolean().nullable()
-  })),
-  stat_priorities: external_exports.array(external_exports.object({ name: external_exports.string(), target: external_exports.string().nullable().optional(), reason: external_exports.string() })),
-  skill_priorities: external_exports.array(external_exports.object({ name: external_exports.string(), target: external_exports.string().nullable().optional(), reason: external_exports.string() })),
-  alternatives: external_exports.array(external_exports.object({ label: external_exports.string(), changes: external_exports.string(), tradeoff: external_exports.string() })),
-  assumptions: external_exports.array(external_exports.string()),
-  confidence: external_exports.object({ level: external_exports.enum(["high", "medium", "low"]), explanation: external_exports.string() }),
-  sources: external_exports.array(external_exports.object({
-    url: external_exports.string().url(),
-    title: external_exports.string(),
-    source_type: external_exports.enum(["game_data", "official", "community", "inference"]),
-    context: external_exports.string(),
-    retrieved_at: external_exports.string().datetime(),
-    confidence_note: external_exports.string()
-  }))
-}).strict();
-var PickSchema = Deck.element.partial().required({ support_id: true, reason: true });
-var BuildInputSchema = BuildRecommendationSchema.extend({
-  generated_at: external_exports.string().datetime().optional(),
-  trainee: LinkedItem.partial().required({ id: true, reason: true }),
-  deck: external_exports.array(PickSchema).length(6).describe("Send support_id and a brief reason per pick. Mark the single rental owned:false. Names, links, ownership, LB, effects, skills and roles are filled on the server."),
-  variants: external_exports.array(external_exports.object({
-    label: external_exports.string().trim().min(1),
-    tradeoff: external_exports.string().trim().min(1),
-    changes: external_exports.array(external_exports.object({
-      replace_id: external_exports.string(),
-      support_id: external_exports.string(),
-      reason: external_exports.string().trim().min(1),
-      borrowed: external_exports.boolean().optional().describe("Defaults to the replaced slot's rental status.")
-    }).strict()).min(1).max(6)
-  }).strict()).max(2).optional().describe("One or two distinct target-specific builds. Supply only changes from the primary deck."),
-  alternatives: BuildRecommendationSchema.shape.alternatives.optional()
+  factors: strings,
+  skills: strings,
+  owned: external_exports.boolean().nullable()
 });
-function recommendationText(value) {
-  const ownership = (owned) => owned === null ? "ownership unknown" : owned ? "owned" : "not owned";
-  const priorities = (items) => items.map((item) => `${item.name}${item.target ? ` (${item.target})` : ""}: ${item.reason}`).join("; ") || "none supplied";
-  const deck = value.deck.map((slot, index) => {
-    const status = slot.owned === false ? `rental${slot.borrowed_from ? ` from ${slot.borrowed_from}` : ""}` : ownership(slot.owned);
-    return [
-      `${index + 1}. ${slot.name} (ID ${slot.support_id}) \u2014 ${slot.role}; ${status}; ${slot.limit_break === null ? "LB unknown" : `LB${slot.limit_break}`}; ${slot.effective_level === null ? "level unknown" : `level ${slot.effective_level}`}. ${slot.reason}`,
-      slot.effects.length ? `   Effects: ${slot.effects.join("; ")}` : "",
-      slot.skills.length ? `   Skills: ${slot.skills.join("; ")}` : "",
-      slot.gametora_url ? `   Card: ${slot.gametora_url}` : ""
-    ].filter(Boolean).join("\n");
-  }).join("\n");
-  const legacies = value.legacy_candidates.map((legacy) => [
-    `- ${legacy.name}${legacy.id ? ` (ID ${legacy.id})` : ""} \u2014 ${ownership(legacy.owned)}. ${legacy.reason}`,
-    legacy.factors.length ? `  Factors: ${legacy.factors.join("; ")}` : "",
-    legacy.skills.length ? `  Skills: ${legacy.skills.join("; ")}` : "",
-    legacy.gametora_url ? `  Candidate: ${legacy.gametora_url}` : ""
-  ].filter(Boolean).join("\n")).join("\n") || "none supplied";
-  const alternatives = value.alternatives.map((item) => `- ${item.label}: ${item.changes} Tradeoff: ${item.tradeoff}`).join("\n") || "none supplied";
-  const assumptions = value.assumptions.map((item) => `- ${item}`).join("\n") || "none supplied";
-  const sources = value.sources.map((source) => `- [${source.source_type}] ${source.title}: ${source.url} (${source.context}; ${source.confidence_note}; retrieved ${source.retrieved_at})`).join("\n") || "none supplied";
+var Guidance = external_exports.object({
+  stat_priorities: Priority,
+  skill_priorities: Priority,
+  legacy_candidates: external_exports.array(Legacy),
+  assumptions: strings,
+  confidence: Confidence,
+  sources: external_exports.array(Source),
+  training: strings.optional(),
+  evolutions: strings.optional(),
+  event_choices: strings.optional(),
+  alternatives: external_exports.array(external_exports.object({ label: text, changes: text, tradeoff: text })).optional().describe("Legacy narrative only. Use comparisons for exact swaps.")
+});
+var Constraints = external_exports.object({
+  fixed_ids: external_exports.array(ID).optional(),
+  excluded_ids: external_exports.array(ID).optional(),
+  rental_id: ID.optional(),
+  rental_count: external_exports.union([external_exports.literal(0), external_exports.literal(1)]).optional(),
+  exception_reason: text.optional().describe("Required for zero rentals. Only explicit user or mode exceptions."),
+  preferences: strings.optional()
+}).strict();
+var Card = external_exports.object({
+  support_id: ID,
+  name: external_exports.string(),
+  gametora_url: link,
+  owned: external_exports.boolean().nullable(),
+  limit_break: lb.nullable(),
+  effective_level: level.nullable(),
+  role: external_exports.string(),
+  reason: text,
+  effects: strings,
+  skills: strings,
+  borrowed_from: external_exports.string().nullable().optional()
+});
+var Proposal = external_exports.object({
+  support_id: ID,
+  borrowed: external_exports.boolean().optional(),
+  limit_break: lb.optional(),
+  effective_level: level.optional()
+}).strict();
+var Comparison = Proposal.extend({
+  verdict: external_exports.enum(["substitute", "conditional", "rejected"]),
+  reason: text.describe("Relative gains, losses and deck fit. Explain rejection or when to switch."),
+  when: text.optional(),
+  evidence: strings.optional(),
+  confidence: Confidence.optional()
+}).strict();
+var Resolved = Card.extend({ evaluation: Evaluation });
+var Slot = Resolved.extend({ comparisons: external_exports.array(Comparison.extend({ card: Resolved })).optional() });
+var Pick = Card.partial().required({ support_id: true, reason: true }).extend({
+  comparisons: external_exports.array(Comparison).max(8).optional().describe("Only researched comparisons. Empty is valid. Single swaps inherit rental status.")
+}).strict();
+var Trainee = external_exports.object({ id: ID, name: external_exports.string(), gametora_url: link.optional(), reason: text });
+var Common = Guidance.extend({
+  server: external_exports.enum(["ja", "global"]),
+  scenario: text,
+  target: text,
+  constraints: Constraints.optional(),
+  evidence_checked_at: external_exports.string().datetime()
+});
+var Plan = Guidance.extend({
+  deck: external_exports.array(Slot).length(6),
+  metrics: Metrics,
+  alternatives: Guidance.shape.alternatives.unwrap()
+});
+var Variant = external_exports.object({ label: text, tradeoff: text });
+var BuildRecommendationSchema = Common.merge(Plan).extend({
+  generated_at: external_exports.string().datetime(),
+  trainee: Trainee,
+  variants: external_exports.array(Variant.merge(Plan)).optional()
+}).strict();
+var BuildInputSchema = Common.extend({
+  generated_at: external_exports.string().datetime().optional(),
+  trainee: Trainee.partial().required({ id: true, reason: true }),
+  deck: external_exports.array(Pick).length(6).describe("IDs and reasons. Mark rental owned:false with proposed LB. Omit derived fields."),
+  variants: external_exports.array(
+    Variant.merge(Guidance.partial()).extend({
+      changes: external_exports.array(Proposal.extend({ replace_id: ID, reason: text }).strict()).min(1).max(6),
+      reviews: external_exports.array(
+        external_exports.object({
+          support_id: ID,
+          reason: text.optional(),
+          comparisons: external_exports.array(Comparison).max(8).optional()
+        }).strict()
+      ).max(6).optional()
+    }).strict()
+  ).max(6).optional().describe(
+    "Optional coordinated changes. Same ID allowed to move rental. Override changed guidance, use reviews for final slot reasons and comparisons. Comparisons never carry across plans."
+  )
+}).strict();
+var status = (owned) => owned === null ? "unknown" : owned ? "owned" : "not owned";
+function describe3(s) {
+  const e = s.evaluation;
   return [
-    `Server: ${value.server} | Scenario: ${value.scenario} | Target: ${value.target}`,
-    `Generated: ${value.generated_at}`,
-    `Trainee: ${value.trainee.name} (ID ${value.trainee.id}) \u2014 ${value.trainee.reason}${value.trainee.gametora_url ? ` ${value.trainee.gametora_url}` : ""}`,
-    "Six support slots:",
-    deck,
-    ...(value.variants ?? []).map((variant) => [
-      `Build option \xB7 ${variant.label} \u2014 ${variant.tradeoff}`,
-      ...variant.deck.map((slot, i) => `${i + 1}. ${slot.name} (#${slot.support_id}, ${slot.role}, ${slot.owned === false ? "borrow" : ownership(slot.owned)}, LB${slot.limit_break ?? "?"})${slot.support_id !== value.deck[i].support_id ? " \u2014 " + slot.reason : ""}`)
-    ].join("\n")),
-    "Legacy options:",
-    legacies,
-    `Stat priorities: ${priorities(value.stat_priorities)}`,
-    `Skill priorities: ${priorities(value.skill_priorities)}`,
-    "Alternatives and tradeoffs:",
-    alternatives,
-    "Assumptions and gaps:",
-    assumptions,
-    `Confidence: ${value.confidence.level} \u2014 ${value.confidence.explanation}`,
-    `Evidence checked: ${value.evidence_checked_at}`,
-    "Sources:",
-    sources
-  ].join("\n");
+    s.name + " #" + s.support_id + " \xB7 " + e.rarity + " " + s.role,
+    (s.owned === false ? "Rental" + (s.borrowed_from ? " from " + s.borrowed_from : "") + " (own copy " + status(e.own_copy) + ", LB" + (e.saved_lb ?? "?") + ")" : status(e.own_copy)) + " LB" + (s.limit_break ?? "?") + " Lv " + (e.level ?? "?") + " (" + e.basis + ")",
+    s.reason,
+    s.effects.join(", "),
+    ...e.unique,
+    ...s.skills,
+    s.gametora_url
+  ].filter(Boolean).join(" \xB7 ");
+}
+function recommendationText(value) {
+  const lines = [
+    [value.server, value.scenario, value.target].join(" \xB7 "),
+    value.trainee.name + " #" + value.trainee.id + " \u2014 " + value.trainee.reason + " " + (value.trainee.gametora_url ?? ""),
+    "Generated " + value.generated_at + " \xB7 Evidence checked " + value.evidence_checked_at,
+    value.constraints && "Constraints " + JSON.stringify(value.constraints),
+    "~ indicates interpolated regular values. Event leads are unverified and may conflict."
+  ];
+  function render(plan, primary) {
+    for (const [i, s] of plan.deck.entries()) {
+      lines.push(i + 1 + ". " + describe3(s));
+      for (const c of s.comparisons ?? [])
+        lines.push(
+          "  " + c.verdict + " \u2014 " + describe3(c.card),
+          c.when,
+          ...c.evidence ?? [],
+          c.confidence && c.confidence.level + " \u2014 " + c.confidence.explanation
+        );
+    }
+    lines.push("Deck " + JSON.stringify(plan.metrics));
+    for (const key of [
+      "stat_priorities",
+      "skill_priorities",
+      "legacy_candidates",
+      "training",
+      "evolutions",
+      "event_choices",
+      "alternatives",
+      "assumptions",
+      "confidence",
+      "sources"
+    ]) {
+      if (primary && JSON.stringify(primary[key]) === JSON.stringify(plan[key])) continue;
+      const items = plan[key];
+      if (!items || Array.isArray(items) && !items.length) {
+        if (primary?.[key]) lines.push(key + " \u2014 none");
+        continue;
+      }
+      lines.push(key.replaceAll("_", " "));
+      if (!Array.isArray(items)) lines.push(items.level + " \u2014 " + items.explanation);
+      else
+        for (const item of items) {
+          if (typeof item === "string") lines.push(item);
+          else if ("url" in item)
+            lines.push(
+              [item.title, item.url, item.source_type, item.context, item.confidence_note, item.retrieved_at].join(
+                " \xB7 "
+              )
+            );
+          else if ("factors" in item)
+            lines.push(
+              [
+                item.name,
+                item.id,
+                status(item.owned),
+                item.reason,
+                ...item.factors,
+                ...item.skills,
+                item.gametora_url
+              ].filter(Boolean).join(" \xB7 ")
+            );
+          else if ("changes" in item) lines.push([item.label, item.changes, item.tradeoff].join(" \u2014 "));
+          else lines.push([item.name, item.target, item.reason].filter(Boolean).join(" \xB7 "));
+        }
+    }
+  }
+  render(value);
+  for (const v of value.variants ?? []) {
+    lines.push(
+      "Build option \xB7 " + v.label + " \u2014 " + v.tradeoff,
+      "Unlisted guidance is unchanged from the primary plan."
+    );
+    render(v, value);
+  }
+  return lines.filter(Boolean).join("\n");
 }
 
 // src/tools/game-images.ts
 import { createHash } from "node:crypto";
 import { readFile as readFile2, realpath, stat as stat2 } from "node:fs/promises";
-import path5 from "node:path";
+import path6 from "node:path";
 
 // src/repositories/shared-records.ts
 async function japanCounterpart(config2, global) {
@@ -37353,8 +37552,8 @@ async function withSharedLinks(config2, record2) {
   const jp = await japanCounterpart(config2, record2);
   if (!jp) return record2;
   const sameChain = record2.training_event_ids?.length > 0 && JSON.stringify(record2.training_event_ids) === JSON.stringify(jp.training_event_ids);
-  const skills = sameChain ? await readIndex(config2, "global", "skill").catch(() => null) : null;
-  const candidates = (jp.event_skill_ids_gametora ?? []).filter((id2) => skills && Object.hasOwn(skills.by_id, id2));
+  const skills2 = sameChain ? await readIndex(config2, "global", "skill").catch(() => null) : null;
+  const candidates = (jp.event_skill_ids_gametora ?? []).filter((id) => skills2 && Object.hasOwn(skills2.by_id, id));
   return {
     ...record2,
     jp_supplement: {
@@ -37430,12 +37629,12 @@ function safeAssetPath(assetRoot, relativePath) {
   if (!normalized || normalized.startsWith("/") || segments.some((segment) => segment === ".." || segment === "")) {
     throw new Error("The image manifest contains an unsafe relative path.");
   }
-  const candidate = path5.resolve(assetRoot, ...segments);
+  const candidate = path6.resolve(assetRoot, ...segments);
   if (!isPathWithin(assetRoot, candidate)) throw new Error("The image path escapes the configured asset directory.");
   return candidate;
 }
 async function readManifest2(assetRoot) {
-  const manifest = await readJsonCached(path5.join(assetRoot, "manifest.json"));
+  const manifest = await readJsonCached(path6.join(assetRoot, "manifest.json"));
   if (manifest.schema_version !== 1 || !manifest.assets || typeof manifest.assets !== "object" || Array.isArray(manifest.assets)) {
     throw new Error("The installed artwork manifest uses an unsupported format.");
   }
@@ -37449,8 +37648,8 @@ async function resolveImage(request, assetRoot, manifest) {
     return { key, status: "unresolved", reason: "The artwork manifest identity does not match the requested catalog record." };
   }
   if (entry.status !== "available") {
-    const status = entry.status === "missing" || entry.status === "unresolved" ? entry.status : "unavailable";
-    return { key, status, reason: typeof entry.reason === "string" ? entry.reason : "No verified derivative is available." };
+    const status2 = entry.status === "missing" || entry.status === "unresolved" ? entry.status : "unavailable";
+    return { key, status: status2, reason: typeof entry.reason === "string" ? entry.reason : "No verified derivative is available." };
   }
   if (entry.mime_type !== "image/webp" || typeof entry.relative_path !== "string" || !Number.isInteger(entry.width) || !Number.isInteger(entry.height) || !Number.isInteger(entry.bytes) || typeof entry.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(entry.sha256)) {
     return { key, status: "unresolved", reason: "The artwork manifest entry is incomplete or uses an unsupported image format." };
@@ -37488,7 +37687,7 @@ async function resolveImage(request, assetRoot, manifest) {
 }
 function result(payload) {
   const summary = {
-    assets: payload.assets.map(({ key, status, width, height, reason }) => ({ key, status, width, height, reason })),
+    assets: payload.assets.map(({ key, status: status2, width, height, reason }) => ({ key, status: status2, width, height, reason })),
     next_offset: payload.next_offset,
     has_more: payload.has_more,
     requested: payload.requested
@@ -37546,9 +37745,9 @@ async function loadGameImages(requests, offset = 0, budget = MCP_REPLY_BUDGET) {
   }
   return { assets: output2, next_offset: nextOffset, has_more: nextOffset < requests.length, requested: requests.length };
 }
-function registerGameImageTools(server2) {
+function registerGameImageTools(server3) {
   j(
-    server2,
+    server3,
     "build.get_game_images",
     {
       title: "Load recommendation artwork",
@@ -37564,8 +37763,9 @@ function registerGameImageTools(server2) {
 }
 
 // src/tools/build-view.ts
-var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.5.0.html";
+var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.6.0.html";
 var BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.5.0.html",
   "ui://uma-build-advisor/build-view-v0.4.6.html",
   "ui://uma-build-advisor/build-view.html",
   "ui://uma-build-advisor/build-view-v0.4.1.html",
@@ -37592,14 +37792,14 @@ function trainingTypeIdForRole(role) {
   const normalized = role.trim().toLocaleLowerCase();
   return TRAINING_TYPE_ROLES.find((type) => type.aliases.some((alias) => normalized === alias || normalized.includes(alias)))?.id ?? null;
 }
-function supportDisplayName(record2, id2) {
-  if (!record2) return `Support card ${id2}`;
+function supportDisplayName(record2, id) {
+  if (!record2) return `Support card ${id}`;
   const englishSearchName = Array.isArray(record2.search_names) ? record2.search_names.find((name) => typeof name === "string" && /[a-z]/i.test(name)) : null;
-  return record2.name_text?.en || englishSearchName || record2.name_text?.ja || `Support card ${id2}`;
+  return record2.name_text?.en || englishSearchName || record2.name_text?.ja || `Support card ${id}`;
 }
-function registerBuildView(server2) {
+function registerBuildView(server3) {
   for (const uri of [BUILD_VIEW_URI, ...BUILD_VIEW_ALIASES]) G(
-    server2,
+    server3,
     "Umamusume build recommendation view",
     uri,
     {},
@@ -37616,11 +37816,11 @@ function registerBuildView(server2) {
     })
   );
   j(
-    server2,
+    server3,
     "build.present_recommendation",
     {
       title: "Compare Umamusume builds and support cards",
-      description: "Present all researched deck options together, once per build or revision. Send six support IDs with short reasons, mark one rental owned:false, and use variants for changed slots and tradeoffs. Omit derived names, roles, links, bonuses and saved ownership. Opens the interactive Build View with card stats, swaps and Ask why. Returns complete text as well. Skip for standalone facts or explanations.",
+      description: "Present the model-selected six slots once. Give each support_id a deck-specific reason. Set owned:false for one rental with proposed LB. Optional comparisons distinguish substitutes, conditional picks and rejections. Provide variants only for meaningful coordinated changes, with guidance overrides. No automatic swaps or options. Skip for standalone facts or explanations.",
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
       inputSchema: BuildInputSchema,
       outputSchema: BuildRecommendationSchema,
@@ -37652,13 +37852,13 @@ function registerBuildView(server2) {
       if (budget < 0) return { isError: true, content: [{ type: "text", text: "Build is too large. Shorten descriptions and omit derived card fields." }] };
       if (budget < 2048) return response;
       const variants = recommendation.variants?.flatMap((v) => v.deck) ?? [];
-      const extraIds = new Set(variants.map((slot) => slot.support_id));
+      const extraIds = new Set([...recommendation.deck, ...variants].flatMap((slot) => [slot.support_id, ...(slot.comparisons ?? []).map((c) => c.support_id)]));
       for (const slot of recommendation.deck) extraIds.delete(slot.support_id);
       const requests = [
         ...recommendation.deck.map((slot) => ({ server: recommendation.server, kind: "support_card", catalog_id: slot.support_id, variant: "portrait" })),
         { server: recommendation.server, kind: "trainee", catalog_id: recommendation.trainee.id, variant: "icon" },
         { server: recommendation.server, kind: "trainee", catalog_id: recommendation.trainee.id, variant: "portrait" },
-        ...[...new Set([...recommendation.deck, ...variants].map((slot) => trainingTypeIdForRole(slot.role)).filter((id2) => id2 !== null))].map((catalog_id) => ({ server: recommendation.server, kind: "training_type", catalog_id, variant: "icon" })),
+        ...[...new Set([...recommendation.deck, ...variants].map((slot) => trainingTypeIdForRole(slot.role)).filter((id) => id !== null))].map((catalog_id) => ({ server: recommendation.server, kind: "training_type", catalog_id, variant: "icon" })),
         ...[...extraIds].map((catalog_id) => ({ server: recommendation.server, kind: "support_card", catalog_id, variant: "portrait" }))
       ];
       const artwork = await loadGameImages(requests, 0, budget);
@@ -37666,7 +37866,7 @@ function registerBuildView(server2) {
     }
   );
   j(
-    server2,
+    server3,
     "build.present_support_card_artwork",
     {
       title: "Show Umamusume support-card artwork",
@@ -37691,9 +37891,9 @@ function registerBuildView(server2) {
       ];
       const results = cards.map((card, index) => {
         const record2 = records[index];
-        const label = supportDisplayName(record2, card.support_id);
+        const label2 = supportDisplayName(record2, card.support_id);
         const image = payload.assets.find((asset) => asset.key === `${selectedServer}:support_card:${card.support_id}:portrait`);
-        content.push({ type: "text", text: `${label} (support ID ${card.support_id}): ${card.takeaway}` });
+        content.push({ type: "text", text: `${label2} (support ID ${card.support_id}): ${card.takeaway}` });
         if (image?.status === "available" && image.mime_type === "image/webp" && image.data_base64) {
           content.push({ type: "image", data: image.data_base64, mimeType: image.mime_type });
         } else {
@@ -37702,7 +37902,7 @@ function registerBuildView(server2) {
         return {
           support_id: card.support_id,
           catalog_record_found: Boolean(record2),
-          label,
+          label: label2,
           takeaway: card.takeaway,
           artwork_status: image?.status || (record2 ? "missing" : "unresolved"),
           reason: image?.reason || (record2 ? void 0 : "Exact ID is absent from the Japanese catalog.")
@@ -37720,20 +37920,20 @@ function registerBuildView(server2) {
 import { execFile as execFileCallback } from "node:child_process";
 import { promisify } from "node:util";
 import { mkdir, readFile as readFile4, unlink, writeFile } from "node:fs/promises";
-import path6 from "node:path";
+import path7 from "node:path";
 import { randomUUID } from "node:crypto";
 
 // src/repositories/inventory-query.ts
-async function readInventorySummary(config2, server2) {
-  return inventorySummary(await readProfile(config2, server2));
+async function readInventorySummary(config2, server3) {
+  return inventorySummary(await readProfile(config2, server3));
 }
 function inventorySummary(result2) {
-  const { server: server2 } = result2;
+  const { server: server3 } = result2;
   if (result2.status !== "available") return result2;
   const profile = result2.profile;
   return {
     status: "available",
-    server: server2,
+    server: server3,
     imported_at_utc: profile.imported_at_utc,
     source_format: profile.source_format,
     partial_sections: profile.partial_sections,
@@ -37744,19 +37944,19 @@ function inventorySummary(result2) {
     unresolved_id_count: profile.unresolved_ids.length
   };
 }
-var normalize = (text) => text.normalize("NFKC").toLocaleLowerCase().trim();
-function hasSkill(value, id2) {
-  return Array.isArray(value) && value.some((item) => String(item && typeof item === "object" ? item.skill_id : item) === id2);
+var normalize = (text2) => text2.normalize("NFKC").toLocaleLowerCase().trim();
+function hasSkill(value, id) {
+  return Array.isArray(value) && value.some((item) => String(item && typeof item === "object" ? item.skill_id : item) === id);
 }
-function hasFactor(value, id2) {
+function hasFactor(value, id) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  return Object.values(value).some((group) => Array.isArray(group) && group.some((item) => item && typeof item === "object" && String(item.factor_id) === id2));
+  return Object.values(value).some((group) => Array.isArray(group) && group.some((item) => item && typeof item === "object" && String(item.factor_id) === id));
 }
-async function queryInventory(config2, server2, options) {
+async function queryInventory(config2, server3, options) {
   if (options.minimum_limit_break !== void 0 && options.section !== "supports") throw new Error("minimum_limit_break applies only to supports.");
   if ((options.skill_id || options.factor_id) && options.section !== "veterans") throw new Error("skill_id and factor_id filter exact stored veteran identifiers only.");
   if (options.trainee_outfit_id && options.section === "supports") throw new Error("trainee_outfit_id applies only to trainees or veterans.");
-  const result2 = await readProfile(config2, server2);
+  const result2 = await readProfile(config2, server3);
   if (result2.status !== "available") return result2;
   const profile = compactProfile(result2.profile);
   const section = profile[options.section];
@@ -37767,10 +37967,10 @@ async function queryInventory(config2, server2, options) {
   const query2 = options.query ? normalize(options.query) : null;
   const kind = options.section === "supports" ? "support_card" : "trainee_outfit";
   const [matches, index] = await Promise.all([
-    query2 && section ? matchingIds(config2, server2, kind, query2).catch(() => null) : null,
-    options.section === "supports" && section ? readIndex(config2, server2, kind).catch(() => null) : null
+    query2 && section ? matchingIds(config2, server3, kind, query2).catch(() => null) : null,
+    options.section === "supports" && section ? readIndex(config2, server3, kind).catch(() => null) : null
   ]);
-  const ranks = new Map(matches?.ids.map((id2, rank) => [id2, rank]));
+  const ranks = new Map(matches?.ids.map((id, rank) => [id, rank]));
   const catalogId = (item) => String(kind === "support_card" ? item.support_id : item.trainee_outfit_id);
   const idField = { supports: "support_id", trainees: "trainee_outfit_id", veterans: "veteran_id" }[options.section];
   const matching = section?.filter((value) => {
@@ -37792,11 +37992,14 @@ async function queryInventory(config2, server2, options) {
     if (card) return { ...value, support_type: card.type, rarity_label: card.rarity, character_id: card.character_id };
     if (options.section !== "veterans" || detail === "full") return value;
     const item = value;
-    return Object.fromEntries(["veteran_id", "card_tid", "trainee_outfit_id", "score", "stats", "aptitudes", "skills", "factors", "catalog_match"].map((key) => [key, item[key]]));
+    const summary = Object.fromEntries(["veteran_id", "card_tid", "trainee_outfit_id", "score", "stats", "aptitudes", "skills", "factors", "catalog_match"].map((key) => [key, item[key]]));
+    if (detail !== "lineage") return summary;
+    const lineage = item.lineage;
+    return { ...summary, lineage: lineage?.succession_chara_array?.map(({ card_id, position_id, factor_info_array }) => ({ card_id, position_id, factor_info_array })) ?? null };
   }) ?? [];
   return boundedPage(selected, (page) => ({
     status: "available",
-    server: server2,
+    server: server3,
     section: options.section,
     section_status: section === null ? "unknown" : "available",
     imported_at_utc: profile.imported_at_utc,
@@ -37828,7 +38031,7 @@ function parseCliJson(output2, operation) {
   }
 }
 async function runPython(config2, scriptName, args) {
-  const scriptPath = assertPathWithin(config2.publicRepoRoot, path6.join(config2.publicRepoRoot, "scripts", scriptName));
+  const scriptPath = assertPathWithin(config2.publicRepoRoot, path7.join(config2.publicRepoRoot, "scripts", scriptName));
   const { stdout } = await execFile(config2.pythonPath, [scriptPath, ...args], {
     cwd: config2.publicRepoRoot,
     windowsHide: true,
@@ -37837,12 +38040,12 @@ async function runPython(config2, scriptName, args) {
   });
   return parseCliJson(stdout, scriptName);
 }
-function profileCandidatePath(server2, profileId) {
-  if (!new RegExp(`^${server2}-[a-z0-9-]{8,60}$`).test(profileId)) throw new Error("Invalid profile candidate ID");
-  return assertPathWithin(path6.join(getStateRoot(), "imports", server2), path6.join(getStateRoot(), "imports", server2, `${profileId}.json`));
+function profileCandidatePath(server3, profileId) {
+  if (!new RegExp(`^${server3}-[a-z0-9-]{8,60}$`).test(profileId)) throw new Error("Invalid profile candidate ID");
+  return assertPathWithin(path7.join(getStateRoot(), "imports", server3), path7.join(getStateRoot(), "imports", server3, `${profileId}.json`));
 }
-function registerInventoryTools(server2) {
-  server2.registerTool(
+function registerInventoryTools(server3) {
+  server3.registerTool(
     "inventory.get_summary",
     {
       title: "Read private inventory status and section counts",
@@ -37859,11 +38062,11 @@ function registerInventoryTools(server2) {
       }
     }
   );
-  server2.registerTool(
+  server3.registerTool(
     "inventory.query_records",
     {
       title: "Query relevant owned supports, trainees, or veterans",
-      description: "Search my Umamusume collection, deck options or inheritance parents on JP or Global. Choose one section; filter by exact IDs, ID or Japanese/English name, support type and rarity (e.g. SSR Speed), support minimum_limit_break, or veteran trainee_outfit_id/skill_id/factor_id. Skill/factor filters match exact stored IDs, not inferred labels or the other server's catalog. Unknown limit breaks do not pass a minimum. Veteran summaries include factors and skills but omit lineage, selected races, and notes; use detail full with specific IDs when needed. Follow pagination.next_offset; pagination.total counts matches, not the whole collection. Missing sections return records null and unknown status. Raw import copies are never included.",
+      description: "Search my Umamusume collection, deck options or inheritance parents on JP or Global. Choose one section; filter by exact IDs, ID or Japanese/English name, support type and rarity (e.g. SSR Speed), support minimum_limit_break, or veteran trainee_outfit_id/skill_id/factor_id. Skill/factor filters match exact stored IDs, not inferred labels or the other server's catalog. Unknown limit breaks do not pass a minimum. Veteran summaries include factors and skills but omit lineage, selected races, and notes; use detail lineage for ancestor positions, outfits and factors, or full for specific IDs. Follow pagination.next_offset; pagination.total counts matches, not the whole collection. Missing sections return records null and unknown status. Raw import copies are never included.",
       annotations: { readOnlyHint: true },
       inputSchema: external_exports.object({
         server: external_exports.enum(["ja", "global"]),
@@ -37876,7 +38079,7 @@ function registerInventoryTools(server2) {
         factor_id: external_exports.string().regex(/^\d+$/).optional(),
         offset: external_exports.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
         limit: external_exports.number().int().min(1).max(50).optional(),
-        detail: external_exports.enum(["summary", "full"]).optional()
+        detail: external_exports.enum(["summary", "full", "lineage"]).optional()
       })
     },
     async ({ server: selectedServer, ...options }) => {
@@ -37888,7 +38091,7 @@ function registerInventoryTools(server2) {
       }
     }
   );
-  server2.registerTool(
+  server3.registerTool(
     "inventory.get_profile",
     {
       title: "Read private inventory profile",
@@ -37910,7 +38113,7 @@ function registerInventoryTools(server2) {
       }
     }
   );
-  server2.registerTool(
+  server3.registerTool(
     "inventory.import_gametora",
     {
       title: "Import GameTora Everything JSON",
@@ -37928,9 +38131,9 @@ function registerInventoryTools(server2) {
         const { config: config2 } = await loadConfig();
         const chosenServer = selectedServer;
         const candidateId = `${chosenServer}-${Date.now().toString(36)}-${randomUUID().replace(/-/g, "").slice(0, 12)}`;
-        const importDir = assertPathWithin(getStateRoot(), path6.join(getStateRoot(), "imports", chosenServer));
+        const importDir = assertPathWithin(getStateRoot(), path7.join(getStateRoot(), "imports", chosenServer));
         await mkdir(importDir, { recursive: true });
-        const inputPath = assertPathWithin(importDir, path6.join(importDir, `${candidateId}.input.json`));
+        const inputPath = assertPathWithin(importDir, path7.join(importDir, `${candidateId}.input.json`));
         const outputPath = profileCandidatePath(chosenServer, candidateId);
         await writeFile(inputPath, payload_json, "utf8");
         let summary;
@@ -37941,7 +38144,7 @@ function registerInventoryTools(server2) {
             "--input",
             inputPath,
             "--catalog-root",
-            path6.join(config2.publicRepoRoot, "data", chosenServer),
+            path7.join(config2.publicRepoRoot, "data", chosenServer),
             "--output",
             outputPath
           ]);
@@ -37979,7 +38182,7 @@ function registerInventoryTools(server2) {
       }
     }
   );
-  server2.registerTool(
+  server3.registerTool(
     "inventory.sync_profile",
     {
       title: "Sync an inventory candidate privately",
@@ -38014,7 +38217,7 @@ import { execFile as execFileCallback2 } from "node:child_process";
 import { promisify as promisify2 } from "node:util";
 import { randomUUID as randomUUID2 } from "node:crypto";
 import { copyFile, mkdir as mkdir2, readFile as readFile5, stat as stat3, unlink as unlink2, writeFile as writeFile2 } from "node:fs/promises";
-import path7 from "node:path";
+import path8 from "node:path";
 var execFile2 = promisify2(execFileCallback2);
 var PUBLIC_REMOTE = "Wayzer107/uma-jp-build-advisor";
 function reply2(data) {
@@ -38039,11 +38242,11 @@ async function runCli(command, args, cwd, timeout = 6e5) {
     };
   }
 }
-function parseSummary(output2, label) {
+function parseSummary(output2, label2) {
   try {
     return JSON.parse(output2);
   } catch {
-    throw new Error(`${label} returned an unreadable summary`);
+    throw new Error(`${label2} returned an unreadable summary`);
   }
 }
 function expectedPublicRemote(value) {
@@ -38059,9 +38262,9 @@ async function git(config2, args, allowFailure = false) {
   if (result2.code && !allowFailure) throw new Error(result2.stderr.trim() || result2.stdout.trim() || `git ${args.join(" ")} failed`);
   return result2.stdout.trim();
 }
-async function runValidator(config2, server2, catalogRoot2) {
-  const scriptPath = assertPathWithin(config2.publicRepoRoot, path7.join(config2.publicRepoRoot, "scripts", "validate_catalog.py"));
-  const result2 = await runCli(config2.pythonPath, [scriptPath, "--server", server2, "--catalog-root", catalogRoot2, "--game-root", config2.gameRoot], config2.publicRepoRoot);
+async function runValidator(config2, server3, catalogRoot2) {
+  const scriptPath = assertPathWithin(config2.publicRepoRoot, path8.join(config2.publicRepoRoot, "scripts", "validate_catalog.py"));
+  const result2 = await runCli(config2.pythonPath, [scriptPath, "--server", server3, "--catalog-root", catalogRoot2, "--game-root", config2.gameRoot], config2.publicRepoRoot);
   const summary = parseSummary(result2.stdout, "Catalog validator");
   if (result2.code && summary.coverage_status !== "incomplete") {
     throw new Error(result2.stderr.trim() || `Catalog validation failed with exit code ${result2.code}`);
@@ -38072,7 +38275,7 @@ async function runValidator(config2, server2, catalogRoot2) {
   return summary;
 }
 async function writeJsonAtomic(filePath, value) {
-  await mkdir2(path7.dirname(filePath), { recursive: true });
+  await mkdir2(path8.dirname(filePath), { recursive: true });
   const temporary = `${filePath}.tmp`;
   await writeFile2(temporary, `${JSON.stringify(value, null, 2)}
 `, "utf8");
@@ -38081,17 +38284,17 @@ async function writeJsonAtomic(filePath, value) {
 }
 async function readCandidate(config2, candidateId) {
   if (!/^(ja|global)-[a-f0-9]{8}-\d{10,16}$/.test(candidateId)) throw new Error("Invalid catalog candidate ID");
-  const stateCandidates = path7.join(getStateRoot(), "catalog-candidates");
-  const metadataPath = assertPathWithin(stateCandidates, path7.join(stateCandidates, `${candidateId}.json`));
+  const stateCandidates = path8.join(getStateRoot(), "catalog-candidates");
+  const metadataPath = assertPathWithin(stateCandidates, path8.join(stateCandidates, `${candidateId}.json`));
   const metadata = JSON.parse(await readFile5(metadataPath, "utf8"));
   if (metadata.candidate_id !== candidateId || !["ja", "global"].includes(metadata.server)) throw new Error("Candidate metadata does not match the requested candidate");
-  const stagingRoot = assertPathWithin(config2.publicRepoRoot, path7.join(config2.publicRepoRoot, ".staging", "catalog-candidates"));
+  const stagingRoot = assertPathWithin(config2.publicRepoRoot, path8.join(config2.publicRepoRoot, ".staging", "catalog-candidates"));
   const root = assertPathWithin(stagingRoot, String(metadata.catalog_root || ""));
   return { server: metadata.server, root, metadataPath, metadata };
 }
 async function copyGeneratedCatalog(candidateRoot, destinationRoot) {
-  const candidateManifest = JSON.parse(await readFile5(path7.join(candidateRoot, "manifest.json"), "utf8"));
-  const destinationManifestPath = path7.join(destinationRoot, "manifest.json");
+  const candidateManifest = JSON.parse(await readFile5(path8.join(candidateRoot, "manifest.json"), "utf8"));
+  const destinationManifestPath = path8.join(destinationRoot, "manifest.json");
   let previousGenerated = [];
   try {
     const previous = JSON.parse(await readFile5(destinationManifestPath, "utf8"));
@@ -38102,7 +38305,7 @@ async function copyGeneratedCatalog(candidateRoot, destinationRoot) {
   let removed = 0;
   for (const relative of previousGenerated) {
     if (typeof relative !== "string" || newGenerated.has(relative)) continue;
-    const stale = assertPathWithin(destinationRoot, path7.join(destinationRoot, relative));
+    const stale = assertPathWithin(destinationRoot, path8.join(destinationRoot, relative));
     if (stale !== destinationRoot) {
       await unlink2(stale).catch((error62) => {
         if (error62.code !== "ENOENT") throw error62;
@@ -38112,18 +38315,18 @@ async function copyGeneratedCatalog(candidateRoot, destinationRoot) {
   }
   let copied = 0;
   for (const relative of newGenerated) {
-    if (typeof relative !== "string" || path7.isAbsolute(relative) || relative.split(/[\\/]/).includes("..")) throw new Error("Manifest contains an unsafe generated path");
-    const source = assertPathWithin(candidateRoot, path7.join(candidateRoot, relative));
-    const destination = assertPathWithin(destinationRoot, path7.join(destinationRoot, relative));
-    await mkdir2(path7.dirname(destination), { recursive: true });
+    if (typeof relative !== "string" || path8.isAbsolute(relative) || relative.split(/[\\/]/).includes("..")) throw new Error("Manifest contains an unsafe generated path");
+    const source = assertPathWithin(candidateRoot, path8.join(candidateRoot, relative));
+    const destination = assertPathWithin(destinationRoot, path8.join(destinationRoot, relative));
+    await mkdir2(path8.dirname(destination), { recursive: true });
     await copyFile(source, destination);
     copied += 1;
   }
-  await copyFile(path7.join(candidateRoot, "manifest.json"), destinationManifestPath);
+  await copyFile(path8.join(candidateRoot, "manifest.json"), destinationManifestPath);
   return { copied: copied + 1, removed };
 }
-function registerMaintenanceTools(server2) {
-  server2.registerTool(
+function registerMaintenanceTools(server3) {
+  server3.registerTool(
     "maintenance.get_status",
     {
       title: "Check local advisor data status",
@@ -38146,7 +38349,7 @@ function registerMaintenanceTools(server2) {
           server: selectedServer,
           warnings
         };
-        const manifestPath = path7.join(publicRoot, "data", selectedServer, "manifest.json");
+        const manifestPath = path8.join(publicRoot, "data", selectedServer, "manifest.json");
         try {
           const manifest = JSON.parse(await readFile5(manifestPath, "utf8"));
           Object.assign(result2, { catalog_status: manifest.coverage_status, catalog_generated_at_utc: manifest.generated_at_utc, catalog_counts: manifest.counts });
@@ -38159,7 +38362,7 @@ function registerMaintenanceTools(server2) {
       }
     }
   );
-  server2.registerTool(
+  server3.registerTool(
     "maintenance.preview_catalog_refresh",
     {
       title: "Preview a local catalog refresh",
@@ -38175,10 +38378,10 @@ function registerMaintenanceTools(server2) {
         if (!config2.gameRoot || !await stat3(config2.gameRoot).then(() => true).catch(() => false)) {
           return reply2({ server: chosenServer, status: "source_unavailable", message: "No local Japanese game install is available on this host. Use a Windows machine with the installed game to refresh catalog data; this host can continue serving the published catalog." });
         }
-        const stagingRoot = assertPathWithin(config2.publicRepoRoot, path7.join(config2.publicRepoRoot, ".staging", "catalog-candidates"));
+        const stagingRoot = assertPathWithin(config2.publicRepoRoot, path8.join(config2.publicRepoRoot, ".staging", "catalog-candidates"));
         const candidateId = `ja-${randomUUID2().replace(/-/g, "").slice(0, 8)}-${Date.now()}`;
-        const candidateRoot = assertPathWithin(stagingRoot, path7.join(stagingRoot, candidateId, "ja"));
-        const exporter = assertPathWithin(config2.publicRepoRoot, path7.join(config2.publicRepoRoot, "scripts", "export_catalog.py"));
+        const candidateRoot = assertPathWithin(stagingRoot, path8.join(stagingRoot, candidateId, "ja"));
+        const exporter = assertPathWithin(config2.publicRepoRoot, path8.join(config2.publicRepoRoot, "scripts", "export_catalog.py"));
         const result2 = await runCli(config2.pythonPath, [
           exporter,
           "--game-root",
@@ -38202,14 +38405,14 @@ function registerMaintenanceTools(server2) {
           trainee_mapping: exportSummary.gametora_reconciliation?.trainee_outfits,
           blocking_issues: validation.blocking_issues
         };
-        await writeJsonAtomic(path7.join(getStateRoot(), "catalog-candidates", `${candidateId}.json`), metadata);
+        await writeJsonAtomic(path8.join(getStateRoot(), "catalog-candidates", `${candidateId}.json`), metadata);
         return reply2({ status: "candidate_ready_for_review", ...metadata, coverage_report: validation });
       } catch (error62) {
         return reply2({ server: selectedServer, status: "refresh_failed", error: String(error62) });
       }
     }
   );
-  server2.registerTool(
+  server3.registerTool(
     "maintenance.publish_catalog_update",
     {
       title: "Publish a reviewed catalog candidate",
@@ -38224,7 +38427,7 @@ function registerMaintenanceTools(server2) {
         if (candidate.server !== selectedServer) throw new Error("Candidate server does not match the requested server");
         if (candidate.server === "global") throw new Error("Global catalog publication is blocked until an independent Global source is verified");
         const validation = await runValidator(config2, candidate.server, candidate.root);
-        const candidateManifest = JSON.parse(await readFile5(path7.join(candidate.root, "manifest.json"), "utf8"));
+        const candidateManifest = JSON.parse(await readFile5(path8.join(candidate.root, "manifest.json"), "utf8"));
         if (candidateManifest.coverage_status === "source_unavailable") throw new Error("Candidate source is unavailable");
         const remote = await git(config2, ["remote", "get-url", "origin"]);
         if (!expectedPublicRemote(remote)) throw new Error("Configured public repository origin does not match the authorized catalog repository");
@@ -38233,7 +38436,7 @@ function registerMaintenanceTools(server2) {
         const dataPath = `data/${candidate.server}`;
         const dirtyData = await git(config2, ["status", "--porcelain", "--", dataPath]);
         if (dirtyData) throw new Error(`${dataPath} has local changes; review or commit them before publishing this candidate`);
-        const destination = assertPathWithin(config2.publicRepoRoot, path7.join(config2.publicRepoRoot, "data", candidate.server));
+        const destination = assertPathWithin(config2.publicRepoRoot, path8.join(config2.publicRepoRoot, "data", candidate.server));
         const copied = await copyGeneratedCatalog(candidate.root, destination);
         const publishedValidation = await runValidator(config2, candidate.server, destination);
         await git(config2, ["add", "--", dataPath]);
@@ -38263,11 +38466,23 @@ function registerMaintenanceTools(server2) {
 }
 
 // src/tools/reference.ts
+async function enrich(config2, manifest, record2) {
+  if (!record2) return null;
+  const r = await withSharedLinks(config2, record2) ?? record2;
+  const x = await readEvidence(config2, manifest);
+  if (!x) return r;
+  const { kind, id } = record2;
+  if (kind === "skill") return { ...r, base_cost: x.costs[id] ?? null, same_group: x.skill_groups[record2.group_id], linked_unique_versions: x.unique_links[id] };
+  if (kind === "trainee_outfit") return { ...r, awakening_evolutions: x.outfit_upgrades[id], route_rows: x.routes[record2.chara_id] };
+  if (kind === "support_card") return { ...r, level_caps_by_lb: x.caps[record2.rarity], event_link_status: "Unverified associations. Choices and outcomes unavailable." };
+  if (kind === "scenario") return { ...r, scenario_name: x.scenarios[id], upgrade_conditions: record2.special_skill_upgrades?.map((row) => [row.replacement_skill_id, x.scenario_conditions[row.replacement_skill_id]]) };
+  return r;
+}
 function reply3(data) {
   return { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data };
 }
-function registerReferenceTools(server2) {
-  server2.registerTool(
+function registerReferenceTools(server3) {
+  server3.registerTool(
     "reference.get_manifest",
     {
       title: "Get server catalog manifest",
@@ -38279,13 +38494,13 @@ function registerReferenceTools(server2) {
       try {
         const { config: config2, warnings } = await loadConfig();
         const manifest = await readManifest(config2, selectedServer);
-        return reply3({ server: selectedServer, manifest: compactManifest(manifest), setup_warnings: warnings });
+        return reply3({ server: selectedServer, runtime_version: "0.6.0", manifest: compactManifest(manifest), setup_warnings: warnings });
       } catch (error62) {
         return reply3({ server: selectedServer, status: "unavailable", error: String(error62) });
       }
     }
   );
-  server2.registerTool(
+  server3.registerTool(
     "reference.search_records",
     {
       title: "Search the reference catalog",
@@ -38316,7 +38531,7 @@ function registerReferenceTools(server2) {
       }
     }
   );
-  server2.registerTool(
+  server3.registerTool(
     "reference.get_record",
     {
       title: "Get a catalog record",
@@ -38324,24 +38539,24 @@ function registerReferenceTools(server2) {
       annotations: { readOnlyHint: true },
       inputSchema: external_exports.object({ server: external_exports.enum(["ja", "global"]), kind: external_exports.enum(recordKinds()), id: external_exports.string().regex(/^\d+$/) })
     },
-    async ({ server: selectedServer, kind, id: id2 }) => {
+    async ({ server: selectedServer, kind, id }) => {
       try {
         const { config: config2 } = await loadConfig();
         const manifest = await readManifest(config2, selectedServer);
-        const record2 = manifest.coverage_status === "source_unavailable" ? null : await getRecord(config2, selectedServer, kind, id2);
+        const record2 = manifest.coverage_status === "source_unavailable" ? null : await getRecord(config2, selectedServer, kind, id);
         return reply3({
           server: selectedServer,
           catalog_status: manifest.coverage_status,
           catalog_generated_at_utc: manifest.generated_at_utc,
-          record: await withSharedLinks(config2, record2),
+          record: await enrich(config2, manifest, record2),
           status: record2 ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found"
         });
       } catch (error62) {
-        return reply3({ server: selectedServer, kind, id: id2, status: "unavailable", error: String(error62) });
+        return reply3({ server: selectedServer, kind, id, status: "unavailable", error: String(error62) });
       }
     }
   );
-  server2.registerTool(
+  server3.registerTool(
     "reference.get_records",
     {
       title: "Read a bounded batch of catalog records",
@@ -38358,9 +38573,9 @@ function registerReferenceTools(server2) {
         const manifest = await readManifest(config2, selectedServer);
         const results = [];
         for (let start = 0; start < requests.length; start += 8) {
-          results.push(...await Promise.all(requests.slice(start, start + 8).map(async ({ kind, id: id2 }) => {
-            const record2 = manifest.coverage_status === "source_unavailable" ? null : await getRecord(config2, selectedServer, kind, id2);
-            return { kind, id: id2, status: record2 ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found", record: await withSharedLinks(config2, record2) };
+          results.push(...await Promise.all(requests.slice(start, start + 8).map(async ({ kind, id }) => {
+            const record2 = manifest.coverage_status === "source_unavailable" ? null : await getRecord(config2, selectedServer, kind, id);
+            return { kind, id, status: record2 ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found", record: await enrich(config2, manifest, record2) };
           })));
         }
         return reply3(boundedPage(results, (records) => ({
@@ -38385,174 +38600,423 @@ function registerReferenceTools(server2) {
 // src/tools/build-context.ts
 var roles2 = ["Speed", "Stamina", "Power", "Guts", "Wit", "Pal", "Group"];
 var query = external_exports.string().trim().min(1).max(120);
-var id = external_exports.string().regex(/^\d{1,12}$/);
-var inputSchema = external_exports.object({
-  server: external_exports.enum(["ja", "global"]),
-  trainee: query.optional().describe("Outfit ID or trainee name. Ambiguous names return multiple outfits."),
-  scenario_id: id.optional(),
-  support_queries: external_exports.array(query).min(1).max(12).optional().describe("Exact support IDs or names, including type and rarity. Includes unowned cards."),
-  support_types: external_exports.array(external_exports.enum(roles2)).min(1).max(7).optional().describe("Shortlist by type. Defaults to all types unless support_queries is supplied."),
-  skill_ids: external_exports.array(id).min(1).max(10).optional().describe("Prioritize cards teaching these exact skills via hints or events."),
-  per_type: external_exports.number().int().min(1).max(4).optional().describe("Owned candidates per type, default 2. Also returns one potential rental per type.")
+var server = external_exports.enum(["ja", "global"]);
+var Context = external_exports.object({
+  server,
+  trainee: query.optional(),
+  scenario_id: ID.optional(),
+  support_queries: external_exports.array(query).min(1).max(24).optional().describe("Exact IDs or names. Include types separately to also browse the pool."),
+  support_types: external_exports.array(external_exports.enum(roles2)).min(1).max(7).optional(),
+  skill_ids: external_exports.array(ID).min(1).max(24).optional().describe("Skill mechanics and all indexed support sources. Does not bias ordering."),
+  source_filter: external_exports.boolean().optional().describe("Limit browsed pool to any requested skill link, including unverified events."),
+  pool: external_exports.enum(["all", "owned", "rental"]).optional().describe(
+    "Rental includes upgrades of owned cards. All shows saved copies when owned, potential rentals otherwise."
+  ),
+  per_type: external_exports.number().int().min(1).max(100).optional().describe("Optional legacy page size per type. Use offset to continue each type."),
+  offset: external_exports.number().int().min(0).optional(),
+  limit: external_exports.number().int().min(1).max(120).optional(),
+  outfit_offset: external_exports.number().int().min(0).optional(),
+  detail: external_exports.enum(["overview", "full", "matrix"]).optional().describe(
+    "Use matrix for broad compact rows, overview for bonuses and skill IDs, full for named lookups with LB rows and event IDs."
+  ),
+  rental_lb: external_exports.number().int().min(0).max(4).optional().describe("Proposed rental LB, default 4."),
+  sort_effect: external_exports.number().int().positive().optional().describe(
+    "Optional regular effect code descending, unknown last. Only for explicit single-metric discovery."
+  )
 }).strict();
-var localized = (text) => text?.en || text?.ja || null;
-function cardFacts(record2, copy, known) {
-  const hints = record2.hints_and_rewards.filter((link) => link.skill_ref_status === "resolved");
-  const events = record2.event_skill_links_gametora.filter((link) => link.ref_status === "resolved");
+async function skillFacts(config2, server3, id, index) {
+  const skill = await getRecord(config2, server3, "skill", id);
+  if (!skill) return { id, status: "not_found" };
+  const raw = skill.raw_game_row ?? {};
+  const sources = {};
+  for (const link2 of skill.acquisition_sources ?? []) (sources[link2.kind] ??= []).push(link2.id);
   return {
-    id: String(record2.id),
-    name: record2.name,
-    character_id: record2.character_id,
-    type: record2.support_type,
-    rarity: record2.rarity_label,
-    owned: copy?.owned ?? (known ? false : null),
-    lb: copy?.limit_break ?? null,
-    level: copy?.level ?? null,
-    url: record2.gametora?.url ?? void 0,
-    hints: hints.map((link) => [link.skill_id, link.skill_name]),
-    event_skills: events.map((link) => [link.skill_id, link.skill_name]),
-    jp_supplement: record2.jp_supplement,
-    effects: record2.effects.map((effect) => localized(effect.name_text) ?? effect.type_code),
-    unique: record2.unique_effect_rows.map((row) => [row.level_requirement_raw, localized(row.description_text)])
+    id,
+    name: skill.name,
+    description: label(skill.description_text),
+    activation: skill.activation,
+    timing_and_effects_raw: Object.fromEntries(
+      Object.entries(raw).filter(
+        ([k, v]) => v && /^(float_ability_(time|value)|float_cooldown_time|ability_type|target_type|target_value)_/.test(k)
+      )
+    ),
+    base_cost: index?.costs[id] ?? null,
+    same_group: index?.skill_groups[skill.group_id],
+    related: skill.related_ids,
+    linked_unique_versions: index?.unique_links[id],
+    sources
   };
 }
-function traineeFacts(record2, owned) {
-  const base = record2.rarity_data?.find((row) => row.rarity === record2.rarity);
+async function outfit(config2, server3, id, index, owned, scenario) {
+  const r = await getRecord(config2, server3, "trainee_outfit", id);
+  if (!r) return { id, status: "unavailable" };
+  const base = r.rarity_data?.find((x) => x.rarity === r.rarity);
+  const versions = [
+    ...new Set((r.rarity_data ?? []).flatMap((x) => x.skills.map((s) => String(s.skill_id))))
+  ];
+  const routes = index?.routes[r.chara_id]?.filter(([s]) => !s || !scenario || String(s) === String(scenario.id));
   return {
-    id: String(record2.id),
-    name: record2.name,
-    character_id: record2.chara_id,
+    id,
+    name: r.name,
+    character_id: r.chara_id,
     owned,
-    url: record2.gametora?.url ?? void 0,
-    growth_rates: record2.growth_rates,
-    base_rarity: record2.rarity,
+    growth_rates: r.growth_rates,
+    base_rarity: r.rarity,
     base_stats: base?.base_stats,
     aptitudes_raw: base?.aptitudes_raw,
-    skills: record2.available_skills?.map((row) => [row.skill_id, row.skill_name, row.need_rank])
+    skills: r.available_skills?.map((s) => [s.skill_id, s.skill_name, s.need_rank]),
+    unique_skills: await Promise.all(versions.map((key) => skillFacts(config2, server3, key, index))),
+    evolutions: index?.outfit_upgrades[id]?.map((u) => ({
+      ...u,
+      base_skill_ids: r.available_skills.filter((s) => s.need_rank === u.rank).map((s) => s.skill_id)
+    })),
+    succession_upgrades: r.special_skill_upgrades,
+    event_ids: r.training_event_ids,
+    career_routes: routes?.map(([scenario_id, set2, condition_set, priority]) => ({
+      scenario_id,
+      set: set2,
+      condition_set,
+      priority,
+      goals: index?.goals[set2]?.filter(([, group]) => !scenario || scenario.scenario_group_ids?.includes(group))
+    }))
   };
 }
 async function readBuildContext(config2, input2) {
-  const { server: server2, trainee, support_queries = [], per_type = 2, skill_ids = [], scenario_id } = input2;
-  const [manifest, saved] = await Promise.all([readManifest(config2, server2), readProfile(config2, server2)]);
-  const status = {
-    server: server2,
+  const {
+    server: server3,
+    trainee,
+    support_queries = [],
+    skill_ids = [],
+    scenario_id,
+    offset = 0,
+    outfit_offset = 0,
+    per_type
+  } = input2;
+  const [manifest, saved] = await Promise.all([readManifest(config2, server3), readProfile(config2, server3)]);
+  const status2 = {
+    server: server3,
     catalog_status: manifest.coverage_status,
     catalog_generated_at_utc: manifest.generated_at_utc,
     unavailable_fields: manifest.unavailable_fields,
     inventory: inventorySummary(saved)
   };
-  if (manifest.coverage_status === "source_unavailable") return status;
+  if (manifest.coverage_status === "source_unavailable") return status2;
   const profile = saved.status === "available" ? saved.profile : null;
   const known = (key) => profile?.[key] != null && !profile.partial_sections.includes(key);
-  const copies = /* @__PURE__ */ new Map();
-  for (const item of profile?.supports ?? []) {
-    const copy = item;
-    copies.set(String(copy.support_id), copy);
-  }
-  const [index, traineeIds, lookups, scenario, skills] = await Promise.all([
-    readIndex(config2, server2, "support_card"),
-    trainee ? matchingIds(config2, server2, "trainee_outfit", trainee).then((m) => m.ids) : [],
-    Promise.all(support_queries.map(async (query2) => {
-      const { ids: ids2 } = await matchingIds(config2, server2, "support_card", query2);
-      return { query: query2, total: ids2.length, ids: ids2.slice(0, 4) };
-    })),
-    scenario_id ? getRecord(config2, server2, "scenario", scenario_id) : void 0,
-    Promise.all([...new Set(skill_ids)].map(async (id2) => {
-      const record2 = await getRecord(config2, server2, "skill", id2);
-      return record2 ? { id: id2, name: record2.name, description: localized(record2.description_text), activation: record2.activation } : { id: id2, status: "not_found" };
-    }))
+  const copies = new Map((profile?.supports ?? []).map((c) => [String(c.support_id), c]));
+  const [index, extra, traineeIds, lookups, scenario] = await Promise.all([
+    readIndex(config2, server3, "support_card"),
+    readEvidence(config2, manifest),
+    trainee ? matchingIds(config2, server3, "trainee_outfit", trainee).then((m) => m.ids) : [],
+    Promise.all(
+      support_queries.map(async (query2) => ({
+        query: query2,
+        ids: (await matchingIds(config2, server3, "support_card", query2)).ids
+      }))
+    ),
+    scenario_id ? getRecord(config2, server3, "scenario", scenario_id) : void 0
   ]);
-  const outfits = await Promise.all(traineeIds.slice(0, 5).map(async (id2) => {
-    const record2 = await getRecord(config2, server2, "trainee_outfit", id2);
-    const owned = profile?.trainees?.some((t) => String(t.trainee_outfit_id) === id2 && t.owned === true);
-    return record2 ? traineeFacts(record2, owned || (known("trainees") ? false : null)) : { id: id2, status: "unavailable" };
-  }));
-  const excluded = new Set(outfits.flatMap((t) => "character_id" in t ? [t.character_id] : []));
-  const types = new Set(input2.support_types ?? (support_queries.length ? [] : roles2));
-  const wanted = new Set(skill_ids.map(Number));
-  const candidates = [];
-  for (const [id2, card] of Object.entries(index.support_filters ?? {})) {
-    if (excluded.size === 1 && excluded.has(card.character_id) && card.type !== "Group") continue;
-    const copy = copies.get(id2);
-    candidates.push({
-      id: id2,
-      card,
-      hits: card.skills.filter((skill) => wanted.has(skill)).length,
-      owned: copy?.owned === true,
-      lb: copy?.limit_break ?? -1
-    });
-  }
-  const rarity = (c) => c.card.rarity === "SSR" ? 3 : c.card.rarity === "SR" ? 2 : 1;
-  const byFit = (a, b) => b.hits - a.hits || rarity(b) - rarity(a);
-  const recent = (a, b) => (b.card.released ?? "").localeCompare(a.card.released ?? "") || Number(b.id) - Number(a.id);
-  const selected = new Set(lookups.flatMap((match) => match.ids));
-  const shortlists = [...types].map((type) => {
-    const pool = candidates.filter((c) => c.card.type === type);
-    const owned = pool.filter((c) => c.owned).sort((a, b) => byFit(a, b) || b.lb - a.lb || recent(a, b));
-    const rentals = pool.filter((c) => !c.owned || c.lb < 4).sort((a, b) => byFit(a, b) || recent(a, b));
-    const ids2 = owned.slice(0, per_type).map((c) => c.id);
-    const rental = rentals.find((c) => !ids2.includes(c.id) && c.hits === rentals[0].hits) ?? rentals[0];
-    for (const id2 of ids2) selected.add(id2);
-    if (rental) selected.add(rental.id);
-    return { type, owned_count: known("supports") ? owned.length : null, owned: ids2, rental_option: rental?.id ?? null };
+  const outfits = await Promise.all(
+    traineeIds.slice(outfit_offset, outfit_offset + 5).map((id) => {
+      const owned = profile?.trainees?.some((t) => String(t.trainee_outfit_id) === id && t.owned === true);
+      return outfit(config2, server3, id, extra, owned || (known("trainees") ? false : null), scenario);
+    })
+  );
+  const filters = index.support_filters ?? {};
+  const skills2 = await Promise.all(
+    [...new Set(skill_ids)].map(async (id) => {
+      const row = await skillFacts(config2, server3, id, extra);
+      const hinted = new Set(row.sources?.support_card_hint?.map(String));
+      const other_links = Object.entries(filters).filter(([key, c]) => c.skills.includes(Number(id)) && !hinted.has(key)).map(([key]) => key);
+      return { ...row, unverified_event_support_ids: other_links };
+    })
+  );
+  const browse = input2.support_types ?? (support_queries.length || skill_ids.length && !input2.source_filter && !input2.pool ? [] : roles2);
+  const named = new Set(lookups.flatMap((l) => l.ids));
+  const eligible = Object.keys(index.by_id).filter((id) => {
+    const card = filters[id];
+    if (!browse.length || card && !browse.includes(card.type)) return false;
+    if (input2.pool === "owned" && copies.get(id)?.owned !== true) return false;
+    return !input2.source_filter || !skill_ids.length || card?.skills.some((s) => skill_ids.includes(String(s)));
   });
-  const cards = [];
-  const ids = [...selected];
-  for (let start = 0; start < ids.length; start += 8) {
-    cards.push(...await Promise.all(ids.slice(start, start + 8).map(async (id2) => {
-      const record2 = await withSharedLinks(config2, await getRecord(config2, server2, "support_card", id2));
-      return record2 ? cardFacts(record2, copies.get(id2), known("supports")) : { id: id2, status: "unavailable" };
-    })));
+  const rented = (id) => input2.pool === "rental" || input2.pool !== "owned" && copies.get(id)?.owned !== true;
+  const summarize = (r) => evaluate(
+    r,
+    extra?.caps[r.rarity],
+    copies.get(String(r.id)),
+    known("supports"),
+    rented(String(r.id)) ? { lb: input2.rental_lb ?? 4 } : void 0
+  );
+  const metric = /* @__PURE__ */ new Map();
+  if (input2.sort_effect) {
+    for (let i = 0; i < eligible.length; i += 12)
+      await Promise.all(
+        eligible.slice(i, i + 12).map(async (id) => {
+          const r = await getRecord(config2, server3, "support_card", id);
+          if (!r) return;
+          const e = r.effects?.find((e2) => e2.type_code === input2.sort_effect);
+          const n = e ? summarize(r).bonuses[effectName(e)] : 0;
+          if (n != null) metric.set(id, n);
+        })
+      );
   }
-  return {
-    ...status,
-    trainee: trainee ? { query: trainee, total: traineeIds.length, outfits } : void 0,
-    scenario: scenario_id ? scenario ?? { id: scenario_id, status: "not_found" } : void 0,
+  eligible.sort(
+    (a, b) => (metric.get(b) ?? -1) - (metric.get(a) ?? -1) || (filters[a]?.character_id ?? 0) - (filters[b]?.character_id ?? 0) || a.localeCompare(b)
+  );
+  const groups = [...new Set(eligible.map((id) => filters[id]?.type ?? "Other"))].map((type) => ({
+    type,
+    ids: eligible.filter((id) => (filters[id]?.type ?? "Other") === type)
+  }));
+  const interleaved = groups.flatMap((g) => g.ids.map((id, i) => ({ id, i }))).sort((a, b) => a.i - b.i).map((x) => x.id);
+  const all = [.../* @__PURE__ */ new Set([...named, ...input2.sort_effect ? eligible : interleaved])];
+  const full = input2.detail ? input2.detail === "full" : !!support_queries.length && !browse.length;
+  const matrix = input2.detail === "matrix";
+  const limit = input2.limit ?? (matrix ? 100 : full ? 12 : 28);
+  const byType = per_type && !named.size;
+  const page = byType ? groups.flatMap((g) => g.ids.slice(offset, offset + per_type)) : all.slice(offset, offset + limit);
+  const legend = {};
+  const codes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 25, 26, 27, 28, 30, 31, 32];
+  async function project(id) {
+    const r = await getRecord(config2, server3, "support_card", id);
+    if (!r) return { id, status: "unavailable" };
+    const ev = summarize(r);
+    const data = {
+      id,
+      name: r.name,
+      type: r.support_type,
+      character_id: r.character_id,
+      rarity: ev.rarity,
+      owned: ev.own_copy,
+      lb: ev.saved_lb,
+      level: copies.get(id)?.level ?? null,
+      rental: rented(id) ? input2.rental_lb ?? 4 : void 0
+    };
+    if (!full && !(named.has(id) && !input2.detail)) {
+      const bonuses = Object.fromEntries(
+        (r.effects ?? []).map((e) => {
+          const key = effectName(e);
+          legend[e.type_code] = key;
+          return [e.type_code, ev.bonuses[key]];
+        })
+      );
+      if (matrix)
+        return [
+          id,
+          r.name,
+          r.support_type,
+          ev.own_copy,
+          ev.saved_lb,
+          data.rental ?? null,
+          ev.level,
+          ev.basis,
+          ...codes.map((code) => Object.hasOwn(bonuses, code) ? bonuses[code] : 0)
+        ];
+      return {
+        ...data,
+        at: ev.level,
+        basis: ev.basis,
+        estimated_codes: (r.effects ?? []).filter((e) => ev.estimated.includes(effectName(e))).map((e) => e.type_code),
+        bonuses,
+        unique: ev.unique,
+        hints: hints(r).map((x) => x.skill_id),
+        event_leads: events(r).map((x) => x.skill_id)
+      };
+    }
+    const shared = await withSharedLinks(config2, r);
+    const caps = extra?.caps[r.rarity];
+    return {
+      ...data,
+      evaluation: ev,
+      group_members: r.group_members,
+      unique_components_raw: r.unique_effect_rows?.map((x) => x.components),
+      lb_caps: caps,
+      by_lb: caps && Object.fromEntries(
+        (r.effects ?? []).map((e) => [
+          effectName(e),
+          caps.map((level2) => regularAt(e.values_by_level, level2).value)
+        ])
+      ),
+      event_ids: r.training_event_ids,
+      character_event_ids: r.character_event_ids,
+      jp_supplement: shared?.jp_supplement,
+      url: r.gametora?.url
+    };
+  }
+  const cards = [];
+  for (let i = 0; i < page.length; i += 10) cards.push(...await Promise.all(page.slice(i, i + 10).map(project)));
+  const result2 = boundedPage(cards, (rows) => ({
+    ...status2,
+    evidence_index: extra ? "matched" : "missing or mismatched",
+    trainee: trainee ? {
+      query: trainee,
+      total: traineeIds.length,
+      outfits,
+      next_offset: outfit_offset + 5 < traineeIds.length ? outfit_offset + 5 : null
+    } : void 0,
+    scenario: scenario_id ? scenario ? {
+      id: scenario.id,
+      name: extra?.scenarios[scenario_id],
+      parameters_raw: scenario.raw_parameters,
+      upgrades: scenario.special_skill_upgrades?.map((u) => ({
+        ...u,
+        conditions: extra?.scenario_conditions[u.replacement_skill_id]
+      }))
+    } : { status: "not_found" } : void 0,
+    scenarios: scenario_id ? void 0 : extra?.scenarios,
     matches: lookups,
-    shortlists,
+    requested_skills: skills2,
+    cards: rows,
+    effect_codes: legend,
+    matrix_columns: matrix ? ["id", "name", "type", "owned", "saved LB", "rental LB", "level", "basis", ...codes] : void 0,
+    pagination: {
+      total: all.length,
+      offset,
+      returned: rows.length,
+      next_offset: byType ? groups.some((g) => g.ids.length > offset + per_type) ? offset + per_type : null : offset + rows.length < all.length ? offset + rows.length : null,
+      groups: groups.map((g) => ({
+        type: g.type,
+        total: g.ids.length,
+        owned: known("supports") ? g.ids.filter((id) => copies.get(id)?.owned).length : null
+      }))
+    },
+    selection: "Unranked. Explicit matches first regardless of filters, then character order or requested regular effect. Check conflicts. All includes potential rentals. Use pool rental for upgrades.",
+    fields: "lb/level are saved. rental is proposed LB. At missing level assume LB cap only when known. Between checkpoints use floored linear estimates, before unlock 0, after final hold. Unique activation separate. Event links are unverified, possibly exclusive. Same group is not proof of upgrade. Costs before discounts. Raw values are not decoded.",
+    formats: trainee || scenario_id ? "Skills [id,name,rank]. Conditions [num,sub_num,id,text]. Goals [row,scenario group,turn,condition type,id,value1,value2,race instance,name]. Check conditional routes. Use reference.get_records for source rows." : void 0
+  }));
+  if (byType && result2.cards.length !== page.length)
+    throw Error("Reduce per_type or request overview to avoid skipping records.");
+  return result2;
+}
+var Compare = external_exports.object({
+  server,
+  trainee_id: ID,
+  scenario_id: ID.optional(),
+  constraints: Constraints.optional(),
+  decks: external_exports.array(external_exports.object({ label: query, cards: external_exports.array(Proposal).length(6) })).min(1).max(6)
+}).strict();
+async function compare(config2, input2) {
+  const api = await resolver(
+    config2,
+    { ...input2, trainee: { id: input2.trainee_id } },
+    input2.decks.flatMap((d) => d.cards.map((c) => c.support_id))
+  );
+  const scenario = input2.scenario_id ? await getRecord(config2, input2.server, "scenario", input2.scenario_id) : null;
+  if (input2.scenario_id && !scenario) throw Error("Unknown scenario on " + input2.server + ": " + input2.scenario_id);
+  const native = new Set(api.trainee.available_skills?.map((s) => s.skill_id));
+  const bases = new Set(scenario?.special_skill_upgrades?.map((s) => s.base_skill_id));
+  const cards = {};
+  const decks = input2.decks.map((d) => {
+    const slots = d.cards.map((c) => api.resolve(asPick(c, "comparison")));
+    api.validate(slots, d.label);
+    const keys = slots.map((s) => {
+      const key = s.support_id + (s.owned === false ? "/rental/" + s.limit_break + "/" + s.evaluation.level : "/saved");
+      cards[key] = { name: s.name, role: s.role, ...s.evaluation };
+      return key;
+    });
+    const links = slots.flatMap((s) => [...s.evaluation.hints, ...s.evaluation.event_leads]);
+    const overlap = (ids) => [
+      ...new Set(links.filter((name) => ids.has(Number(name.split("#").at(-1)))))
+    ];
+    return {
+      label: d.label,
+      keys,
+      metrics: deckMetrics(slots),
+      native_overlap: overlap(native),
+      scenario_evolution_links: overlap(bases)
+    };
+  });
+  return {
+    server: input2.server,
+    decks,
     cards,
-    requested_skills: skills.length ? skills : void 0,
-    selection: index.support_filters ? "Shortlist only. Ordered by requested skill matches, rarity, owned LB, then release date. Rental options omit maxed copies. Check target fit and current strategy. Only listed subsets are shown." : "This catalog has no shortlist index. Use support_queries or inventory.query_records.",
-    fields: "LB and level describe saved copies only. Skills are [ID, name], trainee skills add rank. Unique effects are [raw unlock level, description]. JP supplements are unconfirmed on Global. Use reference.get_records for precise effect values."
+    notes: "Keys identify distinct copies. Compare marginal changes. Overlap includes unverified event leads. Evolution links do not grant skills. No ranking or simulation."
   };
 }
-function registerBuildContext(server2) {
-  server2.registerTool("build.get_context", {
-    title: "Plan an Umamusume deck from my collection",
-    description: "Start JP or Global Umamusume builds, deck revisions, borrow choices and card comparisons here. One read includes catalog gaps, private collection status, trainee variants, named cards, hints, effects, and owned and rental shortlists. Use exact IDs for specific variants. This is candidate evidence, not a finished recommendation.",
-    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
-    inputSchema
-  }, async (input2) => {
-    try {
-      const { config: config2 } = await loadConfig();
-      const data = await readBuildContext(config2, input2);
-      if (replyBytes(data) > MCP_REPLY_BUDGET) throw new Error("Narrow the number of support queries or types.");
-      return { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data };
-    } catch (error62) {
-      return { isError: true, content: [{ type: "text", text: String(error62) }] };
-    }
-  });
+var ContextResult = external_exports.object({
+  server,
+  catalog_status: external_exports.string(),
+  catalog_generated_at_utc: external_exports.string().nullable(),
+  inventory: external_exports.looseObject({ status: external_exports.string() }),
+  cards: external_exports.array(external_exports.union([external_exports.looseObject({ id: ID }), external_exports.array(external_exports.unknown())])).optional(),
+  pagination: external_exports.looseObject({
+    total: external_exports.number(),
+    offset: external_exports.number(),
+    returned: external_exports.number(),
+    next_offset: external_exports.number().nullable()
+  }).optional(),
+  requested_skills: external_exports.array(external_exports.looseObject({ id: ID })).optional(),
+  fields: external_exports.string().optional(),
+  selection: external_exports.string().optional()
+}).passthrough();
+var CompareResult = external_exports.object({
+  server,
+  notes: external_exports.string(),
+  cards: external_exports.record(external_exports.string(), Evaluation.extend({ name: external_exports.string(), role: external_exports.string() })),
+  decks: external_exports.array(
+    external_exports.object({
+      label: external_exports.string(),
+      keys: external_exports.array(external_exports.string()),
+      metrics: Metrics,
+      native_overlap: external_exports.array(external_exports.string()),
+      scenario_evolution_links: external_exports.array(external_exports.string())
+    })
+  )
+});
+var annotations = { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true };
+async function reply4(read) {
+  try {
+    const data = await read((await loadConfig()).config);
+    if (replyBytes(data) > MCP_REPLY_BUDGET) throw Error("Request fewer decks.");
+    return { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data };
+  } catch (error62) {
+    return { isError: true, content: [{ type: "text", text: String(error62) }] };
+  }
+}
+function registerBuildContext(mcp) {
+  mcp.registerTool(
+    "build.get_context",
+    {
+      title: "Inspect collection, trainee and support evidence",
+      description: "Start JP or Global builds here. Optional trainee, scenario_id, skill_ids and support_queries. Browse support_types by offset or sort_effect. Inspect named copies and rental breakpoints, skill conditions, costs, evolution requirements and gaps. No strategic ranking.",
+      annotations,
+      inputSchema: Context,
+      outputSchema: ContextResult
+    },
+    (input2) => reply4((config2) => readBuildContext(config2, input2))
+  );
+  mcp.registerTool(
+    "build.compare_decks",
+    {
+      title: "Check proposed decks and compare contributions",
+      description: "Batch up to six model-proposed decks for one outfit. Supply six support IDs per deck, one borrowed:true with proposed LB. Validates constraints and returns deduplicated numerical evidence, overlap and partial totals. Does not select a winner.",
+      annotations,
+      inputSchema: Compare,
+      outputSchema: CompareResult
+    },
+    (input2) => reply4((config2) => compare(config2, input2))
+  );
 }
 
 // src/index.ts
-var server = new McpServer(
+var server2 = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.5.0"
+    version: "0.6.0"
   },
   {
     instructions: [
-      "Use for Umamusume / Uma Musume / \u30A6\u30DE\u5A18 builds, support cards, pulls, skills, races and my collection. Start builds and comparisons with build.get_context for the selected JP (ja) or Global server. Check current server-specific strategy concurrently. For simple facts, use reference.search_records or inventory.query_records directly.",
-      "Present finished decks once with build.present_recommendation. Send six support IDs with reasons, exactly one owned:false rental, and one or two variants as changed slots with tradeoffs. The server fills catalog fields, ownership, stats and artwork. For a card explanation, answer directly without rebuilding.",
-      "Global names, mechanics and availability take precedence. Matched JP artwork, aliases and marked supplemental links can help. Never mix private inventories. Unknown ownership stays unknown. Only import, sync or publish when requested."
+      "For Umamusume builds establish server, outfit, scenario, course, surface, distance, style, event and constraints. Use build.get_context and current JP Japanese or Global strategy research together. Cross-check official rules and reasoned tests with that catalog. Cite dated links. Separate facts, inference and real simulation.",
+      "Compare plausible full decks and rental allocations including upgraded owned cards. Use build.compare_decks when useful. Judge marginal training, stat saturation, growth, skill points, cost, activation, scenario, parent and native overlap, consistency and ceiling at actual levels. State assumed caps. Never rank by rarity, release, LB or hint count. Event links are unverified.",
+      "Team Trials: reliable cost-efficient scoring, repeat activations, rating and wins. Champions Meeting: course timing, stamina, field and win rate. League of Heroes: positioning and bad-finish risk. Tailor farming to rating or inheritance goals.",
+      "Present finished decks once with build.present_recommendation. Six IDs, one owned:false rental unless explicitly exempted. Explain best competing options per slot with evidence, losses and switch conditions. Author all comparisons and meaningful variants including plan changes, or none. Reuse prior evidence for follow-ups. Never mix servers or change inventories without request."
     ].join(" ")
   }
 );
-registerBuildContext(server);
-registerReferenceTools(server);
-registerInventoryTools(server);
-registerMaintenanceTools(server);
-registerGameImageTools(server);
-registerBuildView(server);
+registerBuildContext(server2);
+registerReferenceTools(server2);
+registerInventoryTools(server2);
+registerMaintenanceTools(server2);
+registerGameImageTools(server2);
+registerBuildView(server2);
 var transport = new StdioServerTransport();
-await server.connect(transport);
+await server2.connect(transport);

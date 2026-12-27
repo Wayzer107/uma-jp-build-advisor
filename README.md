@@ -17,9 +17,9 @@ Global search accepts Japanese aliases for records present in Global. The adviso
 
 ## Build and compare
 
-Use `build.get_context` to read catalog coverage, collection status, trainee variants, named cards, and compact owned and rental options in one request. The role and skill filters come from the public support index. The shortlist prioritizes requested skill matches, rarity and saved limit breaks. Apply current race and scenario evidence before picking cards.
+Use `build.get_context` to investigate the selected server, outfit, scenario, skill sources and the full paged card pool. Use `detail: "matrix"` for broad numeric scans, then expand exact IDs. Compare proposed six-card plans with `build.compare_decks`. The advisor interprets the evidence in light of current strategy and player constraints.
 
-`build.present_recommendation` takes one six-card deck with short reasons and up to two variants expressed as changes to it. Each deck uses one borrowed support. The server verifies exact cards against the selected catalog and saved collection, supplies the display fields, and returns all decks together. Click a card in Build View for its rationale, bonuses by level, alternative cards or a follow-up question. See [the lookup and presentation workflow](docs/inventory-profile.md#build-lookup-and-presentation).
+`build.present_recommendation` validates the model's choices and returns the interactive Build View and text. Every substitution, rejection and variant is optional and model-authored. See [lookup and presentation](docs/inventory-profile.md#build-lookup-and-presentation) and [evaluation and testing](docs/recommendation-evaluation.md).
 
 Every published catalog version must include a source build/hash, record counts, field coverage, unresolved relationships, and unavailable fields. Static game facts are read from this repository. The advisor must not fill server-specific catalog gaps from a live page; live community sources are checked separately for current strategy advice and cited in each recommendation.
 

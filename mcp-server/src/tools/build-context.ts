@@ -1,146 +1,525 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { loadConfig, type AdvisorConfig } from "../config.js";
-import { getRecord, matchingIds, readIndex, readManifest, type CatalogRecord, type SupportFilter } from "../repositories/catalog-reader.js";
+import {
+  getRecord,
+  matchingIds,
+  readIndex,
+  readManifest,
+  type CatalogRecord,
+  type Server,
+} from "../repositories/catalog-reader.js";
 import { inventorySummary } from "../repositories/inventory-query.js";
 import { readProfile } from "../repositories/profile-reader.js";
 import { withSharedLinks } from "../repositories/shared-records.js";
-import { MCP_REPLY_BUDGET, replyBytes } from "./response-budget.js";
+import { Evaluation, Metrics } from "../types/card-details.js";
+import { Constraints, ID, Proposal } from "../types/recommendation.js";
+import { boundedPage, MCP_REPLY_BUDGET, replyBytes } from "./response-budget.js";
+import {
+  deckMetrics,
+  effectName,
+  evaluate,
+  hints,
+  events,
+  label,
+  regularAt,
+  readEvidence,
+  type Copy,
+} from "./evidence.js";
+import { asPick, resolver } from "./assemble-build.js";
 
 const roles = ["Speed", "Stamina", "Power", "Guts", "Wit", "Pal", "Group"] as const;
 const query = z.string().trim().min(1).max(120);
-const id = z.string().regex(/^\d{1,12}$/);
-const inputSchema = z.object({
-  server: z.enum(["ja", "global"]),
-  trainee: query.optional().describe("Outfit ID or trainee name. Ambiguous names return multiple outfits."),
-  scenario_id: id.optional(),
-  support_queries: z.array(query).min(1).max(12).optional().describe("Exact support IDs or names, including type and rarity. Includes unowned cards."),
-  support_types: z.array(z.enum(roles)).min(1).max(7).optional().describe("Shortlist by type. Defaults to all types unless support_queries is supplied."),
-  skill_ids: z.array(id).min(1).max(10).optional().describe("Prioritize cards teaching these exact skills via hints or events."),
-  per_type: z.number().int().min(1).max(4).optional().describe("Owned candidates per type, default 2. Also returns one potential rental per type."),
-}).strict();
-
-type Copy = { owned?: boolean; limit_break?: number | null; level?: number | null };
-type Candidate = { id: string; card: SupportFilter; hits: number; owned: boolean; lb: number };
-const localized = (text: any) => text?.en || text?.ja || null;
-
-function cardFacts(record: CatalogRecord, copy: Copy | undefined, known: boolean) {
-  const hints = (record.hints_and_rewards as any[]).filter(link => link.skill_ref_status === "resolved");
-  const events = (record.event_skill_links_gametora as any[]).filter(link => link.ref_status === "resolved");
+const server = z.enum(["ja", "global"]);
+export const Context = z
+  .object({
+    server,
+    trainee: query.optional(),
+    scenario_id: ID.optional(),
+    support_queries: z
+      .array(query)
+      .min(1)
+      .max(24)
+      .optional()
+      .describe("Exact IDs or names. Include types separately to also browse the pool."),
+    support_types: z.array(z.enum(roles)).min(1).max(7).optional(),
+    skill_ids: z
+      .array(ID)
+      .min(1)
+      .max(24)
+      .optional()
+      .describe("Skill mechanics and all indexed support sources. Does not bias ordering."),
+    source_filter: z
+      .boolean()
+      .optional()
+      .describe("Limit browsed pool to any requested skill link, including unverified events."),
+    pool: z
+      .enum(["all", "owned", "rental"])
+      .optional()
+      .describe(
+        "Rental includes upgrades of owned cards. All shows saved copies when owned, potential rentals otherwise.",
+      ),
+    per_type: z
+      .number()
+      .int()
+      .min(1)
+      .max(100)
+      .optional()
+      .describe("Optional legacy page size per type. Use offset to continue each type."),
+    offset: z.number().int().min(0).optional(),
+    limit: z.number().int().min(1).max(120).optional(),
+    outfit_offset: z.number().int().min(0).optional(),
+    detail: z
+      .enum(["overview", "full", "matrix"])
+      .optional()
+      .describe(
+        "Use matrix for broad compact rows, overview for bonuses and skill IDs, full for named lookups with LB rows and event IDs.",
+      ),
+    rental_lb: z.number().int().min(0).max(4).optional().describe("Proposed rental LB, default 4."),
+    sort_effect: z
+      .number()
+      .int()
+      .positive()
+      .optional()
+      .describe(
+        "Optional regular effect code descending, unknown last. Only for explicit single-metric discovery.",
+      ),
+  })
+  .strict();
+type Evidence = Awaited<ReturnType<typeof readEvidence>>;
+async function skillFacts(config: AdvisorConfig, server: Server, id: string, index: Evidence) {
+  const skill = await getRecord(config, server, "skill", id);
+  if (!skill) return { id, status: "not_found" };
+  const raw = skill.raw_game_row ?? {};
+  const sources: Record<string, number[]> = {};
+  for (const link of skill.acquisition_sources ?? []) (sources[link.kind] ??= []).push(link.id);
   return {
-    id: String(record.id), name: record.name, character_id: record.character_id, type: record.support_type,
-    rarity: record.rarity_label, owned: copy?.owned ?? (known ? false : null),
-    lb: copy?.limit_break ?? null, level: copy?.level ?? null, url: record.gametora?.url ?? undefined,
-    hints: hints.map(link => [link.skill_id, link.skill_name]),
-    event_skills: events.map(link => [link.skill_id, link.skill_name]),
-    jp_supplement: record.jp_supplement,
-    effects: (record.effects as any[]).map(effect => localized(effect.name_text) ?? effect.type_code),
-    unique: (record.unique_effect_rows as any[]).map(row => [row.level_requirement_raw, localized(row.description_text)]),
+    id,
+    name: skill.name,
+    description: label(skill.description_text),
+    activation: skill.activation,
+    timing_and_effects_raw: Object.fromEntries(
+      Object.entries(raw).filter(
+        ([k, v]) =>
+          v && /^(float_ability_(time|value)|float_cooldown_time|ability_type|target_type|target_value)_/.test(k),
+      ),
+    ),
+    base_cost: index?.costs[id] ?? null,
+    same_group: index?.skill_groups[skill.group_id],
+    related: skill.related_ids,
+    linked_unique_versions: index?.unique_links[id],
+    sources,
   };
 }
 
-function traineeFacts(record: CatalogRecord, owned: boolean | null) {
-  const base = record.rarity_data?.find((row: any) => row.rarity === record.rarity);
+async function outfit(
+  config: AdvisorConfig,
+  server: Server,
+  id: string,
+  index: Evidence,
+  owned: boolean | null,
+  scenario?: CatalogRecord | null,
+) {
+  const r = await getRecord(config, server, "trainee_outfit", id);
+  if (!r) return { id, status: "unavailable" };
+  const base = r.rarity_data?.find((x: any) => x.rarity === r.rarity);
+  const versions = [
+    ...new Set<string>((r.rarity_data ?? []).flatMap((x: any) => x.skills.map((s: any) => String(s.skill_id)))),
+  ];
+  const routes = index?.routes[r.chara_id]?.filter(([s]) => !s || !scenario || String(s) === String(scenario.id));
   return {
-    id: String(record.id), name: record.name, character_id: record.chara_id, owned,
-    url: record.gametora?.url ?? undefined, growth_rates: record.growth_rates, base_rarity: record.rarity,
-    base_stats: base?.base_stats, aptitudes_raw: base?.aptitudes_raw,
-    skills: record.available_skills?.map((row: any) => [row.skill_id, row.skill_name, row.need_rank]),
+    id,
+    name: r.name,
+    character_id: r.chara_id,
+    owned,
+    growth_rates: r.growth_rates,
+    base_rarity: r.rarity,
+    base_stats: base?.base_stats,
+    aptitudes_raw: base?.aptitudes_raw,
+    skills: r.available_skills?.map((s: any) => [s.skill_id, s.skill_name, s.need_rank]),
+    unique_skills: await Promise.all(versions.map((key) => skillFacts(config, server, key, index))),
+    evolutions: index?.outfit_upgrades[id]?.map((u) => ({
+      ...u,
+      base_skill_ids: r.available_skills.filter((s: any) => s.need_rank === u.rank).map((s: any) => s.skill_id),
+    })),
+    succession_upgrades: r.special_skill_upgrades,
+    event_ids: r.training_event_ids,
+    career_routes: routes?.map(([scenario_id, set, condition_set, priority]) => ({
+      scenario_id,
+      set,
+      condition_set,
+      priority,
+      goals: index?.goals[set]?.filter(([, group]) => !scenario || scenario.scenario_group_ids?.includes(group)),
+    })),
   };
 }
 
-async function readBuildContext(config: AdvisorConfig, input: z.infer<typeof inputSchema>) {
-  const { server, trainee, support_queries = [], per_type = 2, skill_ids = [], scenario_id } = input;
+export async function readBuildContext(config: AdvisorConfig, input: z.infer<typeof Context>) {
+  const {
+    server,
+    trainee,
+    support_queries = [],
+    skill_ids = [],
+    scenario_id,
+    offset = 0,
+    outfit_offset = 0,
+    per_type,
+  } = input;
   const [manifest, saved] = await Promise.all([readManifest(config, server), readProfile(config, server)]);
   const status = {
-    server, catalog_status: manifest.coverage_status, catalog_generated_at_utc: manifest.generated_at_utc,
-    unavailable_fields: manifest.unavailable_fields, inventory: inventorySummary(saved),
+    server,
+    catalog_status: manifest.coverage_status,
+    catalog_generated_at_utc: manifest.generated_at_utc,
+    unavailable_fields: manifest.unavailable_fields,
+    inventory: inventorySummary(saved),
   };
   if (manifest.coverage_status === "source_unavailable") return status;
   const profile = saved.status === "available" ? saved.profile : null;
   const known = (key: "supports" | "trainees") => profile?.[key] != null && !profile.partial_sections.includes(key);
-  const copies = new Map<string, Copy>();
-  for (const item of profile?.supports ?? []) {
-    const copy = item as Copy & { support_id: string };
-    copies.set(String(copy.support_id), copy);
-  }
-  const [index, traineeIds, lookups, scenario, skills] = await Promise.all([
+  const copies = new Map(((profile?.supports as Copy[]) ?? []).map((c) => [String(c.support_id), c]));
+  const [index, extra, traineeIds, lookups, scenario] = await Promise.all([
     readIndex(config, server, "support_card"),
-    trainee ? matchingIds(config, server, "trainee_outfit", trainee).then(m => m.ids) : [],
-    Promise.all(support_queries.map(async query => {
-      const { ids } = await matchingIds(config, server, "support_card", query);
-      return { query, total: ids.length, ids: ids.slice(0, 4) };
-    })),
+    readEvidence(config, manifest),
+    trainee ? matchingIds(config, server, "trainee_outfit", trainee).then((m) => m.ids) : [],
+    Promise.all(
+      support_queries.map(async (query) => ({
+        query,
+        ids: (await matchingIds(config, server, "support_card", query)).ids,
+      })),
+    ),
     scenario_id ? getRecord(config, server, "scenario", scenario_id) : undefined,
-    Promise.all([...new Set(skill_ids)].map(async id => {
-      const record = await getRecord(config, server, "skill", id);
-      return record ? { id, name: record.name, description: localized(record.description_text), activation: record.activation }
-        : { id, status: "not_found" };
-    })),
   ]);
-  const outfits = await Promise.all(traineeIds.slice(0, 5).map(async id => {
-    const record = await getRecord(config, server, "trainee_outfit", id);
-    const owned = profile?.trainees?.some((t: any) => String(t.trainee_outfit_id) === id && t.owned === true);
-    return record ? traineeFacts(record, owned || (known("trainees") ? false : null)) : { id, status: "unavailable" };
-  }));
-  const excluded = new Set(outfits.flatMap(t => "character_id" in t ? [t.character_id] : []));
-  const types = new Set(input.support_types ?? (support_queries.length ? [] : roles));
-  const wanted = new Set(skill_ids.map(Number));
-  const candidates: Candidate[] = [];
-  for (const [id, card] of Object.entries(index.support_filters ?? {})) {
-    if (excluded.size === 1 && excluded.has(card.character_id) && card.type !== "Group") continue;
-    const copy = copies.get(id);
-    candidates.push({ id, card, hits: card.skills.filter(skill => wanted.has(skill)).length,
-      owned: copy?.owned === true, lb: copy?.limit_break ?? -1 });
-  }
-  const rarity = (c: Candidate) => c.card.rarity === "SSR" ? 3 : c.card.rarity === "SR" ? 2 : 1;
-  const byFit = (a: Candidate, b: Candidate) => b.hits - a.hits || rarity(b) - rarity(a);
-  const recent = (a: Candidate, b: Candidate) => (b.card.released ?? "").localeCompare(a.card.released ?? "") || Number(b.id) - Number(a.id);
-  const selected = new Set(lookups.flatMap(match => match.ids));
-  const shortlists = [...types].map(type => {
-    const pool = candidates.filter(c => c.card.type === type);
-    const owned = pool.filter(c => c.owned).sort((a,b) => byFit(a,b) || b.lb - a.lb || recent(a,b));
-    const rentals = pool.filter(c => !c.owned || c.lb < 4).sort((a,b) => byFit(a,b) || recent(a,b));
-    const ids = owned.slice(0, per_type).map(c => c.id);
-    const rental = rentals.find(c => !ids.includes(c.id) && c.hits === rentals[0].hits) ?? rentals[0];
-    for (const id of ids) selected.add(id);
-    if (rental) selected.add(rental.id);
-    return { type, owned_count: known("supports") ? owned.length : null, owned: ids, rental_option: rental?.id ?? null };
+  const outfits = await Promise.all(
+    traineeIds.slice(outfit_offset, outfit_offset + 5).map((id) => {
+      const owned = profile?.trainees?.some((t: any) => String(t.trainee_outfit_id) === id && t.owned === true);
+      return outfit(config, server, id, extra, owned || (known("trainees") ? false : null), scenario);
+    }),
+  );
+  const filters = index.support_filters ?? {};
+  const skills = await Promise.all(
+    [...new Set(skill_ids)].map(async (id) => {
+      const row = await skillFacts(config, server, id, extra);
+      const hinted = new Set(row.sources?.support_card_hint?.map(String));
+      const other_links = Object.entries(filters)
+        .filter(([key, c]) => c.skills.includes(Number(id)) && !hinted.has(key))
+        .map(([key]) => key);
+      return { ...row, unverified_event_support_ids: other_links };
+    }),
+  );
+  const browse =
+    input.support_types ??
+    (support_queries.length || (skill_ids.length && !input.source_filter && !input.pool) ? [] : roles);
+  const named = new Set(lookups.flatMap((l) => l.ids));
+  const eligible = Object.keys(index.by_id).filter((id) => {
+    const card = filters[id];
+    if (!browse.length || (card && !browse.includes(card.type as (typeof roles)[number]))) return false;
+    if (input.pool === "owned" && copies.get(id)?.owned !== true) return false;
+    return !input.source_filter || !skill_ids.length || card?.skills.some((s) => skill_ids.includes(String(s)));
   });
-  const cards = [];
-  const ids = [...selected];
-  for (let start = 0; start < ids.length; start += 8) {
-    cards.push(...await Promise.all(ids.slice(start, start + 8).map(async id => {
-      const record = await withSharedLinks(config, await getRecord(config, server, "support_card", id));
-      return record ? cardFacts(record, copies.get(id), known("supports")) : { id, status: "unavailable" };
-    })));
+  const rented = (id: string) =>
+    input.pool === "rental" || (input.pool !== "owned" && copies.get(id)?.owned !== true);
+  const summarize = (r: CatalogRecord) =>
+    evaluate(
+      r,
+      extra?.caps[r.rarity],
+      copies.get(String(r.id)),
+      known("supports"),
+      rented(String(r.id)) ? { lb: input.rental_lb ?? 4 } : undefined,
+    );
+  const metric = new Map<string, number>();
+  if (input.sort_effect) {
+    for (let i = 0; i < eligible.length; i += 12)
+      await Promise.all(
+        eligible.slice(i, i + 12).map(async (id) => {
+          const r = await getRecord(config, server, "support_card", id);
+          if (!r) return;
+          const e = r.effects?.find((e: any) => e.type_code === input.sort_effect);
+          const n = e ? summarize(r).bonuses[effectName(e)] : 0;
+          if (n != null) metric.set(id, n);
+        }),
+      );
   }
-  return {
+  // Interleave support types in stable character order. No quality rank or release tie-break.
+  eligible.sort(
+    (a, b) =>
+      (metric.get(b) ?? -1) - (metric.get(a) ?? -1) ||
+      (filters[a]?.character_id ?? 0) - (filters[b]?.character_id ?? 0) ||
+      a.localeCompare(b),
+  );
+  const groups = [...new Set(eligible.map((id) => filters[id]?.type ?? "Other"))].map((type) => ({
+    type,
+    ids: eligible.filter((id) => (filters[id]?.type ?? "Other") === type),
+  }));
+  const interleaved = groups
+    .flatMap((g) => g.ids.map((id, i) => ({ id, i })))
+    .sort((a, b) => a.i - b.i)
+    .map((x) => x.id);
+  const all = [...new Set([...named, ...(input.sort_effect ? eligible : interleaved)])];
+  const full = input.detail ? input.detail === "full" : !!support_queries.length && !browse.length;
+  const matrix = input.detail === "matrix";
+  const limit = input.limit ?? (matrix ? 100 : full ? 12 : 28);
+  const byType = per_type && !named.size;
+  const page = byType
+    ? groups.flatMap((g) => g.ids.slice(offset, offset + per_type))
+    : all.slice(offset, offset + limit);
+  const legend: Record<string, string> = {};
+  const codes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 25, 26, 27, 28, 30, 31, 32];
+  async function project(id: string) {
+    const r = await getRecord(config, server, "support_card", id);
+    if (!r) return { id, status: "unavailable" };
+    const ev = summarize(r);
+    const data = {
+      id,
+      name: r.name,
+      type: r.support_type,
+      character_id: r.character_id,
+      rarity: ev.rarity,
+      owned: ev.own_copy,
+      lb: ev.saved_lb,
+      level: copies.get(id)?.level ?? null,
+      rental: rented(id) ? (input.rental_lb ?? 4) : undefined,
+    };
+    if (!full && !(named.has(id) && !input.detail)) {
+      const bonuses = Object.fromEntries(
+        (r.effects ?? []).map((e: any) => {
+          const key = effectName(e);
+          legend[e.type_code] = key;
+          return [e.type_code, ev.bonuses[key]];
+        }),
+      );
+      if (matrix)
+        return [
+          id,
+          r.name,
+          r.support_type,
+          ev.own_copy,
+          ev.saved_lb,
+          data.rental ?? null,
+          ev.level,
+          ev.basis,
+          ...codes.map((code) => (Object.hasOwn(bonuses, code) ? bonuses[code] : 0)),
+        ];
+      return {
+        ...data,
+        at: ev.level,
+        basis: ev.basis,
+        estimated_codes: (r.effects ?? [])
+          .filter((e: any) => ev.estimated.includes(effectName(e)))
+          .map((e: any) => e.type_code),
+        bonuses,
+        unique: ev.unique,
+        hints: hints(r).map((x) => x.skill_id),
+        event_leads: events(r).map((x) => x.skill_id),
+      };
+    }
+    const shared = await withSharedLinks(config, r);
+    const caps = extra?.caps[r.rarity];
+    return {
+      ...data,
+      evaluation: ev,
+      group_members: r.group_members,
+      unique_components_raw: r.unique_effect_rows?.map((x: any) => x.components),
+      lb_caps: caps,
+      by_lb:
+        caps &&
+        Object.fromEntries(
+          (r.effects ?? []).map((e: any) => [
+            effectName(e),
+            caps.map((level) => regularAt(e.values_by_level, level).value),
+          ]),
+        ),
+      event_ids: r.training_event_ids,
+      character_event_ids: r.character_event_ids,
+      jp_supplement: shared?.jp_supplement,
+      url: r.gametora?.url,
+    };
+  }
+  const cards: Awaited<ReturnType<typeof project>>[] = [];
+  for (let i = 0; i < page.length; i += 10) cards.push(...(await Promise.all(page.slice(i, i + 10).map(project))));
+  const result = boundedPage(cards, (rows) => ({
     ...status,
-    trainee: trainee ? { query: trainee, total: traineeIds.length, outfits } : undefined,
-    scenario: scenario_id ? scenario ?? { id: scenario_id, status: "not_found" } : undefined,
-    matches: lookups, shortlists, cards, requested_skills: skills.length ? skills : undefined,
-    selection: index.support_filters
-      ? "Shortlist only. Ordered by requested skill matches, rarity, owned LB, then release date. Rental options omit maxed copies. Check target fit and current strategy. Only listed subsets are shown."
-      : "This catalog has no shortlist index. Use support_queries or inventory.query_records.",
-    fields: "LB and level describe saved copies only. Skills are [ID, name], trainee skills add rank. Unique effects are [raw unlock level, description]. JP supplements are unconfirmed on Global. Use reference.get_records for precise effect values.",
+    evidence_index: extra ? "matched" : "missing or mismatched",
+    trainee: trainee
+      ? {
+          query: trainee,
+          total: traineeIds.length,
+          outfits,
+          next_offset: outfit_offset + 5 < traineeIds.length ? outfit_offset + 5 : null,
+        }
+      : undefined,
+    scenario: scenario_id
+      ? scenario
+        ? {
+            id: scenario.id,
+            name: extra?.scenarios[scenario_id],
+            parameters_raw: scenario.raw_parameters,
+            upgrades: scenario.special_skill_upgrades?.map((u: any) => ({
+              ...u,
+              conditions: extra?.scenario_conditions[u.replacement_skill_id],
+            })),
+          }
+        : { status: "not_found" }
+      : undefined,
+    scenarios: scenario_id ? undefined : extra?.scenarios,
+    matches: lookups,
+    requested_skills: skills,
+    cards: rows,
+    effect_codes: legend,
+    matrix_columns: matrix
+      ? ["id", "name", "type", "owned", "saved LB", "rental LB", "level", "basis", ...codes]
+      : undefined,
+    pagination: {
+      total: all.length,
+      offset,
+      returned: rows.length,
+      next_offset: byType
+        ? groups.some((g) => g.ids.length > offset + per_type!)
+          ? offset + per_type!
+          : null
+        : offset + rows.length < all.length
+          ? offset + rows.length
+          : null,
+      groups: groups.map((g) => ({
+        type: g.type,
+        total: g.ids.length,
+        owned: known("supports") ? g.ids.filter((id) => copies.get(id)?.owned).length : null,
+      })),
+    },
+    selection:
+      "Unranked. Explicit matches first regardless of filters, then character order or requested regular effect. Check conflicts. All includes potential rentals. Use pool rental for upgrades.",
+    fields:
+      "lb/level are saved. rental is proposed LB. At missing level assume LB cap only when known. Between checkpoints use floored linear estimates, before unlock 0, after final hold. Unique activation separate. Event links are unverified, possibly exclusive. Same group is not proof of upgrade. Costs before discounts. Raw values are not decoded.",
+    formats:
+      trainee || scenario_id
+        ? "Skills [id,name,rank]. Conditions [num,sub_num,id,text]. Goals [row,scenario group,turn,condition type,id,value1,value2,race instance,name]. Check conditional routes. Use reference.get_records for source rows."
+        : undefined,
+  }));
+  if (byType && result.cards.length !== page.length)
+    throw Error("Reduce per_type or request overview to avoid skipping records.");
+  return result;
+}
+
+const Compare = z
+  .object({
+    server,
+    trainee_id: ID,
+    scenario_id: ID.optional(),
+    constraints: Constraints.optional(),
+    decks: z
+      .array(z.object({ label: query, cards: z.array(Proposal).length(6) }))
+      .min(1)
+      .max(6),
+  })
+  .strict();
+
+async function compare(config: AdvisorConfig, input: z.infer<typeof Compare>) {
+  const api = await resolver(
+    config,
+    { ...input, trainee: { id: input.trainee_id } },
+    input.decks.flatMap((d) => d.cards.map((c) => c.support_id)),
+  );
+  const scenario = input.scenario_id ? await getRecord(config, input.server, "scenario", input.scenario_id) : null;
+  if (input.scenario_id && !scenario) throw Error("Unknown scenario on " + input.server + ": " + input.scenario_id);
+  const native = new Set(api.trainee.available_skills?.map((s: any) => s.skill_id));
+  const bases = new Set(scenario?.special_skill_upgrades?.map((s: any) => s.base_skill_id));
+  const cards: Record<string, unknown> = {};
+  const decks = input.decks.map((d) => {
+    const slots = d.cards.map((c) => api.resolve(asPick(c, "comparison")));
+    api.validate(slots, d.label);
+    const keys = slots.map((s) => {
+      const key =
+        s.support_id + (s.owned === false ? "/rental/" + s.limit_break + "/" + s.evaluation.level : "/saved");
+      cards[key] = { name: s.name, role: s.role, ...s.evaluation };
+      return key;
+    });
+    const links = slots.flatMap((s) => [...s.evaluation.hints, ...s.evaluation.event_leads]);
+    const overlap = (ids: Set<unknown>) => [
+      ...new Set(links.filter((name) => ids.has(Number(name.split("#").at(-1))))),
+    ];
+    return {
+      label: d.label,
+      keys,
+      metrics: deckMetrics(slots),
+      native_overlap: overlap(native),
+      scenario_evolution_links: overlap(bases),
+    };
+  });
+  return {
+    server: input.server,
+    decks,
+    cards,
+    notes:
+      "Keys identify distinct copies. Compare marginal changes. Overlap includes unverified event leads. Evolution links do not grant skills. No ranking or simulation.",
   };
 }
 
-export function registerBuildContext(server: McpServer) {
-  server.registerTool("build.get_context", {
-    title: "Plan an Umamusume deck from my collection",
-    description: "Start JP or Global Umamusume builds, deck revisions, borrow choices and card comparisons here. One read includes catalog gaps, private collection status, trainee variants, named cards, hints, effects, and owned and rental shortlists. Use exact IDs for specific variants. This is candidate evidence, not a finished recommendation.",
-    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
-    inputSchema,
-  }, async input => {
-    try {
-      const { config } = await loadConfig();
-      const data = await readBuildContext(config, input);
-      if (replyBytes(data) > MCP_REPLY_BUDGET) throw new Error("Narrow the number of support queries or types.");
-      return { content: [{ type: "text" as const, text: JSON.stringify(data) }], structuredContent: data };
-    } catch (error) {
-      return { isError: true, content: [{ type: "text" as const, text: String(error) }] };
-    }
-  });
+const ContextResult = z
+  .object({
+    server,
+    catalog_status: z.string(),
+    catalog_generated_at_utc: z.string().nullable(),
+    inventory: z.looseObject({ status: z.string() }),
+    cards: z.array(z.union([z.looseObject({ id: ID }), z.array(z.unknown())])).optional(),
+    pagination: z
+      .looseObject({
+        total: z.number(),
+        offset: z.number(),
+        returned: z.number(),
+        next_offset: z.number().nullable(),
+      })
+      .optional(),
+    requested_skills: z.array(z.looseObject({ id: ID })).optional(),
+    fields: z.string().optional(),
+    selection: z.string().optional(),
+  })
+  .passthrough();
+const CompareResult = z.object({
+  server,
+  notes: z.string(),
+  cards: z.record(z.string(), Evaluation.extend({ name: z.string(), role: z.string() })),
+  decks: z.array(
+    z.object({
+      label: z.string(),
+      keys: z.array(z.string()),
+      metrics: Metrics,
+      native_overlap: z.array(z.string()),
+      scenario_evolution_links: z.array(z.string()),
+    }),
+  ),
+});
+const annotations = { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true };
+async function reply(read: (config: AdvisorConfig) => Promise<object>) {
+  try {
+    const data = (await read((await loadConfig()).config)) as Record<string, unknown>;
+    if (replyBytes(data) > MCP_REPLY_BUDGET) throw Error("Request fewer decks.");
+    return { content: [{ type: "text" as const, text: JSON.stringify(data) }], structuredContent: data };
+  } catch (error) {
+    return { isError: true, content: [{ type: "text" as const, text: String(error) }] };
+  }
+}
+export function registerBuildContext(mcp: McpServer) {
+  mcp.registerTool(
+    "build.get_context",
+    {
+      title: "Inspect collection, trainee and support evidence",
+      description:
+        "Start JP or Global builds here. Optional trainee, scenario_id, skill_ids and support_queries. Browse support_types by offset or sort_effect. Inspect named copies and rental breakpoints, skill conditions, costs, evolution requirements and gaps. No strategic ranking.",
+      annotations,
+      inputSchema: Context,
+      outputSchema: ContextResult,
+    },
+    (input) => reply((config) => readBuildContext(config, input)),
+  );
+  mcp.registerTool(
+    "build.compare_decks",
+    {
+      title: "Check proposed decks and compare contributions",
+      description:
+        "Batch up to six model-proposed decks for one outfit. Supply six support IDs per deck, one borrowed:true with proposed LB. Validates constraints and returns deduplicated numerical evidence, overlap and partial totals. Does not select a winner.",
+      annotations,
+      inputSchema: Compare,
+      outputSchema: CompareResult,
+    },
+    (input) => reply((config) => compare(config, input)),
+  );
 }

@@ -166,7 +166,7 @@ export async function matchingIds(config: AdvisorConfig, server: Server, kind: R
   const ids = [...scores.keys()].filter(id => {
     const card = index.support_filters?.[id];
     return Object.hasOwn(index.by_id, id) && (!role || card?.type === role) && (!rarity || card?.rarity === rarity);
-  }).sort((a, b) => scores.get(a)! - scores.get(b)! || Number(b) - Number(a));
+  }).sort((a, b) => scores.get(a)! - scores.get(b)! || (index.support_filters?.[a]?.character_id ?? 0) - (index.support_filters?.[b]?.character_id ?? 0) || a.localeCompare(b));
   return { ids, numeric, mark: kind === "skill" ? query.match(/[◎○◯×]/u)?.[0]?.replace("◯", "○") : undefined };
 }
 

@@ -11,10 +11,11 @@ import { BuildRecommendationSchema, BuildInputSchema, recommendationText } from 
 import { loadGameImages, type ImageRequest } from "./game-images.js";
 import { MCP_REPLY_BUDGET } from "./response-budget.js";
 
-const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.5.0.html";
+const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.6.0.html";
 // Existing ChatGPT connections may retain a previous tool descriptor. Keep
 // those resource addresses readable rather than breaking presentation.
 const BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.5.0.html",
   "ui://uma-build-advisor/build-view-v0.4.6.html",
   "ui://uma-build-advisor/build-view.html",
   "ui://uma-build-advisor/build-view-v0.4.1.html",
@@ -77,7 +78,7 @@ export function registerBuildView(server: McpServer): void {
     "build.present_recommendation",
     {
       title: "Compare Umamusume builds and support cards",
-      description: "Present all researched deck options together, once per build or revision. Send six support IDs with short reasons, mark one rental owned:false, and use variants for changed slots and tradeoffs. Omit derived names, roles, links, bonuses and saved ownership. Opens the interactive Build View with card stats, swaps and Ask why. Returns complete text as well. Skip for standalone facts or explanations.",
+      description: "Present the model-selected six slots once. Give each support_id a deck-specific reason. Set owned:false for one rental with proposed LB. Optional comparisons distinguish substitutes, conditional picks and rejections. Provide variants only for meaningful coordinated changes, with guidance overrides. No automatic swaps or options. Skip for standalone facts or explanations.",
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
       inputSchema: BuildInputSchema,
       outputSchema: BuildRecommendationSchema,
@@ -111,7 +112,7 @@ export function registerBuildView(server: McpServer): void {
       if (budget < 0) return { isError: true, content: [{ type: "text" as const, text: "Build is too large. Shorten descriptions and omit derived card fields." }] };
       if (budget < 2048) return response;
       const variants = recommendation.variants?.flatMap(v => v.deck) ?? [];
-      const extraIds = new Set(variants.map(slot => slot.support_id));
+      const extraIds = new Set([...recommendation.deck,...variants].flatMap(slot => [slot.support_id,...(slot.comparisons ?? []).map(c=>c.support_id)]));
       for (const slot of recommendation.deck) extraIds.delete(slot.support_id);
       const requests: ImageRequest[] = [
         ...recommendation.deck.map((slot): ImageRequest => ({ server: recommendation.server, kind: "support_card", catalog_id: slot.support_id, variant: "portrait" })),

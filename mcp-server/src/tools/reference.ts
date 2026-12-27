@@ -3,7 +3,24 @@ import { z } from "zod";
 import { loadConfig } from "../config.js";
 import { compactManifest, getRecord, recordKinds, readManifest, searchRecords, type RecordKind, type Server } from "../repositories/catalog-reader.js";
 import { withSharedLinks } from "../repositories/shared-records.js";
+import { readEvidence } from "./evidence.js";
+import type { AdvisorConfig } from "../config.js";
+import type { CatalogManifest, CatalogRecord } from "../repositories/catalog-reader.js";
 import { boundedPage } from "./response-budget.js";
+
+// Stale clients can still reach the new joins through existing exact-record tools.
+async function enrich(config:AdvisorConfig,manifest:CatalogManifest,record:CatalogRecord|null) {
+  if (!record) return null;
+  const r=await withSharedLinks(config,record) ?? record;
+  const x=await readEvidence(config,manifest);
+  if(!x) return r;
+  const {kind,id}=record;
+  if(kind==="skill") return {...r,base_cost:x.costs[id]??null,same_group:x.skill_groups[record.group_id],linked_unique_versions:x.unique_links[id]};
+  if(kind==="trainee_outfit") return {...r,awakening_evolutions:x.outfit_upgrades[id],route_rows:x.routes[record.chara_id]};
+  if(kind==="support_card") return {...r,level_caps_by_lb:x.caps[record.rarity],event_link_status:"Unverified associations. Choices and outcomes unavailable."};
+  if(kind==="scenario") return {...r,scenario_name:x.scenarios[id],upgrade_conditions:record.special_skill_upgrades?.map((row:any)=>[row.replacement_skill_id,x.scenario_conditions[row.replacement_skill_id]])};
+  return r;
+}
 
 function reply(data: unknown) {
   return { content: [{ type: "text" as const, text: JSON.stringify(data) }], structuredContent: data as Record<string, unknown> };
@@ -22,7 +39,7 @@ export function registerReferenceTools(server: McpServer): void {
       try {
         const { config, warnings } = await loadConfig();
         const manifest = await readManifest(config, selectedServer as Server);
-        return reply({ server: selectedServer, manifest: compactManifest(manifest), setup_warnings: warnings });
+        return reply({ server: selectedServer, runtime_version: "0.6.0", manifest: compactManifest(manifest), setup_warnings: warnings });
       } catch (error) {
         return reply({ server: selectedServer, status: "unavailable", error: String(error) });
       }
@@ -78,7 +95,7 @@ export function registerReferenceTools(server: McpServer): void {
           server: selectedServer,
           catalog_status: manifest.coverage_status,
           catalog_generated_at_utc: manifest.generated_at_utc,
-          record: await withSharedLinks(config, record),
+          record: await enrich(config,manifest,record),
           status: record ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found",
         });
       } catch (error) {
@@ -106,7 +123,7 @@ export function registerReferenceTools(server: McpServer): void {
         for (let start = 0; start < requests.length; start += 8) {
           results.push(...await Promise.all(requests.slice(start, start + 8).map(async ({ kind, id }) => {
             const record = manifest.coverage_status === "source_unavailable" ? null : await getRecord(config, selectedServer, kind, id);
-            return { kind, id, status: record ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found", record: await withSharedLinks(config, record) };
+            return { kind, id, status: record ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found", record: await enrich(config,manifest,record) };
           })));
         }
         return reply(boundedPage(results, (records) => ({

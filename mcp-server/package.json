@@ -1,6 +1,6 @@
 {
   "name": "uma-build-advisor-mcp",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "Local MCP server and ChatGPT MCP App for Umamusume build advice.",
@@ -8,6 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "test": "node --test test/workflow.mjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.app.json",
     "build:ui": "vite build",
     "build:server": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/index.js",

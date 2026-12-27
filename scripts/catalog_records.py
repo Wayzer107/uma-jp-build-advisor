@@ -12,6 +12,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
+from build_evidence import build_evidence
+
 DEFAULT_GAME_ROOT = Path(r"C:\Steam\steamapps\common\UmamusumePrettyDerby_Jpn")
 GLOBAL_DEFAULT_GAME_ROOT = Path(r"E:\Program Files (x86)\Steam\steamapps\common\UmamusumePrettyDerby")
 SERVER_GAME_LABELS = {
@@ -987,6 +989,7 @@ def export_catalog(
             "schema_version": 1,
             "server": server,
             "generated_at_utc": now,
+            "build_evidence": build_evidence(connection, server, sha256_file(master_path)),
             "source": {
                 "game": SERVER_GAME_LABELS[server],
                 "master_filename": master_path.name,

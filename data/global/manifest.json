@@ -965,7 +965,8 @@
     "races": "indexes/races.json",
     "race_courses": "indexes/race_courses.json",
     "race_conditions": "indexes/race_conditions.json",
-    "factors": "indexes/factors.json"
+    "factors": "indexes/factors.json",
+    "build_evidence": "indexes/build_evidence.json"
   },
   "generated_files": [
     "coverage-report.json",
@@ -10489,6 +10490,7 @@
     "factors/501.json",
     "factors/502.json",
     "factors/503.json",
+    "indexes/build_evidence.json",
     "indexes/events.json",
     "indexes/factors.json",
     "indexes/race_conditions.json",

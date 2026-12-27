@@ -107,6 +107,8 @@ def write_catalog(catalog: dict[str, Any], output_root: Path) -> dict[str, Any]:
         if entity_name == "support_cards":
             entity_indexes[entity_name]["support_filters"] = support_filters(records)
 
+    if "build_evidence" in catalog:
+        entity_indexes["build_evidence"] = catalog["build_evidence"]
     for entity_name, index in entity_indexes.items():
         relative = f"indexes/{entity_name}.json"
         _write_json(output_root / relative, index)

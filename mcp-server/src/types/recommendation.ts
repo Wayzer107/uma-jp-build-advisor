@@ -1,122 +1,277 @@
 import { z } from "zod";
+import { Evaluation, Metrics } from "./card-details.js";
 
-const LinkedItem = z.object({
-  id: z.string(),
-  name: z.string(),
-  gametora_url: z.string().url().nullable().optional(),
-  reason: z.string(),
+const text = z.string().trim().min(1);
+export const ID = z.string().regex(/^\d{1,12}$/);
+const lb = z.number().int().min(0).max(4);
+const level = z.number().int().min(1).max(50);
+const link = z.string().url().nullable();
+const strings = z.array(z.string());
+const Confidence = z.object({ level: z.enum(["high", "medium", "low"]), explanation: z.string() });
+const Source = z.object({
+  url: z.string().url(),
+  title: z.string(),
+  source_type: z.enum(["game_data", "official", "community", "inference"]),
+  context: z.string(),
+  retrieved_at: z.string().datetime(),
+  confidence_note: z.string(),
 });
-
-const Deck = z.array(z.object({
-  support_id: z.string(),
+const Priority = z.array(
+  z.object({ name: z.string(), target: z.string().nullable().optional(), reason: z.string() }),
+);
+const Legacy = z.object({
+  id: z.string().nullable(),
   name: z.string(),
-  gametora_url: z.string().url().nullable(),
-  owned: z.boolean().nullable(),
-  limit_break: z.number().int().min(0).max(4).nullable(),
-  effective_level: z.number().int().min(1).nullable(),
-  role: z.string(),
+  gametora_url: link,
   reason: z.string(),
-  effects: z.array(z.string()),
-  skills: z.array(z.string()),
-  borrowed_from: z.string().nullable().optional(),
-})).length(6).describe("Exactly six support slots. Exactly one must be a borrowed card (owned: false).");
+  factors: strings,
+  skills: strings,
+  owned: z.boolean().nullable(),
+});
+const Guidance = z.object({
+  stat_priorities: Priority,
+  skill_priorities: Priority,
+  legacy_candidates: z.array(Legacy),
+  assumptions: strings,
+  confidence: Confidence,
+  sources: z.array(Source),
+  training: strings.optional(),
+  evolutions: strings.optional(),
+  event_choices: strings.optional(),
+  alternatives: z
+    .array(z.object({ label: text, changes: text, tradeoff: text }))
+    .optional()
+    .describe("Legacy narrative only. Use comparisons for exact swaps."),
+});
+export const Constraints = z
+  .object({
+    fixed_ids: z.array(ID).optional(),
+    excluded_ids: z.array(ID).optional(),
+    rental_id: ID.optional(),
+    rental_count: z.union([z.literal(0), z.literal(1)]).optional(),
+    exception_reason: text.optional().describe("Required for zero rentals. Only explicit user or mode exceptions."),
+    preferences: strings.optional(),
+  })
+  .strict();
 
-export const BuildRecommendationSchema = z.object({
+const Card = z.object({
+  support_id: ID,
+  name: z.string(),
+  gametora_url: link,
+  owned: z.boolean().nullable(),
+  limit_break: lb.nullable(),
+  effective_level: level.nullable(),
+  role: z.string(),
+  reason: text,
+  effects: strings,
+  skills: strings,
+  borrowed_from: z.string().nullable().optional(),
+});
+export const Proposal = z
+  .object({
+    support_id: ID,
+    borrowed: z.boolean().optional(),
+    limit_break: lb.optional(),
+    effective_level: level.optional(),
+  })
+  .strict();
+const Comparison = Proposal.extend({
+  verdict: z.enum(["substitute", "conditional", "rejected"]),
+  reason: text.describe("Relative gains, losses and deck fit. Explain rejection or when to switch."),
+  when: text.optional(),
+  evidence: strings.optional(),
+  confidence: Confidence.optional(),
+}).strict();
+const Resolved = Card.extend({ evaluation: Evaluation });
+const Slot = Resolved.extend({ comparisons: z.array(Comparison.extend({ card: Resolved })).optional() });
+const Pick = Card.partial()
+  .required({ support_id: true, reason: true })
+  .extend({
+    comparisons: z
+      .array(Comparison)
+      .max(8)
+      .optional()
+      .describe("Only researched comparisons. Empty is valid. Single swaps inherit rental status."),
+  })
+  .strict();
+const Trainee = z.object({ id: ID, name: z.string(), gametora_url: link.optional(), reason: text });
+const Common = Guidance.extend({
   server: z.enum(["ja", "global"]),
-  scenario: z.string(),
-  target: z.string(),
-  generated_at: z.string().datetime(),
+  scenario: text,
+  target: text,
+  constraints: Constraints.optional(),
   evidence_checked_at: z.string().datetime(),
-  trainee: LinkedItem,
-  deck: Deck,
-  variants: z.array(z.object({ label: z.string(), tradeoff: z.string(), deck: Deck })).max(2).optional(),
-  legacy_candidates: z.array(z.object({
-    id: z.string().nullable(),
-    name: z.string(),
-    gametora_url: z.string().url().nullable(),
-    reason: z.string(),
-    factors: z.array(z.string()),
-    skills: z.array(z.string()),
-    owned: z.boolean().nullable(),
-  })),
-  stat_priorities: z.array(z.object({ name: z.string(), target: z.string().nullable().optional(), reason: z.string() })),
-  skill_priorities: z.array(z.object({ name: z.string(), target: z.string().nullable().optional(), reason: z.string() })),
-  alternatives: z.array(z.object({ label: z.string(), changes: z.string(), tradeoff: z.string() })),
-  assumptions: z.array(z.string()),
-  confidence: z.object({ level: z.enum(["high", "medium", "low"]), explanation: z.string() }),
-  sources: z.array(z.object({
-    url: z.string().url(),
-    title: z.string(),
-    source_type: z.enum(["game_data", "official", "community", "inference"]),
-    context: z.string(),
-    retrieved_at: z.string().datetime(),
-    confidence_note: z.string(),
-  })),
+});
+const Plan = Guidance.extend({
+  deck: z.array(Slot).length(6),
+  metrics: Metrics,
+  alternatives: Guidance.shape.alternatives.unwrap(),
+});
+const Variant = z.object({ label: text, tradeoff: text });
+export const BuildRecommendationSchema = Common.merge(Plan)
+  .extend({
+    generated_at: z.string().datetime(),
+    trainee: Trainee,
+    variants: z.array(Variant.merge(Plan)).optional(),
+  })
+  .strict();
+export const BuildInputSchema = Common.extend({
+  generated_at: z.string().datetime().optional(),
+  trainee: Trainee.partial().required({ id: true, reason: true }),
+  deck: z
+    .array(Pick)
+    .length(6)
+    .describe("IDs and reasons. Mark rental owned:false with proposed LB. Omit derived fields."),
+  variants: z
+    .array(
+      Variant.merge(Guidance.partial())
+        .extend({
+          changes: z
+            .array(Proposal.extend({ replace_id: ID, reason: text }).strict())
+            .min(1)
+            .max(6),
+          reviews: z
+            .array(
+              z
+                .object({
+                  support_id: ID,
+                  reason: text.optional(),
+                  comparisons: z.array(Comparison).max(8).optional(),
+                })
+                .strict(),
+            )
+            .max(6)
+            .optional(),
+        })
+        .strict(),
+    )
+    .max(6)
+    .optional()
+    .describe(
+      "Optional coordinated changes. Same ID allowed to move rental. Override changed guidance, use reviews for final slot reasons and comparisons. Comparisons never carry across plans.",
+    ),
 }).strict();
 
-// Old callers can still send all display fields. New callers only author
-// the strategic decisions. The server resolves the rest against one profile.
-const PickSchema = Deck.element.partial().required({ support_id: true, reason: true });
-export const BuildInputSchema = BuildRecommendationSchema.extend({
-  generated_at: z.string().datetime().optional(),
-  trainee: LinkedItem.partial().required({ id: true, reason: true }),
-  deck: z.array(PickSchema).length(6).describe("Send support_id and a brief reason per pick. Mark the single rental owned:false. Names, links, ownership, LB, effects, skills and roles are filled on the server."),
-  variants: z.array(z.object({
-    label: z.string().trim().min(1), tradeoff: z.string().trim().min(1),
-    changes: z.array(z.object({
-      replace_id: z.string(), support_id: z.string(), reason: z.string().trim().min(1),
-      borrowed: z.boolean().optional().describe("Defaults to the replaced slot's rental status."),
-    }).strict()).min(1).max(6),
-  }).strict()).max(2).optional().describe("One or two distinct target-specific builds. Supply only changes from the primary deck."),
-  alternatives: BuildRecommendationSchema.shape.alternatives.optional(),
-});
 export type BuildInput = z.infer<typeof BuildInputSchema>;
-export type DeckSlot = z.infer<typeof Deck.element>;
-
 export type BuildRecommendation = z.infer<typeof BuildRecommendationSchema>;
+export type DeckSlot = z.infer<typeof Slot>;
+export type Plan = z.infer<typeof Plan>;
+export type PickInput = z.infer<typeof Pick>;
+export type Proposal = z.infer<typeof Proposal>;
+
+export const status = (owned: boolean | null) => (owned === null ? "unknown" : owned ? "owned" : "not owned");
+
+function describe(s: z.infer<typeof Resolved>) {
+  const e = s.evaluation;
+  return [
+    s.name + " #" + s.support_id + " · " + e.rarity + " " + s.role,
+    (s.owned === false
+      ? "Rental" +
+        (s.borrowed_from ? " from " + s.borrowed_from : "") +
+        " (own copy " +
+        status(e.own_copy) +
+        ", LB" +
+        (e.saved_lb ?? "?") +
+        ")"
+      : status(e.own_copy)) +
+      " LB" +
+      (s.limit_break ?? "?") +
+      " Lv " +
+      (e.level ?? "?") +
+      " (" +
+      e.basis +
+      ")",
+    s.reason,
+    s.effects.join(", "),
+    ...e.unique,
+    ...s.skills,
+    s.gametora_url,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 export function recommendationText(value: BuildRecommendation): string {
-  const ownership = (owned: boolean | null) => owned === null ? "ownership unknown" : owned ? "owned" : "not owned";
-  const priorities = (items: BuildRecommendation["stat_priorities"]) => items.map((item) => `${item.name}${item.target ? ` (${item.target})` : ""}: ${item.reason}`).join("; ") || "none supplied";
-  const deck = value.deck.map((slot, index) => {
-    const status = slot.owned === false ? `rental${slot.borrowed_from ? ` from ${slot.borrowed_from}` : ""}` : ownership(slot.owned);
-    return [
-      `${index + 1}. ${slot.name} (ID ${slot.support_id}) — ${slot.role}; ${status}; ${slot.limit_break === null ? "LB unknown" : `LB${slot.limit_break}`}; ${slot.effective_level === null ? "level unknown" : `level ${slot.effective_level}`}. ${slot.reason}`,
-      slot.effects.length ? `   Effects: ${slot.effects.join("; ")}` : "",
-      slot.skills.length ? `   Skills: ${slot.skills.join("; ")}` : "",
-      slot.gametora_url ? `   Card: ${slot.gametora_url}` : "",
-    ].filter(Boolean).join("\n");
-  }).join("\n");
-  const legacies = value.legacy_candidates.map((legacy) => [
-    `- ${legacy.name}${legacy.id ? ` (ID ${legacy.id})` : ""} — ${ownership(legacy.owned)}. ${legacy.reason}`,
-    legacy.factors.length ? `  Factors: ${legacy.factors.join("; ")}` : "",
-    legacy.skills.length ? `  Skills: ${legacy.skills.join("; ")}` : "",
-    legacy.gametora_url ? `  Candidate: ${legacy.gametora_url}` : "",
-  ].filter(Boolean).join("\n")).join("\n") || "none supplied";
-  const alternatives = value.alternatives.map((item) => `- ${item.label}: ${item.changes} Tradeoff: ${item.tradeoff}`).join("\n") || "none supplied";
-  const assumptions = value.assumptions.map((item) => `- ${item}`).join("\n") || "none supplied";
-  const sources = value.sources.map((source) => `- [${source.source_type}] ${source.title}: ${source.url} (${source.context}; ${source.confidence_note}; retrieved ${source.retrieved_at})`).join("\n") || "none supplied";
-  return [
-    `Server: ${value.server} | Scenario: ${value.scenario} | Target: ${value.target}`,
-    `Generated: ${value.generated_at}`,
-    `Trainee: ${value.trainee.name} (ID ${value.trainee.id}) — ${value.trainee.reason}${value.trainee.gametora_url ? ` ${value.trainee.gametora_url}` : ""}`,
-    "Six support slots:",
-    deck,
-    ...(value.variants ?? []).map(variant => [
-      `Build option · ${variant.label} — ${variant.tradeoff}`,
-      ...variant.deck.map((slot, i) => `${i+1}. ${slot.name} (#${slot.support_id}, ${slot.role}, ${slot.owned === false ? "borrow" : ownership(slot.owned)}, LB${slot.limit_break ?? "?"})${slot.support_id !== value.deck[i].support_id ? " — " + slot.reason : ""}`),
-    ].join("\n")),
-    "Legacy options:",
-    legacies,
-    `Stat priorities: ${priorities(value.stat_priorities)}`,
-    `Skill priorities: ${priorities(value.skill_priorities)}`,
-    "Alternatives and tradeoffs:",
-    alternatives,
-    "Assumptions and gaps:",
-    assumptions,
-    `Confidence: ${value.confidence.level} — ${value.confidence.explanation}`,
-    `Evidence checked: ${value.evidence_checked_at}`,
-    "Sources:",
-    sources,
-  ].join("\n");
+  const lines = [
+    [value.server, value.scenario, value.target].join(" · "),
+    value.trainee.name +
+      " #" +
+      value.trainee.id +
+      " — " +
+      value.trainee.reason +
+      " " +
+      (value.trainee.gametora_url ?? ""),
+    "Generated " + value.generated_at + " · Evidence checked " + value.evidence_checked_at,
+    value.constraints && "Constraints " + JSON.stringify(value.constraints),
+    "~ indicates interpolated regular values. Event leads are unverified and may conflict.",
+  ];
+  function render(plan: Plan, primary?: Plan) {
+    for (const [i, s] of plan.deck.entries()) {
+      lines.push(i + 1 + ". " + describe(s));
+      for (const c of s.comparisons ?? [])
+        lines.push(
+          "  " + c.verdict + " — " + describe(c.card),
+          c.when,
+          ...(c.evidence ?? []),
+          c.confidence && c.confidence.level + " — " + c.confidence.explanation,
+        );
+    }
+    lines.push("Deck " + JSON.stringify(plan.metrics));
+    for (const key of [
+      "stat_priorities",
+      "skill_priorities",
+      "legacy_candidates",
+      "training",
+      "evolutions",
+      "event_choices",
+      "alternatives",
+      "assumptions",
+      "confidence",
+      "sources",
+    ] as const) {
+      if (primary && JSON.stringify(primary[key]) === JSON.stringify(plan[key])) continue;
+      const items = plan[key];
+      if (!items || (Array.isArray(items) && !items.length)) {
+        if (primary?.[key]) lines.push(key + " — none");
+        continue;
+      }
+      lines.push(key.replaceAll("_", " "));
+      if (!Array.isArray(items)) lines.push(items.level + " — " + items.explanation);
+      else
+        for (const item of items) {
+          if (typeof item === "string") lines.push(item);
+          else if ("url" in item)
+            lines.push(
+              [item.title, item.url, item.source_type, item.context, item.confidence_note, item.retrieved_at].join(
+                " · ",
+              ),
+            );
+          else if ("factors" in item)
+            lines.push(
+              [
+                item.name,
+                item.id,
+                status(item.owned),
+                item.reason,
+                ...item.factors,
+                ...item.skills,
+                item.gametora_url,
+              ]
+                .filter(Boolean)
+                .join(" · "),
+            );
+          else if ("changes" in item) lines.push([item.label, item.changes, item.tradeoff].join(" — "));
+          else lines.push([item.name, item.target, item.reason].filter(Boolean).join(" · "));
+        }
+    }
+  }
+  render(value);
+  for (const v of value.variants ?? []) {
+    lines.push(
+      "Build option · " + v.label + " — " + v.tradeoff,
+      "Unlisted guidance is unchanged from the primary plan.",
+    );
+    render(v, value);
+  }
+  return lines.filter(Boolean).join("\n");
 }

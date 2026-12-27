@@ -14,7 +14,7 @@ export type InventoryQuery = {
   factor_id?: string;
   offset?: number;
   limit?: number;
-  detail?: "summary" | "full";
+  detail?: "summary" | "full" | "lineage";
 };
 
 export async function readInventorySummary(config: AdvisorConfig, server: Server) {
@@ -92,7 +92,11 @@ export async function queryInventory(config: AdvisorConfig, server: Server, opti
     if (card) return { ...value as object, support_type: card.type, rarity_label: card.rarity, character_id: card.character_id };
     if (options.section !== "veterans" || detail === "full") return value;
     const item = value as Record<string, unknown>;
-    return Object.fromEntries(["veteran_id", "card_tid", "trainee_outfit_id", "score", "stats", "aptitudes", "skills", "factors", "catalog_match"].map((key) => [key, item[key]]));
+    const summary = Object.fromEntries(["veteran_id", "card_tid", "trainee_outfit_id", "score", "stats", "aptitudes", "skills", "factors", "catalog_match"].map((key) => [key, item[key]]));
+    if (detail !== "lineage") return summary;
+    const lineage = item.lineage as { succession_chara_array?: Record<string, unknown>[] } | null;
+    return { ...summary, lineage: lineage?.succession_chara_array?.map(({card_id,position_id,factor_info_array})=>
+      ({card_id,position_id,factor_info_array})) ?? null };
   }) ?? [];
   return boundedPage(selected, (page) => ({
     status: "available" as const,

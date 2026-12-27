@@ -1,188 +1,219 @@
 import type { CardDetails } from "../types/card-details.js";
 import type { AdvisorConfig } from "../config.js";
-import { getRecord, readIndex, readManifest, type CatalogRecord, type SupportFilter } from "../repositories/catalog-reader.js";
+import { getRecord, readManifest, type CatalogRecord, type Server } from "../repositories/catalog-reader.js";
 import { readProfile } from "../repositories/profile-reader.js";
-import type { BuildInput, BuildRecommendation, DeckSlot } from "../types/recommendation.js";
-import { validateBorrowedSupport, validateOwnedSupports } from "./ownership-validation.js";
+import type {
+  BuildInput,
+  BuildRecommendation,
+  DeckSlot,
+  PickInput,
+  Plan,
+  Proposal,
+} from "../types/recommendation.js";
+import { validateOwnedSupports } from "./ownership-validation.js";
+import { deckMetrics, effectName, evaluate, readEvidence, type Copy } from "./evidence.js";
 
-type Pick = BuildInput["deck"][number];
-type Copy = { support_id: string; owned: boolean; level?: number | null; limit_break?: number | null };
-const localizedLabel = (text: { en?: string; ja?: string }) => text?.en || text?.ja;
-const shortName = (name: string) => name.replace(/^\[[^\]]+\]\s*/u, "") || name;
+type Rules = BuildInput["constraints"];
+type Request = { server: Server; trainee: { id: string }; constraints?: Rules };
 
-function cardDetails(card: CatalogRecord): CardDetails {
+export async function resolver(config: AdvisorConfig, request: Request, ids: string[]) {
+  const { server, constraints: rules } = request;
+  const [profile, trainee, manifest] = await Promise.all([
+    readProfile(config, server),
+    getRecord(config, server, "trainee_outfit", request.trainee.id),
+    readManifest(config, server),
+  ]);
+  if (manifest.coverage_status === "source_unavailable" || !trainee)
+    throw Error("Unavailable " + server + " catalog or trainee outfit " + request.trainee.id);
+  const index = await readEvidence(config, manifest);
+  const records = new Map<string, CatalogRecord>();
+  const unique = [...new Set(ids)];
+  for (let i = 0; i < unique.length; i += 12)
+    await Promise.all(
+      unique.slice(i, i + 12).map(async (id) => {
+        const card = await getRecord(config, server, "support_card", id);
+        if (!card) throw Error("Unknown support ID " + id + " on " + server + ". Check the exact release.");
+        records.set(id, card);
+      }),
+    );
+  const saved = profile.status === "available" ? profile.profile : null;
+  const complete = saved?.supports != null && !saved.partial_sections.includes("supports");
+  const copies = new Map(((saved?.supports as Copy[]) ?? []).map((c) => [String(c.support_id), c]));
+  const details: Record<string, CardDetails> = {};
+
+  function resolve(pick: PickInput): DeckSlot {
+    const id = pick.support_id,
+      card = records.get(id)!,
+      copy = copies.get(id);
+    const rental = pick.owned === false;
+    // A known absence must fail validation instead of silently turning into a rental.
+    const requiresCopy = copy?.owned != null || complete || pick.owned === true;
+    const owned = rental ? false : requiresCopy ? true : null;
+    const lb = rental ? (pick.limit_break ?? 4) : (copy?.limit_break ?? null);
+    if (!rental && pick.limit_break != null && pick.limit_break !== lb)
+      throw Error("Support " + id + ": saved LB is " + (lb ?? "unknown") + ". Omit owned limit_break.");
+    if (!rental && pick.effective_level != null && copy?.level != null && pick.effective_level !== copy.level)
+      throw Error("Support " + id + ": use saved level " + copy.level + ".");
+    const evaluation = evaluate(
+      card,
+      index?.caps[card.rarity],
+      copy,
+      complete,
+      rental ? { lb: lb!, level: pick.effective_level } : undefined,
+    );
+    details[id] = {
+      rarity: evaluation.rarity,
+      unique: evaluation.unique,
+      stats: (card.effects ?? []).map((e: any) => ({ name: effectName(e), values: e.values_by_level })),
+    };
+    return {
+      support_id: id,
+      name: card.name,
+      role: card.support_type || "Support",
+      gametora_url: card.gametora?.url ?? null,
+      borrowed_from: pick.borrowed_from ?? null,
+      reason: pick.reason,
+      owned,
+      limit_break: lb,
+      effective_level: rental ? (pick.effective_level ?? null) : (copy?.level ?? null),
+      evaluation,
+      effects: Object.entries(evaluation.bonuses).map(
+        ([name, n]) => name + " " + (evaluation.estimated.includes(name) ? "~" : "") + (n ?? "?"),
+      ),
+      skills: [
+        evaluation.hints.length && "Hints: " + evaluation.hints.join(", "),
+        evaluation.event_leads.length && "Unverified event leads: " + evaluation.event_leads.join(", "),
+      ].filter(Boolean) as string[],
+    };
+  }
+  function validate(deck: DeckSlot[], context: string) {
+    const errors = validateOwnedSupports({ deck }, profile);
+    const ids = new Set(deck.map((s) => s.support_id));
+    if (ids.size !== 6) errors.push("Supply six distinct support IDs.");
+    const rentals = deck.filter((s) => s.owned === false);
+    if (rules?.rental_count === 0 && !rules.exception_reason)
+      errors.push("Zero rentals requires an explicit exception_reason.");
+    if (rentals.length !== (rules?.rental_count ?? 1))
+      errors.push("Expected " + (rules?.rental_count ?? 1) + " rental(s). Mark each rental owned:false.");
+    if (rules?.rental_id && rentals[0]?.support_id !== rules.rental_id)
+      errors.push("Required rental #" + rules.rental_id);
+    for (const id of rules?.fixed_ids ?? []) if (!ids.has(id)) errors.push("Missing fixed #" + id);
+    const seen = new Set<number>();
+    for (const id of ids) {
+      if (rules?.excluded_ids?.includes(id)) errors.push("Excluded #" + id);
+      const card = records.get(id)!;
+      const characters =
+        card.support_type === "Group"
+          ? (card.group_members ?? []).map((m: any) => m.character_id)
+          : [card.character_id];
+      for (const char of new Set<number>(characters)) {
+        if (!char) continue;
+        if (char === trainee!.chara_id) errors.push("Support #" + id + " conflicts with trainee.");
+        if (seen.has(char)) errors.push("Support #" + id + " repeats character " + char + ".");
+        seen.add(char);
+      }
+    }
+    if (errors.length) throw Error(context + ": " + errors.join(" "));
+  }
+  return { resolve, validate, details, trainee };
+}
+
+export function asPick(change: Proposal, reason: string, original?: PickInput): PickInput {
+  const borrowed = change.borrowed ?? original?.owned === false;
+  const same = borrowed && original?.owned === false && original.support_id === change.support_id;
+  if (!borrowed && change.effective_level != null)
+    throw Error("Proposed levels apply only to rentals. Check #" + change.support_id);
   return {
-    rarity: card.rarity_label,
-    stats: card.effects.map((effect: any) => ({
-      name: localizedLabel(effect.name_text) ?? `Effect ${effect.type_code}`, values: effect.values_by_level,
-    })),
-    unique: card.unique_effect_rows.map((row: any) =>
-      `Lv ${row.level_requirement_raw} · ${localizedLabel(row.description_text) || localizedLabel(row.name_text) || "Unique effect"}`),
-    alternatives: [],
+    support_id: change.support_id,
+    reason,
+    owned: borrowed ? false : undefined,
+    limit_break: change.limit_break ?? (same ? original.limit_break : undefined),
+    effective_level:
+      change.effective_level ?? (same && change.limit_break == null ? original.effective_level : undefined),
+    borrowed_from: same ? original.borrowed_from : undefined,
   };
-}
-
-function resolveSlot(pick: Pick, card: CatalogRecord, copy: Copy | undefined, complete: boolean): DeckSlot {
-  const borrowed = pick.owned === false;
-  // An absent copy in a complete collection must fail validation. Do not
-  // accidentally turn it into a second rental or hide it as unknown.
-  const requiresCopy = pick.owned === true || complete || copy?.owned === true;
-  const owned = borrowed ? false : requiresCopy ? true : null;
-  const links = [...card.hints_and_rewards, ...card.event_skill_links_gametora];
-  return {
-    support_id: pick.support_id, name: card.name, role: card.support_type || pick.role || "Support",
-    gametora_url: card.gametora?.url ?? null, reason: pick.reason, owned,
-    borrowed_from: pick.borrowed_from ?? (borrowed ? "Friend support" : null),
-    limit_break: pick.limit_break ?? (borrowed ? 4 : copy?.limit_break ?? null),
-    effective_level: borrowed ? pick.effective_level ?? null : copy?.level ?? null,
-    effects: pick.effects?.length ? pick.effects : card.effects.map((e: any) => localizedLabel(e.name_text)).filter(Boolean),
-    skills: pick.skills?.length ? pick.skills : [...new Set<string>(links.map(link => link.skill_name).filter(Boolean))],
-  };
-}
-
-function validateDeck(deck: DeckSlot[], cards: Map<string, CatalogRecord>, trainee: CatalogRecord) {
-  const errors = validateBorrowedSupport({ deck });
-  const characters = new Set<number>();
-  const seen = new Set<string>();
-  for (const { support_id: id } of deck) {
-    const card = cards.get(id)!;
-    if (seen.has(id)) errors.push(`Duplicate support ID ${id}.`);
-    seen.add(id);
-    if (card.support_type === "Group" || !card.character_id) continue;
-    if (trainee.chara_id === card.character_id) errors.push(`Support ${id} matches the trainee.`);
-    if (characters.has(card.character_id)) errors.push(`Support ${id} repeats a support character.`);
-    characters.add(card.character_id);
-  }
-  return errors;
-}
-
-function replacements(slot: DeckSlot, deck: DeckSlot[], filters: Record<string, SupportFilter>,
-    copies: Map<string, Copy>, trainee: CatalogRecord) {
-  const used = new Set(deck.map(s => s.support_id));
-  const blocked = new Set([trainee.chara_id]);
-  for (const id of used) {
-    if (id !== slot.support_id && filters[id]?.type !== "Group") blocked.add(filters[id]?.character_id);
-  }
-  const original = filters[slot.support_id];
-  if (!original) return [];
-  const borrowed = slot.owned === false;
-  const choices = [];
-  for (const [id, card] of Object.entries(filters)) {
-    if (used.has(id) || card.type !== original.type || (card.type !== "Group" && blocked.has(card.character_id))) continue;
-    const copy = copies.get(id);
-    if (!borrowed && !copy?.owned) continue;
-    if (borrowed && (card.rarity !== "SSR" || copy?.limit_break === 4)) continue;
-    const shared = card.skills.filter(skill => original.skills.includes(skill));
-    const lb = borrowed ? 4 : copy?.limit_break ?? null;
-    choices.push({ id, card, shared, lb, borrowed });
-  }
-  // Prefer retained skill access over raw rarity, then compare saved copies.
-  const rarity = (s: string) => s === "SSR" ? 3 : s === "SR" ? 2 : 1;
-  return choices.sort((a,b) => b.shared.length - a.shared.length || rarity(b.card.rarity) - rarity(a.card.rarity)
-    || (b.lb ?? -1) - (a.lb ?? -1) || (b.card.released ?? "").localeCompare(a.card.released ?? "")
-    || Number(b.id) - Number(a.id)).slice(0, 3);
 }
 
 export async function assembleBuild(config: AdvisorConfig, input: BuildInput) {
-  const { server } = input;
-  const explicitIds = new Set([...input.deck.map(s => s.support_id),
-    ...(input.variants ?? []).flatMap(v => v.changes.map(c => c.support_id))]);
-  const cards = new Map<string, CatalogRecord>();
-  async function loadCards(ids: Set<string>) {
-    await Promise.all([...ids].filter(id => !cards.has(id)).map(async id => {
-      const card = await getRecord(config, server, "support_card", id);
-      if (card) cards.set(id, card);
-    }));
-  }
-  const [profile, trainee, index, manifest] = await Promise.all([
-    readProfile(config, server), getRecord(config, server, "trainee_outfit", input.trainee.id),
-    readIndex(config, server, "support_card"), readManifest(config, server), loadCards(explicitIds),
+  const {
+    deck: picks,
+    variants = [],
+    trainee,
+    generated_at,
+    server,
+    target,
+    scenario,
+    constraints,
+    evidence_checked_at,
+    ...guide
+  } = input;
+  const ids = (p: { support_id: string; comparisons?: Proposal[] }) => [
+    p.support_id,
+    ...(p.comparisons ?? []).map((c) => c.support_id),
+  ];
+  const api = await resolver(config, input, [
+    ...picks.flatMap(ids),
+    ...variants.flatMap((v) => [...v.changes.flatMap(ids), ...(v.reviews ?? []).flatMap(ids)]),
   ]);
-  if (manifest.coverage_status === "source_unavailable" || !trainee) throw Error(`Unavailable catalog or trainee outfit ${input.trainee.id}.`);
-  for (const id of explicitIds) if (!cards.has(id)) throw Error(`Unknown support ID ${id} on ${server}.`);
-  const filters = index.support_filters ?? {};
-  const saved = profile.status === "available" ? profile.profile : null;
-  const complete = saved?.supports != null && !saved.partial_sections.includes("supports");
-  const copies = new Map((saved?.supports as Copy[] ?? []).map(c => [String(c.support_id), c]));
-  const resolve = (pick: Pick) => resolveSlot(pick, cards.get(pick.support_id)!, copies.get(pick.support_id), complete);
-  const validate = (deck: DeckSlot[]) => [...validateDeck(deck, cards, trainee), ...validateOwnedSupports({ deck }, profile)];
-  const deck = input.deck.map(resolve);
-  const errors = validate(deck);
-  if (errors.length) throw Error(errors.join("\n"));
-
-  const variants: NonNullable<BuildRecommendation["variants"]> = [];
-  const signature = (slots: DeckSlot[]) => slots.map(s => s.support_id + (s.owned === false ? "*" : "")).sort().join(",");
-  const signatures = new Set([signature(deck)]);
-  for (const proposal of input.variants ?? []) {
-    const changes = new Map(proposal.changes.map(c => [c.replace_id, c]));
-    if (changes.size !== proposal.changes.length || [...changes.keys()].some(id => !deck.some(s => s.support_id === id)))
-      throw Error(`${proposal.label}: replace each original support ID at most once.`);
-    const changed = deck.map(slot => {
-      const change = changes.get(slot.support_id);
-      if (!change) return slot;
-      return resolve({ support_id: change.support_id, reason: change.reason,
-        owned: (change.borrowed ?? (slot.owned === false)) ? false : undefined });
-    });
-    const issues = validate(changed);
-    if (issues.length) throw Error(`${proposal.label}: ${issues.join(" ")}`);
-    if (signatures.has(signature(changed))) throw Error(`${proposal.label} repeats an existing build.`);
-    signatures.add(signature(changed));
-    variants.push({ label: proposal.label, tradeoff: proposal.tradeoff, deck: changed });
-  }
-
-  // Older hosts can still send a single deck. Generate comparable, clearly
-  // labelled same-type options without claiming that a model researched them.
-  const details: Record<string, CardDetails> = {};
-  const addOptions = async (slots: DeckSlot[]) => {
-    const ranked = slots.map(slot => replacements(slot, slots, filters, copies, trainee));
-    await loadCards(new Set(ranked.flat().map(c => c.id)));
-    return slots.map((slot, i) => {
-      const record = cards.get(slot.support_id)!;
-      const facts = cardDetails(record);
-      for (const candidate of ranked[i]) {
-        const card = cards.get(candidate.id);
-        if (!card || card.support_type !== record.support_type) continue;
-        const sharedNames = [...card.hints_and_rewards, ...card.event_skill_links_gametora]
-          .filter(link => candidate.shared.includes(link.skill_id)).map(link => link.skill_name).filter(Boolean);
-        const reason = `${card.rarity_label} ${card.support_type} · ${sharedNames.length
-          ? "Also offers " + [...new Set(sharedNames)].slice(0, 3).join(", ") : "Same training type, different skill access"}.`;
-        const alternative = resolve({ support_id: candidate.id, reason, owned: candidate.borrowed ? false : true });
-        const next = slots.map((s, j) => i === j ? alternative : s);
-        if (validate(next).length) continue;
-        facts.alternatives.push({ id: candidate.id, name: card.name, lb: candidate.lb, borrowed: candidate.borrowed, shared: candidate.shared.length, reason });
-        if (facts.alternatives.length === 2) break;
-      }
-      return facts;
-    });
-  }
-  const primary = await addOptions(deck);
-  const recommendations = deck.map((slot, i) => ({ slot, i, option: primary[i].alternatives[0] }))
-    .filter(c => c.option && !["Pal", "Group"].includes(c.slot.role))
-    .sort((a,b) => b.option.shared - a.option.shared
-      || (b.option.lb ?? -1) - (a.option.lb ?? -1));
-  if (!variants.length && input.variants === undefined) {
-    for (const borrowed of [false, true]) {
-      const candidate = recommendations.find(c => c.option.borrowed === borrowed);
-      if (!candidate) continue;
-      const { slot, i, option } = candidate;
-      const replacement = resolve({ support_id: option.id, reason: option.reason, owned: !borrowed });
-      variants.push({
-        label: borrowed ? "Different borrow" : `Alternate ${slot.role}`,
-        tradeoff: `Catalog option · Replace ${shortName(slot.name)} with ${shortName(option.name)}. ${option.reason} Check the changed hints and bonuses against your goal.`,
-        deck: deck.map((s, j) => i === j ? replacement : s),
+  const signatures = new Set<string>();
+  function plan(label: string, list: PickInput[], guidance: typeof guide): Plan {
+    const deck = list.map(api.resolve);
+    api.validate(deck, label);
+    const key = deck
+      .map((s) => [s.support_id, s.owned === false, s.limit_break, s.effective_level].join("/"))
+      .sort()
+      .join(",");
+    if (signatures.has(key)) throw Error(label + " repeats a deck. Omit duplicate variants.");
+    signatures.add(key);
+    for (const [i, p] of list.entries()) {
+      if (!p.comparisons?.length) continue;
+      deck[i].comparisons = p.comparisons.map((c) => {
+        const card = api.resolve(asPick(c, c.reason, p));
+        if (c.verdict === "rejected" && card.owned === true && card.evaluation.own_copy !== true) card.owned = null;
+        if (c.verdict !== "rejected") {
+          if (
+            c.support_id === p.support_id &&
+            card.limit_break === deck[i].limit_break &&
+            card.effective_level === deck[i].effective_level
+          )
+            throw Error("Unchanged substitution #" + c.support_id);
+          api.validate(
+            deck.map((s, j) => (i === j ? card : s)),
+            label + " swap #" + p.support_id + " to #" + c.support_id,
+          );
+        }
+        return { ...c, card };
       });
     }
+    return { ...guidance, alternatives: guidance.alternatives ?? [], deck, metrics: deckMetrics(deck) };
   }
-  // Alternatives must fit the particular deck, including its other five characters.
-  for (const [i, slot] of deck.entries()) details[slot.support_id] = primary[i];
-  await Promise.all(variants.map(async (variant, v) => {
-    const facts = await addOptions(variant.deck);
-    variant.deck.forEach((slot, i) => { details[`${v+1}:${slot.support_id}`] = facts[i]; });
-  }));
+  const main = plan("Primary", picks, guide);
   const recommendation: BuildRecommendation = {
-    ...input, generated_at: input.generated_at ?? new Date().toISOString(),
-    trainee: { ...input.trainee, name: trainee.name, gametora_url: trainee.gametora?.url ?? null },
-    alternatives: input.alternatives ?? [], deck, variants,
+    server,
+    target,
+    scenario,
+    constraints,
+    evidence_checked_at,
+    generated_at: generated_at ?? new Date().toISOString(),
+    trainee: { ...trainee, name: api.trainee.name, gametora_url: api.trainee.gametora?.url ?? null },
+    ...main,
+    variants: variants.map(({ label, tradeoff, changes, reviews = [], ...overrides }) => {
+      const edits = new Map(changes.map((c) => [c.replace_id, c]));
+      if (edits.size !== changes.length || changes.some((c) => !picks.some((p) => p.support_id === c.replace_id)))
+        throw Error(label + ": replace each original ID at most once.");
+      const next = picks.map(({ comparisons, ...p }) => {
+        const edit = edits.get(p.support_id);
+        return edit ? asPick(edit, edit.reason, p) : p;
+      });
+      if (new Set(reviews.map((r) => r.support_id)).size !== reviews.length)
+        throw Error(label + ": duplicate review.");
+      for (const review of reviews) {
+        const pick = next.find((s) => s.support_id === review.support_id);
+        if (!pick) throw Error(label + ": review a final ID, not #" + review.support_id);
+        Object.assign(pick, review, { reason: review.reason ?? pick.reason });
+      }
+      return { label, tradeoff, ...plan(label, next, { ...guide, alternatives: [], ...overrides }) };
+    }),
   };
-  return { recommendation, details };
+  return { recommendation, details: api.details };
 }

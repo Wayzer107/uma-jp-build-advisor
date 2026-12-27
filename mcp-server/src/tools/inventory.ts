@@ -64,7 +64,7 @@ export function registerInventoryTools(server: McpServer): void {
     "inventory.query_records",
     {
       title: "Query relevant owned supports, trainees, or veterans",
-      description: "Search my Umamusume collection, deck options or inheritance parents on JP or Global. Choose one section; filter by exact IDs, ID or Japanese/English name, support type and rarity (e.g. SSR Speed), support minimum_limit_break, or veteran trainee_outfit_id/skill_id/factor_id. Skill/factor filters match exact stored IDs, not inferred labels or the other server's catalog. Unknown limit breaks do not pass a minimum. Veteran summaries include factors and skills but omit lineage, selected races, and notes; use detail full with specific IDs when needed. Follow pagination.next_offset; pagination.total counts matches, not the whole collection. Missing sections return records null and unknown status. Raw import copies are never included.",
+      description: "Search my Umamusume collection, deck options or inheritance parents on JP or Global. Choose one section; filter by exact IDs, ID or Japanese/English name, support type and rarity (e.g. SSR Speed), support minimum_limit_break, or veteran trainee_outfit_id/skill_id/factor_id. Skill/factor filters match exact stored IDs, not inferred labels or the other server's catalog. Unknown limit breaks do not pass a minimum. Veteran summaries include factors and skills but omit lineage, selected races, and notes; use detail lineage for ancestor positions, outfits and factors, or full for specific IDs. Follow pagination.next_offset; pagination.total counts matches, not the whole collection. Missing sections return records null and unknown status. Raw import copies are never included.",
       annotations: { readOnlyHint: true },
       inputSchema: z.object({
         server: z.enum(["ja", "global"]),
@@ -77,7 +77,7 @@ export function registerInventoryTools(server: McpServer): void {
         factor_id: z.string().regex(/^\d+$/).optional(),
         offset: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
         limit: z.number().int().min(1).max(50).optional(),
-        detail: z.enum(["summary", "full"]).optional(),
+        detail: z.enum(["summary", "full", "lineage"]).optional(),
       }),
     },
     async ({ server: selectedServer, ...options }) => {

@@ -10,13 +10,14 @@ import { registerBuildContext } from "./tools/build-context.js";
 const server = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.5.0",
+    version: "0.6.0",
   },
   {
     instructions: [
-      "Use for Umamusume / Uma Musume / ウマ娘 builds, support cards, pulls, skills, races and my collection. Start builds and comparisons with build.get_context for the selected JP (ja) or Global server. Check current server-specific strategy concurrently. For simple facts, use reference.search_records or inventory.query_records directly.",
-      "Present finished decks once with build.present_recommendation. Send six support IDs with reasons, exactly one owned:false rental, and one or two variants as changed slots with tradeoffs. The server fills catalog fields, ownership, stats and artwork. For a card explanation, answer directly without rebuilding.",
-      "Global names, mechanics and availability take precedence. Matched JP artwork, aliases and marked supplemental links can help. Never mix private inventories. Unknown ownership stays unknown. Only import, sync or publish when requested.",
+      "For Umamusume builds establish server, outfit, scenario, course, surface, distance, style, event and constraints. Use build.get_context and current JP Japanese or Global strategy research together. Cross-check official rules and reasoned tests with that catalog. Cite dated links. Separate facts, inference and real simulation.",
+      "Compare plausible full decks and rental allocations including upgraded owned cards. Use build.compare_decks when useful. Judge marginal training, stat saturation, growth, skill points, cost, activation, scenario, parent and native overlap, consistency and ceiling at actual levels. State assumed caps. Never rank by rarity, release, LB or hint count. Event links are unverified.",
+      "Team Trials: reliable cost-efficient scoring, repeat activations, rating and wins. Champions Meeting: course timing, stamina, field and win rate. League of Heroes: positioning and bad-finish risk. Tailor farming to rating or inheritance goals.",
+      "Present finished decks once with build.present_recommendation. Six IDs, one owned:false rental unless explicitly exempted. Explain best competing options per slot with evidence, losses and switch conditions. Author all comparisons and meaningful variants including plan changes, or none. Reuse prior evidence for follow-ups. Never mix servers or change inventories without request.",
     ].join(" "),
   },
 );
