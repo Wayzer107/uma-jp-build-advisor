@@ -343,6 +343,7 @@ def export_catalog(
                 "id": skill_id,
                 "kind": "skill",
                 "kind_path": "skills",
+                "server": server,
                 "name": name["en"] or name["ja"] or f"Skill {skill_id}",
                 "name_text": name,
                 "description_text": description,

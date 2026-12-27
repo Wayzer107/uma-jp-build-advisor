@@ -104,6 +104,8 @@ def validate_catalog(
             actual_ids.append(filename_id)
             if record_id != filename_id:
                 malformed.append(f"{file_path.relative_to(catalog_root).as_posix()}: record ID {record_id!r} differs from filename")
+            if record.get("server", server if entity == "skills" else None) != server:
+                malformed.append(f"{file_path.relative_to(catalog_root).as_posix()}: missing or mismatched server")
             if filename_id in records:
                 malformed.append(f"duplicate {entity} ID {filename_id}")
             else:

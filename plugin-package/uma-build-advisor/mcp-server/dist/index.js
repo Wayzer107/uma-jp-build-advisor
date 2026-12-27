@@ -2234,10 +2234,10 @@ var require_resolve = __commonJS({
       }
       return count;
     }
-    function getFullPath(resolver, id = "", normalize2) {
+    function getFullPath(resolver, id2 = "", normalize2) {
       if (normalize2 !== false)
-        id = normalizeId(id);
-      const p = resolver.parse(id);
+        id2 = normalizeId(id2);
+      const p = resolver.parse(id2);
       return _getFullPath(resolver, p);
     }
     exports.getFullPath = getFullPath;
@@ -2247,13 +2247,13 @@ var require_resolve = __commonJS({
     }
     exports._getFullPath = _getFullPath;
     var TRAILING_SLASH_HASH = /#\/?$/;
-    function normalizeId(id) {
-      return id ? id.replace(TRAILING_SLASH_HASH, "") : "";
+    function normalizeId(id2) {
+      return id2 ? id2.replace(TRAILING_SLASH_HASH, "") : "";
     }
     exports.normalizeId = normalizeId;
-    function resolveUrl(resolver, baseId, id) {
-      id = normalizeId(id);
-      return resolver.resolve(baseId, id);
+    function resolveUrl(resolver, baseId, id2) {
+      id2 = normalizeId(id2);
+      return resolver.resolve(baseId, id2);
     }
     exports.resolveUrl = resolveUrl;
     var ANCHOR = /^[a-z_][-a-z0-9._]*$/i;
@@ -3023,8 +3023,8 @@ var require_compile = __commonJS({
       if (Object.keys(root.schema).length > 0 && refPath === baseId) {
         return getJsonPointer.call(this, p, root);
       }
-      const id = (0, resolve_1.normalizeId)(refPath);
-      const schOrRef = this.refs[id] || this.schemas[id];
+      const id2 = (0, resolve_1.normalizeId)(refPath);
+      const schOrRef = this.refs[id2] || this.schemas[id2];
       if (typeof schOrRef == "string") {
         const sch = resolveSchema.call(this, root, schOrRef);
         if (typeof (sch === null || sch === void 0 ? void 0 : sch.schema) !== "object")
@@ -3035,7 +3035,7 @@ var require_compile = __commonJS({
         return;
       if (!schOrRef.validate)
         compileSchema.call(this, schOrRef);
-      if (id === (0, resolve_1.normalizeId)(ref)) {
+      if (id2 === (0, resolve_1.normalizeId)(ref)) {
         const { schema } = schOrRef;
         const { schemaId } = this.opts;
         const schId = schema[schemaId];
@@ -4462,15 +4462,15 @@ var require_core = __commonJS({
             this.addSchema(sch, void 0, _meta, _validateSchema);
           return this;
         }
-        let id;
+        let id2;
         if (typeof schema === "object") {
           const { schemaId } = this.opts;
-          id = schema[schemaId];
-          if (id !== void 0 && typeof id != "string") {
+          id2 = schema[schemaId];
+          if (id2 !== void 0 && typeof id2 != "string") {
             throw new Error(`schema ${schemaId} must be string`);
           }
         }
-        key = (0, resolve_1.normalizeId)(key || id);
+        key = (0, resolve_1.normalizeId)(key || id2);
         this._checkUnique(key);
         this.schemas[key] = this._addSchema(schema, _meta, key, _validateSchema, true);
         return this;
@@ -4549,11 +4549,11 @@ var require_core = __commonJS({
           case "object": {
             const cacheKey = schemaKeyRef;
             this._cache.delete(cacheKey);
-            let id = schemaKeyRef[this.opts.schemaId];
-            if (id) {
-              id = (0, resolve_1.normalizeId)(id);
-              delete this.schemas[id];
-              delete this.refs[id];
+            let id2 = schemaKeyRef[this.opts.schemaId];
+            if (id2) {
+              id2 = (0, resolve_1.normalizeId)(id2);
+              delete this.schemas[id2];
+              delete this.refs[id2];
             }
             return this;
           }
@@ -4660,10 +4660,10 @@ var require_core = __commonJS({
         }
       }
       _addSchema(schema, meta3, baseId, validateSchema = this.opts.validateSchema, addSchema = this.opts.addUsedSchema) {
-        let id;
+        let id2;
         const { schemaId } = this.opts;
         if (typeof schema == "object") {
-          id = schema[schemaId];
+          id2 = schema[schemaId];
         } else {
           if (this.opts.jtd)
             throw new Error("schema must be object");
@@ -4673,7 +4673,7 @@ var require_core = __commonJS({
         let sch = this._cache.get(schema);
         if (sch !== void 0)
           return sch;
-        baseId = (0, resolve_1.normalizeId)(id || baseId);
+        baseId = (0, resolve_1.normalizeId)(id2 || baseId);
         const localRefs = resolve_1.getSchemaRefs.call(this, schema, baseId);
         sch = new compile_1.SchemaEnv({ schema, schemaId, meta: meta3, baseId, localRefs });
         this._cache.set(sch.schema, sch);
@@ -4686,9 +4686,9 @@ var require_core = __commonJS({
           this.validateSchema(schema, true);
         return sch;
       }
-      _checkUnique(id) {
-        if (this.schemas[id] || this.refs[id]) {
-          throw new Error(`schema with key or id "${id}" already exists`);
+      _checkUnique(id2) {
+        if (this.schemas[id2] || this.refs[id2]) {
+          throw new Error(`schema with key or id "${id2}" already exists`);
         }
       }
       _compileSchemaEnv(sch) {
@@ -14448,15 +14448,15 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     const syms = normalized.symbolKeys;
     const doc = new Doc(["payload", "ctx"], { shape, inst, memo: memo2, syms });
     const parseStr = (k) => `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
-    const prefixStr = (id, k) => `
-          let ${id}_ab = false;
-          for (let i = 0; i < ${id}.issues.length; i++) {
-            const iss = ${id}.issues[i];
+    const prefixStr = (id2, k) => `
+          let ${id2}_ab = false;
+          for (let i = 0; i < ${id2}.issues.length; i++) {
+            const iss = ${id2}.issues[i];
             iss.path = iss.path ? [${k}, ...iss.path] : [${k}];
             payload.issues.push(iss);
-            if (iss.continue !== true) ${id}_ab = true;
+            if (iss.continue !== true) ${id2}_ab = true;
           }
-          if (${id}_ab && ctx && ctx.abortEarly) {
+          if (${id2}_ab && ctx && ctx.abortEarly) {
             payload.value = newResult;
             return payload;
           }`;
@@ -14470,34 +14470,34 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     for (const key of normalized.allKeys) {
       if (key === "__proto__")
         continue;
-      const id = ids[key];
+      const id2 = ids[key];
       const k = typeof key === "symbol" ? `syms[${syms.indexOf(key)}]` : esc(key);
       const isPresent = `${k} in input`;
       const schema = shape[key];
       const optin = schema?._zod?.optin;
       const isOptionalIn = optin !== void 0;
       const isOptionalOut = schema?._zod?.optout === "optional";
-      doc.write(`const ${id} = ${parseStr(k)};`);
+      doc.write(`const ${id2} = ${parseStr(k)};`);
       if (isOptionalIn && isOptionalOut) {
-        const assign = optin === "optional" ? `${id}_present` : `${id}.value !== undefined || ${id}_present`;
+        const assign = optin === "optional" ? `${id2}_present` : `${id2}.value !== undefined || ${id2}_present`;
         doc.write(`
-        const ${id}_present = ${isPresent};
-        if (!${id}.issues.length || ${id}_present) {
-          if (${id}.issues.length) {${prefixStr(id, k)}
+        const ${id2}_present = ${isPresent};
+        if (!${id2}.issues.length || ${id2}_present) {
+          if (${id2}.issues.length) {${prefixStr(id2, k)}
           }
 
           if (${assign}) {
-            newResult[${k}] = ${id}.value;
+            newResult[${k}] = ${id2}.value;
           }
         }
 
       `);
       } else if (!isOptionalIn) {
         doc.write(`
-        const ${id}_present = ${isPresent};
-        if (${id}.issues.length) {${prefixStr(id, k)}
+        const ${id2}_present = ${isPresent};
+        if (${id2}.issues.length) {${prefixStr(id2, k)}
         }
-        if (!${id}_present && !${id}.issues.length) {
+        if (!${id2}_present && !${id2}.issues.length) {
           payload.issues.push({
             code: "invalid_type",
             expected: "nonoptional",
@@ -14510,22 +14510,22 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
           }
         }
 
-        if (${id}_present) {
-          newResult[${k}] = ${id}.value;
+        if (${id2}_present) {
+          newResult[${k}] = ${id2}.value;
         }
 
       `);
       } else {
         doc.write(`
-        if (${id}.issues.length) {${prefixStr(id, k)}
+        if (${id2}.issues.length) {${prefixStr(id2, k)}
         }
       `);
         if (optin === "defaulted") {
-          doc.write(`newResult[${k}] = ${id}.value;`);
+          doc.write(`newResult[${k}] = ${id2}.value;`);
         } else {
           doc.write(`
-        if (${id}.value !== undefined || ${isPresent}) {
-          newResult[${k}] = ${id}.value;
+        if (${id2}.value !== undefined || ${isPresent}) {
+          newResult[${k}] = ${id2}.value;
         }
       `);
         }
@@ -20803,11 +20803,11 @@ var error37 = () => {
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
         const sizing = getSizing(issue2.origin);
-        const shortName = issue2.origin === "date" ? "vroeg" : issue2.origin === "string" ? "kort" : "klein";
+        const shortName2 = issue2.origin === "date" ? "vroeg" : issue2.origin === "string" ? "kort" : "klein";
         if (sizing) {
-          return `Te ${shortName}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing.unit} ${sizing.verb}`;
+          return `Te ${shortName2}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing.unit} ${sizing.verb}`;
         }
-        return `Te ${shortName}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} is`;
+        return `Te ${shortName2}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} is`;
       }
       case "invalid_format": {
         const _issue = issue2;
@@ -26553,26 +26553,26 @@ function extractDefs(ctx, schema) {
     return;
   const idToSchema = /* @__PURE__ */ new Map();
   for (const entry of ctx.seen.entries()) {
-    const id = ctx.metadataRegistry.get(entry[0])?.id;
-    if (id) {
-      const existing = idToSchema.get(id);
+    const id2 = ctx.metadataRegistry.get(entry[0])?.id;
+    if (id2) {
+      const existing = idToSchema.get(id2);
       if (existing && existing !== entry[0]) {
-        throw new Error(`Duplicate schema id "${id}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);
+        throw new Error(`Duplicate schema id "${id2}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);
       }
-      idToSchema.set(id, entry[0]);
+      idToSchema.set(id2, entry[0]);
     }
   }
   const makeURI = (entry) => {
     const defsSegment = ctx.target === "draft-2020-12" ? "$defs" : "definitions";
     if (ctx.external) {
       const externalId = ctx.external.registry.get(entry[0])?.id;
-      const uriGenerator = ctx.external.uri ?? ((id2) => id2);
+      const uriGenerator = ctx.external.uri ?? ((id3) => id3);
       if (externalId) {
         return { ref: uriGenerator(externalId) };
       }
-      const id = entry[1].defId ?? entry[1].schema.id ?? `schema${ctx.counter++}`;
-      entry[1].defId = id;
-      return { defId: id, ref: `${uriGenerator("__shared")}#/${defsSegment}/${encodeJSONPointerSegment(id)}` };
+      const id2 = entry[1].defId ?? entry[1].schema.id ?? `schema${ctx.counter++}`;
+      entry[1].defId = id2;
+      return { defId: id2, ref: `${uriGenerator("__shared")}#/${defsSegment}/${encodeJSONPointerSegment(id2)}` };
     }
     const uriPrefix = `#`;
     const defUriPrefix = `${uriPrefix}/${defsSegment}/`;
@@ -26620,8 +26620,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         continue;
       }
     }
-    const id = ctx.metadataRegistry.get(entry[0])?.id;
-    if (id) {
+    const id2 = ctx.metadataRegistry.get(entry[0])?.id;
+    if (id2) {
       extractToDef(entry);
       continue;
     }
@@ -26854,10 +26854,10 @@ function finalize(ctx, schema) {
   } else {
   }
   if (ctx.external?.uri) {
-    const id = ctx.external.registry.get(schema)?.id;
-    if (!id)
+    const id2 = ctx.external.registry.get(schema)?.id;
+    if (!id2)
       throw new Error("Schema is missing an `id` property");
-    result2.$id = ctx.external.uri(id);
+    result2.$id = ctx.external.uri(id2);
   }
   assignProps(result2, root.defId ? root.schema : root.def ?? root.schema);
   const rootMetaId = ctx.metadataRegistry.get(schema)?.id;
@@ -27463,7 +27463,7 @@ function stringifyKeyNames(bySchema, json2, visited) {
   const values = json2.enum ?? (json2.const !== void 0 ? [json2.const] : void 0);
   if (!numericType && !values?.some((v) => typeof v === "number"))
     return json2;
-  const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id, ...rest } = json2;
+  const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id: id2, ...rest } = json2;
   if (rest.enum)
     rest.enum = rest.enum.map((v) => typeof v === "number" ? String(v) : v);
   else if (typeof rest.const === "number")
@@ -35031,7 +35031,7 @@ var ExperimentalServerTasks = class {
       if (hasPreviousToolUse) {
         const toolUseIds = new Set(previousContent.filter((c) => c.type === "tool_use").map((c) => c.id));
         const toolResultIds = new Set(lastContent.filter((c) => c.type === "tool_result").map((c) => c.toolUseId));
-        if (toolUseIds.size !== toolResultIds.size || ![...toolUseIds].every((id) => toolResultIds.has(id))) {
+        if (toolUseIds.size !== toolResultIds.size || ![...toolUseIds].every((id2) => toolResultIds.has(id2))) {
           throw new Error("ids of tool_result blocks and tool_use blocks from previous message do not match");
         }
       }
@@ -35456,7 +35456,7 @@ var Server = class extends Protocol {
       if (hasPreviousToolUse) {
         const toolUseIds = new Set(previousContent.filter((c) => c.type === "tool_use").map((c) => c.id));
         const toolResultIds = new Set(lastContent.filter((c) => c.type === "tool_result").map((c) => c.toolUseId));
-        if (toolUseIds.size !== toolResultIds.size || ![...toolUseIds].every((id) => toolResultIds.has(id))) {
+        if (toolUseIds.size !== toolResultIds.size || ![...toolUseIds].every((id2) => toolResultIds.has(id2))) {
           throw new Error("ids of tool_result blocks and tool_use blocks from previous message do not match");
         }
       }
@@ -36252,12 +36252,12 @@ var McpServer = class {
     }
     return registeredPrompt;
   }
-  _createRegisteredTool(name, title, description, inputSchema, outputSchema, annotations, execution, _meta, handler) {
+  _createRegisteredTool(name, title, description, inputSchema2, outputSchema, annotations, execution, _meta, handler) {
     validateAndWarnToolName(name);
     const registeredTool = {
       title,
       description,
-      inputSchema: getZodSchemaObject(inputSchema),
+      inputSchema: getZodSchemaObject(inputSchema2),
       outputSchema: getZodSchemaObject(outputSchema),
       annotations,
       execution,
@@ -36308,7 +36308,7 @@ var McpServer = class {
       throw new Error(`Tool ${name} is already registered`);
     }
     let description;
-    let inputSchema;
+    let inputSchema2;
     let outputSchema;
     let annotations;
     if (typeof rest[0] === "string") {
@@ -36317,7 +36317,7 @@ var McpServer = class {
     if (rest.length > 1) {
       const firstArg = rest[0];
       if (isZodRawShapeCompat(firstArg)) {
-        inputSchema = rest.shift();
+        inputSchema2 = rest.shift();
         if (rest.length > 1 && typeof rest[0] === "object" && rest[0] !== null && !isZodRawShapeCompat(rest[0])) {
           annotations = rest.shift();
         }
@@ -36329,7 +36329,7 @@ var McpServer = class {
       }
     }
     const callback = rest[0];
-    return this._createRegisteredTool(name, void 0, description, inputSchema, outputSchema, annotations, { taskSupport: "forbidden" }, void 0, callback);
+    return this._createRegisteredTool(name, void 0, description, inputSchema2, outputSchema, annotations, { taskSupport: "forbidden" }, void 0, callback);
   }
   /**
    * Registers a tool with a config object and callback.
@@ -36338,8 +36338,8 @@ var McpServer = class {
     if (this._registeredTools[name]) {
       throw new Error(`Tool ${name} is already registered`);
     }
-    const { title, description, inputSchema, outputSchema, annotations, _meta } = config2;
-    return this._createRegisteredTool(name, title, description, inputSchema, outputSchema, annotations, { taskSupport: "forbidden" }, _meta, cb);
+    const { title, description, inputSchema: inputSchema2, outputSchema, annotations, _meta } = config2;
+    return this._createRegisteredTool(name, title, description, inputSchema2, outputSchema, annotations, { taskSupport: "forbidden" }, _meta, cb);
   }
   prompt(name, ...rest) {
     if (this._registeredPrompts[name]) {
@@ -36765,65 +36765,134 @@ function compactManifest(manifest) {
   const { generated_files, ...summary } = manifest;
   return summary;
 }
-function normalizeName(value) {
-  return value.normalize("NFKC").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/\s+/g, " ");
+async function readIndex(config2, server2, kind) {
+  const root = catalogRoot(config2, server2);
+  return readJsonCached(assertPathWithin(root, path3.join(root, "indexes", `${ENTITY_LAYOUT[kind].entity}.json`)));
 }
-async function getRecord(config2, server2, kind, id) {
-  if (!/^\d+$/.test(id)) return null;
+function normalizeName(value) {
+  return value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+async function getRecord(config2, server2, kind, id2) {
+  if (!/^\d+$/.test(id2)) return null;
   const root = catalogRoot(config2, server2);
   const layout = ENTITY_LAYOUT[kind];
-  const recordPath = assertPathWithin(root, path3.join(root, layout.folder, `${id}.json`));
+  const recordPath = assertPathWithin(root, path3.join(root, layout.folder, `${id2}.json`));
   try {
     const record2 = await readJsonCached(recordPath);
-    if (record2.server !== server2 || String(record2.id) !== id) return null;
-    return record2;
+    if (record2.kind !== kind || String(record2.id) !== id2) return null;
+    if (kind === "skill" && record2.server === void 0 && record2.source?.table === "skill_data" && String(record2.source.row_id) === id2 && record2.kind_path === "skills") {
+      const localeMatches = server2 === "ja" ? !!record2.name_text?.ja : record2.name_text?.ja === null && record2.name_text?.en_source?.kind === "installed_master_text_data";
+      if (!localeMatches) return null;
+      const [manifest, index] = await Promise.all([readManifest(config2, server2), readIndex(config2, server2, kind)]);
+      if (manifest.coverage_status === "source_unavailable" || index.by_id[id2] !== `skills/${id2}.json`) return null;
+      return { ...record2, server: server2 };
+    }
+    return record2.server === server2 ? record2 : null;
   } catch (error62) {
     if (error62.code === "ENOENT") return null;
     throw error62;
   }
 }
-async function searchRecords(config2, server2, kind, query, limit = 20, selectedManifest) {
+var roles = new Map(Object.entries({
+  speed: "Speed",
+  stamina: "Stamina",
+  power: "Power",
+  guts: "Guts",
+  wit: "Wit",
+  wisdom: "Wit",
+  intelligence: "Wit",
+  pal: "Pal",
+  friend: "Pal",
+  group: "Group",
+  \u30B9\u30D4\u30FC\u30C9: "Speed",
+  \u30B9\u30BF\u30DF\u30CA: "Stamina",
+  \u30D1\u30EF\u30FC: "Power",
+  \u6839\u6027: "Guts",
+  \u8CE2\u3055: "Wit",
+  \u53CB\u4EBA: "Pal",
+  \u30B0\u30EB\u30FC\u30D7: "Group"
+}));
+function nameScores(index, text, scores, penalty) {
+  const exact = Object.hasOwn(index.by_name, text) ? index.by_name[text] : [];
+  const add = (id2, score) => scores.set(id2, Math.min(scores.get(id2) ?? Infinity, score + penalty));
+  for (const id2 of exact) add(id2, 0);
+  if (exact.length || text.length < 2) return;
+  const compact = text.replaceAll(" ", "");
+  const tokens = text.split(" ");
+  for (const [name, ids] of Object.entries(index.by_name)) {
+    const joined = name.replaceAll(" ", "");
+    const score = joined === compact ? 1 : name.startsWith(text) ? 2 : name.includes(text) ? 3 : joined.includes(compact) ? 4 : tokens.length > 1 && tokens.every((token) => name.includes(token)) ? 5 : null;
+    if (score !== null) for (const id2 of ids) add(id2, score);
+  }
+}
+async function matchingIds(config2, server2, kind, query2) {
+  const index = await readIndex(config2, server2, kind);
+  const normalized = normalizeName(query2);
+  const scores = /* @__PURE__ */ new Map();
+  let role, rarity;
+  let text = normalized;
+  if (kind === "support_card" && index.support_filters && !Object.hasOwn(index.by_name, normalized)) {
+    text = normalized.split(" ").filter((word) => {
+      if (!rarity && /^(ssr|sr|r)$/.test(word)) {
+        rarity = word.toUpperCase();
+        return false;
+      }
+      if (!role && roles.has(word)) {
+        role = roles.get(word);
+        return false;
+      }
+      return true;
+    }).join(" ");
+  }
+  const numeric = /^\d+$/.test(text);
+  if (numeric) {
+    if (index.by_id[text]) scores.set(text, 0);
+  } else if (text) {
+    nameScores(index, text, scores, 0);
+    if (server2 === "global" && ["support_card", "trainee_outfit", "skill"].includes(kind) && !Object.hasOwn(index.by_name, text)) {
+      const aliases = await readIndex(config2, "ja", kind).catch(() => null);
+      if (aliases) nameScores(aliases, text, scores, 0.5);
+    }
+  } else if (role || rarity) {
+    for (const id2 of Object.keys(index.by_id)) scores.set(id2, 0);
+  }
+  const ids = [...scores.keys()].filter((id2) => {
+    const card = index.support_filters?.[id2];
+    return Object.hasOwn(index.by_id, id2) && (!role || card?.type === role) && (!rarity || card?.rarity === rarity);
+  }).sort((a, b) => scores.get(a) - scores.get(b) || Number(b) - Number(a));
+  return { ids, numeric, mark: kind === "skill" ? query2.match(/[◎○◯×]/u)?.[0]?.replace("\u25EF", "\u25CB") : void 0 };
+}
+function matchesSkillMark(record2, mark) {
+  return !mark || [record2.name, record2.name_text?.ja, record2.name_text?.en].some((name) => typeof name === "string" && name.replaceAll("\u25EF", "\u25CB").includes(mark));
+}
+async function searchRecords(config2, server2, kind, query2, limit = 20, selectedManifest) {
   const manifest = selectedManifest ?? await readManifest(config2, server2);
   if (manifest.server !== server2) throw new Error("Catalog manifest does not match the selected server.");
   if (manifest.coverage_status === "source_unavailable") return [];
-  const root = catalogRoot(config2, server2);
-  const layout = ENTITY_LAYOUT[kind];
-  const indexPath = assertPathWithin(root, path3.join(root, "indexes", `${layout.entity}.json`));
-  const index = await readJsonCached(indexPath);
-  const normalized = normalizeName(query);
-  if (!normalized) return [];
-  const ids = /* @__PURE__ */ new Map();
-  if (/^\d+$/.test(query.trim()) && index.by_id[query.trim()]) ids.set(query.trim(), "id");
-  const exactIds = Object.hasOwn(index.by_name, normalized) ? index.by_name[normalized] : [];
-  for (const id of exactIds) if (!ids.has(id)) ids.set(id, "name");
-  if (ids.size === 0 && normalized.length >= 2) {
-    for (const [name, matchingIds] of Object.entries(index.by_name)) {
-      if (name.includes(normalized)) {
-        for (const id of matchingIds) ids.set(id, "name");
-        if (ids.size >= Math.min(limit * 4, 200)) break;
-      }
-    }
-  }
+  const { ids, numeric, mark } = await matchingIds(config2, server2, kind, query2);
   const summaries = [];
-  const selected = [...ids.entries()].slice(0, Math.max(1, Math.min(limit, 50)));
-  for (let start = 0; start < selected.length; start += 8) {
-    const group = selected.slice(start, start + 8);
-    const records = await Promise.all(group.map(([id]) => getRecord(config2, server2, kind, id)));
-    for (let index2 = 0; index2 < group.length; index2++) {
-      const [id, matchType] = group[index2];
-      const record2 = records[index2];
-      if (!record2) continue;
+  const cap = Math.max(1, Math.min(limit, 50));
+  for (let start = 0; start < ids.length && summaries.length < cap; start += 8) {
+    const group = ids.slice(start, start + 8);
+    const records = await Promise.all(group.map((id2) => getRecord(config2, server2, kind, id2)));
+    for (const record2 of records) {
+      if (!record2 || !matchesSkillMark(record2, mark)) continue;
+      const id2 = String(record2.id);
       summaries.push({
-        id,
+        id: id2,
         kind,
         server: server2,
         name: typeof record2.name === "string" ? record2.name : null,
         name_text: record2.name_text,
         title_text: record2.title_text,
         gametora: record2.gametora,
-        record_path: `${layout.folder}/${id}.json`,
-        match_type: matchType
+        support_type: record2.support_type,
+        rarity_label: record2.rarity_label,
+        character_id: record2.character_id ?? record2.chara_id,
+        record_path: `${ENTITY_LAYOUT[kind].folder}/${id2}.json`,
+        match_type: numeric ? "id" : "name"
       });
+      if (summaries.length === cap) break;
     }
   }
   return summaries;
@@ -36941,18 +37010,21 @@ async function readMcpProfile(config2, server2, options = {}) {
 
 // src/tools/ownership-validation.ts
 function validateBorrowedSupport(value) {
-  return value.deck.some((slot) => slot.owned === false) ? [] : ["The deck has no borrowed support card. Replace the weakest slot with the best card to borrow for this target and set owned: false on it, with borrowed_from and the limit break to look for."];
+  const rentals = value.deck.filter((slot) => slot.owned === false);
+  if (rentals.length > 1) return ["Select exactly one borrowed card. Replace additional rentals with owned supports."];
+  return rentals.length ? [] : ["The deck has no borrowed support card. Replace the weakest slot with the best card to borrow for this target and set owned: false on it, with borrowed_from and the limit break to look for."];
 }
 function validateOwnedSupports(value, result2) {
   const supports = result2.status === "available" ? result2.profile.supports : null;
   const errors = [];
   for (const slot of value.deck) {
-    if (slot.owned !== true) continue;
+    if (slot.owned === false) continue;
     if (slot.borrowed_from?.trim()) {
-      errors.push(`Support ${slot.support_id}: a rental must not be labelled owned.`);
+      errors.push(`Support ${slot.support_id}: a rental must be marked owned: false.`);
       continue;
     }
-    if (supports === null) {
+    if (slot.owned === null) continue;
+    if (supports == null) {
       errors.push(`Support ${slot.support_id}: saved ownership is unknown; use owned: null.`);
       continue;
     }
@@ -36969,6 +37041,183 @@ function validateOwnedSupports(value, result2) {
   return errors;
 }
 
+// src/tools/assemble-build.ts
+var localizedLabel = (text) => text?.en || text?.ja;
+var shortName = (name) => name.replace(/^\[[^\]]+\]\s*/u, "") || name;
+function cardDetails(card) {
+  return {
+    rarity: card.rarity_label,
+    stats: card.effects.map((effect) => ({
+      name: localizedLabel(effect.name_text) ?? `Effect ${effect.type_code}`,
+      values: effect.values_by_level
+    })),
+    unique: card.unique_effect_rows.map((row) => `Lv ${row.level_requirement_raw} \xB7 ${localizedLabel(row.description_text) || localizedLabel(row.name_text) || "Unique effect"}`),
+    alternatives: []
+  };
+}
+function resolveSlot(pick2, card, copy, complete) {
+  const borrowed = pick2.owned === false;
+  const requiresCopy = pick2.owned === true || complete || copy?.owned === true;
+  const owned = borrowed ? false : requiresCopy ? true : null;
+  const links = [...card.hints_and_rewards, ...card.event_skill_links_gametora];
+  return {
+    support_id: pick2.support_id,
+    name: card.name,
+    role: card.support_type || pick2.role || "Support",
+    gametora_url: card.gametora?.url ?? null,
+    reason: pick2.reason,
+    owned,
+    borrowed_from: pick2.borrowed_from ?? (borrowed ? "Friend support" : null),
+    limit_break: pick2.limit_break ?? (borrowed ? 4 : copy?.limit_break ?? null),
+    effective_level: borrowed ? pick2.effective_level ?? null : copy?.level ?? null,
+    effects: pick2.effects?.length ? pick2.effects : card.effects.map((e) => localizedLabel(e.name_text)).filter(Boolean),
+    skills: pick2.skills?.length ? pick2.skills : [...new Set(links.map((link) => link.skill_name).filter(Boolean))]
+  };
+}
+function validateDeck(deck, cards, trainee) {
+  const errors = validateBorrowedSupport({ deck });
+  const characters = /* @__PURE__ */ new Set();
+  const seen = /* @__PURE__ */ new Set();
+  for (const { support_id: id2 } of deck) {
+    const card = cards.get(id2);
+    if (seen.has(id2)) errors.push(`Duplicate support ID ${id2}.`);
+    seen.add(id2);
+    if (card.support_type === "Group" || !card.character_id) continue;
+    if (trainee.chara_id === card.character_id) errors.push(`Support ${id2} matches the trainee.`);
+    if (characters.has(card.character_id)) errors.push(`Support ${id2} repeats a support character.`);
+    characters.add(card.character_id);
+  }
+  return errors;
+}
+function replacements(slot, deck, filters, copies, trainee) {
+  const used = new Set(deck.map((s) => s.support_id));
+  const blocked = /* @__PURE__ */ new Set([trainee.chara_id]);
+  for (const id2 of used) {
+    if (id2 !== slot.support_id && filters[id2]?.type !== "Group") blocked.add(filters[id2]?.character_id);
+  }
+  const original = filters[slot.support_id];
+  if (!original) return [];
+  const borrowed = slot.owned === false;
+  const choices = [];
+  for (const [id2, card] of Object.entries(filters)) {
+    if (used.has(id2) || card.type !== original.type || card.type !== "Group" && blocked.has(card.character_id)) continue;
+    const copy = copies.get(id2);
+    if (!borrowed && !copy?.owned) continue;
+    if (borrowed && (card.rarity !== "SSR" || copy?.limit_break === 4)) continue;
+    const shared = card.skills.filter((skill) => original.skills.includes(skill));
+    const lb = borrowed ? 4 : copy?.limit_break ?? null;
+    choices.push({ id: id2, card, shared, lb, borrowed });
+  }
+  const rarity = (s) => s === "SSR" ? 3 : s === "SR" ? 2 : 1;
+  return choices.sort((a, b) => b.shared.length - a.shared.length || rarity(b.card.rarity) - rarity(a.card.rarity) || (b.lb ?? -1) - (a.lb ?? -1) || (b.card.released ?? "").localeCompare(a.card.released ?? "") || Number(b.id) - Number(a.id)).slice(0, 3);
+}
+async function assembleBuild(config2, input2) {
+  const { server: server2 } = input2;
+  const explicitIds = /* @__PURE__ */ new Set([
+    ...input2.deck.map((s) => s.support_id),
+    ...(input2.variants ?? []).flatMap((v) => v.changes.map((c) => c.support_id))
+  ]);
+  const cards = /* @__PURE__ */ new Map();
+  async function loadCards(ids) {
+    await Promise.all([...ids].filter((id2) => !cards.has(id2)).map(async (id2) => {
+      const card = await getRecord(config2, server2, "support_card", id2);
+      if (card) cards.set(id2, card);
+    }));
+  }
+  const [profile, trainee, index, manifest] = await Promise.all([
+    readProfile(config2, server2),
+    getRecord(config2, server2, "trainee_outfit", input2.trainee.id),
+    readIndex(config2, server2, "support_card"),
+    readManifest(config2, server2),
+    loadCards(explicitIds)
+  ]);
+  if (manifest.coverage_status === "source_unavailable" || !trainee) throw Error(`Unavailable catalog or trainee outfit ${input2.trainee.id}.`);
+  for (const id2 of explicitIds) if (!cards.has(id2)) throw Error(`Unknown support ID ${id2} on ${server2}.`);
+  const filters = index.support_filters ?? {};
+  const saved = profile.status === "available" ? profile.profile : null;
+  const complete = saved?.supports != null && !saved.partial_sections.includes("supports");
+  const copies = new Map((saved?.supports ?? []).map((c) => [String(c.support_id), c]));
+  const resolve = (pick2) => resolveSlot(pick2, cards.get(pick2.support_id), copies.get(pick2.support_id), complete);
+  const validate2 = (deck2) => [...validateDeck(deck2, cards, trainee), ...validateOwnedSupports({ deck: deck2 }, profile)];
+  const deck = input2.deck.map(resolve);
+  const errors = validate2(deck);
+  if (errors.length) throw Error(errors.join("\n"));
+  const variants = [];
+  const signature = (slots) => slots.map((s) => s.support_id + (s.owned === false ? "*" : "")).sort().join(",");
+  const signatures = /* @__PURE__ */ new Set([signature(deck)]);
+  for (const proposal of input2.variants ?? []) {
+    const changes = new Map(proposal.changes.map((c) => [c.replace_id, c]));
+    if (changes.size !== proposal.changes.length || [...changes.keys()].some((id2) => !deck.some((s) => s.support_id === id2)))
+      throw Error(`${proposal.label}: replace each original support ID at most once.`);
+    const changed = deck.map((slot) => {
+      const change = changes.get(slot.support_id);
+      if (!change) return slot;
+      return resolve({
+        support_id: change.support_id,
+        reason: change.reason,
+        owned: change.borrowed ?? slot.owned === false ? false : void 0
+      });
+    });
+    const issues = validate2(changed);
+    if (issues.length) throw Error(`${proposal.label}: ${issues.join(" ")}`);
+    if (signatures.has(signature(changed))) throw Error(`${proposal.label} repeats an existing build.`);
+    signatures.add(signature(changed));
+    variants.push({ label: proposal.label, tradeoff: proposal.tradeoff, deck: changed });
+  }
+  const details = {};
+  const addOptions = async (slots) => {
+    const ranked = slots.map((slot) => replacements(slot, slots, filters, copies, trainee));
+    await loadCards(new Set(ranked.flat().map((c) => c.id)));
+    return slots.map((slot, i) => {
+      const record2 = cards.get(slot.support_id);
+      const facts = cardDetails(record2);
+      for (const candidate of ranked[i]) {
+        const card = cards.get(candidate.id);
+        if (!card || card.support_type !== record2.support_type) continue;
+        const sharedNames = [...card.hints_and_rewards, ...card.event_skill_links_gametora].filter((link) => candidate.shared.includes(link.skill_id)).map((link) => link.skill_name).filter(Boolean);
+        const reason = `${card.rarity_label} ${card.support_type} \xB7 ${sharedNames.length ? "Also offers " + [...new Set(sharedNames)].slice(0, 3).join(", ") : "Same training type, different skill access"}.`;
+        const alternative = resolve({ support_id: candidate.id, reason, owned: candidate.borrowed ? false : true });
+        const next = slots.map((s, j2) => i === j2 ? alternative : s);
+        if (validate2(next).length) continue;
+        facts.alternatives.push({ id: candidate.id, name: card.name, lb: candidate.lb, borrowed: candidate.borrowed, shared: candidate.shared.length, reason });
+        if (facts.alternatives.length === 2) break;
+      }
+      return facts;
+    });
+  };
+  const primary = await addOptions(deck);
+  const recommendations = deck.map((slot, i) => ({ slot, i, option: primary[i].alternatives[0] })).filter((c) => c.option && !["Pal", "Group"].includes(c.slot.role)).sort((a, b) => b.option.shared - a.option.shared || (b.option.lb ?? -1) - (a.option.lb ?? -1));
+  if (!variants.length && input2.variants === void 0) {
+    for (const borrowed of [false, true]) {
+      const candidate = recommendations.find((c) => c.option.borrowed === borrowed);
+      if (!candidate) continue;
+      const { slot, i, option } = candidate;
+      const replacement = resolve({ support_id: option.id, reason: option.reason, owned: !borrowed });
+      variants.push({
+        label: borrowed ? "Different borrow" : `Alternate ${slot.role}`,
+        tradeoff: `Catalog option \xB7 Replace ${shortName(slot.name)} with ${shortName(option.name)}. ${option.reason} Check the changed hints and bonuses against your goal.`,
+        deck: deck.map((s, j2) => i === j2 ? replacement : s)
+      });
+    }
+  }
+  for (const [i, slot] of deck.entries()) details[slot.support_id] = primary[i];
+  await Promise.all(variants.map(async (variant, v) => {
+    const facts = await addOptions(variant.deck);
+    variant.deck.forEach((slot, i) => {
+      details[`${v + 1}:${slot.support_id}`] = facts[i];
+    });
+  }));
+  const recommendation = {
+    ...input2,
+    generated_at: input2.generated_at ?? (/* @__PURE__ */ new Date()).toISOString(),
+    trainee: { ...input2.trainee, name: trainee.name, gametora_url: trainee.gametora?.url ?? null },
+    alternatives: input2.alternatives ?? [],
+    deck,
+    variants
+  };
+  return { recommendation, details };
+}
+
 // src/types/recommendation.ts
 var LinkedItem = external_exports.object({
   id: external_exports.string(),
@@ -36976,6 +37225,19 @@ var LinkedItem = external_exports.object({
   gametora_url: external_exports.string().url().nullable().optional(),
   reason: external_exports.string()
 });
+var Deck = external_exports.array(external_exports.object({
+  support_id: external_exports.string(),
+  name: external_exports.string(),
+  gametora_url: external_exports.string().url().nullable(),
+  owned: external_exports.boolean().nullable(),
+  limit_break: external_exports.number().int().min(0).max(4).nullable(),
+  effective_level: external_exports.number().int().min(1).nullable(),
+  role: external_exports.string(),
+  reason: external_exports.string(),
+  effects: external_exports.array(external_exports.string()),
+  skills: external_exports.array(external_exports.string()),
+  borrowed_from: external_exports.string().nullable().optional()
+})).length(6).describe("Exactly six support slots. Exactly one must be a borrowed card (owned: false).");
 var BuildRecommendationSchema = external_exports.object({
   server: external_exports.enum(["ja", "global"]),
   scenario: external_exports.string(),
@@ -36983,19 +37245,8 @@ var BuildRecommendationSchema = external_exports.object({
   generated_at: external_exports.string().datetime(),
   evidence_checked_at: external_exports.string().datetime(),
   trainee: LinkedItem,
-  deck: external_exports.array(external_exports.object({
-    support_id: external_exports.string(),
-    name: external_exports.string(),
-    gametora_url: external_exports.string().url().nullable(),
-    owned: external_exports.boolean().nullable(),
-    limit_break: external_exports.number().int().min(0).max(4).nullable(),
-    effective_level: external_exports.number().int().min(1).nullable(),
-    role: external_exports.string(),
-    reason: external_exports.string(),
-    effects: external_exports.array(external_exports.string()),
-    skills: external_exports.array(external_exports.string()),
-    borrowed_from: external_exports.string().nullable().optional()
-  })).length(6).describe("Exactly six support slots. At least one must be a borrowed card (owned: false)."),
+  deck: Deck,
+  variants: external_exports.array(external_exports.object({ label: external_exports.string(), tradeoff: external_exports.string(), deck: Deck })).max(2).optional(),
   legacy_candidates: external_exports.array(external_exports.object({
     id: external_exports.string().nullable(),
     name: external_exports.string(),
@@ -37019,6 +37270,23 @@ var BuildRecommendationSchema = external_exports.object({
     confidence_note: external_exports.string()
   }))
 }).strict();
+var PickSchema = Deck.element.partial().required({ support_id: true, reason: true });
+var BuildInputSchema = BuildRecommendationSchema.extend({
+  generated_at: external_exports.string().datetime().optional(),
+  trainee: LinkedItem.partial().required({ id: true, reason: true }),
+  deck: external_exports.array(PickSchema).length(6).describe("Send support_id and a brief reason per pick. Mark the single rental owned:false. Names, links, ownership, LB, effects, skills and roles are filled on the server."),
+  variants: external_exports.array(external_exports.object({
+    label: external_exports.string().trim().min(1),
+    tradeoff: external_exports.string().trim().min(1),
+    changes: external_exports.array(external_exports.object({
+      replace_id: external_exports.string(),
+      support_id: external_exports.string(),
+      reason: external_exports.string().trim().min(1),
+      borrowed: external_exports.boolean().optional().describe("Defaults to the replaced slot's rental status.")
+    }).strict()).min(1).max(6)
+  }).strict()).max(2).optional().describe("One or two distinct target-specific builds. Supply only changes from the primary deck."),
+  alternatives: BuildRecommendationSchema.shape.alternatives.optional()
+});
 function recommendationText(value) {
   const ownership = (owned) => owned === null ? "ownership unknown" : owned ? "owned" : "not owned";
   const priorities = (items) => items.map((item) => `${item.name}${item.target ? ` (${item.target})` : ""}: ${item.reason}`).join("; ") || "none supplied";
@@ -37046,6 +37314,10 @@ function recommendationText(value) {
     `Trainee: ${value.trainee.name} (ID ${value.trainee.id}) \u2014 ${value.trainee.reason}${value.trainee.gametora_url ? ` ${value.trainee.gametora_url}` : ""}`,
     "Six support slots:",
     deck,
+    ...(value.variants ?? []).map((variant) => [
+      `Build option \xB7 ${variant.label} \u2014 ${variant.tradeoff}`,
+      ...variant.deck.map((slot, i) => `${i + 1}. ${slot.name} (#${slot.support_id}, ${slot.role}, ${slot.owned === false ? "borrow" : ownership(slot.owned)}, LB${slot.limit_break ?? "?"})${slot.support_id !== value.deck[i].support_id ? " \u2014 " + slot.reason : ""}`)
+    ].join("\n")),
     "Legacy options:",
     legacies,
     `Stat priorities: ${priorities(value.stat_priorities)}`,
@@ -37065,6 +37337,34 @@ function recommendationText(value) {
 import { createHash } from "node:crypto";
 import { readFile as readFile2, realpath, stat as stat2 } from "node:fs/promises";
 import path5 from "node:path";
+
+// src/repositories/shared-records.ts
+async function japanCounterpart(config2, global) {
+  if (global.server !== "global" || global.kind !== "support_card" && global.kind !== "trainee_outfit") return null;
+  const jp = await getRecord(config2, "ja", global.kind, String(global.id)).catch(() => null);
+  if (!jp || jp.rarity !== global.rarity) return null;
+  const character = global.kind === "support_card" ? global.character_id : global.chara_id;
+  if (!character || character !== (global.kind === "support_card" ? jp.character_id : jp.chara_id)) return null;
+  if (global.kind === "support_card" && jp.support_type !== global.support_type) return null;
+  return jp;
+}
+async function withSharedLinks(config2, record2) {
+  if (!record2 || record2.server !== "global" || record2.kind !== "support_card") return record2;
+  const jp = await japanCounterpart(config2, record2);
+  if (!jp) return record2;
+  const sameChain = record2.training_event_ids?.length > 0 && JSON.stringify(record2.training_event_ids) === JSON.stringify(jp.training_event_ids);
+  const skills = sameChain ? await readIndex(config2, "global", "skill").catch(() => null) : null;
+  const candidates = (jp.event_skill_ids_gametora ?? []).filter((id2) => skills && Object.hasOwn(skills.by_id, id2));
+  return {
+    ...record2,
+    jp_supplement: {
+      gametora_url: jp.gametora?.url ?? null,
+      ...candidates.length ? { possible_event_skill_ids: candidates, global_rewards_confirmed: false } : {}
+    }
+  };
+}
+
+// src/tools/game-images.ts
 var MAX_REQUESTS = 12;
 var MAX_IMAGE_BYTES = 240 * 1024;
 var MAX_IMAGE_DIMENSION = 1024;
@@ -37143,7 +37443,6 @@ async function readManifest2(assetRoot) {
 }
 async function resolveImage(request, assetRoot, manifest) {
   const key = keyFor(request);
-  if (request.server === "global") return unavailable(request, "No independently verified Global artwork source is available.");
   const entry = manifest.assets[key];
   if (!entry) return { key, status: "unavailable", reason: "No reviewed Japanese artwork is indexed for this exact catalog ID." };
   if (entry.key !== key || entry.server !== request.server || entry.kind !== request.kind || String(entry.catalog_id) !== request.catalog_id || entry.variant !== request.variant) {
@@ -37179,6 +37478,7 @@ async function resolveImage(request, assetRoot, manifest) {
   return {
     key,
     status: "available",
+    source_server: "ja",
     mime_type: "image/webp",
     width: actualDimensions.width,
     height: actualDimensions.height,
@@ -37205,27 +37505,36 @@ async function loadGameImages(requests, offset = 0, budget = MCP_REPLY_BUDGET) {
   const config2 = await loadConfig();
   const output2 = [];
   let nextOffset = Math.min(offset, requests.length);
-  let manifest = null;
-  let manifestError = null;
-  if (requests.slice(nextOffset).some((request) => request.server === "ja")) {
-    try {
-      manifest = await readManifest2(config2.config.assetRoot);
-    } catch {
-      manifestError = "Japanese artwork is not installed or its manifest could not be read on this MCP host.";
+  const manifest = await readManifest2(config2.config.assetRoot).catch(() => null);
+  const resolve = async (request) => {
+    if (!manifest) return unavailable(request, "Japanese artwork is missing or unreadable.");
+    if (request.server === "global") {
+      if (request.kind === "training_type") {
+        if (!["101", "102", "103", "105", "106"].includes(request.catalog_id)) return unavailable(request, "Unknown training type.");
+      } else {
+        const kind = request.kind === "trainee" ? "trainee_outfit" : "support_card";
+        const global = await getRecord(config2.config, "global", kind, request.catalog_id);
+        if (!global || !await japanCounterpart(config2.config, global)) return unavailable(request, "No matching Global and JP records.");
+      }
     }
-  }
-  while (nextOffset < requests.length) {
+    const asset = await resolveImage({ ...request, server: "ja" }, config2.config.assetRoot, manifest);
+    return { ...asset, key: keyFor(request) };
+  };
+  const assets = await Promise.all(requests.slice(nextOffset).map((request) => resolve(request).catch(() => unavailable(request, "The verified artwork could not be read on this MCP host."))));
+  let encodedBytes = 0;
+  const metadata = [];
+  for (const resolved of assets) {
     const request = requests[nextOffset];
-    const resolved = request.server === "global" ? unavailable(request, "No independently verified Global artwork source is available.") : manifest ? await resolveImage(request, config2.config.assetRoot, manifest).catch(() => unavailable(request, "The verified artwork could not be read on this MCP host.")) : unavailable(request, manifestError || "Japanese artwork is not installed on this MCP host.");
-    const candidateAssets = [...output2, resolved];
+    encodedBytes += resolved.data_base64?.length ?? 0;
+    metadata.push(resolved.data_base64 ? { ...resolved, data_base64: "" } : resolved);
     const candidateOffset = nextOffset + 1;
     const candidate = {
-      assets: candidateAssets,
+      assets: metadata,
       next_offset: candidateOffset,
       has_more: candidateOffset < requests.length,
       requested: requests.length
     };
-    if (replyBytes2(candidate) > budget) {
+    if (encodedBytes + replyBytes2(candidate) > budget) {
       if (output2.length === 0) {
         output2.push(unavailable(request, "This image could not fit the safe MCP transfer budget."));
         nextOffset += 1;
@@ -37243,7 +37552,7 @@ function registerGameImageTools(server2) {
     "build.get_game_images",
     {
       title: "Load recommendation artwork",
-      description: "App-only read tool. Resolve exact catalog artwork for the current Japanese recommendation. The app supplies server, record kind, catalog ID, and approved variant; no filesystem paths or image URLs are accepted.",
+      description: "App-only read tool. Load verified JP artwork for Japanese cards or matching Global IDs. The app supplies server, record kind, catalog ID, and approved variant; no filesystem paths or image URLs are accepted.",
       annotations: { readOnlyHint: true },
       inputSchema: GetImagesSchema,
       _meta: { ui: { visibility: ["app"] } }
@@ -37255,8 +37564,9 @@ function registerGameImageTools(server2) {
 }
 
 // src/tools/build-view.ts
-var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.4.6.html";
+var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.5.0.html";
 var BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.4.6.html",
   "ui://uma-build-advisor/build-view.html",
   "ui://uma-build-advisor/build-view-v0.4.1.html",
   "ui://uma-build-advisor/build-view-v0.4.2.html",
@@ -37265,7 +37575,7 @@ var BUILD_VIEW_ALIASES = [
   "ui://uma-build-advisor/build-view-v0.4.5.html"
 ];
 var SupportCardArtworkSchema = external_exports.object({
-  server: external_exports.literal("ja"),
+  server: external_exports.enum(["ja", "global"]),
   cards: external_exports.array(external_exports.object({
     support_id: external_exports.string().regex(/^\d{1,12}$/),
     takeaway: external_exports.string().trim().min(1).max(280)
@@ -37282,10 +37592,10 @@ function trainingTypeIdForRole(role) {
   const normalized = role.trim().toLocaleLowerCase();
   return TRAINING_TYPE_ROLES.find((type) => type.aliases.some((alias) => normalized === alias || normalized.includes(alias)))?.id ?? null;
 }
-function supportDisplayName(record2, id) {
-  if (!record2) return `Support card ${id}`;
+function supportDisplayName(record2, id2) {
+  if (!record2) return `Support card ${id2}`;
   const englishSearchName = Array.isArray(record2.search_names) ? record2.search_names.find((name) => typeof name === "string" && /[a-z]/i.test(name)) : null;
-  return record2.name_text?.en || englishSearchName || record2.name_text?.ja || `Support card ${id}`;
+  return record2.name_text?.en || englishSearchName || record2.name_text?.ja || `Support card ${id2}`;
 }
 function registerBuildView(server2) {
   for (const uri of [BUILD_VIEW_URI, ...BUILD_VIEW_ALIASES]) G(
@@ -37300,7 +37610,7 @@ function registerBuildView(server2) {
         text: await readFile3(fileURLToPath(new URL("./ui/index.html", import.meta.url)), "utf8"),
         _meta: {
           ui: { csp: { resourceDomains: ["blob:"] } },
-          "openai/widgetDescription": "Interactive Umamusume Build View with a trainee portrait, six support-card portraits, ownership, expandable card details, build rationale, dated sources, and Refine build. The tool also returns the complete text recommendation; a brief chat summary can accompany this view."
+          "openai/widgetDescription": "Compare Umamusume decks, select a support for level bonuses, reasons and alternatives, or ask a follow-up. The tool also returns the complete text recommendation; a brief chat summary can accompany this view."
         }
       }]
     })
@@ -37309,64 +37619,68 @@ function registerBuildView(server2) {
     server2,
     "build.present_recommendation",
     {
-      title: "Present a build recommendation",
-      description: "Required final step for every completed or revised six-support Umamusume build recommendation: call this tool before the final answer, even when the user has not explicitly requested an interface. Opens the interactive Build View with card images and returns the complete text fallback. First read the selected server catalog/inventory and current strategy sources. Include exactly six support slots, at least one of them borrowed (owned: false; decks without a borrowed card are rejected), ownership states, legacies, substitutions, priorities, assumptions, confidence, and dated sources. Missing artwork or unknown ownership does not prevent presentation; mark uncertainty honestly. Do not replace this call with a prose-only deck, table, generated image, or custom HTML. Pure catalog lookups without a build do not require this tool.",
+      title: "Compare Umamusume builds and support cards",
+      description: "Present all researched deck options together, once per build or revision. Send six support IDs with short reasons, mark one rental owned:false, and use variants for changed slots and tradeoffs. Omit derived names, roles, links, bonuses and saved ownership. Opens the interactive Build View with card stats, swaps and Ask why. Returns complete text as well. Skip for standalone facts or explanations.",
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
-      inputSchema: BuildRecommendationSchema,
+      inputSchema: BuildInputSchema,
       outputSchema: BuildRecommendationSchema,
       _meta: {
         ui: { resourceUri: BUILD_VIEW_URI, visibility: ["model", "app"] },
         "openai/outputTemplate": BUILD_VIEW_URI,
-        "openai/toolInvocation/invoking": "Opening the six-card Build View\u2026",
-        "openai/toolInvocation/invoked": "Build recommendation ready"
+        "openai/toolInvocation/invoking": "Checking decks and loading card stats\u2026",
+        "openai/toolInvocation/invoked": "Build options ready"
       }
     },
-    async (recommendation) => {
-      const borrowedErrors = validateBorrowedSupport(recommendation);
-      if (borrowedErrors.length) return {
-        isError: true,
-        content: [{ type: "text", text: `Build not presented: ${borrowedErrors.join("\n")}` }]
-      };
+    async (input2) => {
       const { config: config2 } = await loadConfig();
-      const ownershipErrors = validateOwnedSupports(recommendation, await readProfile(config2, recommendation.server));
-      if (ownershipErrors.length) return {
-        isError: true,
-        content: [{ type: "text", text: `Build not presented because ownership claims conflict with the saved profile:
-${ownershipErrors.join("\n")}
-Query inventory by exact support_id; limit breaks do not transfer between cards of the same character.` }]
-      };
+      let assembled;
+      try {
+        assembled = await assembleBuild(config2, input2);
+      } catch (error62) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: `Build not presented: ${String(error62)}. Check the conflicting slots with build.get_context.` }]
+        };
+      }
+      const { recommendation, details } = assembled;
       const response = {
         content: [{ type: "text", text: recommendationText(recommendation) }],
-        structuredContent: recommendation
+        structuredContent: recommendation,
+        _meta: { card_details: details }
       };
       const budget = MCP_REPLY_BUDGET - Buffer.byteLength(JSON.stringify(response)) - 256;
+      if (budget < 0) return { isError: true, content: [{ type: "text", text: "Build is too large. Shorten descriptions and omit derived card fields." }] };
       if (budget < 2048) return response;
+      const variants = recommendation.variants?.flatMap((v) => v.deck) ?? [];
+      const extraIds = new Set(variants.map((slot) => slot.support_id));
+      for (const slot of recommendation.deck) extraIds.delete(slot.support_id);
       const requests = [
         ...recommendation.deck.map((slot) => ({ server: recommendation.server, kind: "support_card", catalog_id: slot.support_id, variant: "portrait" })),
         { server: recommendation.server, kind: "trainee", catalog_id: recommendation.trainee.id, variant: "icon" },
         { server: recommendation.server, kind: "trainee", catalog_id: recommendation.trainee.id, variant: "portrait" },
-        ...[...new Set(recommendation.deck.map((slot) => trainingTypeIdForRole(slot.role)).filter((id) => id !== null))].map((catalog_id) => ({ server: recommendation.server, kind: "training_type", catalog_id, variant: "icon" }))
+        ...[...new Set([...recommendation.deck, ...variants].map((slot) => trainingTypeIdForRole(slot.role)).filter((id2) => id2 !== null))].map((catalog_id) => ({ server: recommendation.server, kind: "training_type", catalog_id, variant: "icon" })),
+        ...[...extraIds].map((catalog_id) => ({ server: recommendation.server, kind: "support_card", catalog_id, variant: "portrait" }))
       ];
       const artwork = await loadGameImages(requests, 0, budget);
-      return { ...response, _meta: { artwork } };
+      return { ...response, _meta: { ...response._meta, artwork } };
     }
   );
   j(
     server2,
     "build.present_support_card_artwork",
     {
-      title: "Show Japanese support-card artwork",
-      description: "Return the exact installed Japanese in-game artwork for up to two support cards as image content in the chat. Use catalog-confirmed support IDs and explain why each card matters. This tool never uses guide-site screenshots or substitutes images across servers.",
+      title: "Show Umamusume support-card artwork",
+      description: "Return the exact installed Japanese in-game artwork for up to two support cards as image content in the chat. Use catalog-confirmed support IDs and explain why each card matters. Global cards require a matching JP ID, character, type and rarity.",
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
       inputSchema: SupportCardArtworkSchema,
       _meta: { ui: { visibility: ["model"] } }
     },
-    async ({ cards }) => {
+    async ({ cards, server: selectedServer }) => {
       const { config: config2 } = await loadConfig();
-      const records = await Promise.all(cards.map(({ support_id }) => getRecord(config2, "ja", "support_card", support_id)));
+      const records = await Promise.all(cards.map(({ support_id }) => getRecord(config2, selectedServer, "support_card", support_id)));
       const known = cards.flatMap((card, index) => records[index] ? [{ ...card, record: records[index] }] : []);
       const requests = known.map((card) => ({
-        server: "ja",
+        server: selectedServer,
         kind: "support_card",
         catalog_id: card.support_id,
         variant: "portrait"
@@ -37378,12 +37692,12 @@ Query inventory by exact support_id; limit breaks do not transfer between cards 
       const results = cards.map((card, index) => {
         const record2 = records[index];
         const label = supportDisplayName(record2, card.support_id);
-        const image = payload.assets.find((asset) => asset.key === `ja:support_card:${card.support_id}:portrait`);
+        const image = payload.assets.find((asset) => asset.key === `${selectedServer}:support_card:${card.support_id}:portrait`);
         content.push({ type: "text", text: `${label} (support ID ${card.support_id}): ${card.takeaway}` });
         if (image?.status === "available" && image.mime_type === "image/webp" && image.data_base64) {
           content.push({ type: "image", data: image.data_base64, mimeType: image.mime_type });
         } else {
-          content.push({ type: "text", text: record2 ? `Installed-game artwork unavailable: ${image?.reason || "the exact portrait is not in this host's verified cache"}` : "The exact support ID is absent from the Japanese catalog; no image was returned." });
+          content.push({ type: "text", text: record2 ? `Installed-game artwork unavailable: ${image?.reason || "the exact portrait is not in this host's verified cache"}` : "The exact support ID is absent from the selected catalog; no image was returned." });
         }
         return {
           support_id: card.support_id,
@@ -37396,7 +37710,7 @@ Query inventory by exact support_id; limit breaks do not transfer between cards 
       });
       return {
         content,
-        structuredContent: { server: "ja", source: "installed_japanese_game_cache", cards: results }
+        structuredContent: { server: selectedServer, source: "installed_japanese_game_cache", cards: results }
       };
     }
   );
@@ -37411,7 +37725,10 @@ import { randomUUID } from "node:crypto";
 
 // src/repositories/inventory-query.ts
 async function readInventorySummary(config2, server2) {
-  const result2 = await readProfile(config2, server2);
+  return inventorySummary(await readProfile(config2, server2));
+}
+function inventorySummary(result2) {
+  const { server: server2 } = result2;
   if (result2.status !== "available") return result2;
   const profile = result2.profile;
   return {
@@ -37428,12 +37745,12 @@ async function readInventorySummary(config2, server2) {
   };
 }
 var normalize = (text) => text.normalize("NFKC").toLocaleLowerCase().trim();
-function hasSkill(value, id) {
-  return Array.isArray(value) && value.some((item) => String(item && typeof item === "object" ? item.skill_id : item) === id);
+function hasSkill(value, id2) {
+  return Array.isArray(value) && value.some((item) => String(item && typeof item === "object" ? item.skill_id : item) === id2);
 }
-function hasFactor(value, id) {
+function hasFactor(value, id2) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  return Object.values(value).some((group) => Array.isArray(group) && group.some((item) => item && typeof item === "object" && String(item.factor_id) === id));
+  return Object.values(value).some((group) => Array.isArray(group) && group.some((item) => item && typeof item === "object" && String(item.factor_id) === id2));
 }
 async function queryInventory(config2, server2, options) {
   if (options.minimum_limit_break !== void 0 && options.section !== "supports") throw new Error("minimum_limit_break applies only to supports.");
@@ -37447,19 +37764,32 @@ async function queryInventory(config2, server2, options) {
   const limit = options.limit ?? 20;
   const detail = options.detail ?? "summary";
   const ids = options.ids ? new Set(options.ids) : null;
-  const query = options.query ? normalize(options.query) : null;
+  const query2 = options.query ? normalize(options.query) : null;
+  const kind = options.section === "supports" ? "support_card" : "trainee_outfit";
+  const [matches, index] = await Promise.all([
+    query2 && section ? matchingIds(config2, server2, kind, query2).catch(() => null) : null,
+    options.section === "supports" && section ? readIndex(config2, server2, kind).catch(() => null) : null
+  ]);
+  const ranks = new Map(matches?.ids.map((id2, rank) => [id2, rank]));
+  const catalogId = (item) => String(kind === "support_card" ? item.support_id : item.trainee_outfit_id);
   const idField = { supports: "support_id", trainees: "trainee_outfit_id", veterans: "veteran_id" }[options.section];
   const matching = section?.filter((value) => {
     const item = value;
     if (ids && !ids.has(String(item[idField]))) return false;
-    if (query && !normalize(String(item.catalog_match?.name ?? "")).includes(query)) return false;
+    if (query2 && !ranks.has(catalogId(item))) {
+      if (matches && index && Object.hasOwn(index.by_id, catalogId(item))) return false;
+      if (!normalize(String(item.catalog_match?.name ?? "")).includes(query2)) return false;
+    }
     if (options.minimum_limit_break !== void 0 && (typeof item.limit_break !== "number" || item.limit_break < options.minimum_limit_break)) return false;
     if (options.trainee_outfit_id && String(item.trainee_outfit_id) !== options.trainee_outfit_id) return false;
     if (options.skill_id && !hasSkill(item.skills, options.skill_id)) return false;
     if (options.factor_id && !hasFactor(item.factors, options.factor_id)) return false;
     return true;
   }) ?? null;
+  if (query2 && matches) matching?.sort((a, b) => (ranks.get(catalogId(a)) ?? Infinity) - (ranks.get(catalogId(b)) ?? Infinity));
   const selected = matching?.slice(offset, offset + limit).map((value) => {
+    const card = index?.support_filters?.[catalogId(value)];
+    if (card) return { ...value, support_type: card.type, rarity_label: card.rarity, character_id: card.character_id };
     if (options.section !== "veterans" || detail === "full") return value;
     const item = value;
     return Object.fromEntries(["veteran_id", "card_tid", "trainee_outfit_id", "score", "stats", "aptitudes", "skills", "factors", "catalog_match"].map((key) => [key, item[key]]));
@@ -37533,7 +37863,7 @@ function registerInventoryTools(server2) {
     "inventory.query_records",
     {
       title: "Query relevant owned supports, trainees, or veterans",
-      description: "Read a bounded filtered page from the canonical selected-server profile. Choose one section; filter by exact IDs, catalog name substring, support minimum_limit_break, or veteran trainee_outfit_id/skill_id/factor_id. Skill/factor filters match exact stored IDs, not inferred labels or the other server's catalog. Unknown limit breaks do not pass a minimum. Veteran summaries include factors and skills but omit lineage, selected races, and notes; use detail full with specific IDs when needed. Follow pagination.next_offset; pagination.total counts matches, not the whole collection. Missing sections return records null and unknown status. Raw import copies are never included.",
+      description: "Search my Umamusume collection, deck options or inheritance parents on JP or Global. Choose one section; filter by exact IDs, ID or Japanese/English name, support type and rarity (e.g. SSR Speed), support minimum_limit_break, or veteran trainee_outfit_id/skill_id/factor_id. Skill/factor filters match exact stored IDs, not inferred labels or the other server's catalog. Unknown limit breaks do not pass a minimum. Veteran summaries include factors and skills but omit lineage, selected races, and notes; use detail full with specific IDs when needed. Follow pagination.next_offset; pagination.total counts matches, not the whole collection. Missing sections return records null and unknown status. Raw import copies are never included.",
       annotations: { readOnlyHint: true },
       inputSchema: external_exports.object({
         server: external_exports.enum(["ja", "global"]),
@@ -37959,7 +38289,7 @@ function registerReferenceTools(server2) {
     "reference.search_records",
     {
       title: "Search the reference catalog",
-      description: `Search addressable records using exact IDs or normalized Japanese/English names. Supported kinds: ${recordKinds().join(", ")}. Returns only records from the explicitly selected server.`,
+      description: `Find Umamusume cards, trainees, skills or events by ID or Japanese/English name. Supports reordered words, rarity and type (SSR Kitasan Black Speed), skill marks \u25CB/\u25CE, and JP aliases for Global IDs. Supported kinds: ${recordKinds().join(", ")}. Returns only records from the explicitly selected server.`,
       annotations: { readOnlyHint: true },
       inputSchema: external_exports.object({
         server: external_exports.enum(["ja", "global"]),
@@ -37968,11 +38298,11 @@ function registerReferenceTools(server2) {
         limit: external_exports.number().int().min(1).max(50).optional()
       })
     },
-    async ({ server: selectedServer, kind, query, limit }) => {
+    async ({ server: selectedServer, kind, query: query2, limit }) => {
       try {
         const { config: config2 } = await loadConfig();
         const manifest = await readManifest(config2, selectedServer);
-        const records = await searchRecords(config2, selectedServer, kind, query, limit, manifest);
+        const records = await searchRecords(config2, selectedServer, kind, query2, limit, manifest);
         return reply3({
           server: selectedServer,
           catalog_status: manifest.coverage_status,
@@ -37994,20 +38324,20 @@ function registerReferenceTools(server2) {
       annotations: { readOnlyHint: true },
       inputSchema: external_exports.object({ server: external_exports.enum(["ja", "global"]), kind: external_exports.enum(recordKinds()), id: external_exports.string().regex(/^\d+$/) })
     },
-    async ({ server: selectedServer, kind, id }) => {
+    async ({ server: selectedServer, kind, id: id2 }) => {
       try {
         const { config: config2 } = await loadConfig();
         const manifest = await readManifest(config2, selectedServer);
-        const record2 = await getRecord(config2, selectedServer, kind, id);
+        const record2 = manifest.coverage_status === "source_unavailable" ? null : await getRecord(config2, selectedServer, kind, id2);
         return reply3({
           server: selectedServer,
           catalog_status: manifest.coverage_status,
           catalog_generated_at_utc: manifest.generated_at_utc,
-          record: record2 || null,
+          record: await withSharedLinks(config2, record2),
           status: record2 ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found"
         });
       } catch (error62) {
-        return reply3({ server: selectedServer, kind, id, status: "unavailable", error: String(error62) });
+        return reply3({ server: selectedServer, kind, id: id2, status: "unavailable", error: String(error62) });
       }
     }
   );
@@ -38028,9 +38358,9 @@ function registerReferenceTools(server2) {
         const manifest = await readManifest(config2, selectedServer);
         const results = [];
         for (let start = 0; start < requests.length; start += 8) {
-          results.push(...await Promise.all(requests.slice(start, start + 8).map(async ({ kind, id }) => {
-            const record2 = manifest.coverage_status === "source_unavailable" ? null : await getRecord(config2, selectedServer, kind, id);
-            return { kind, id, status: record2 ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found", record: record2 };
+          results.push(...await Promise.all(requests.slice(start, start + 8).map(async ({ kind, id: id2 }) => {
+            const record2 = manifest.coverage_status === "source_unavailable" ? null : await getRecord(config2, selectedServer, kind, id2);
+            return { kind, id: id2, status: record2 ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found", record: await withSharedLinks(config2, record2) };
           })));
         }
         return reply3(boundedPage(results, (records) => ({
@@ -38052,27 +38382,173 @@ function registerReferenceTools(server2) {
   );
 }
 
+// src/tools/build-context.ts
+var roles2 = ["Speed", "Stamina", "Power", "Guts", "Wit", "Pal", "Group"];
+var query = external_exports.string().trim().min(1).max(120);
+var id = external_exports.string().regex(/^\d{1,12}$/);
+var inputSchema = external_exports.object({
+  server: external_exports.enum(["ja", "global"]),
+  trainee: query.optional().describe("Outfit ID or trainee name. Ambiguous names return multiple outfits."),
+  scenario_id: id.optional(),
+  support_queries: external_exports.array(query).min(1).max(12).optional().describe("Exact support IDs or names, including type and rarity. Includes unowned cards."),
+  support_types: external_exports.array(external_exports.enum(roles2)).min(1).max(7).optional().describe("Shortlist by type. Defaults to all types unless support_queries is supplied."),
+  skill_ids: external_exports.array(id).min(1).max(10).optional().describe("Prioritize cards teaching these exact skills via hints or events."),
+  per_type: external_exports.number().int().min(1).max(4).optional().describe("Owned candidates per type, default 2. Also returns one potential rental per type.")
+}).strict();
+var localized = (text) => text?.en || text?.ja || null;
+function cardFacts(record2, copy, known) {
+  const hints = record2.hints_and_rewards.filter((link) => link.skill_ref_status === "resolved");
+  const events = record2.event_skill_links_gametora.filter((link) => link.ref_status === "resolved");
+  return {
+    id: String(record2.id),
+    name: record2.name,
+    character_id: record2.character_id,
+    type: record2.support_type,
+    rarity: record2.rarity_label,
+    owned: copy?.owned ?? (known ? false : null),
+    lb: copy?.limit_break ?? null,
+    level: copy?.level ?? null,
+    url: record2.gametora?.url ?? void 0,
+    hints: hints.map((link) => [link.skill_id, link.skill_name]),
+    event_skills: events.map((link) => [link.skill_id, link.skill_name]),
+    jp_supplement: record2.jp_supplement,
+    effects: record2.effects.map((effect) => localized(effect.name_text) ?? effect.type_code),
+    unique: record2.unique_effect_rows.map((row) => [row.level_requirement_raw, localized(row.description_text)])
+  };
+}
+function traineeFacts(record2, owned) {
+  const base = record2.rarity_data?.find((row) => row.rarity === record2.rarity);
+  return {
+    id: String(record2.id),
+    name: record2.name,
+    character_id: record2.chara_id,
+    owned,
+    url: record2.gametora?.url ?? void 0,
+    growth_rates: record2.growth_rates,
+    base_rarity: record2.rarity,
+    base_stats: base?.base_stats,
+    aptitudes_raw: base?.aptitudes_raw,
+    skills: record2.available_skills?.map((row) => [row.skill_id, row.skill_name, row.need_rank])
+  };
+}
+async function readBuildContext(config2, input2) {
+  const { server: server2, trainee, support_queries = [], per_type = 2, skill_ids = [], scenario_id } = input2;
+  const [manifest, saved] = await Promise.all([readManifest(config2, server2), readProfile(config2, server2)]);
+  const status = {
+    server: server2,
+    catalog_status: manifest.coverage_status,
+    catalog_generated_at_utc: manifest.generated_at_utc,
+    unavailable_fields: manifest.unavailable_fields,
+    inventory: inventorySummary(saved)
+  };
+  if (manifest.coverage_status === "source_unavailable") return status;
+  const profile = saved.status === "available" ? saved.profile : null;
+  const known = (key) => profile?.[key] != null && !profile.partial_sections.includes(key);
+  const copies = /* @__PURE__ */ new Map();
+  for (const item of profile?.supports ?? []) {
+    const copy = item;
+    copies.set(String(copy.support_id), copy);
+  }
+  const [index, traineeIds, lookups, scenario, skills] = await Promise.all([
+    readIndex(config2, server2, "support_card"),
+    trainee ? matchingIds(config2, server2, "trainee_outfit", trainee).then((m) => m.ids) : [],
+    Promise.all(support_queries.map(async (query2) => {
+      const { ids: ids2 } = await matchingIds(config2, server2, "support_card", query2);
+      return { query: query2, total: ids2.length, ids: ids2.slice(0, 4) };
+    })),
+    scenario_id ? getRecord(config2, server2, "scenario", scenario_id) : void 0,
+    Promise.all([...new Set(skill_ids)].map(async (id2) => {
+      const record2 = await getRecord(config2, server2, "skill", id2);
+      return record2 ? { id: id2, name: record2.name, description: localized(record2.description_text), activation: record2.activation } : { id: id2, status: "not_found" };
+    }))
+  ]);
+  const outfits = await Promise.all(traineeIds.slice(0, 5).map(async (id2) => {
+    const record2 = await getRecord(config2, server2, "trainee_outfit", id2);
+    const owned = profile?.trainees?.some((t) => String(t.trainee_outfit_id) === id2 && t.owned === true);
+    return record2 ? traineeFacts(record2, owned || (known("trainees") ? false : null)) : { id: id2, status: "unavailable" };
+  }));
+  const excluded = new Set(outfits.flatMap((t) => "character_id" in t ? [t.character_id] : []));
+  const types = new Set(input2.support_types ?? (support_queries.length ? [] : roles2));
+  const wanted = new Set(skill_ids.map(Number));
+  const candidates = [];
+  for (const [id2, card] of Object.entries(index.support_filters ?? {})) {
+    if (excluded.size === 1 && excluded.has(card.character_id) && card.type !== "Group") continue;
+    const copy = copies.get(id2);
+    candidates.push({
+      id: id2,
+      card,
+      hits: card.skills.filter((skill) => wanted.has(skill)).length,
+      owned: copy?.owned === true,
+      lb: copy?.limit_break ?? -1
+    });
+  }
+  const rarity = (c) => c.card.rarity === "SSR" ? 3 : c.card.rarity === "SR" ? 2 : 1;
+  const byFit = (a, b) => b.hits - a.hits || rarity(b) - rarity(a);
+  const recent = (a, b) => (b.card.released ?? "").localeCompare(a.card.released ?? "") || Number(b.id) - Number(a.id);
+  const selected = new Set(lookups.flatMap((match) => match.ids));
+  const shortlists = [...types].map((type) => {
+    const pool = candidates.filter((c) => c.card.type === type);
+    const owned = pool.filter((c) => c.owned).sort((a, b) => byFit(a, b) || b.lb - a.lb || recent(a, b));
+    const rentals = pool.filter((c) => !c.owned || c.lb < 4).sort((a, b) => byFit(a, b) || recent(a, b));
+    const ids2 = owned.slice(0, per_type).map((c) => c.id);
+    const rental = rentals.find((c) => !ids2.includes(c.id) && c.hits === rentals[0].hits) ?? rentals[0];
+    for (const id2 of ids2) selected.add(id2);
+    if (rental) selected.add(rental.id);
+    return { type, owned_count: known("supports") ? owned.length : null, owned: ids2, rental_option: rental?.id ?? null };
+  });
+  const cards = [];
+  const ids = [...selected];
+  for (let start = 0; start < ids.length; start += 8) {
+    cards.push(...await Promise.all(ids.slice(start, start + 8).map(async (id2) => {
+      const record2 = await withSharedLinks(config2, await getRecord(config2, server2, "support_card", id2));
+      return record2 ? cardFacts(record2, copies.get(id2), known("supports")) : { id: id2, status: "unavailable" };
+    })));
+  }
+  return {
+    ...status,
+    trainee: trainee ? { query: trainee, total: traineeIds.length, outfits } : void 0,
+    scenario: scenario_id ? scenario ?? { id: scenario_id, status: "not_found" } : void 0,
+    matches: lookups,
+    shortlists,
+    cards,
+    requested_skills: skills.length ? skills : void 0,
+    selection: index.support_filters ? "Shortlist only. Ordered by requested skill matches, rarity, owned LB, then release date. Rental options omit maxed copies. Check target fit and current strategy. Only listed subsets are shown." : "This catalog has no shortlist index. Use support_queries or inventory.query_records.",
+    fields: "LB and level describe saved copies only. Skills are [ID, name], trainee skills add rank. Unique effects are [raw unlock level, description]. JP supplements are unconfirmed on Global. Use reference.get_records for precise effect values."
+  };
+}
+function registerBuildContext(server2) {
+  server2.registerTool("build.get_context", {
+    title: "Plan an Umamusume deck from my collection",
+    description: "Start JP or Global Umamusume builds, deck revisions, borrow choices and card comparisons here. One read includes catalog gaps, private collection status, trainee variants, named cards, hints, effects, and owned and rental shortlists. Use exact IDs for specific variants. This is candidate evidence, not a finished recommendation.",
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
+    inputSchema
+  }, async (input2) => {
+    try {
+      const { config: config2 } = await loadConfig();
+      const data = await readBuildContext(config2, input2);
+      if (replyBytes(data) > MCP_REPLY_BUDGET) throw new Error("Narrow the number of support queries or types.");
+      return { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data };
+    } catch (error62) {
+      return { isError: true, content: [{ type: "text", text: String(error62) }] };
+    }
+  });
+}
+
 // src/index.ts
 var server = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.4.6"
+    version: "0.5.0"
   },
   {
     instructions: [
-      "For every completed or revised six-support build recommendation, call build.present_recommendation before the final answer. The interactive Build View is the required default presentation even when the user does not explicitly request a UI. Do not finish with only a prose deck or table. Missing artwork or unknown ownership does not justify skipping presentation; preserve uncertainty. If the tool actually fails or is absent, explain the specific failure and give the complete text fallback. Pure fact lookups without a build do not require presentation.",
-      "Every support deck, including revisions and alternatives, must contain at least one borrowed support card (owned: false), even when the player owns six suitable cards. build.present_recommendation rejects a deck without one.",
-      "Use the explicitly selected server's catalog as the only source for card, trainee, skill, event, factor, race, and course facts.",
-      "Never infer ownership from a missing or unavailable private profile. Ask for a GameTora Everything export when inventory is unknown.",
-      "Start with the compact reference.get_manifest and inventory.get_summary. Use inventory.query_records to inspect relevant owned supports, trainees, and veteran factors/skills; fetch full veteran details only when needed. Read related catalog facts together with reference.get_records in bounded batches. Follow continuation metadata rather than treating partial pages as complete. inventory.get_profile remains available for compatible callers.",
-      "Check current server-specific strategy sources before giving build advice. Prefer reasoned community guides and Japanese community discussion for Japan; treat social posts as anecdotal and cross-check mechanics against the catalog. Use commercial guide sites only when independently corroborated.",
-      "Complete every build by calling build.present_recommendation with six support slots, trainee, legacy candidates, alternatives, priorities, assumptions, confidence, and dated evidence links. For card-specific Japanese banner or pull advice, present the two most relevant exact-ID support portraits with build.present_support_card_artwork before the final answer.",
-      "The presentation result includes exact Japanese support portraits, trainee artwork, and official training-type icons in component-only metadata; build.get_game_images is the bounded app-only fallback for omitted art. For specific banner or pull advice, call build.present_support_card_artwork with up to two exact Japanese support IDs to include installed-game images in chat. Do not substitute guide screenshots or images from another server. Global art is unavailable unless independently verified assets are installed.",
-      "Connect this private MCP server through OpenAI Secure MCP Tunnel for ChatGPT. Local stdio without a tunnel is not available in ChatGPT Web. The host running the MCP process and tunnel client must stay online while ChatGPT uses the tools. The Build View uses the standard MCP Apps UI bridge and responsive layout; keep the text response complete for hosts that do not render the component.",
-      "Use official OpenAI plugin developer documentation and direct checks in the target ChatGPT clients when assessing mobile behavior. Keep the Build View responsive and the text answer complete; verify plugin connection, MCP tool invocation, and UI rendering separately in web and native mobile before claiming each works. A read-only GPT Actions API is a separate optional text-only integration, not the mobile fallback by default."
+      "Use for Umamusume / Uma Musume / \u30A6\u30DE\u5A18 builds, support cards, pulls, skills, races and my collection. Start builds and comparisons with build.get_context for the selected JP (ja) or Global server. Check current server-specific strategy concurrently. For simple facts, use reference.search_records or inventory.query_records directly.",
+      "Present finished decks once with build.present_recommendation. Send six support IDs with reasons, exactly one owned:false rental, and one or two variants as changed slots with tradeoffs. The server fills catalog fields, ownership, stats and artwork. For a card explanation, answer directly without rebuilding.",
+      "Global names, mechanics and availability take precedence. Matched JP artwork, aliases and marked supplemental links can help. Never mix private inventories. Unknown ownership stays unknown. Only import, sync or publish when requested."
     ].join(" ")
   }
 );
+registerBuildContext(server);
 registerReferenceTools(server);
 registerInventoryTools(server);
 registerMaintenanceTools(server);

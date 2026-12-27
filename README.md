@@ -11,7 +11,15 @@ This repository is the public, versioned source for static Umamusume game facts 
 
 ## Current state
 
-The Japanese catalog in `data/ja/` was generated from the installed Japanese database and Hachimi translation files. It contains addressable records for 563 support cards, 271 trainee outfits, 2,200 skills, linked story events, scenarios, races, courses, conditions, and inheritance factors. Its manifest is `incomplete`: event choice/reward outcomes remain unavailable from the inspected local source. All declared entity ID sets match the installed master data; the full support and trainee ID sets also match GameTora's versioned public feeds. `references/catalog.json` remains an earlier extraction draft. Global completeness remains unavailable until a separate source and coverage are verified.
+The Japanese and Global catalogs come from their respective game clients. The December snapshots include 572 Japanese and 283 Global supports, 276 and 118 trainee outfits, and 2,255 and 1,007 skills. Consult each manifest for current counts and gaps. Both catalogs lack structured event outcomes.
+
+Global search accepts Japanese aliases for records present in Global. The advisor reuses Japanese artwork for matched IDs and marks supplemental Japanese event links as unconfirmed. Global text, unlock levels, effects, skill conditions and inventory remain local to Global. For example, the same card can have identical regular bonuses and different unique-effect unlock requirements.
+
+## Build and compare
+
+Use `build.get_context` to read catalog coverage, collection status, trainee variants, named cards, and compact owned and rental options in one request. The role and skill filters come from the public support index. The shortlist prioritizes requested skill matches, rarity and saved limit breaks. Apply current race and scenario evidence before picking cards.
+
+`build.present_recommendation` takes one six-card deck with short reasons and up to two variants expressed as changes to it. Each deck uses one borrowed support. The server verifies exact cards against the selected catalog and saved collection, supplies the display fields, and returns all decks together. Click a card in Build View for its rationale, bonuses by level, alternative cards or a follow-up question. See [the lookup and presentation workflow](docs/inventory-profile.md#build-lookup-and-presentation).
 
 Every published catalog version must include a source build/hash, record counts, field coverage, unresolved relationships, and unavailable fields. Static game facts are read from this repository. The advisor must not fill server-specific catalog gaps from a live page; live community sources are checked separately for current strategy advice and cited in each recommendation.
 

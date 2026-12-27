@@ -43,6 +43,24 @@ def _safe_generated_path(root: Path, relative: str) -> Path | None:
     return resolved
 
 
+def support_filters(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Fields for shortlisting before opening the much larger card records."""
+    return {
+        str(card["id"]): {
+            "type": card["support_type"],
+            "rarity": card["rarity_label"],
+            "character_id": card["character_id"],
+            "released": card["release_date_jst"],
+            "skills": sorted({
+                link["skill_id"]
+                for link in card["hints_and_rewards"] + card["event_skill_links_gametora"]
+                if link.get("skill_id") and (link.get("skill_ref_status") or link.get("ref_status")) == "resolved"
+            }),
+        }
+        for card in records
+    }
+
+
 def write_catalog(catalog: dict[str, Any], output_root: Path) -> dict[str, Any]:
     """Atomically write each JSON file and remove only stale files listed by the old manifest."""
     output_root.mkdir(parents=True, exist_ok=True)
@@ -65,6 +83,8 @@ def write_catalog(catalog: dict[str, Any], output_root: Path) -> dict[str, Any]:
         seen: set[str] = set()
         for record in records:
             record_id = str(record[id_key])
+            if record.get("server") != catalog.get("server", "ja"):
+                raise ValueError(f"Missing or mismatched server in {entity_name} record {record_id}")
             if record_id in seen:
                 raise ValueError(f"Duplicate {entity_name} ID in catalog bundle: {record_id}")
             seen.add(record_id)
@@ -84,6 +104,8 @@ def write_catalog(catalog: dict[str, Any], output_root: Path) -> dict[str, Any]:
                     ids.append(record_id)
 
         entity_indexes[entity_name] = {"by_id": by_id, "by_name": dict(sorted(by_name.items()))}
+        if entity_name == "support_cards":
+            entity_indexes[entity_name]["support_filters"] = support_filters(records)
 
     for entity_name, index in entity_indexes.items():
         relative = f"indexes/{entity_name}.json"

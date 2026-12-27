@@ -1,6 +1,6 @@
 import type { AdvisorConfig } from "../config.js";
-import type { Server } from "./catalog-reader.js";
-import { compactProfile, readProfile } from "./profile-reader.js";
+import { matchingIds, readIndex, type Server } from "./catalog-reader.js";
+import { compactProfile, readProfile, type ProfileResult } from "./profile-reader.js";
 import { boundedPage } from "../tools/response-budget.js";
 
 export type ProfileSection = "supports" | "trainees" | "veterans";
@@ -18,7 +18,11 @@ export type InventoryQuery = {
 };
 
 export async function readInventorySummary(config: AdvisorConfig, server: Server) {
-  const result = await readProfile(config, server);
+  return inventorySummary(await readProfile(config, server));
+}
+
+export function inventorySummary(result: ProfileResult) {
+  const { server } = result;
   if (result.status !== "available") return result;
   const profile = result.profile;
   return {
@@ -59,18 +63,33 @@ export async function queryInventory(config: AdvisorConfig, server: Server, opti
   const detail = options.detail ?? "summary";
   const ids = options.ids ? new Set(options.ids) : null;
   const query = options.query ? normalize(options.query) : null;
+  const kind = options.section === "supports" ? "support_card" : "trainee_outfit";
+  const [matches, index] = await Promise.all([
+    query && section ? matchingIds(config, server, kind, query).catch(() => null) : null,
+    options.section === "supports" && section ? readIndex(config, server, kind).catch(() => null) : null,
+  ]);
+  const ranks = new Map(matches?.ids.map((id, rank) => [id, rank]));
+  const catalogId = (item: any) => String(kind === "support_card" ? item.support_id : item.trainee_outfit_id);
   const idField = { supports: "support_id", trainees: "trainee_outfit_id", veterans: "veteran_id" }[options.section];
   const matching = section?.filter((value) => {
     const item = value as Record<string, any>;
     if (ids && !ids.has(String(item[idField]))) return false;
-    if (query && !normalize(String(item.catalog_match?.name ?? "")).includes(query)) return false;
+    if (query && !ranks.has(catalogId(item))) {
+      // Preserve name searches for unresolved imports without overriding
+      // an explicit type, rarity or ID filter for a known card.
+      if (matches && index && Object.hasOwn(index.by_id, catalogId(item))) return false;
+      if (!normalize(String(item.catalog_match?.name ?? "")).includes(query)) return false;
+    }
     if (options.minimum_limit_break !== undefined && (typeof item.limit_break !== "number" || item.limit_break < options.minimum_limit_break)) return false;
     if (options.trainee_outfit_id && String(item.trainee_outfit_id) !== options.trainee_outfit_id) return false;
     if (options.skill_id && !hasSkill(item.skills, options.skill_id)) return false;
     if (options.factor_id && !hasFactor(item.factors, options.factor_id)) return false;
     return true;
   }) ?? null;
+  if (query && matches) matching?.sort((a, b) => (ranks.get(catalogId(a)) ?? Infinity) - (ranks.get(catalogId(b)) ?? Infinity));
   const selected = matching?.slice(offset, offset + limit).map((value) => {
+    const card = index?.support_filters?.[catalogId(value)];
+    if (card) return { ...value as object, support_type: card.type, rarity_label: card.rarity, character_id: card.character_id };
     if (options.section !== "veterans" || detail === "full") return value;
     const item = value as Record<string, unknown>;
     return Object.fromEntries(["veteran_id", "card_tid", "trainee_outfit_id", "score", "stats", "aptitudes", "skills", "factors", "catalog_match"].map((key) => [key, item[key]]));

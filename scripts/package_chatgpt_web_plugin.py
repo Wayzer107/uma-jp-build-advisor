@@ -60,6 +60,9 @@ def build_archive(plugin_root: Path, tunnel_id: str, app_id: str, output_path: P
         (archive_root / "skills" / "uma-build-advisor").mkdir(parents=True)
         (archive_root / "plugin.json").write_text(json.dumps(plugin_manifest, indent=2) + "\n", encoding="utf-8")
         shutil.copy2(skill_path, archive_root / "skills" / "uma-build-advisor" / "SKILL.md")
+        agent_dir = archive_root / "skills" / "uma-build-advisor" / "agents"
+        agent_dir.mkdir()
+        shutil.copy2(skill_path.parent / "agents" / "openai.yaml", agent_dir / "openai.yaml")
         (archive_root / ".app.json").write_text(json.dumps(app_manifest, indent=2) + "\n", encoding="utf-8")
         (archive_root / "mcp.json").write_text(json.dumps(mcp_manifest, indent=2) + "\n", encoding="utf-8")
         with zipfile.ZipFile(output_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -74,7 +77,7 @@ def build_archive(plugin_root: Path, tunnel_id: str, app_id: str, output_path: P
         "archive": str(output_path),
         "tunnel_binding_included": True,
         "registered_app_binding_included": True,
-        "included_files": ["plugin.json", "mcp.json", ".app.json", "skills/uma-build-advisor/SKILL.md"],
+        "included_files": ["plugin.json", "mcp.json", ".app.json", "skills/uma-build-advisor/SKILL.md", "skills/uma-build-advisor/agents/openai.yaml"],
         "credentials_included": False,
         "chatgpt_tool_invocation_verified": False,
     }

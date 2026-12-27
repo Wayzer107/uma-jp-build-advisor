@@ -2,6 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { loadConfig } from "../config.js";
 import { compactManifest, getRecord, recordKinds, readManifest, searchRecords, type RecordKind, type Server } from "../repositories/catalog-reader.js";
+import { withSharedLinks } from "../repositories/shared-records.js";
 import { boundedPage } from "./response-budget.js";
 
 function reply(data: unknown) {
@@ -32,7 +33,7 @@ export function registerReferenceTools(server: McpServer): void {
     "reference.search_records",
     {
       title: "Search the reference catalog",
-      description: `Search addressable records using exact IDs or normalized Japanese/English names. Supported kinds: ${recordKinds().join(", ")}. Returns only records from the explicitly selected server.`,
+      description: `Find Umamusume cards, trainees, skills or events by ID or Japanese/English name. Supports reordered words, rarity and type (SSR Kitasan Black Speed), skill marks ○/◎, and JP aliases for Global IDs. Supported kinds: ${recordKinds().join(", ")}. Returns only records from the explicitly selected server.`,
       annotations: { readOnlyHint: true },
       inputSchema: z.object({
         server: z.enum(["ja", "global"]),
@@ -72,12 +73,12 @@ export function registerReferenceTools(server: McpServer): void {
       try {
         const { config } = await loadConfig();
         const manifest = await readManifest(config, selectedServer as Server);
-        const record = await getRecord(config, selectedServer as Server, kind, id);
+        const record = manifest.coverage_status === "source_unavailable" ? null : await getRecord(config, selectedServer, kind, id);
         return reply({
           server: selectedServer,
           catalog_status: manifest.coverage_status,
           catalog_generated_at_utc: manifest.generated_at_utc,
-          record: record || null,
+          record: await withSharedLinks(config, record),
           status: record ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found",
         });
       } catch (error) {
@@ -105,7 +106,7 @@ export function registerReferenceTools(server: McpServer): void {
         for (let start = 0; start < requests.length; start += 8) {
           results.push(...await Promise.all(requests.slice(start, start + 8).map(async ({ kind, id }) => {
             const record = manifest.coverage_status === "source_unavailable" ? null : await getRecord(config, selectedServer, kind, id);
-            return { kind, id, status: record ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found", record };
+            return { kind, id, status: record ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found", record: await withSharedLinks(config, record) };
           })));
         }
         return reply(boundedPage(results, (records) => ({

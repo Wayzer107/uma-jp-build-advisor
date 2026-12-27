@@ -64,7 +64,7 @@ export function registerInventoryTools(server: McpServer): void {
     "inventory.query_records",
     {
       title: "Query relevant owned supports, trainees, or veterans",
-      description: "Read a bounded filtered page from the canonical selected-server profile. Choose one section; filter by exact IDs, catalog name substring, support minimum_limit_break, or veteran trainee_outfit_id/skill_id/factor_id. Skill/factor filters match exact stored IDs, not inferred labels or the other server's catalog. Unknown limit breaks do not pass a minimum. Veteran summaries include factors and skills but omit lineage, selected races, and notes; use detail full with specific IDs when needed. Follow pagination.next_offset; pagination.total counts matches, not the whole collection. Missing sections return records null and unknown status. Raw import copies are never included.",
+      description: "Search my Umamusume collection, deck options or inheritance parents on JP or Global. Choose one section; filter by exact IDs, ID or Japanese/English name, support type and rarity (e.g. SSR Speed), support minimum_limit_break, or veteran trainee_outfit_id/skill_id/factor_id. Skill/factor filters match exact stored IDs, not inferred labels or the other server's catalog. Unknown limit breaks do not pass a minimum. Veteran summaries include factors and skills but omit lineage, selected races, and notes; use detail full with specific IDs when needed. Follow pagination.next_offset; pagination.total counts matches, not the whole collection. Missing sections return records null and unknown status. Raw import copies are never included.",
       annotations: { readOnlyHint: true },
       inputSchema: z.object({
         server: z.enum(["ja", "global"]),

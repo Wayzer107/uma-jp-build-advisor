@@ -5,17 +5,17 @@ import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from "@model
 import { z } from "zod";
 import { loadConfig } from "../config.js";
 import { getRecord } from "../repositories/catalog-reader.js";
-import { readProfile } from "../repositories/profile-reader.js";
-import { validateBorrowedSupport, validateOwnedSupports } from "./ownership-validation.js";
-import { BuildRecommendationSchema, recommendationText, type BuildRecommendation } from "../types/recommendation.js";
+import { assembleBuild } from "./assemble-build.js";
+import { BuildRecommendationSchema, BuildInputSchema, recommendationText } from "../types/recommendation.js";
 
 import { loadGameImages, type ImageRequest } from "./game-images.js";
 import { MCP_REPLY_BUDGET } from "./response-budget.js";
 
-const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.4.6.html";
+const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.5.0.html";
 // Existing ChatGPT connections may retain a previous tool descriptor. Keep
 // those resource addresses readable rather than breaking presentation.
 const BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.4.6.html",
   "ui://uma-build-advisor/build-view.html",
   "ui://uma-build-advisor/build-view-v0.4.1.html",
   "ui://uma-build-advisor/build-view-v0.4.2.html",
@@ -25,7 +25,7 @@ const BUILD_VIEW_ALIASES = [
 ];
 
 const SupportCardArtworkSchema = z.object({
-  server: z.literal("ja"),
+  server: z.enum(["ja", "global"]),
   cards: z.array(z.object({
     support_id: z.string().regex(/^\d{1,12}$/),
     takeaway: z.string().trim().min(1).max(280),
@@ -66,7 +66,7 @@ export function registerBuildView(server: McpServer): void {
         text: await readFile(fileURLToPath(new URL("./ui/index.html", import.meta.url)), "utf8"),
         _meta: {
           ui: { csp: { resourceDomains: ["blob:"] } },
-          "openai/widgetDescription": "Interactive Umamusume Build View with a trainee portrait, six support-card portraits, ownership, expandable card details, build rationale, dated sources, and Refine build. The tool also returns the complete text recommendation; a brief chat summary can accompany this view.",
+          "openai/widgetDescription": "Compare Umamusume decks, select a support for level bonuses, reasons and alternatives, or ask a follow-up. The tool also returns the complete text recommendation; a brief chat summary can accompany this view.",
         },
       }],
     }),
@@ -76,47 +76,53 @@ export function registerBuildView(server: McpServer): void {
     server,
     "build.present_recommendation",
     {
-      title: "Present a build recommendation",
-      description: "Required final step for every completed or revised six-support Umamusume build recommendation: call this tool before the final answer, even when the user has not explicitly requested an interface. Opens the interactive Build View with card images and returns the complete text fallback. First read the selected server catalog/inventory and current strategy sources. Include exactly six support slots, at least one of them borrowed (owned: false; decks without a borrowed card are rejected), ownership states, legacies, substitutions, priorities, assumptions, confidence, and dated sources. Missing artwork or unknown ownership does not prevent presentation; mark uncertainty honestly. Do not replace this call with a prose-only deck, table, generated image, or custom HTML. Pure catalog lookups without a build do not require this tool.",
+      title: "Compare Umamusume builds and support cards",
+      description: "Present all researched deck options together, once per build or revision. Send six support IDs with short reasons, mark one rental owned:false, and use variants for changed slots and tradeoffs. Omit derived names, roles, links, bonuses and saved ownership. Opens the interactive Build View with card stats, swaps and Ask why. Returns complete text as well. Skip for standalone facts or explanations.",
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
-      inputSchema: BuildRecommendationSchema,
+      inputSchema: BuildInputSchema,
       outputSchema: BuildRecommendationSchema,
       _meta: {
         ui: { resourceUri: BUILD_VIEW_URI, visibility: ["model", "app"] },
         "openai/outputTemplate": BUILD_VIEW_URI,
-        "openai/toolInvocation/invoking": "Opening the six-card Build View…",
-        "openai/toolInvocation/invoked": "Build recommendation ready",
+        "openai/toolInvocation/invoking": "Checking decks and loading card stats…",
+        "openai/toolInvocation/invoked": "Build options ready",
       },
     },
-    async (recommendation: BuildRecommendation) => {
-      const borrowedErrors = validateBorrowedSupport(recommendation);
-      if (borrowedErrors.length) return {
-        isError: true,
-        content: [{ type: "text" as const, text: `Build not presented: ${borrowedErrors.join("\n")}` }],
-      };
+    async (input: z.infer<typeof BuildInputSchema>) => {
       const { config } = await loadConfig();
-      const ownershipErrors = validateOwnedSupports(recommendation, await readProfile(config, recommendation.server));
-      if (ownershipErrors.length) return {
-        isError: true,
-        content: [{ type: "text" as const, text: `Build not presented because ownership claims conflict with the saved profile:\n${ownershipErrors.join("\n")}\nQuery inventory by exact support_id; limit breaks do not transfer between cards of the same character.` }],
-      };
+      let assembled;
+      try {
+        assembled = await assembleBuild(config, input);
+      } catch (error) {
+        return {
+          isError: true,
+          content: [{ type: "text" as const, text: `Build not presented: ${String(error)}. Check the conflicting slots with build.get_context.` }],
+        };
+      }
+      const { recommendation, details } = assembled;
       const response = {
         content: [{ type: "text" as const, text: recommendationText(recommendation) }],
         structuredContent: recommendation,
+        _meta: { card_details: details },
       };
       // Hydrate the component in the original result: artwork must not require
       // a sequence of host/tunnel calls or enter the model's context.
       const budget = MCP_REPLY_BUDGET - Buffer.byteLength(JSON.stringify(response)) - 256;
+      if (budget < 0) return { isError: true, content: [{ type: "text" as const, text: "Build is too large. Shorten descriptions and omit derived card fields." }] };
       if (budget < 2048) return response;
+      const variants = recommendation.variants?.flatMap(v => v.deck) ?? [];
+      const extraIds = new Set(variants.map(slot => slot.support_id));
+      for (const slot of recommendation.deck) extraIds.delete(slot.support_id);
       const requests: ImageRequest[] = [
         ...recommendation.deck.map((slot): ImageRequest => ({ server: recommendation.server, kind: "support_card", catalog_id: slot.support_id, variant: "portrait" })),
         { server: recommendation.server, kind: "trainee", catalog_id: recommendation.trainee.id, variant: "icon" },
         { server: recommendation.server, kind: "trainee", catalog_id: recommendation.trainee.id, variant: "portrait" },
-        ...[...new Set(recommendation.deck.map((slot) => trainingTypeIdForRole(slot.role)).filter((id): id is string => id !== null))]
+        ...[...new Set([...recommendation.deck, ...variants].map((slot) => trainingTypeIdForRole(slot.role)).filter((id): id is string => id !== null))]
           .map((catalog_id): ImageRequest => ({ server: recommendation.server, kind: "training_type", catalog_id, variant: "icon" })),
+        ...[...extraIds].map((catalog_id): ImageRequest => ({ server: recommendation.server, kind: "support_card", catalog_id, variant: "portrait" })),
       ];
       const artwork = await loadGameImages(requests, 0, budget);
-      return { ...response, _meta: { artwork } };
+      return { ...response, _meta: { ...response._meta, artwork } };
     },
   );
 
@@ -124,18 +130,18 @@ export function registerBuildView(server: McpServer): void {
     server,
     "build.present_support_card_artwork",
     {
-      title: "Show Japanese support-card artwork",
-      description: "Return the exact installed Japanese in-game artwork for up to two support cards as image content in the chat. Use catalog-confirmed support IDs and explain why each card matters. This tool never uses guide-site screenshots or substitutes images across servers.",
+      title: "Show Umamusume support-card artwork",
+      description: "Return the exact installed Japanese in-game artwork for up to two support cards as image content in the chat. Use catalog-confirmed support IDs and explain why each card matters. Global cards require a matching JP ID, character, type and rarity.",
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
       inputSchema: SupportCardArtworkSchema,
       _meta: { ui: { visibility: ["model"] } },
     },
-    async ({ cards }: z.infer<typeof SupportCardArtworkSchema>) => {
+    async ({ cards, server: selectedServer }: z.infer<typeof SupportCardArtworkSchema>) => {
       const { config } = await loadConfig();
-      const records = await Promise.all(cards.map(({ support_id }) => getRecord(config, "ja", "support_card", support_id)));
+      const records = await Promise.all(cards.map(({ support_id }) => getRecord(config, selectedServer, "support_card", support_id)));
       const known = cards.flatMap((card, index) => records[index] ? [{ ...card, record: records[index]! }] : []);
       const requests: ImageRequest[] = known.map((card) => ({
-        server: "ja",
+        server: selectedServer,
         kind: "support_card",
         catalog_id: card.support_id,
         variant: "portrait",
@@ -147,12 +153,12 @@ export function registerBuildView(server: McpServer): void {
       const results = cards.map((card, index) => {
         const record = records[index];
         const label = supportDisplayName(record, card.support_id);
-        const image = payload.assets.find((asset) => asset.key === `ja:support_card:${card.support_id}:portrait`);
+        const image = payload.assets.find((asset) => asset.key === `${selectedServer}:support_card:${card.support_id}:portrait`);
         content.push({ type: "text", text: `${label} (support ID ${card.support_id}): ${card.takeaway}` });
         if (image?.status === "available" && image.mime_type === "image/webp" && image.data_base64) {
           content.push({ type: "image", data: image.data_base64, mimeType: image.mime_type });
         } else {
-          content.push({ type: "text", text: record ? `Installed-game artwork unavailable: ${image?.reason || "the exact portrait is not in this host's verified cache"}` : "The exact support ID is absent from the Japanese catalog; no image was returned." });
+          content.push({ type: "text", text: record ? `Installed-game artwork unavailable: ${image?.reason || "the exact portrait is not in this host's verified cache"}` : "The exact support ID is absent from the selected catalog; no image was returned." });
         }
         return {
           support_id: card.support_id,
@@ -165,7 +171,7 @@ export function registerBuildView(server: McpServer): void {
       });
       return {
         content,
-        structuredContent: { server: "ja", source: "installed_japanese_game_cache", cards: results },
+        structuredContent: { server: selectedServer, source: "installed_japanese_game_cache", cards: results },
       };
     },
   );

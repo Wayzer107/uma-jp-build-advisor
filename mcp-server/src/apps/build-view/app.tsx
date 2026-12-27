@@ -3,36 +3,8 @@ import { createRoot } from "react-dom/client";
 import { useApp } from "@modelcontextprotocol/ext-apps/react";
 import "./styles.css";
 
-type LinkItem = { id: string; name: string; gametora_url?: string | null; reason: string };
-type DeckSlot = {
-  support_id: string;
-  name: string;
-  gametora_url: string | null;
-  owned: boolean | null;
-  limit_break: number | null;
-  effective_level: number | null;
-  role: string;
-  reason: string;
-  effects: string[];
-  skills: string[];
-  borrowed_from?: string | null;
-};
-type Recommendation = {
-  server: "ja" | "global";
-  scenario: string;
-  target: string;
-  generated_at: string;
-  evidence_checked_at: string;
-  trainee: LinkItem;
-  deck: DeckSlot[];
-  legacy_candidates: { id: string | null; name: string; gametora_url: string | null; reason: string; factors: string[]; skills: string[]; owned: boolean | null }[];
-  stat_priorities: { name: string; target?: string | null; reason: string }[];
-  skill_priorities: { name: string; target?: string | null; reason: string }[];
-  alternatives: { label: string; changes: string; tradeoff: string }[];
-  assumptions: string[];
-  confidence: { level: "high" | "medium" | "low"; explanation: string };
-  sources: { url: string; title: string; source_type: "game_data" | "official" | "community" | "inference"; context: string; retrieved_at: string; confidence_note: string }[];
-};
+import type { BuildRecommendation as Recommendation, DeckSlot } from "../../types/recommendation.js";
+import type { CardDetails } from "../../types/card-details.js";
 
 type ImageRequest = { server: "ja" | "global"; kind: "support_card" | "trainee" | "training_type"; catalog_id: string; variant: "thumbnail" | "card" | "icon" | "portrait" };
 type Artwork = { status: string; src?: string; width?: number; height?: number; reason?: string };
@@ -46,7 +18,8 @@ const STAT_TYPES = [
   { key: "power", label: "Power", trainingTypeId: "103", aliases: ["power"] },
   { key: "guts", label: "Guts", trainingTypeId: "105", aliases: ["guts"] },
   { key: "wit", label: "Wit", trainingTypeId: "106", aliases: ["wit", "wisdom", "intelligence"] },
-  { key: "pal", label: "Pal", trainingTypeId: null, aliases: ["pal", "friend", "group"] },
+  { key: "pal", label: "Pal", trainingTypeId: null, aliases: ["pal", "friend"] },
+  { key: "group", label: "Group", trainingTypeId: null, aliases: ["group"] },
 ] as const;
 
 function statType(role: string) {
@@ -122,7 +95,7 @@ function ArtworkImage({ artwork, className, label }: { artwork?: Artwork; classN
   if (artwork?.status === "available" && artwork.src) {
     return <img className={className} src={artwork.src} width={artwork.width} height={artwork.height} alt={label} loading="lazy" />;
   }
-  return <div className={`${className} artwork-placeholder`} role="img" aria-label={`${label}: artwork unavailable`} title="Artwork unavailable on this MCP host"><span aria-hidden="true">✦</span></div>;
+  return <span className={`${className} artwork-placeholder`} role="img" aria-label={`${label}: artwork unavailable`} title="Artwork unavailable on this MCP host"><span aria-hidden="true">✦</span></span>;
 }
 
 function TrainingTypeIcon({ server, role, artwork }: { server: "ja" | "global"; role: string; artwork: Record<string, Artwork> }) {
@@ -152,56 +125,81 @@ function formatDate(value: string): string {
   return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
-function Ownership({ item }: { item: Pick<DeckSlot, "owned" | "limit_break" | "borrowed_from"> }) {
-  if (item.owned === null) return <span className="ownership unknown">Ownership unknown</span>;
-  if (!item.owned) return <span className="ownership rental">Rental{item.borrowed_from ? ` · ${item.borrowed_from}` : ""}</span>;
-  return <span className="ownership owned">Owned{item.limit_break === null ? " · LB unknown" : ` · LB${item.limit_break}`}</span>;
+function Ownership({ item }: { item: DeckSlot }) {
+  const status = item.owned === false ? "rental" : item.owned ? "owned" : "unknown";
+  const label = item.owned === false ? "Borrow" : item.owned ? "Owned" : "Unverified";
+  return <span className={`ownership ${status}`}>{label}{item.limit_break !== null ? ` · LB${item.limit_break}` : ""}</span>;
+}
+
+function cardName(name: string) {
+  return name.replace(/^\[[^\]]+\]\s*/u, "").trim() || name;
 }
 
 function ExternalLink({ href, children }: { href?: string | null; children: React.ReactNode }) {
-  if (!href) return <span>{children}</span>;
+  if (!href || !/^https?:\/\//i.test(href)) return <span>{children}</span>;
   return <a href={href} target="_blank" rel="noreferrer">{children}<span className="external-mark" aria-hidden="true"> ↗</span></a>;
 }
 
 function AppView() {
-  const [recommendation, setRecommendation] = useState<Recommendation | null>(null);
+  const [base, setBase] = useState<Recommendation | null>(null);
+  const [plan, setPlan] = useState(0);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [details, setDetails] = useState<Record<string, CardDetails>>({});
+  const option = base?.variants?.[plan - 1];
+  const recommendation = useMemo(() => base && option ? { ...base, deck: option.deck } : base, [base, option]);
+  const slot = selected === null ? null : recommendation?.deck[selected];
+  const facts = slot ? details[plan ? `${plan}:${slot.support_id}` : slot.support_id] : null;
+  useEffect(() => {
+    if (selected !== null) {
+      const panel = document.getElementById("card-panel");
+      panel?.focus({ preventScroll: true });
+      panel?.scrollIntoView({ block: "start" });
+    }
+  }, [selected]);
   const [initialArtwork, setInitialArtwork] = useState<ArtworkPayload | null>(null);
   const [artwork, setArtwork] = useState<Record<string, Artwork>>({});
   const [artworkMessage, setArtworkMessage] = useState("");
   const [refinement, setRefinement] = useState("");
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState("");
+  const [cardMessage, setCardMessage] = useState(false);
   const { app, isConnected, error } = useApp({
-    appInfo: { name: "Umamusume Build Advisor", version: "0.4.4" },
+    appInfo: { name: "Umamusume Build Advisor", version: "0.5.0" },
     capabilities: {},
     onAppCreated: (createdApp) => {
       createdApp.ontoolresult = (result) => {
         const next = parseRecommendation(result);
         if (next?.deck?.length === 6) {
-          const meta = (result as { _meta?: { artwork?: ArtworkPayload } })._meta;
+          const meta = (result as { _meta?: { artwork?: ArtworkPayload; card_details?: Record<string, CardDetails> } })._meta;
           setInitialArtwork(meta?.artwork || null);
-          setRecommendation(next);
+          setBase(next);
+          setPlan(0);
+          setSelected(null);
+          setDetails(meta?.card_details ?? {});
           setMessage("");
+          setRefinement("");
         }
       };
     },
   });
 
   useEffect(() => {
-    if (!app || !recommendation) {
+    if (!app || !base) {
       setArtwork({});
       return;
     }
     const controller = new AbortController();
     const objectUrls: string[] = [];
-    const trainingTypeIds = [...new Set(recommendation.deck
+    const slots = [...base.deck, ...(base.variants ?? []).flatMap(v => v.deck)];
+    const ids = [...new Set(slots.map(slot => slot.support_id))];
+    const trainingTypeIds = [...new Set(slots
       .map((slot) => statType(slot.role)?.trainingTypeId)
       .filter((id): id is Exclude<typeof id, null | undefined> => id !== null && id !== undefined))];
     const requests: ImageRequest[] = [
-      ...recommendation.deck.map((slot): ImageRequest => ({ server: recommendation.server, kind: "support_card", catalog_id: slot.support_id, variant: "portrait" })),
-      { server: recommendation.server, kind: "trainee", catalog_id: recommendation.trainee.id, variant: "icon" },
-      { server: recommendation.server, kind: "trainee", catalog_id: recommendation.trainee.id, variant: "portrait" },
-      ...trainingTypeIds.map((catalog_id): ImageRequest => ({ server: recommendation.server, kind: "training_type", catalog_id, variant: "icon" })),
+      ...ids.map((catalog_id): ImageRequest => ({ server: base.server, kind: "support_card", catalog_id, variant: "portrait" })),
+      { server: base.server, kind: "trainee", catalog_id: base.trainee.id, variant: "icon" },
+      { server: base.server, kind: "trainee", catalog_id: base.trainee.id, variant: "portrait" },
+      ...trainingTypeIds.map((catalog_id): ImageRequest => ({ server: base.server, kind: "training_type", catalog_id, variant: "icon" })),
     ];
     setArtwork({});
     setArtworkMessage("");
@@ -246,7 +244,7 @@ function AppView() {
       controller.abort();
       for (const url of objectUrls) URL.revokeObjectURL(url);
     };
-  }, [app, recommendation, initialArtwork]);
+  }, [app, base, initialArtwork]);
 
   const bySource = useMemo(() => {
     if (!recommendation) return [];
@@ -254,26 +252,39 @@ function AppView() {
     return [...recommendation.sources].sort((a, b) => order.indexOf(a.source_type) - order.indexOf(b.source_type));
   }, [recommendation]);
 
-  async function askToRevise(mode: "revise" | "compare") {
+  async function askToRevise(mode: "revise" | "compare" | "why" | "swap", replaceWith?: string) {
     if (!app || !recommendation) return;
-    const direction = refinement.trim();
-    const action = mode === "compare"
-      ? "Compare the current recommendation against its listed alternatives and explain which is better for my stated goal. Re-check current Japanese-server strategy sources before answering."
-      : "Recalculate this build using the requested change. Re-check the selected server catalog and current Japanese-server strategy sources; preserve six support slots and explain substitutions and tradeoffs.";
+    setCardMessage(mode === "why" || mode === "swap");
+    const direction = mode === "why" || mode === "swap" ? "" : refinement.trim();
+    const server = recommendation.server === "ja" ? "Japan (ja)" : "Global (global)";
+    const action = {
+      compare: "Compare the displayed build options for my goal. Explain the tradeoffs.",
+      revise: "Revise this deck for my requested change and explain the swaps.",
+      why: `Why did you choose ${slot?.name} (#${slot?.support_id}) in this deck? Explain the relevant bonuses, useful skills, and what I give up with the best available alternative. Explain only, without rebuilding. Original rationale: ${slot?.reason}`,
+      swap: `Replace #${slot?.support_id} with #${replaceWith} and review how that changes the plan.`,
+    }[mode];
     const prompt = [
-      action,
-      direction ? `My requested change or preference: ${direction}` : "No additional preference was entered; use the details below and ask only if a critical training constraint is missing.",
-      "Present the completed or revised six-slot build by calling build.present_recommendation before your final answer, so the interactive Build View opens again.",
-      "Keep at least one borrowed support card (owned: false) in the deck.",
-      "Current recommendation context:",
-      JSON.stringify(recommendation),
-    ].join("\n\n");
+      `Umamusume · ${server}. ${action} Keep this server.`,
+      mode === "why" ? "Use the displayed facts and existing evidence. Look up only missing details." : `Check current ${server} strategy and the saved collection.`,
+      direction && `My preference: ${direction}`,
+      mode !== "why" && "Use build.get_context if available. Present any completed six-slot deck with exactly one borrowed card via build.present_recommendation.",
+      JSON.stringify({
+        server: recommendation.server, scenario: recommendation.scenario, target: recommendation.target,
+        trainee: recommendation.trainee.id,
+        deck: recommendation.deck.map(({ support_id, owned, limit_break }) => ({ support_id, owned, limit_break })),
+        selected: option?.label ?? "Recommended",
+        compare: mode === "compare" && base ? [{ label: "Recommended", deck: base.deck }, ...(base.variants ?? [])]
+          .map(({ label, deck }) => ({ label, cards: deck.map(s => s.support_id), borrow: deck.find(s => s.owned === false)?.support_id })) : undefined,
+        card_options: mode === "why" ? facts?.alternatives : undefined,
+        alternatives: mode === "compare" ? recommendation.alternatives : undefined, assumptions: recommendation.assumptions,
+      }),
+    ].filter(Boolean).join("\n");
     setSending(true);
     setMessage("");
     try {
       const result = await app.sendMessage({ role: "user", content: [{ type: "text", text: prompt }] });
       setMessage(result.isError ? "ChatGPT could not accept that follow-up. You can ask in chat using the recommendation above." : "Follow-up sent to this chat.");
-      if (!result.isError) setRefinement("");
+      if (!result.isError && direction) setRefinement("");
     } catch {
       setMessage("This host could not send a chat follow-up. You can ask in chat using the recommendation above.");
     } finally {
@@ -286,13 +297,13 @@ function AppView() {
     <main className="shell empty-state">
       <div className="eyebrow">UMAMUSUME · BUILD ADVISOR</div>
       <h1>Your build, backed by the catalog</h1>
-      <p>Ask for a Japanese-server build with a trainee, scenario, target distance and strategy. The advisor will read the local catalog and inventory, check current strategy sources, and present a six-card deck with legacy options here.</p>
+      <p>Choose Japan or Global and describe your trainee and race goal. Your deck, training priorities and inheritance options will appear here.</p>
       <div className="setup-note">{isConnected ? "Connected · waiting for a recommendation" : "Connecting to the advisor…"}</div>
     </main>
   );
 
   return (
-    <main className="shell">
+    <main className="shell" key={recommendation.generated_at}>
       <header className="hero">
         <div className="hero-main">
           <div className="trainee-art-pair">
@@ -300,40 +311,90 @@ function AppView() {
             <ArtworkImage className="trainee-icon" artwork={artwork[imageKey({ server: recommendation.server, kind: "trainee", catalog_id: recommendation.trainee.id, variant: "icon" })]} label={`${recommendation.trainee.name} outfit icon`} />
           </div>
           <div className="hero-copy">
-            <div className="eyebrow">BUILD ADVISOR</div>
-            <h1>{recommendation.trainee.name}</h1>
-            <p className="hero-reason">{recommendation.scenario} · {recommendation.server === "ja" ? "Japan" : "Global"} · <ExternalLink href={recommendation.trainee.gametora_url}>{recommendation.target}</ExternalLink></p>
+            <div className="eyebrow">{recommendation.server === "ja" ? "Japan" : "Global"} · {recommendation.scenario}</div>
+            <h1><ExternalLink href={recommendation.trainee.gametora_url}>{recommendation.trainee.name}</ExternalLink></h1>
+            <p className="hero-reason">{recommendation.target}</p>
           </div>
         </div>
       </header>
 
+      {!!base?.variants?.length && <section className="build-options" aria-label="Build options">
+        <div className="plan-list">
+          {["Recommended", ...base.variants.map(v => v.label)].map((label, index) =>
+            <button type="button" key={index} aria-pressed={plan === index} onClick={() => {
+              setPlan(index); setSelected(null); setMessage("");
+            }}>{label}</button>)}
+        </div>
+        <p>{option?.tradeoff ?? recommendation.trainee.reason}</p>
+      </section>}
+
       <section className="section deck-section">
-        <div className="section-heading"><h2>Support Deck</h2><span className="count">{recommendation.deck.length} / 6 Cards</span></div>
+        <div className="section-heading"><h2>Support Deck</h2><span className="count">{recommendation.deck.filter(s => s.owned).length} owned · {recommendation.deck.filter(s => s.owned === false).length} borrowed{recommendation.deck.some(s => s.owned === null) && ` · ${recommendation.deck.filter(s => s.owned === null).length} unverified`}</span></div>
         <div className="deck-grid">
           {recommendation.deck.map((slot, index) => (
-            <article className="support-card" key={`${slot.support_id}-${index}`}>
-              <div className="support-art-wrap">
+            <button type="button" className={`support-card${slot.owned === false ? " borrowed" : ""}`} key={slot.support_id}
+              aria-expanded={selected === index} aria-controls="card-panel" aria-label={`Details for ${slot.name}`}
+              onClick={() => { setSelected(selected === index ? null : index); setMessage(""); }}>
+              <span className="support-art-wrap">
                 <ArtworkImage className="support-art" artwork={artwork[imageKey({ server: recommendation.server, kind: "support_card", catalog_id: slot.support_id, variant: "portrait" })]} label={`${slot.name} support card`} />
                 <TrainingTypeIcon server={recommendation.server} role={slot.role} artwork={artwork} />
-              </div>
-              <h3><ExternalLink href={slot.gametora_url}>{slot.name}</ExternalLink></h3>
-              <div className={`role ${statType(slot.role)?.key || "other"}`}>{statType(slot.role)?.label || slot.role}</div>
-              <div className="ownership-line"><Ownership item={slot} /></div>
-              <details className="card-details">
-                <summary>Card details</summary>
-                <p>{slot.reason}</p>
-                {(slot.effective_level !== null || slot.limit_break !== null) && <div className="level">{slot.effective_level !== null ? `Level ${slot.effective_level}` : ""}{slot.effective_level !== null && slot.limit_break !== null ? " · " : ""}{slot.limit_break !== null ? `LB${slot.limit_break}` : ""}</div>}
-                {slot.effects.length > 0 && <div className="chip-row">{slot.effects.map((effect) => <span className="chip" key={effect}>{effect}</span>)}</div>}
-                {slot.skills.length > 0 && <div className="micro-list"><b>Useful skills</b><span>{slot.skills.join(" · ")}</span></div>}
-              </details>
-            </article>
+              </span>
+              <span className="card-name">{cardName(slot.name)}</span>
+              <span className={`role ${statType(slot.role)?.key || "other"}`}>{statType(slot.role)?.label || slot.role}</span>
+              <span className="ownership-line"><Ownership item={slot} /></span>
+              <span className="details-label">{selected === index ? "Close details" : "Stats & swaps"} <span aria-hidden="true">{selected === index ? "−" : "+"}</span></span>
+            </button>
           ))}
         </div>
+        {slot && <section className="panel card-panel" id="card-panel" tabIndex={-1} aria-label="Card details">
+          <div className="section-heading">
+            <div>
+              <div className="eyebrow">{facts?.rarity} {slot.role} · #{slot.support_id}{slot.effective_level ? ` · Lv ${slot.effective_level}` : ""}</div>
+              <h2><ExternalLink href={slot.gametora_url}>{slot.name}</ExternalLink></h2>
+            </div>
+            <button type="button" className="secondary" aria-label="Close card details" onClick={() => {
+              document.querySelector<HTMLButtonElement>(".support-card[aria-expanded=true]")?.focus();
+              setSelected(null);
+            }}>×</button>
+          </div>
+          <div className="pick-reason">
+            <div><h3>Why this card</h3><p>{slot.reason}</p></div>
+            <button type="button" disabled={!isConnected || sending} onClick={() => void askToRevise("why")}>{sending ? "Sending…" : "Ask why in chat"}</button>
+          </div>
+          {message && cardMessage && <p className="status-message" role="status">{message}</p>}
+          <div className="detail-grid">
+            <div>
+              <h3>Support bonuses</h3>
+              {facts?.stats.length ? <>
+                <p className="muted">Catalog values by level. Only recorded checkpoints are shown.</p>
+                <dl className="bonuses">{facts.stats.map((stat, i) => <div key={i}>
+                  <dt>{stat.name}</dt>
+                  <dd>{Object.entries(stat.values).map(([level, value]) => <span key={level}>Lv {level} → <b>{value}</b></span>)}</dd>
+                </div>)}</dl>
+                {facts.unique.map((text, i) => <p key={i}>{text}</p>)}
+              </> : <p>{slot.effects.join(" · ") || "No verified bonus data available."}</p>}
+            </div>
+            <div>
+              <h3>Alternatives for this slot</h3>
+              {facts?.alternatives.length ? facts.alternatives.map(other => <article key={other.id} className="swap">
+                <b>{other.name}</b>
+                <div className="muted">#{other.id} · {other.borrowed ? "Borrow" : "Owned"} · LB{other.lb ?? "?"}</div>
+                <p>{other.reason}</p>
+                <button type="button" className="secondary" disabled={!isConnected || sending} onClick={() => void askToRevise("swap", other.id)}>Request swap in chat</button>
+              </article>) : <p>No verified same-type swaps available for this deck.</p>}
+              {slot.skills.length > 0 && <><h3>Skills</h3><p>{slot.skills.join(" · ")}</p></>}
+            </div>
+          </div>
+        </section>}
         {artworkMessage && <p className="artwork-message" role="status">{artworkMessage}</p>}
       </section>
 
       <div className="deck-footer">
-        <div>Build preview · {recommendation.target}</div>
+        <div className="focus">
+          {recommendation.stat_priorities.length > 0 && <div><b>Stats</b> {recommendation.stat_priorities.slice(0, 3).map(item => [item.name, item.target].filter(Boolean).join(" ")).join(" · ")}</div>}
+          {recommendation.skill_priorities.length > 0 && <div><b>Skills</b> {recommendation.skill_priorities.slice(0, 3).map(item => item.name).join(" · ")}</div>}
+          {!recommendation.stat_priorities.length && !recommendation.skill_priorities.length && recommendation.target}
+        </div>
         <button type="button" className="refine-cta" onClick={() => {
           const panel = document.getElementById("recommendation-details");
           if (panel instanceof HTMLDetailsElement) panel.open = true;
@@ -341,7 +402,7 @@ function AppView() {
           window.setTimeout(() => document.getElementById("refinement")?.focus(), 250);
         }}>Refine build <span aria-hidden="true">→</span></button>
       </div>
-      <div className="icon-credit">Japanese artwork and stat icons are served from the installed game cache. Global game artwork is unavailable unless a verified Global cache is installed.</div>
+      <div className="icon-credit">{recommendation.server === "global" ? "Global card data · Japanese artwork for matching IDs" : "Japanese game artwork"} · {recommendation.confidence.level} confidence</div>
 
       <details className="recommendation-details" id="recommendation-details">
         <summary>Recommendation details, rationale and sources</summary>
@@ -375,7 +436,7 @@ function AppView() {
         <label htmlFor="refinement">Optional preference or constraint</label>
         <textarea id="refinement" rows={3} value={refinement} onChange={(event) => setRefinement(event.target.value)} placeholder="For example: Suggest a different borrowed card, or I need a stamina-heavy deck for a long-distance race." />
         <div className="action-row"><button type="button" onClick={() => void askToRevise("revise")} disabled={!isConnected || sending}>{sending ? "Sending…" : "Recalculate in chat"}</button><button className="secondary" type="button" onClick={() => void askToRevise("compare")} disabled={!isConnected || sending}>Compare alternatives</button></div>
-        {message && <p className="status-message" role="status">{message}</p>}
+        {message && !cardMessage && <p className="status-message" role="status">{message}</p>}
       </section>
 
       {recommendation.assumptions.length > 0 && <section className="section panel"><div className="section-heading"><div><div className="eyebrow">READ THIS FIRST</div><h2>Assumptions and gaps</h2></div></div><ul className="assumptions">{recommendation.assumptions.map((item, i) => <li key={`${i}-${item}`}>{item}</li>)}</ul></section>}

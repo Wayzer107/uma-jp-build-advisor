@@ -7,7 +7,7 @@ The project also includes an optional read-only REST API for GPT Actions. It is 
 ## Primary plugin setup for web
 
 1. Keep the MCP server and Secure MCP Tunnel client running on the persistent host. Follow the setup in [local-plugin-setup.md](local-plugin-setup.md).
-2. Register or reuse the existing tunnel in **ChatGPT web → Plugins → + → Add custom MCP server → Connection: Tunnel**. Confirm that discovery returns the advisor's ten tools. Obtain the verified raw app ID from that registered connection's `.app.json` through Plugin Creator; do not substitute the browser's plugin ID.
+2. Register or reuse the existing tunnel in **ChatGPT web → Plugins → + → Add custom MCP server → Connection: Tunnel**. Confirm that discovery includes `build.get_context` and `build.present_recommendation`. Obtain the verified raw app ID from that registered connection's `.app.json` through Plugin Creator; do not substitute the browser's plugin ID.
 3. Create the account plugin archive using the same tunnel and registered app:
 
    ~~~sh

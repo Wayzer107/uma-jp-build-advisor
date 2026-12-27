@@ -1,12 +1,12 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "uma-build-advisor",
-  "version": "0.4.6",
+  "version": "0.5.0",
   "description": "Server-specific Umamusume build advice with verified Japanese game artwork and private inventory tools.",
   "author": { "name": "Wayzer107" },
   "homepage": "https://github.com/Wayzer107/uma-jp-build-advisor",
   "repository": "https://github.com/Wayzer107/uma-jp-build-advisor",
-  "keywords": ["umamusume", "uma-musume", "build-advice", "game-data", "mcp-app"],
+  "keywords": ["umamusume", "uma-musume", "build-advice", "game-data", "mcp-app", "ウマ娘", "pretty-derby", "support-cards", "support-deck", "inheritance", "champions-meeting", "league-of-heroes", "gametora", "banner-advice", "trainee", "limit-break"],
   "extensions": {
     "com.openai": {
       "interface": {

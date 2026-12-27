@@ -4,6 +4,8 @@ import path from "node:path";
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
+import { getRecord } from "../repositories/catalog-reader.js";
+import { japanCounterpart } from "../repositories/shared-records.js";
 import { loadConfig, isPathWithin } from "../config.js";
 import { readJsonCached } from "../repositories/json-file-cache.js";
 import { MCP_REPLY_BUDGET } from "./response-budget.js";
@@ -52,6 +54,7 @@ export type ImagePayload = {
   assets: Array<{
     key: string;
     status: "available" | "missing" | "unresolved" | "unavailable";
+    source_server?: "ja";
     mime_type?: string;
     width?: number;
     height?: number;
@@ -131,7 +134,6 @@ async function readManifest(assetRoot: string): Promise<ImageManifest> {
 
 async function resolveImage(request: ImageRequest, assetRoot: string, manifest: ImageManifest): Promise<ImagePayload["assets"][number]> {
   const key = keyFor(request);
-  if (request.server === "global") return unavailable(request, "No independently verified Global artwork source is available.");
   const entry = manifest.assets![key];
   if (!entry) return { key, status: "unavailable", reason: "No reviewed Japanese artwork is indexed for this exact catalog ID." };
   if (entry.key !== key || entry.server !== request.server || entry.kind !== request.kind || String(entry.catalog_id) !== request.catalog_id || entry.variant !== request.variant) {
@@ -167,6 +169,7 @@ async function resolveImage(request: ImageRequest, assetRoot: string, manifest: 
   return {
     key,
     status: "available",
+    source_server: "ja",
     mime_type: "image/webp",
     width: actualDimensions.width,
     height: actualDimensions.height,
@@ -196,32 +199,41 @@ export async function loadGameImages(requests: ImageRequest[], offset = 0, budge
   const config = await loadConfig();
   const output: ImagePayload["assets"] = [];
   let nextOffset = Math.min(offset, requests.length);
-  let manifest: ImageManifest | null = null;
-  let manifestError: string | null = null;
-  if (requests.slice(nextOffset).some((request) => request.server === "ja")) {
-    try {
-      manifest = await readManifest(config.config.assetRoot);
-    } catch {
-      manifestError = "Japanese artwork is not installed or its manifest could not be read on this MCP host.";
+  const manifest = await readManifest(config.config.assetRoot).catch(() => null);
+  const resolve = async (request: ImageRequest): Promise<ImagePayload["assets"][number]> => {
+    if (!manifest) return unavailable(request, "Japanese artwork is missing or unreadable.");
+    if (request.server === "global") {
+      if (request.kind === "training_type") {
+        if (!["101", "102", "103", "105", "106"].includes(request.catalog_id)) return unavailable(request, "Unknown training type.");
+      } else {
+        const kind = request.kind === "trainee" ? "trainee_outfit" : "support_card";
+        const global = await getRecord(config.config, "global", kind, request.catalog_id);
+        if (!global || !await japanCounterpart(config.config, global)) return unavailable(request, "No matching Global and JP records.");
+      }
     }
-  }
-
-  while (nextOffset < requests.length) {
+    const asset = await resolveImage({ ...request, server: "ja" }, config.config.assetRoot, manifest);
+    return { ...asset, key: keyFor(request) };
+  };
+  // Only the small, bounded request batch runs in parallel. Size the result
+  // in input order so the UI can resume from the first omitted image.
+  const assets = await Promise.all(requests.slice(nextOffset).map(request =>
+    resolve(request).catch(() => unavailable(request, "The verified artwork could not be read on this MCP host."))));
+  // Base64 contains no JSON escapes. Count it once rather than re-encoding
+  // every prior portrait at each step of the budget check.
+  let encodedBytes = 0;
+  const metadata: ImagePayload["assets"] = [];
+  for (const resolved of assets) {
     const request = requests[nextOffset]!;
-    const resolved = request.server === "global"
-      ? unavailable(request, "No independently verified Global artwork source is available.")
-      : manifest
-        ? await resolveImage(request, config.config.assetRoot, manifest).catch(() => unavailable(request, "The verified artwork could not be read on this MCP host."))
-        : unavailable(request, manifestError || "Japanese artwork is not installed on this MCP host.");
-    const candidateAssets = [...output, resolved];
+    encodedBytes += resolved.data_base64?.length ?? 0;
+    metadata.push(resolved.data_base64 ? { ...resolved, data_base64: "" } : resolved);
     const candidateOffset = nextOffset + 1;
     const candidate: ImagePayload = {
-      assets: candidateAssets,
+      assets: metadata,
       next_offset: candidateOffset,
       has_more: candidateOffset < requests.length,
       requested: requests.length,
     };
-    if (replyBytes(candidate) > budget) {
+    if (encodedBytes + replyBytes(candidate) > budget) {
       if (output.length === 0) {
         output.push(unavailable(request, "This image could not fit the safe MCP transfer budget."));
         nextOffset += 1;
@@ -241,7 +253,7 @@ export function registerGameImageTools(server: McpServer): void {
     "build.get_game_images",
     {
       title: "Load recommendation artwork",
-      description: "App-only read tool. Resolve exact catalog artwork for the current Japanese recommendation. The app supplies server, record kind, catalog ID, and approved variant; no filesystem paths or image URLs are accepted.",
+      description: "App-only read tool. Load verified JP artwork for Japanese cards or matching Global IDs. The app supplies server, record kind, catalog ID, and approved variant; no filesystem paths or image URLs are accepted.",
       annotations: { readOnlyHint: true },
       inputSchema: GetImagesSchema,
       _meta: { ui: { visibility: ["app"] } },

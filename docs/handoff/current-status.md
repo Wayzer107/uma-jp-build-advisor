@@ -1,6 +1,6 @@
 # Current handoff status
 
-Updated: 2026-10-28
+Updated: 2026-12-27
 
 This is the canonical project progress record. Other handoff files should link here rather than maintain competing status or task lists. Private deployment identifiers belong only in the private repository's deployment reference.
 
@@ -8,9 +8,23 @@ This is the canonical project progress record. Other handoff files should link h
 
 Run Umamusume Build Advisor on the Raspberry Pi through the existing private OpenAI Secure MCP Tunnel. Verify tools and the Build View separately in ordinary ChatGPT web conversations and the target native mobile client. Preserve the existing plugin, tunnel, and separate public catalogs/private profiles. Do not deploy the optional Actions API or public ingress for this workflow.
 
-The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Direct MCP reads confirm an available Japanese profile and a missing Global profile; missing means unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
+The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
-## Deployment and plugin
+## Current release 0.5.0 · 2026-12-27
+
+The Pi runtime and the existing private account plugin are on 0.5.0. Account readback verified both manifests, automatic skill invocation metadata, an explicit reference to the existing registered app, the original private scope, unchanged default prompt and byte-identical app and tunnel bindings. The optional Actions service remains off.
+
+The new workflow is documented in [inventory and presentation](../inventory-profile.md#build-lookup-and-presentation). The server accepts compact card selections and changed slots, verifies each six-card build, and fills in card facts, stats and same-type alternatives. Build View can switch plans and open a card without an extra model call. An older client can still send the previous payload. The earlier resource URIs remain registered.
+
+Server comparison found matching IDs for all 283 Global supports, 118 outfits and 1,007 skills. Regular support effect tables matched. Unique unlock requirements differed for 193 cards, and 121 skills had differing activation fields. Keep Global mechanics and ownership authoritative. JP aliases are limited to Global IDs, art requires identity checks, and JP event-skill leads require the same training chain and a Global skill ID. Legacy skill files lacked a server tag. Reads now check the selected manifest, index, language source, kind and row identity. New exports include server tags.
+
+Verification used the full build, SDK calls, both profile summaries, an audit of 40,356 indexed records and a local Chromium host at 320, 390, 760 and 1280 pixels. Switching builds, opening card stats, swapping, asking why, refining and comparing passed against synthetic inputs. The connected older-schema presenter returned a primary deck and two catalog alternatives in one diagnostic call. Connected JP and Global catalog and profile reads succeeded. The session still advertised the previous tool schema. Refresh discovery on the existing connection before checking the compact path, implicit invocation and ordinary ChatGPT web and native mobile rendering. No second plugin or tunnel is needed.
+
+A sequential local SDK comparison used one warm-up and seven measured repetitions. The previous six calls read catalog and inventory status, two name searches, selected ownership and a full trainee, scenario and card batch. The new single context call projects relevant fields, with full records available separately. Warm medians were 68.5 to 15.9 ms for Japan and 58.5 to 14.7 ms for Global. Individual hosted calls took seconds. These timings exclude the model's research and response generation.
+
+The December 26 Japanese asset update failed because the external Btrfs filesystem switched to read-only after an I/O error. Check storage health before resuming the refresh. Published catalogs, current profiles and cached artwork remain on local storage.
+
+## Historical deployment and plugin notes
 
 - Raspberry Pi: Debian 13 ARM64, Node.js 22, official `tunnel-client` v0.0.16. Public checkout `~/Sources/uma`; private checkout is the separate sibling `~/Sources/uma-private`. Exact deployment identifiers remain private.
 - The runtime credential is installed in a protected root-owned file. Do not read or print it. The existing tunnel service is enabled, active, ready, and polling the control plane.

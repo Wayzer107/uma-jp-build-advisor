@@ -29,7 +29,6 @@ button, textarea { font: inherit; }
 .count, .checked-at { color: #aab2ba; font-size: 11px; font-weight: 650; white-space: nowrap; }
 .deck-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
 .support-card, .panel { min-width: 0; overflow: hidden; border: 1px solid #33485a; border-radius: 12px; background: #162432; }
-.support-card { padding: 8px 10px 10px; text-align: center; }
 .artwork-message { margin: 10px 0 0; color: #e1ba6e; font-size: 11px; line-height: 1.4; }
 .support-art-wrap { position: relative; width: min(100%, 164px); aspect-ratio: 3 / 4; margin: 0 auto; overflow: hidden; border: 1px solid #304253; border-radius: 8px 8px 0 0; background: #0d1923; }
 .support-art { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -37,7 +36,6 @@ button, textarea { font: inherit; }
 .artwork-placeholder span { font-size: 19px; opacity: .72; }
 .stat-icon { position: absolute; top: 7px; right: 7px; display: grid; width: 28px; height: 28px; place-items: center; padding: 2px; border: 1px solid rgb(255 255 255 / 36%); border-radius: 7px; background: rgb(18 30 42 / 88%); box-shadow: 0 1px 4px rgb(0 0 0 / 30%); }
 .stat-icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.support-card h3 { display: -webkit-box; overflow: hidden; margin: 8px 0 1px; font-size: 13px; font-weight: 750; line-height: 1.25; text-overflow: ellipsis; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .role { min-height: 16px; font-size: 10px; font-weight: 750; letter-spacing: .04em; }
 .role.speed { color: #38c7f5; }
 .role.stamina { color: #ff666b; }
@@ -51,14 +49,8 @@ button, textarea { font: inherit; }
 .ownership.owned { color: #a8dfb3; }
 .ownership.rental { color: #e6bd7d; }
 .ownership.unknown { color: #c6bda9; }
-.card-details { margin-top: 5px; border-top: 1px solid #2b4050; text-align: left; }
-.card-details summary { padding-top: 6px; color: #afbbc4; cursor: pointer; font-size: 10px; text-align: center; }
-.card-details p { margin: 8px 0; color: #c8d0d5; font-size: 11px; line-height: 1.5; text-align: left; }
-.level { margin-top: 7px; color: #bdc7cd; font-size: 10px; }
 .chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .chip { padding: 4px 7px; border: 1px solid #405362; border-radius: 999px; color: #c9d0d5; font-size: 10px; line-height: 1.2; }
-.micro-list { display: grid; gap: 4px; margin-top: 10px; padding-top: 8px; border-top: 1px solid #2f4351; color: #b8c3cb; font-size: 10px; line-height: 1.45; }
-.micro-list b { color: #e1ba6e; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
 .deck-footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 20px; padding-top: 14px; border-top: 1px solid #304252; color: #aab4bd; font-size: 12px; }
 .refine-cta, button { appearance: none; border: 1px solid #d2a348; border-radius: 9px; background: #d5a84f; color: #14202a; padding: 9px 14px; font-size: 12px; font-weight: 800; cursor: pointer; }
 .refine-cta:hover, button:hover:not(:disabled) { background: #edbd5c; color: #101820; }
@@ -82,7 +74,7 @@ button, textarea { font: inherit; }
 .legacy-item:first-child { padding-top: 0; border-top: 0; }
 .legacy-item h3, .alternative h3 { margin: 0; font-size: 14px; line-height: 1.35; }
 .legacy-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.legacy-item > p, .support-card > p { margin: 8px 0; color: #c8d0d5; font-size: 11px; line-height: 1.5; }
+.legacy-item > p { margin: 8px 0; color: #c8d0d5; font-size: 11px; line-height: 1.5; }
 .priority-block { margin-top: 16px; }
 .priority-block:first-of-type { margin-top: 0; }
 .priority-block h3 { margin: 0 0 7px; color: #e1ba6e; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
@@ -131,9 +123,64 @@ footer { margin-top: 18px; padding-bottom: 4px; color: #89959e; font-size: 9px; 
   .alternative-grid { grid-template-columns: 1fr; }
   .checked-at { max-width: 130px; text-align: right; white-space: normal; }
 }
-@media (max-width: 360px) {
-  .shell { padding-right: 12px; padding-left: 12px; }
-  .deck-grid { grid-template-columns: 1fr; }
-  .support-art-wrap { width: min(100%, 176px); }
-  .deck-footer { align-items: flex-start; flex-direction: column; }
+.shell { overflow-wrap: anywhere; }
+.hero h1 a { text-decoration: none; }
+.hero h1 .external-mark { color: #a4b4c0; font-size: .6em; }
+.role { font-size: 12px; }
+.role.group { color: #ffca45; }
+.ownership { font-size: 11px; font-weight: 650; white-space: normal; }
+.ownership.rental { color: #101b26; background: #edc472; padding: 2px 8px; border-radius: 6px; }
+.confidence p, .legacy-item > p, .alternative p, .priority-block p, .source-item p, .source-item > div > span { font-size: 13px; }
+.focus { display: grid; gap: 5px; color: #e0e7eb; font-size: 13px; }
+.focus b { display: inline-block; min-width: 46px; color: #edc472; }
+.refine-cta { flex: none; }
+.icon-credit { color: #aab9c5; font-size: 11px; }
+.refine-panel textarea { font-size: 16px; }
+button, .recommendation-details > summary { min-height: 42px; font-size: 13px; }
+button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid #edc472; outline-offset: 2px; }
+@media (max-width: 680px) {
+  .shell { padding: 14px 12px; }
+  .hero { padding-bottom: 12px; }
+  .hero h1 { font-size: 21px; }
+  .section { margin-top: 16px; }
+  .deck-section .section-heading { flex-wrap: wrap; gap: 3px 8px; }
+  .deck-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .support-art-wrap { width: min(100%, 132px); }
+  .deck-footer { align-items: stretch; flex-direction: column; gap: 12px; }
+  .source-item { grid-template-columns: 1fr; gap: 4px; }
+  .action-row button { flex: 1 1 140px; }
+}
+
+.build-options { margin-top: 16px; }
+.plan-list { display: flex; gap: 6px; flex-wrap: wrap; }
+.plan-list button { background: #192b3a; color: #cdd9e2; border-color: #3a5265; }
+.plan-list button[aria-pressed=true] { background: #e8ba66; color: #0e1c26; border-color: #e8ba66; }
+.build-options p { margin: 10px 0; color: #c4d2dc; font-size: 13px; }
+button.support-card { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px; background: #162432; color: #f2f1ed; border: 1px solid #33485a; border-radius: 12px; font-size: 13px; font-weight: 400; overflow-wrap: anywhere; }
+button.support-card.borrowed { background: #222c33; border-color: #dbb15e; }
+button.support-card:hover:not(:disabled), button.support-card[aria-expanded=true] { background: #21384a; color: #fff; border-color: #8ed4e8; }
+.support-art-wrap { display: block; flex-shrink: 0; }
+.card-name { margin-top: 6px; line-height: 1.3; font-weight: 700; }
+.ownership-line { margin: 0 0 5px; }
+.details-label { width: 100%; margin-top: auto; padding: 8px 0 3px; color: #c1d3df; font-size: 12px; border-top: 1px solid #33485a; }
+.details-label span { color: #edc472; }
+.card-panel { margin-top: 12px; outline: none; scroll-margin-top: 10px; }
+.card-panel .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.card-panel h2 { margin-top: 3px; }
+.card-panel h3 { margin: 12px 0 5px; font-size: 14px; color: #edc472; }
+.card-panel p { margin: 6px 0; font-size: 13px; }
+.pick-reason { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0 14px; border-block: 1px solid #304658; }
+.pick-reason button { flex-shrink: 0; }
+.bonuses { margin: 8px 0; font-size: 12px; }
+.bonuses > div { display: grid; grid-template-columns: 2fr 3fr; gap: 6px; padding: 7px 0; border-top: 1px solid #304658; }
+.bonuses dd { display: flex; gap: 4px 10px; flex-wrap: wrap; margin: 0; color: #acbfce; }
+.bonuses dd span { white-space: nowrap; }
+.bonuses b { color: #eef4f7; }
+.swap { padding: 12px; background: #101e2b; border-radius: 8px; margin: 8px 0; font-size: 13px; }
+.swap button { margin-top: 6px; }
+@media (max-width: 680px) {
+  .plan-list button { flex: 1 1 90px; font-size: 12px; padding: 7px; }
+  .card-panel .detail-grid { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .pick-reason { align-items: stretch; flex-direction: column; }
+  button.support-card { padding: 6px; }
 }

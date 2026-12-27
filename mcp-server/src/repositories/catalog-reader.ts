@@ -44,6 +44,9 @@ export type RecordSummary = {
   name_text?: unknown;
   title_text?: unknown;
   gametora?: unknown;
+  support_type?: string;
+  rarity_label?: string;
+  character_id?: number;
   record_path: string;
   match_type: "id" | "name";
 };
@@ -64,8 +67,26 @@ export function compactManifest(manifest: CatalogManifest): Omit<CatalogManifest
   return summary;
 }
 
+export type SupportFilter = {
+  type: string;
+  rarity: string;
+  character_id: number;
+  released: string | null;
+  skills: number[];
+};
+type CatalogIndex = {
+  by_id: Record<string, string>;
+  by_name: Record<string, string[]>;
+  support_filters?: Record<string, SupportFilter>;
+};
+
+export async function readIndex(config: AdvisorConfig, server: Server, kind: RecordKind) {
+  const root = catalogRoot(config, server);
+  return readJsonCached<CatalogIndex>(assertPathWithin(root, path.join(root, "indexes", `${ENTITY_LAYOUT[kind].entity}.json`)));
+}
+
 function normalizeName(value: string): string {
-  return value.normalize("NFKC").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/\s+/g, " ");
+  return value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
 export async function getRecord(config: AdvisorConfig, server: Server, kind: RecordKind, id: string): Promise<CatalogRecord | null> {
@@ -75,12 +96,83 @@ export async function getRecord(config: AdvisorConfig, server: Server, kind: Rec
   const recordPath = assertPathWithin(root, path.join(root, layout.folder, `${id}.json`));
   try {
     const record = await readJsonCached<CatalogRecord>(recordPath);
-    if (record.server !== server || String(record.id) !== id) return null;
-    return record;
+    if (record.kind !== kind || String(record.id) !== id) return null;
+    // The original skill exporter omitted server. Accept only the known legacy
+    // format, with the selected catalog's own path, source row and locale.
+    if (kind === "skill" && record.server === undefined && record.source?.table === "skill_data"
+        && String(record.source.row_id) === id && record.kind_path === "skills") {
+      const localeMatches = server === "ja" ? !!record.name_text?.ja
+        : record.name_text?.ja === null && record.name_text?.en_source?.kind === "installed_master_text_data";
+      if (!localeMatches) return null;
+      const [manifest, index] = await Promise.all([readManifest(config, server), readIndex(config, server, kind)]);
+      if (manifest.coverage_status === "source_unavailable" || index.by_id[id] !== `skills/${id}.json`) return null;
+      return { ...record, server };
+    }
+    return record.server === server ? record : null;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw error;
   }
+}
+
+const roles = new Map(Object.entries({
+  speed: "Speed", stamina: "Stamina", power: "Power", guts: "Guts", wit: "Wit",
+  wisdom: "Wit", intelligence: "Wit", pal: "Pal", friend: "Pal", group: "Group",
+  スピード: "Speed", スタミナ: "Stamina", パワー: "Power", 根性: "Guts", 賢さ: "Wit", 友人: "Pal", グループ: "Group",
+}));
+
+function nameScores(index: CatalogIndex, text: string, scores: Map<string, number>, penalty: number) {
+  const exact = Object.hasOwn(index.by_name, text) ? index.by_name[text] : [];
+  const add = (id: string, score: number) => scores.set(id, Math.min(scores.get(id) ?? Infinity, score + penalty));
+  for (const id of exact) add(id, 0);
+  if (exact.length || text.length < 2) return;
+  const compact = text.replaceAll(" ", "");
+  const tokens = text.split(" ");
+  for (const [name, ids] of Object.entries(index.by_name)) {
+    const joined = name.replaceAll(" ", "");
+    const score = joined === compact ? 1 : name.startsWith(text) ? 2 : name.includes(text) ? 3
+      : joined.includes(compact) ? 4 : tokens.length > 1 && tokens.every(token => name.includes(token)) ? 5 : null;
+    if (score !== null) for (const id of ids) add(id, score);
+  }
+}
+
+/** Rank first, then filter and page. Alias matches never introduce a new ID. */
+export async function matchingIds(config: AdvisorConfig, server: Server, kind: RecordKind, query: string) {
+  const index = await readIndex(config, server, kind);
+  const normalized = normalizeName(query);
+  const scores = new Map<string, number>();
+  let role: string | undefined, rarity: string | undefined;
+  let text = normalized;
+  if (kind === "support_card" && index.support_filters && !Object.hasOwn(index.by_name, normalized)) {
+    text = normalized.split(" ").filter(word => {
+      if (!rarity && /^(ssr|sr|r)$/.test(word)) { rarity = word.toUpperCase(); return false; }
+      if (!role && roles.has(word)) { role = roles.get(word); return false; }
+      return true;
+    }).join(" ");
+  }
+  const numeric = /^\d+$/.test(text);
+  if (numeric) {
+    if (index.by_id[text]) scores.set(text, 0);
+  } else if (text) {
+    nameScores(index, text, scores, 0);
+    if (server === "global" && ["support_card", "trainee_outfit", "skill"].includes(kind) && !Object.hasOwn(index.by_name, text)) {
+      // Only use JP names as aliases. The selected ID and result come from Global.
+      const aliases = await readIndex(config, "ja", kind).catch(() => null);
+      if (aliases) nameScores(aliases, text, scores, 0.5);
+    }
+  } else if (role || rarity) {
+    for (const id of Object.keys(index.by_id)) scores.set(id, 0);
+  }
+  const ids = [...scores.keys()].filter(id => {
+    const card = index.support_filters?.[id];
+    return Object.hasOwn(index.by_id, id) && (!role || card?.type === role) && (!rarity || card?.rarity === rarity);
+  }).sort((a, b) => scores.get(a)! - scores.get(b)! || Number(b) - Number(a));
+  return { ids, numeric, mark: kind === "skill" ? query.match(/[◎○◯×]/u)?.[0]?.replace("◯", "○") : undefined };
+}
+
+function matchesSkillMark(record: CatalogRecord, mark?: string) {
+  return !mark || [record.name, record.name_text?.ja, record.name_text?.en]
+    .some(name => typeof name === "string" && name.replaceAll("◯", "○").includes(mark));
 }
 
 export async function searchRecords(
@@ -94,47 +186,28 @@ export async function searchRecords(
   const manifest = selectedManifest ?? await readManifest(config, server);
   if (manifest.server !== server) throw new Error("Catalog manifest does not match the selected server.");
   if (manifest.coverage_status === "source_unavailable") return [];
-  const root = catalogRoot(config, server);
-  const layout = ENTITY_LAYOUT[kind];
-  const indexPath = assertPathWithin(root, path.join(root, "indexes", `${layout.entity}.json`));
-  const index = await readJsonCached<{ by_id: Record<string, string>; by_name: Record<string, string[]> }>(indexPath);
-  const normalized = normalizeName(query);
-  if (!normalized) return [];
-
-  const ids = new Map<string, "id" | "name">();
-  if (/^\d+$/.test(query.trim()) && index.by_id[query.trim()]) ids.set(query.trim(), "id");
-  const exactIds = Object.hasOwn(index.by_name, normalized) ? index.by_name[normalized] : [];
-  for (const id of exactIds) if (!ids.has(id)) ids.set(id, "name");
-  if (ids.size === 0 && normalized.length >= 2) {
-    for (const [name, matchingIds] of Object.entries(index.by_name)) {
-      if (name.includes(normalized)) {
-        for (const id of matchingIds) ids.set(id, "name");
-        if (ids.size >= Math.min(limit * 4, 200)) break;
-      }
-    }
-  }
-
+  const { ids, numeric, mark } = await matchingIds(config, server, kind, query);
   const summaries: RecordSummary[] = [];
-  const selected = [...ids.entries()].slice(0, Math.max(1, Math.min(limit, 50)));
-  // Read small bounded groups concurrently, preserving the search result order.
-  for (let start = 0; start < selected.length; start += 8) {
-    const group = selected.slice(start, start + 8);
-    const records = await Promise.all(group.map(([id]) => getRecord(config, server, kind, id)));
-    for (let index = 0; index < group.length; index++) {
-      const [id, matchType] = group[index];
-      const record = records[index];
-      if (!record) continue;
+  const cap = Math.max(1, Math.min(limit, 50));
+  for (let start = 0; start < ids.length && summaries.length < cap; start += 8) {
+    const group = ids.slice(start, start + 8);
+    const records = await Promise.all(group.map(id => getRecord(config, server, kind, id)));
+    for (const record of records) {
+      if (!record || !matchesSkillMark(record, mark)) continue;
+      const id = String(record.id);
       summaries.push({
-        id,
-        kind,
-        server,
+        id, kind, server,
         name: typeof record.name === "string" ? record.name : null,
         name_text: record.name_text,
         title_text: record.title_text,
         gametora: record.gametora,
-        record_path: `${layout.folder}/${id}.json`,
-        match_type: matchType,
+        support_type: record.support_type,
+        rarity_label: record.rarity_label,
+        character_id: record.character_id ?? record.chara_id,
+        record_path: `${ENTITY_LAYOUT[kind].folder}/${id}.json`,
+        match_type: numeric ? "id" : "name",
       });
+      if (summaries.length === cap) break;
     }
   }
   return summaries;

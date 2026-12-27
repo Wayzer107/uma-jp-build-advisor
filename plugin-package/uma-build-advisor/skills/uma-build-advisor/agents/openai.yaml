@@ -1,0 +1,5 @@
+interface:
+  display_name: Umamusume Build Advisor
+  short_description: Compare JP or Global builds, support cards, skills and inheritance using my Umamusume collection.
+policy:
+  allow_implicit_invocation: true

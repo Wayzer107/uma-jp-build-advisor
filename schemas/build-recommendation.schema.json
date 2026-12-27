@@ -11,7 +11,19 @@
     "generated_at": { "type": "string", "format": "date-time" },
     "evidence_checked_at": { "type": "string", "format": "date-time" },
     "trainee": { "$ref": "#/$defs/trainee" },
-    "deck": { "type": "array", "minItems": 6, "maxItems": 6, "items": { "$ref": "#/$defs/deckSlot" }, "contains": { "properties": { "owned": { "const": false } }, "required": ["owned"] } },
+    "deck": { "type": "array", "minItems": 6, "maxItems": 6, "items": { "$ref": "#/$defs/deckSlot" }, "maxContains": 1, "contains": { "properties": { "owned": { "const": false } }, "required": ["owned"] } },
+    "variants": {
+      "type": "array", "maxItems": 2,
+      "items": {
+        "type": "object", "required": ["label", "tradeoff", "deck"],
+        "properties": {
+          "label": { "type": "string" },
+          "tradeoff": { "type": "string" },
+          "deck": { "$ref": "#/properties/deck" }
+        },
+        "additionalProperties": false
+      }
+    },
     "legacy_candidates": { "type": "array", "items": { "$ref": "#/$defs/legacy" } },
     "stat_priorities": { "type": "array", "items": { "$ref": "#/$defs/priority" } },
     "skill_priorities": { "type": "array", "items": { "$ref": "#/$defs/priority" } },
