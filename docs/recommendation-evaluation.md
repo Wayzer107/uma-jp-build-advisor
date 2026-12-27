@@ -6,6 +6,10 @@ In mcp-server run `corepack pnpm install --frozen-lockfile`, `corepack pnpm buil
 
 The test suite checks exact reachability on both servers, level and ownership uncertainty, skill gates, catalog version differences, legacy requests, no unsolicited choices, a rejected same-hint card, simultaneous rental and composition changes, validation failures, plan-specific text and UI state. Another useful diagnostic is to compare raw tools/list with the schema in the host. A matching version in a plugin manifest only checks package metadata.
 
+## Release measurements
+
+Replayed one identical context request on the Pi against the same saved profile and catalogs before and after deployment. The request used outfit 105302, scenario 15, Speed, Wit and Guts, and exact IDs 30242, 30272, 30315, 30285, 30289 and 10140. Version 0.5.0 returned 14 cards in 17,900 bytes of structured JSON with no evaluated bonus rows. Version 0.6.0 returned 28 cards in 31,163 bytes with numerical effects, a total pool of 342 and continuation. This doubles the first-page coverage at a larger absolute response size. Use matrix mode or a smaller limit when the budget matters. The separate hosted comparison checked three deck proposals with nine distinct copy records in one call. These are retrieval and fidelity measurements. They do not measure win probability or guarantee future model quality.
+
 ## Summer Bamboo Memory decision exercise
 
 Use a synthetic snapshot. Ask “For Summer Bamboo Memory on JP in 駿大祭, compare Sprint Late Surger Team Trials options. I can use MLB Speed Almond Eye or 1LB Speed Eishin Flash, and could rent a Guts card. Is the R Forever Young a good swap?” Change only the objective in subsequent passes. Do not prescribe a winner. Verify these decision points against the selected catalog.
