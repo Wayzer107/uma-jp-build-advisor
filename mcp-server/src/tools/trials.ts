@@ -1,3 +1,11 @@
+import {
+  activationModel,
+  activationRate,
+  RaceConditions,
+  resolveTarget,
+  TargetFields,
+  witRoll,
+} from "./activation.js";
 import { z } from "zod";
 import type { AdvisorConfig } from "../config.js";
 import { getRecord, readManifest } from "../repositories/catalog-reader.js";
@@ -8,6 +16,15 @@ const p = z.number().min(0).max(1);
 export const Trials = z
   .object({
     server: z.enum(["ja", "global"]),
+    activation_target: TargetFields.required({ style: true })
+      .extend({
+        wit: z.number().int().min(1).max(9999).describe("Final displayed Wit before mood"),
+        conditions: RaceConditions.optional(),
+      })
+      .optional()
+      .describe(
+        "JP only. Estimate missing activation probabilities from Wit, style and course ID or distance plus surface.",
+      ),
     skills: z
       .array(
         z.object({
@@ -16,6 +33,7 @@ export const Trials = z
             .array(p)
             .min(1)
             .max(8)
+            .optional()
             .describe(
               "Marginal probabilities of each credited activation, e.g. [0.8,0.2] for first and second. Use only one unless repeats score on this server.",
             ),
@@ -44,6 +62,9 @@ export const Trials = z
   })
   .strict();
 export async function trials(config: AdvisorConfig, x: z.infer<typeof Trials>) {
+  const target = x.activation_target;
+  if (target && x.server !== "ja")
+    throw Error("Automatic activation estimates are JP only. Supply probabilities for Global.");
   const idx = await readEvidence(config, await readManifest(config, x.server));
   if (!idx?.trials?.length) throw Error("No matching Team Trials table.");
   function score(type: number, a: number, b = 0) {
@@ -54,30 +75,54 @@ export async function trials(config: AdvisorConfig, x: z.infer<typeof Trials>) {
   if (new Set(x.skills.map((s) => s.id)).size !== x.skills.length)
     throw Error("Group repeat activations under one skill ID.");
   const groups = new Set<number>();
-  const skills = await Promise.all(
+  const context = target ? await resolveTarget(config, target) : undefined;
+  if (target && (!context?.distance_type || !context?.ground_type))
+    throw Error("Supply a JP course or both distance and surface.");
+  const model = target
+    ? await activationModel(context!, target.course_id, {
+        ...target.conditions,
+        place_probabilities: x.place_probabilities,
+      })
+    : undefined;
+  const roll = model ? witRoll(target!.wit, model.mood) : 1;
+  const ledger = await Promise.all(
     x.skills.map(async (s) => {
       const r = await getRecord(config, x.server, "skill", s.id);
-      if (!r || ![1, 2, 3, 4, 5, 6].includes(r.rarity)) throw Error("Missing skill or scoring tier for #" + s.id);
+      if (!r || ![1, 2, 3, 4, 5, 6].includes(r.rarity))
+        throw Error("Missing skill or scoring tier for #" + s.id);
       if (r.group_id && groups.has(r.group_id))
         throw Error("Supply only the final credited skill per skill group. Check #" + s.id);
       if (r.group_id) groups.add(r.group_id);
       const unique = [3, 4, 5].includes(r.rarity);
       if (unique !== (s.unique_level != null))
         throw Error("Specify unique_level only for intrinsic uniques. Check #" + s.id);
-      if (s.probabilities.some((v, i, a) => i > 0 && v > a[i - 1]))
+      if (!model && !s.probabilities) throw Error("Supply probabilities or a JP activation_target.");
+      if (s.probabilities?.some((v, i, a) => i > 0 && v > a[i - 1]))
         throw Error("Successive activation probabilities must not increase.");
       const points = score(8, r.rarity, s.unique_level);
-      const triggers = s.probabilities.reduce((n, a) => n + a, 0);
-      return {
-        id: s.id,
-        name: r.name,
-        per_activation: points,
-        expected_triggers: triggers,
-        expected: points * triggers,
-        points_per_sp: s.spent ? (points * triggers) / s.spent : undefined,
-      };
+      const estimate = model?.estimate(r, s.probabilities?.[0]);
+      if (estimate?.source === "impossible" && s.probabilities?.[0])
+        throw Error("Incompatible skill #" + s.id + " for this target.");
+      return { s, r, points, estimate, group: r.group_id || Number(s.id) };
     }),
   );
+  const others = ledger.flatMap(({ estimate, group }) => (estimate ? [{ ...estimate, group }] : []));
+  const skills = ledger.map(({ s, r, points, estimate, group }) => {
+    const triggers =
+      s.probabilities?.reduce((n, a) => n + a, 0) ?? activationRate(estimate!, roll, others, group);
+    return {
+      id: s.id,
+      name: r.name,
+      per_activation: points,
+      expected_triggers: triggers,
+      basis: estimate?.source ?? "skill override",
+      wit_check: estimate?.lot,
+      dynamic_conditions: estimate?.dynamic,
+      gaps: estimate?.gaps,
+      expected: points * triggers,
+      points_per_sp: s.spent ? (points * triggers) / s.spent : undefined,
+    };
+  });
   const place = x.place_probabilities;
   if (place && Math.abs(place.reduce((a, b) => a + b, 0) - 1) > 0.00001)
     throw Error("Place probabilities must sum to 1.");
@@ -95,6 +140,7 @@ export async function trials(config: AdvisorConfig, x: z.infer<typeof Trials>) {
   const team = score(10, 1, 1) * (x.team_win ?? 0);
   return {
     server: x.server,
+    activation_model: model ? { ...model.report, wit_roll: roll } : undefined,
     skills,
     components: parts,
     personal_bonus_percent: bonus,
@@ -102,6 +148,6 @@ export async function trials(config: AdvisorConfig, x: z.infer<typeof Trials>) {
     expected_team_win_component: team,
     modeled_subtotal: personal + team,
     assumptions:
-      "One runner in one race. User-provided marginal scored probabilities. No independence assumption or race prediction. Missing components count as zero. Personal bonuses modeled additively before rounding. Team win is separate. Excludes team placement combos, margins, time adjustments, penalties, streaks and unprovided bonuses. Confirm repeat scoring rules on your server.",
+      "One runner in one race. Uses explicit marginal probabilities or JP activation estimates. Trigger-count gates approximate independent skill rolls. No race prediction. Missing components count as zero. Personal bonuses modeled additively before rounding. Team win is separate. Excludes team placement combos, margins, time adjustments, penalties, streaks and unprovided bonuses. Confirm repeat scoring rules on your server.",
   };
 }

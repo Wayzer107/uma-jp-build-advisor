@@ -201,7 +201,7 @@ export async function saveEvidence(config: AdvisorConfig, n: Note) {
   });
 }
 // Change with simulator data, adapter, sampling or report semantics.
-const modelBase = "umasim-c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/adapter-0.9.3/jp-rust-target-v1";
+const modelBase = "umasim-c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/adapter-0.9.5/jp-rust-target-v1";
 
 export async function experiment(
   config: AdvisorConfig,

@@ -2,9 +2,9 @@
 
 This repository is the public, versioned source for static Umamusume game facts used by the private ChatGPT Build Advisor. The advisor keeps user inventory and training progress in a separate private repository.
 
-## Rust careers and Team Trials · 0.9.3
+## Rust careers and Team Trials · 0.9.5
 
-Read the [race target and scoring guide](simulator/README.md#rust-careers-and-team-trials-in-093) for compatible event choices, per-career skill budgets and estimated personal points per race. Team Trials estimates require explicit assumptions. Use the same model for synchronous, queued and refinement requests.
+Read the [race target and scoring guide](simulator/README.md#rust-careers-and-team-trials-in-093) for compatible event choices, per-career skill budgets and estimated personal points per race. A complete JP target enables [automatic skill activation estimates](docs/activation.md). For a finished runner, enter displayed Wit and a target in build.team_trials_score. Use the same model for synchronous, queued and refinement requests.
 
 ## JP events · 0.9.2
 

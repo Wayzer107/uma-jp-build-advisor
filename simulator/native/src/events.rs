@@ -101,6 +101,7 @@ impl Career<'_> {
             if let Some(budget) = &plan.budget {
                 self.sample.events.purchase = Some(budget.select(
                     self.stats[5],
+                    self.stats[4],
                     &self.sample.events.levels,
                     self.sample.events.fast_learner,
                 ));

@@ -4,18 +4,24 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Clone)]
 pub struct Offer {
     id: i32,
     group: i32,
     available: bool,
     steps: Vec<[i32; 2]>,
     expected: f64,
+    probability: f64,
+    lot: bool,
+    timing: [f64; 3],
+    count: Option<[usize; 2]>,
 }
 
 #[derive(Deserialize)]
 pub struct Budget {
     reserve: i32,
+    wit_cap: i32,
+    mood: f64,
     offers: Vec<Offer>,
 }
 
@@ -26,12 +32,92 @@ pub struct Purchase {
     points: f64,
 }
 
+impl Offer {
+    // Poisson-binomial tail for the *other* purchased, independent skills.
+    // Excluding count-gated skills breaks self-supporting dependency cycles.
+    fn gate(&self, selected: &[&Offer]) -> f64 {
+        let Some([phase, n]) = self.count else {
+            return 1.;
+        };
+        if n > selected.len() || n == 0 || phase > 3 {
+            return 0.;
+        }
+        let mut mass = vec![0.; n + 1];
+        mass[0] = 1.;
+        for other in selected {
+            if other.group == self.group || other.count.is_some() {
+                continue;
+            }
+            let p = other.probability * other.timing.get(phase).copied().unwrap_or(1.);
+            for k in (0..n).rev() {
+                let moved = mass[k] * p;
+                mass[k] -= moved;
+                mass[k + 1] += moved;
+            }
+        }
+        mass[n].clamp(0., 1.)
+    }
+}
+
 impl Budget {
-    pub fn select(&self, sp: i32, levels: &[(i32, i32)], fast: bool) -> Purchase {
+    pub fn select(&self, sp: i32, raw_wit: i32, levels: &[(i32, i32)], fast: bool) -> Purchase {
+        let wit = if raw_wit > 1200 {
+            1200 + (raw_wit - 1200) / 2
+        } else {
+            raw_wit
+        };
+        let base = (wit.min(self.wit_cap) as f64 * self.mood).clamp(1., 2000.);
+        let roll = (1. - 90. / base).max(0.2);
+        let mut priced: Vec<_> = self
+            .offers
+            .iter()
+            .filter(|s| {
+                s.expected > 0.
+                    && (s.available || levels.iter().any(|(id, lv)| *id == s.id && *lv > 0))
+            })
+            .cloned()
+            .collect();
+        for s in &mut priced {
+            if s.lot {
+                s.expected *= roll;
+                s.probability *= roll;
+            }
+        }
+        let regular: Vec<_> = priced.iter().filter(|s| s.count.is_none()).collect();
+        let initial = self.solve(sp, levels, fast, &regular);
+        if regular.len() == priced.len() {
+            return initial;
+        }
+        let independent: Vec<_> = regular
+            .iter()
+            .copied()
+            .filter(|s| initial.skills.contains(&s.id))
+            .collect();
+        let mut adjusted = priced.clone();
+        for offer in &mut adjusted {
+            offer.expected *= offer.gate(&independent);
+        }
+        let mut revised = self.solve(sp, levels, fast, &adjusted.iter().collect::<Vec<_>>());
+        let final_set: Vec<_> = priced
+            .iter()
+            .filter(|s| revised.skills.contains(&s.id))
+            .collect();
+        revised.points = final_set
+            .iter()
+            .map(|s| s.expected * s.gate(&final_set))
+            .sum();
+        if revised.points > initial.points {
+            revised
+        } else {
+            initial
+        }
+    }
+
+    fn solve(&self, sp: i32, levels: &[(i32, i32)], fast: bool, offers: &[&Offer]) -> Purchase {
         let budget = (sp - self.reserve).max(0);
         let hints: HashMap<_, _> = levels.iter().copied().collect();
         let mut groups = BTreeMap::new();
-        for skill in &self.offers {
+        for &skill in offers {
             if !(skill.available || hints.contains_key(&skill.id)) || skill.expected <= 0.0 {
                 continue;
             }

@@ -1,6 +1,6 @@
 # Current handoff status
 
-Updated: 2026-12-27
+Updated 2026-12-28
 
 This is the canonical project progress record. Other handoff files should link here rather than maintain competing status or task lists. Private deployment identifiers belong only in the private repository's deployment reference.
 
@@ -9,6 +9,12 @@ This is the canonical project progress record. Other handoff files should link h
 Run Umamusume Build Advisor on the Raspberry Pi through the existing private OpenAI Secure MCP Tunnel. Verify tools and the Build View separately in ordinary ChatGPT web conversations and the target native mobile client. Preserve the existing plugin, tunnel, and separate public catalogs/private profiles. Do not deploy the optional Actions API or public ingress for this workflow.
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
+
+## Release 0.9.5 · JP skill activation
+
+[JP activation](../activation.md) now uses the catalog lottery flag, target, local geometry and sourced priors. Team Trials careers need a complete race_target. The Rust buyer uses each career's displayed Wit and discounts, then checks trigger counters against purchases. The standalone tool accepts activation_target for JP. Explicit overrides remain available. Global still needs explicit rates. Estimates cover one credited activation. Omitted bonuses and placement receive zero points.
+
+The 0.9.5 worker directory, lock path, service and cache version must move together. Leave completed studies on the previous model separate. Cached clients can use the 0.9.4 race_target fallback for careers. Refresh tool discovery for the standalone activation_target field. These estimates have no gameplay calibration.
 
 ## Release 0.9.4 · Compatibility for cached tool definitions
 

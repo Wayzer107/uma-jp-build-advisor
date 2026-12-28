@@ -573,7 +573,7 @@ export function registerBuildContext(mcp: McpServer) {
     {
       title: "Queue a JP deck refinement",
       description:
-        "Reuse or start a JP Shuntaisai study. Check reused and state. Supply a legal baseline, individual substitutions across slots and optionally up to three other complete decks. Use metric team_trials_points with explicit scoring assumptions, or event_golds with a race_target. Screen marginal changes, automatically combine compatible swaps against stated floors and metric, then confirm a finalist on fresh runs. Returns job_id for build.career_status.",
+        "Reuse or start a JP Shuntaisai study. Check reused and state. Supply a legal baseline, individual substitutions across slots and optionally up to three other complete decks. Use metric team_trials_points with a complete Team Trials race_target, or event_golds with a race_target. Screen marginal changes, automatically combine compatible swaps against stated floors and metric, then confirm a finalist on fresh runs. Returns job_id for build.career_status.",
       annotations: { ...annotations, readOnlyHint: false, idempotentHint: false },
       inputSchema: Refine,
     },
@@ -617,7 +617,7 @@ export function registerBuildContext(mcp: McpServer) {
     {
       title: "Estimate Team Trials points",
       description:
-        "JP or Global. Use server scoring tables and explicit probabilities for credited skill activations, finishing place, start and positioning to compute an expected subtotal. No invented race probabilities.",
+        "JP estimates missing trigger probabilities with activation_target (displayed Wit, style and course or distance/surface). Explicit skill rates override estimates and are required on Global. Optional finish, start and position probabilities.",
       annotations: { ...annotations, idempotentHint: true },
       inputSchema: Trials,
     },
@@ -661,7 +661,7 @@ export function registerBuildContext(mcp: McpServer) {
     {
       title: "Simulate JP Shuntaisai training careers",
       description:
-        "JP scenario 15. Use race_target with distance, surface and style for event gold selection. For team_trials, add race_target.team_trials with explicit activation and finish assumptions for expected personal points per race. Maximum 200 total, use build.queue_careers above this. Run 78-turn umasim careers for one to three proposed decks of six cards, one borrowed:true by default. Use saved JP unlock stages. No card levels. Specify trainee stars, awakening and blue factors ([] for none). Returns estimated finish distributions, skill points, training, friendship and differences from the first deck with sampling error. No race prediction.",
+        "JP scenario 15. Use race_target with distance, surface and style for event gold selection. For team_trials, automatically estimate skill points per race from triggers and final Wit. Add race_target.team_trials.unique.level to include the unique. Finishes and bonuses are optional. Maximum 200 total, use build.queue_careers above this. Run 78-turn umasim careers for one to three proposed decks of six cards, one borrowed:true by default. Use saved JP unlock stages. No card levels. Specify trainee stars, awakening and blue factors ([] for none). Returns estimated finish distributions, skill points, training, friendship and differences from the first deck with sampling error. No race prediction.",
       annotations: { ...annotations, idempotentHint: false },
       inputSchema: Career,
     },

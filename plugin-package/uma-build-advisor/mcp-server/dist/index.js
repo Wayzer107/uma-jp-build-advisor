@@ -3836,7 +3836,7 @@ var require_fast_uri = __commonJS({
         normalizeString(uri, options);
       } else if (typeof uri === "object") {
         uri = /** @type {T} */
-        parse3(serialize(uri, options), options);
+        parse4(serialize(uri, options), options);
       }
       return uri;
     }
@@ -3876,8 +3876,8 @@ var require_fast_uri = __commonJS({
     function resolveComponent(base, relative, options, skipNormalization) {
       const target2 = {};
       if (!skipNormalization) {
-        base = parse3(serialize(base, options), options);
-        relative = parse3(serialize(relative, options), options);
+        base = parse4(serialize(base, options), options);
+        relative = parse4(serialize(relative, options), options);
       }
       options = options || {};
       if (!options.tolerant && relative.scheme) {
@@ -4176,7 +4176,7 @@ var require_fast_uri = __commonJS({
       }
       return { parsed, malformedAuthorityOrPort, malformedPercentEncoding, malformedSchemeSpecific, malformedHost, malformedScheme };
     }
-    function parse3(uri, opts) {
+    function parse4(uri, opts) {
       return parseWithStatus(uri, opts).parsed;
     }
     function normalizeString(uri, opts) {
@@ -4213,7 +4213,7 @@ var require_fast_uri = __commonJS({
       resolveComponent,
       equal,
       serialize,
-      parse: parse3
+      parse: parse4
     };
     module.exports = fastUri;
     module.exports.default = fastUri;
@@ -12688,18 +12688,18 @@ var validateAsync = async (schema, value, _ctx) => {
   return result2.issues.length === 0;
 };
 var _encode = (_Err) => {
-  const parse3 = _parse(_Err);
+  const parse4 = _parse(_Err);
   const fn = (schema, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-    return parse3(schema, value, ctx, finalizeParams(fn, _params));
+    return parse4(schema, value, ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
 var encode = /* @__PURE__ */ _encode($ZodRealError);
 var _decode = (_Err) => {
-  const parse3 = _parse(_Err);
+  const parse4 = _parse(_Err);
   const fn = (schema, value, _ctx, _params) => {
-    return parse3(schema, value, _ctx, finalizeParams(fn, _params));
+    return parse4(schema, value, _ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
@@ -14194,7 +14194,7 @@ function capSize(inst, size) {
   if (!caps.length)
     return;
   const cap = Math.min(...caps.map((c) => c[0]));
-  const parse3 = inst._zod.parse;
+  const parse4 = inst._zod.parse;
   inst._zod.parse = (payload, ctx) => {
     const n = size(payload.value);
     if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
@@ -14208,7 +14208,7 @@ function capSize(inst, size) {
         }
       }
     }
-    return parse3(payload, ctx);
+    return parse4(payload, ctx);
   };
 }
 var arraySize = (input2) => Array.isArray(input2) ? input2.length : -1;
@@ -15697,9 +15697,9 @@ function partPattern(schema) {
     return own2;
   }
   if (def.options) {
-    const sources = def.options.map(partPattern);
-    if (sources.every(Boolean))
-      return `^(${sources.map((s) => cleanRegex(s)).join("|")})$`;
+    const sources2 = def.options.map(partPattern);
+    if (sources2.every(Boolean))
+      return `^(${sources2.map((s) => cleanRegex(s)).join("|")})$`;
   }
   return leafPattern(schema);
 }
@@ -26442,8 +26442,8 @@ function _stringFormat(Class2, format, fnOrRegex, _params = {}) {
 }
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/to-json-schema.js
-function assignProps(target2, ...sources) {
-  for (const source of sources) {
+function assignProps(target2, ...sources2) {
+  for (const source of sources2) {
     for (const key of Reflect.ownKeys(source)) {
       if (Object.prototype.propertyIsEnumerable.call(source, key)) {
         assignProp(target2, key, source[key]);
@@ -37448,7 +37448,7 @@ async function saveEvidence(config2, n) {
     return { saved: !!saved.changes, topic: n.topic, expires_at: data.expires_at };
   });
 }
-var modelBase = "umasim-c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/adapter-0.9.3/jp-rust-target-v1";
+var modelBase = "umasim-c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/adapter-0.9.5/jp-rust-target-v1";
 async function experiment(config2, plan, settings) {
   const { input: input2, study, decks, caps } = plan;
   const model = modelBase + "/" + (plan.eventPlan?.revision ?? "training");
@@ -39009,7 +39009,7 @@ function registerReferenceTools(server3) {
         const events2 = await readEvents(config2, manifest);
         return reply3({
           server: selectedServer,
-          runtime_version: "0.9.4",
+          runtime_version: "0.9.5",
           manifest: compactManifest(manifest),
           ...selectedServer === "ja" ? { event_supplement: events2 ? { coverage: events2.coverage, feeds: events2.feeds, fallback_source: events2.source, scope: "Separate JP community supplement. Check the source on each record. Coverage counts parsed choices, including fields the simulator omits." } : null } : {},
           setup_warnings: warnings
@@ -39116,14 +39116,642 @@ function registerReferenceTools(server3) {
   );
 }
 
+// src/tools/activation.ts
+import { readFile as readFile7 } from "node:fs/promises";
+import { join as join3 } from "node:path";
+import { homedir as homedir4 } from "node:os";
+
+// src/tools/course.ts
+import { homedir as homedir3 } from "node:os";
+import { join as join2 } from "node:path";
+import { readFile as readFile6 } from "node:fs/promises";
+var Course = external_exports.object({
+  server: external_exports.enum(["ja", "global"]),
+  course_id: ID,
+  skill_ids: external_exports.array(ID).min(1).max(20),
+  style: external_exports.enum(["front", "pace", "late", "end"]).optional(),
+  ground_condition: external_exports.number().int().min(1).max(4).optional(),
+  acceleration_m: external_exports.number().int().min(1).max(600).optional().describe("Optional assumed length in metres of acceleration starting at two-thirds distance."),
+  speed_mps: external_exports.number().min(1).max(40).optional().describe("Optional constant running speed for duration overlap estimates.")
+}).strict();
+var round = (x) => Math.round(x * 10) / 10;
+var compare = (a, op, b) => op === "==" ? a === b : op === "!=" ? a !== b : op === ">" ? a > b : op === "<" ? a < b : op === ">=" ? a >= b : a <= b;
+function windows(grid, cond) {
+  const unknown2 = /* @__PURE__ */ new Set();
+  const options = cond.split("@").map(
+    (group) => group.split("&").filter(Boolean).map((term) => {
+      const m = term.match(/^([a-z0-9_]+)(==|!=|>=|<=|>|<)(-?\d+)$/);
+      if (!m || !Object.hasOwn(grid[0], m[1])) {
+        unknown2.add(term);
+        return () => true;
+      }
+      return (point) => compare(point[m[1]], m[2], Number(m[3]));
+    })
+  );
+  const ranges = [];
+  grid.forEach((point, i) => {
+    if (!options.some((o) => o.every((test) => test(point)))) return;
+    const prev = ranges.at(-1);
+    if (prev?.[1] === i) prev[1]++;
+    else ranges.push([i, i + 1]);
+  });
+  return { ranges, unresolved: [...unknown2], random: cond.includes("random") };
+}
+function courseGrid(c, d, x, track) {
+  const phases = [0, d / 6, d * 2 / 3, d * 5 / 6, d];
+  return Array.from({ length: d }, (_, i) => {
+    const m = i + 0.5;
+    const phase = phases.findIndex((p2) => p2 > m) - 1;
+    const fraction = (m - phases[phase]) / (phases[phase + 1] - phases[phase]);
+    const rate = Math.floor(m * 100 / d);
+    const point = {
+      always: 1,
+      course_distance: d,
+      track_id: c.track_id,
+      rotation: c.turn_code_raw,
+      ground_type: c.ground_code_raw,
+      distance_type: track?.distanceType ?? (d <= 1400 ? 1 : d <= 1800 ? 2 : d <= 2400 ? 3 : 4),
+      is_basis_distance: +(d % 400 === 0),
+      phase,
+      phase_random: phase,
+      distance_rate: rate,
+      remain_distance: d - i,
+      phase_firsthalf: fraction < 0.5 ? phase : -1,
+      phase_firsthalf_random: fraction < 0.5 ? phase : -1,
+      phase_laterhalf: fraction >= 0.5 ? phase : -1,
+      phase_laterhalf_random: fraction >= 0.5 ? phase : -1,
+      phase_firstquarter_random: fraction < 0.25 ? phase : -1
+    };
+    if (x.style) point.running_style = ["front", "pace", "late", "end"].indexOf(x.style) + 1;
+    if (x.ground_condition) point.ground_condition = x.ground_condition;
+    if (track) {
+      const ci = track.corners.findIndex((k) => m >= k.start && m < k.start + k.length);
+      const last = track.corners.at(-1);
+      const straight = track.straights.some((s) => s.start <= m && s.end > m);
+      const corner = ci < 0 ? 0 : 1 + (16 + ci - track.corners.length) % 4;
+      const slope = track.slopes.find((k) => m >= k.start && m < k.start + k.length)?.slope ?? 0;
+      Object.assign(point, {
+        corner,
+        corner_random: corner,
+        all_corner_random: +(ci >= 0),
+        straight_random: +straight,
+        phase_corner_random: ci >= 0 ? phase : -1,
+        phase_straight_random: straight ? phase : -1,
+        is_finalcorner: +!!(last && m >= last.start),
+        is_finalcorner_random: +!!(last && ci === track.corners.length - 1),
+        is_finalcorner_laterhalf: +!!(last && m >= last.start + last.length / 2),
+        is_last_straight_onetime: +(i === Math.floor(track.straights.at(-1)?.start ?? -1)),
+        is_last_straight: +(m >= (track.straights.at(-1)?.start ?? Infinity)),
+        slope: slope > 0 ? 1 : slope < 0 ? 2 : 0,
+        up_slope_random: +(slope > 0),
+        down_slope_random: +(slope < 0)
+      });
+    }
+    return point;
+  });
+}
+async function course(config2, x) {
+  const c = await getRecord(config2, x.server, "race_course", x.course_id);
+  if (!c || !Number.isInteger(c.distance_m) || c.distance_m < 1 || c.distance_m > 5e3)
+    throw Error("Unknown course. Use race_course ID, not race ID.");
+  const d = c.distance_m;
+  let track;
+  if (x.server === "ja") {
+    try {
+      const t = JSON.parse(
+        await readFile6(
+          join2(homedir3(), ".local/share/uma-build-advisor/career-0.9.5/data/geometry.json"),
+          "utf8"
+        )
+      )[c.track_id]?.courses?.[x.course_id];
+      if (t && t.raceTrackId === c.track_id && t.distance === d && t.surface === c.ground_code_raw && t.turn === c.turn_code_raw)
+        track = t;
+    } catch {
+    }
+  }
+  const phases = [0, d / 6, d * 2 / 3, d * 5 / 6, d];
+  const grid = courseGrid(
+    { track_id: c.track_id, turn_code_raw: c.turn_code_raw, ground_code_raw: c.ground_code_raw },
+    d,
+    x,
+    track
+  );
+  const skills2 = await Promise.all(
+    x.skill_ids.map(async (id) => {
+      const skill = await getRecord(config2, x.server, "skill", id);
+      if (!skill) throw Error("Unknown skill #" + id + " on " + x.server);
+      const raw = skill.raw_game_row;
+      const branches = [1, 2].flatMap((n) => {
+        const gate = skill.activation?.["precondition_" + n] ?? "";
+        const expression = skill.activation?.["condition_" + n] ?? "";
+        if (!gate && !expression) return [];
+        const pre = windows(grid, gate);
+        const possible = windows(
+          grid,
+          expression.replace(/\bdistance_rate_after_random==(\d+)/g, "distance_rate>=$1")
+        );
+        const ranges = possible.ranges.map(([a, b]) => [Math.max(a, pre.ranges[0]?.[0] ?? d), b]).filter(([a, b]) => a < b);
+        const time3 = raw?.["float_ability_time_" + n];
+        const seconds = time3 > 0 ? time3 / 1e4 * d / 1e3 : void 0;
+        const reach = seconds && x.speed_mps ? seconds * x.speed_mps : 0;
+        const overlap = x.acceleration_m ? ranges.reduce(
+          (total, [a, b]) => total + Math.max(0, Math.min(b, phases[2] + x.acceleration_m) - Math.max(a, phases[2] - reach)),
+          0
+        ) : void 0;
+        return [
+          {
+            branch: n,
+            precondition: gate,
+            condition: expression,
+            unresolved: [...pre.unresolved, ...possible.unresolved],
+            window_m: ranges,
+            eligible_m: ranges.reduce((v, [a, b]) => v + b - a, 0),
+            random: pre.random || expression.includes("random"),
+            duration_s: seconds,
+            possible_start_m_overlapping_acceleration: overlap == null ? void 0 : round(overlap),
+            effect_types: [1, 2, 3].map((i) => raw?.["ability_type_" + n + "_" + i]).filter((v) => v > 0)
+          }
+        ];
+      });
+      return {
+        id,
+        name: skill.name,
+        branches,
+        status: !branches.length ? "no decoded trigger" : branches.some((b) => b.eligible_m) ? "possible under modeled gates" : "excluded by modeled gates"
+      };
+    })
+  );
+  return {
+    server: x.server,
+    course_id: x.course_id,
+    distance_m: d,
+    phase_boundaries_m: phases.map(round),
+    style: x.style,
+    acceleration_m: x.acceleration_m,
+    speed_mps: x.speed_mps,
+    geometry: track ? "Matched pinned JP course" : "No geometry. Corner, slope and straight checks unresolved.",
+    assumptions: "One-metre bins at midpoints. Candidate windows, not activation probabilities. Random gates show possible regions only. Unresolved terms are allowed, preconditions use earliest possible prior position. No field, cooldown, skill chaining or race physics. Overlap counts eligible starting metres under the specified acceleration assumption, using duration only with supplied speed.",
+    source: "https://github.com/mee1080/umasim/tree/c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/race",
+    skills: skills2
+  };
+}
+
+// src/tools/trials-courses.ts
+var weights = [
+  {
+    "10107": 30,
+    "10207": 42,
+    "10311": 31,
+    "10406": 29,
+    "10509": 44,
+    "10611": 31,
+    "10708": 47,
+    "10814": 42,
+    "10912": 34,
+    "11006": 35,
+    "11102": 35
+  },
+  {
+    "10101": 25,
+    "10201": 25,
+    "10202": 27,
+    "10301": 25,
+    "10302": 17,
+    "10303": 30,
+    "10401": 24,
+    "10501": 17,
+    "10601": 23,
+    "10701": 27,
+    "10702": 27,
+    "10801": 20,
+    "10802": 27,
+    "10803": 17,
+    "10901": 24,
+    "10902": 20,
+    "11001": 25
+  },
+  {
+    "10102": 28,
+    "10103": 23,
+    "10203": 22,
+    "10304": 21,
+    "10305": 21,
+    "10402": 30,
+    "10502": 15,
+    "10503": 17,
+    "10602": 23,
+    "10603": 22,
+    "10703": 33,
+    "10804": 31,
+    "10805": 24,
+    "10806": 25,
+    "10903": 30,
+    "10904": 16,
+    "11002": 19
+  },
+  {
+    "10104": 19,
+    "10204": 19,
+    "10306": 17,
+    "10307": 16,
+    "10308": 25,
+    "10309": 16,
+    "10403": 23,
+    "10504": 21,
+    "10505": 12,
+    "10604": 20,
+    "10605": 19,
+    "10606": 10,
+    "10704": 20,
+    "10705": 16,
+    "10807": 18,
+    "10808": 17,
+    "10809": 22,
+    "10905": 30,
+    "10906": 18,
+    "10907": 20,
+    "11003": 22
+  },
+  {
+    "10105": 37,
+    "10205": 17,
+    "10404": 37,
+    "10506": 34,
+    "10507": 28,
+    "10607": 40,
+    "10608": 31,
+    "10810": 37,
+    "10811": 32,
+    "10908": 39,
+    "10909": 35,
+    "11004": 33
+  }
+];
+
+// src/tools/activation.ts
+var sources = [
+  "https://umamusu.wiki/Game%3AMechanics",
+  "https://github.com/mee1080/umasim/blob/c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/race/src/commonMain/kotlin/io/github/mee1080/umasim/race/data2/SkillData.kt#L151-L313",
+  "https://owadablog.com/team-arena-trend/",
+  "https://owadablog.com/team-arena-trend-c6/",
+  "https://owadablog.com/team-arena-summary/",
+  "https://umamusumeschool.com/position_keep/",
+  "https://kamigame.jp/umamusume/page/235690043149153771.html"
+];
+var category = external_exports.number().int().min(1).max(4).optional();
+var RaceConditions = external_exports.object({
+  mood: external_exports.enum(["awful", "bad", "normal", "good", "great"]).optional(),
+  season: category.describe("1 spring, 2 summer, 3 autumn, 4 winter"),
+  weather: category.describe("1 sunny, 2 cloudy, 3 rain, 4 snow"),
+  ground_condition: category.describe("1 firm, 2 good, 3 soft, 4 heavy")
+}).strict();
+var distances = ["sprint", "mile", "medium", "long"];
+var styles = ["front", "pace", "late", "end"];
+var TargetFields = external_exports.object({
+  distance: external_exports.enum(distances).optional(),
+  style: external_exports.enum(styles).optional(),
+  surface: external_exports.enum(["turf", "dirt"]).optional(),
+  course_id: ID.optional()
+}).strict();
+async function resolveTarget(config2, t, objective) {
+  const course2 = t.course_id ? await getRecord(config2, "ja", "race_course", t.course_id) : null;
+  if (t.course_id && !course2) throw Error("Unknown JP race course.");
+  const d = course2?.distance_m;
+  const objectiveDistance = distances.indexOf(objective) + 1;
+  const distance = t.distance ? distances.indexOf(t.distance) + 1 : objectiveDistance || void 0;
+  const courseType = d ? d <= 1400 ? 1 : d <= 1800 ? 2 : d <= 2400 ? 3 : 4 : void 0;
+  const ground = t.surface ? t.surface === "turf" ? 1 : 2 : void 0;
+  if (courseType && distance && courseType !== distance || course2 && ground && ground !== course2.ground_code_raw || objectiveDistance && distance !== objectiveDistance)
+    throw Error("Conflicting objective, course or race target.");
+  const context = {
+    distance_type: courseType ?? distance,
+    running_style: t.style ? styles.indexOf(t.style) + 1 : void 0,
+    ground_type: course2?.ground_code_raw ?? ground,
+    rotation: course2?.turn_code_raw,
+    course_distance: d,
+    track_id: course2?.track_id
+  };
+  return context;
+}
+var clamp = (x) => Math.max(0, Math.min(1, x));
+function witRoll(wit, mood) {
+  return Math.max(0.2, 1 - 90 / Math.max(1, Math.min(2e3, wit * mood)));
+}
+function binomial(n, p2, k) {
+  let a = (1 - p2) ** (n - k) * p2 ** k;
+  for (let i = 1; i <= k; i++) a *= (n - i + 1) / i;
+  return a;
+}
+function streak(start, keep, seconds, n = 1) {
+  if (n > seconds || n < 1) return 0;
+  if (n === 1) return 1 - (1 - start) ** seconds;
+  let p2 = Array(n).fill(0);
+  p2[0] = 1;
+  for (let t = 0; t < seconds; t++) {
+    const next = Array(n).fill(0);
+    for (let i = 0; i < n; i++) {
+      const success2 = i ? keep : start;
+      next[0] += p2[i] * (1 - success2);
+      if (i + 1 < n) next[i + 1] += p2[i] * success2;
+    }
+    p2 = next;
+  }
+  return clamp(1 - p2.reduce((a, b) => a + b, 0));
+}
+function traffic([key, op, b], win, style, random, rank) {
+  const phase = Math.min(2, win.start.phase);
+  const seconds = random ? 1 : Math.max(1, Math.round(win.length / 20));
+  const take = (a, k, n = 1) => streak(a, k, seconds, n);
+  const need = op === ">=" ? b : op === ">" ? b + 1 : 0;
+  const yes = op === "==" && b === 1;
+  const pass = [0, 0.05, 0.15, 0.2, 0.2][style], keep = [0, 0.5, 0.55, 0.6, 0.6][style];
+  if (key === "change_order_onetime") {
+    const chance = [0.2, 0.6, 0.2].reduce((s, p2, i) => s + (compare(i - 1, op, b) ? p2 : 0), 0);
+    return take(chance, 0);
+  }
+  if (key === "is_overtake" && yes) return rank === 1 ? 0 : take(pass, keep);
+  if (key === "overtake_target_time" && need)
+    return rank === 12 ? 0 : style <= 2 ? take(0.3, 0.7, need) : take(0.15, 0.5, need);
+  if (key === "overtake_target_no_order_up_time" && need) return take(0.8, 0.6, need);
+  if (key === "blocked_front" && yes) return take(0.07, 0.5);
+  if (key === "behind_near_lane_time_set1" && need) return take(0.2, 0.6, need);
+  if (key === "near_infront_count" && need === 1) return take(0.05, 0);
+  if (key === "temptation_opponent_count_behind" && need === 1) return take(0.07, 0.2);
+  if (key === "is_other_character_activate_advantage_skill" && op === "==") {
+    if (b === 22) return take([0.1, 0.15, 0.2][phase], 0);
+    if (b === 31) return take(phase === 1 ? win.start.phase_firsthalf === 1 ? 0.01 : 0.05 : 0.9, 0);
+  }
+  if (["change_order_up_middle", "change_order_up_end_after", "change_order_up_finalcorner_after"].includes(
+    key
+  ) && need) {
+    const d = win.start.course_distance;
+    const middle = key === "change_order_up_middle";
+    const from = middle ? d / 6 : key === "change_order_up_end_after" ? d * 2 / 3 : win.start.finalCornerStart;
+    const until = Math.min(middle ? d * 2 / 3 : d, random ? win.midpoint : win.end);
+    const trials2 = Math.max(0, Math.round((until - from) / 20));
+    if (need > trials2) return 0;
+    let tail = 1;
+    for (let k = 0; k < need; k++) tail -= binomial(trials2, middle ? 0.05 : 0.15, k);
+    return clamp(tail);
+  }
+  if (key === "is_move_lane" && yes) return take(0.1, 0.1);
+  if (key === "is_surrounded" && yes) return take(0.05, 0.4);
+  if (key === "blocked_front_continuetime" && need) return take(0.07, 0.5, need);
+  if (key === "blocked_side_continuetime" && need)
+    return take([0.1, 0.08, 0.07][phase], [0.85, 0.75, 0.5][phase], need);
+  if (key === "infront_near_lane_time" && need) {
+    const i = phase === 2 && win.start.is_finalcorner ? 3 : phase;
+    return rank === 1 ? 0 : take([0.05, 0.1, 0.2, 0.07][i], [0.5, 0.5, 0.3, 0.4][i], need);
+  }
+  if (key === "behind_near_lane_time" && need) return rank === 12 ? 0 : take(0.15, 0.5, need);
+  if (key === "near_count") {
+    const rates = [
+      [0.1, 0.1, 0.2, 0.3, 0.2, 0.1],
+      [0.4, 0.3, 0.2, 0.1],
+      [0.2, 0.3, 0.3, 0.2]
+    ][phase];
+    return take(clamp(rates.reduce((s, p2, i) => s + (compare(i, op, b) ? p2 : 0), 0)), 0);
+  }
+  if (key === "running_style_equal_popularity_one" && yes) return 0.25;
+  if (/^running_style_count_(nige|senko|sashi|oikomi)_otherself$/.test(key))
+    return Array.from({ length: 12 }, (_, k) => compare(k, op, b) ? binomial(11, 0.25, k) : 0).reduce(
+      (a, b2) => a + b2,
+      0
+    );
+  return void 0;
+}
+var parse3 = (expr) => expr.split("@").map(
+  (group) => group.split("&").filter(Boolean).map((token) => {
+    const m = token.trim().match(/^([a-z0-9_]+)(==|!=|>=|<=|>|<)(-?\d+)$/);
+    if (!m) return [token, "?", 0];
+    return m[1] === "distance_rate_after_random" && m[2] === "==" ? ["distance_rate_after_random", ">=", Number(m[3])] : [m[1], m[2], Number(m[3])];
+  })
+);
+function scenarios(keys, settings) {
+  let scenes = [{ p: 1, values: {} }];
+  for (const [key, freq] of Object.entries({
+    season: [169, 65, 91, 75],
+    weather: [1192, 598, 188, 22],
+    ground_condition: [1530, 267, 95, 108]
+  })) {
+    if (!keys.has(key)) continue;
+    const fixed = settings[key];
+    const total = freq.reduce((a, b) => a + b);
+    scenes = scenes.flatMap(
+      ({ p: p2, values }) => fixed ? [{ p: p2, values: { ...values, [key]: fixed } }] : freq.map((f, i) => ({ p: p2 * f / total, values: { ...values, [key]: i + 1 } }))
+    );
+  }
+  return scenes;
+}
+function courseWindow(grid, terms) {
+  const time3 = [0, 0, 0];
+  const draws = terms.filter(([k]) => k.includes("random"));
+  const straight = draws.some(([k, op, b]) => k === "straight_random" && op === "==" && b === 1);
+  let start, end = 0, length = 0, total = 0, mass = 0, position = 0;
+  for (const m of grid) {
+    if (draws.some(([k, op, b]) => !compare(m[k], op, b))) continue;
+    const weight = straight ? m.straightWeight : 1;
+    total += weight;
+    if (terms.some(([k, op, b]) => !compare(m[k], op, b))) continue;
+    start ??= m;
+    time3[Math.min(m.phase, 2)] += weight;
+    position += weight * m.metres;
+    mass += weight;
+    end = m.metres;
+    length++;
+  }
+  if (!start || !mass) return;
+  for (let i = 0; i < 3; i++) time3[i] /= mass;
+  return { start, length, time: time3, end, midpoint: position / mass, fraction: draws.length ? mass / total : 1 };
+}
+async function activationModel(context, courseId, settings) {
+  const mood = { awful: 0.96, bad: 0.98, normal: 1, good: 1.02, great: 1.04 }[settings.mood ?? "normal"];
+  const style = context.running_style;
+  const geometry = JSON.parse(
+    await readFile7(
+      join3(
+        process.env.UMA_DATA ?? join3(homedir4(), ".local/share/uma-build-advisor/career-0.9.5/data"),
+        "geometry.json"
+      ),
+      "utf8"
+    )
+  );
+  const pool = Object.values(geometry).flatMap((t) => Object.entries(t.courses)).filter(
+    ([id, c]) => c.surface === context.ground_type && c.distanceType === context.distance_type && (courseId ? id === courseId && c.raceTrackId === context.track_id && c.distance === context.course_distance && c.turn === context.rotation : c.raceTrackId < 10200)
+  );
+  if (!pool.length) throw Error("No matching JP geometry for Team Trials target.");
+  const frequencies = weights[context.ground_type === 2 ? 0 : context.distance_type];
+  const sample2 = courseId ? 0 : pool.reduce((a, [id]) => a + (frequencies[id] ?? 0), 0);
+  const tracks = pool.filter(([id]) => !sample2 || frequencies[id]).map(([id, t]) => {
+    const grid = courseGrid(
+      { track_id: t.raceTrackId, turn_code_raw: t.turn, ground_code_raw: t.surface },
+      t.distance,
+      {},
+      t
+    );
+    for (const [i, p2] of grid.entries()) {
+      p2.running_style = style;
+      p2.accumulatetime = (i + 0.5) / 20;
+      p2.metres = i;
+      p2.finalCornerStart = t.corners.at(-1)?.start ?? Infinity;
+      p2.distance_rate_after_random = p2.distance_rate;
+      const straight = t.straights.find((x) => i + 0.5 >= x.start && i + 0.5 < x.end);
+      p2.straightWeight = straight ? 1 / (straight.end - straight.start) : 0;
+      p2.is_lastspurt = +(p2.phase >= 2);
+      p2.motivation = Math.round((mood - 1) * 50) + 3;
+    }
+    const cache = /* @__PURE__ */ new Map();
+    function window(terms) {
+      const key = JSON.stringify(terms);
+      if (!cache.has(key)) cache.set(key, courseWindow(grid, terms));
+      return cache.get(key);
+    }
+    return {
+      weight: sample2 ? frequencies[id] / sample2 : 1 / pool.length,
+      window,
+      keys: new Set(Object.keys(grid[0]))
+    };
+  });
+  const rankPrior = Array.from({ length: 12 }, (_, i) => binomial(11, (style - 0.5) / 4, i));
+  const end = settings.place_probabilities;
+  const report2 = {
+    version: "jp-activation-v1",
+    course_basis: courseId ? "specified course" : sample2 ? "2021 JP survey" : "equal weight JP courses",
+    courses: tracks.length,
+    sample_races: sample2 || void 0,
+    mood: settings.mood ?? "normal",
+    conditions: {
+      season: settings.season,
+      weather: settings.weather,
+      ground_condition: settings.ground_condition
+    },
+    rank_basis: end ? "style blended toward supplied finish distribution" : "style blended toward uniform finish",
+    note: "Best-effort marginal triggers. Historical conditions and approximate traffic, order and timing. Unresolved paths earn no automatic points. Overrides are final rates subject to hard eligibility.",
+    sources
+  };
+  function estimate(skill, perSkill, tier) {
+    const r = skill.raw_game_row;
+    const manual = perSkill ?? tier;
+    const gaps = /* @__PURE__ */ new Set();
+    const routes = [1, 2, 3].flatMap((n) => {
+      const before = r["precondition_" + n] ?? "", when = r["condition_" + n] ?? "";
+      if (!(before || when) || n > 1 && (before + when).includes("is_activate_other_skill_detail"))
+        return [];
+      return parse3(before).flatMap(
+        (pre) => parse3(when).map((cond) => ({ pre, cond, random: when.includes("random") }))
+      );
+    });
+    const keys = new Set(routes.flatMap((x) => [...x.pre, ...x.cond].map((t) => t[0])));
+    const scenes = scenarios(keys, settings);
+    let chance = 0, possible = false, dynamic = false;
+    const timing = [0, 0, 0];
+    let count;
+    const countKey = [
+      "activate_count_start",
+      "activate_count_middle",
+      "activate_count_end_after",
+      "activate_count_all"
+    ];
+    if (!routes.length) gaps.add("missing condition");
+    if (![0, 1].includes(r.activate_lot)) gaps.add("activate_lot");
+    for (const track of tracks)
+      for (const scene of scenes) {
+        const options = [];
+        for (const { pre, cond, random } of routes) {
+          const all2 = [...pre, ...cond];
+          if (all2.some(([k, op, b]) => Object.hasOwn(scene.values, k) && !compare(scene.values[k], op, b)))
+            continue;
+          const isGeo = ([k]) => track.keys.has(k);
+          const first = track.window(pre.filter(isGeo)), win = track.window(cond.filter(isGeo));
+          if (!first || !win || first.start.metres > win.end) continue;
+          possible = true;
+          const tests = all2.filter((t) => !isGeo(t) && !Object.hasOwn(scene.values, t[0]));
+          const when = [0, 0, 0];
+          if (random) for (let i = 0; i < 3; i++) when[i] = win.time[i];
+          else when[Math.min(win.start.phase, 2)] = 1;
+          const progress = (random ? win.midpoint : win.start.metres) / win.start.course_distance;
+          const blend = clamp((progress - 0.35) / 0.65);
+          let cursor = 0;
+          for (let i = 0; i < 12; i++) {
+            const rank = i + 1;
+            const lo = cursor;
+            cursor += rankPrior[i] * (1 - blend) + (end ? end[i] ?? 0 : 1 / 12) * blend;
+            let p2 = first.fraction * win.fraction;
+            for (const term of tests) {
+              const [k, op, b] = term;
+              dynamic = true;
+              if (k === "order" || k === "order_rate") {
+                if (!compare(rank, op, k === "order" ? b : Math.round(12 * b / 100))) p2 = 0;
+              } else if (countKey.includes(k) && op === ">=" && b > 0 && b <= 20 && routes.length === 1 && manual === void 0) {
+                count = [countKey.indexOf(k), b];
+              } else {
+                const v = traffic(term, win, style, random, rank);
+                if (v === void 0) {
+                  gaps.add(k);
+                  p2 = 0;
+                } else p2 *= v;
+              }
+            }
+            if (p2 > 0 && cursor > lo) options.push({ lo, hi: cursor, p: p2, timing: when });
+          }
+        }
+        const cuts = [...new Set(options.flatMap((v) => [v.lo, v.hi]))].sort((a, b) => a - b);
+        for (let i = 1; i < cuts.length; i++) {
+          const match = options.filter((v) => v.lo <= cuts[i - 1] && v.hi >= cuts[i]).sort((a, b) => b.p - a.p)[0];
+          if (!match) continue;
+          const mass = track.weight * scene.p * match.p * (cuts[i] - cuts[i - 1]);
+          chance += mass;
+          for (let j2 = 0; j2 < 3; j2++) timing[j2] += mass * match.timing[j2];
+        }
+      }
+    if (chance > 0) for (let j2 = 0; j2 < 3; j2++) timing[j2] = clamp(timing[j2] / chance);
+    const impossible = !possible && routes.length > 0;
+    const override = manual !== void 0 && !impossible;
+    if (!override && ![0, 1].includes(r.activate_lot)) chance = 0;
+    return {
+      source: impossible ? "impossible" : override ? perSkill !== void 0 ? "skill override" : "tier override" : !chance && gaps.size ? "unresolved" : "community",
+      chance: impossible ? 0 : override ? manual : clamp(chance),
+      lot: !override && r.activate_lot === 1,
+      timing,
+      count: override ? void 0 : count,
+      dynamic: dynamic || void 0,
+      gaps: gaps.size ? [...gaps] : void 0
+    };
+  }
+  return { estimate, report: report2, mood };
+}
+function activationRate(e, roll, others, group) {
+  const base = e.chance * (e.lot ? roll : 1);
+  if (!e.count) return base;
+  const [phase, n] = e.count;
+  const mass = Array(n + 1).fill(0);
+  mass[0] = 1;
+  for (const other of others) {
+    if (other.count || other.group === group) continue;
+    const p2 = other.chance * (other.lot ? roll : 1) * (other.timing[phase] ?? 1);
+    for (let i = n - 1; i >= 0; i--) {
+      const moved = mass[i] * p2;
+      mass[i] -= moved;
+      mass[i + 1] += moved;
+    }
+  }
+  return clamp(base * mass[n]);
+}
+
 // src/tools/trials.ts
 var p = external_exports.number().min(0).max(1);
 var Trials = external_exports.object({
   server: external_exports.enum(["ja", "global"]),
+  activation_target: TargetFields.required({ style: true }).extend({
+    wit: external_exports.number().int().min(1).max(9999).describe("Final displayed Wit before mood"),
+    conditions: RaceConditions.optional()
+  }).optional().describe(
+    "JP only. Estimate missing activation probabilities from Wit, style and course ID or distance plus surface."
+  ),
   skills: external_exports.array(
     external_exports.object({
       id: ID,
-      probabilities: external_exports.array(p).min(1).max(8).describe(
+      probabilities: external_exports.array(p).min(1).max(8).optional().describe(
         "Marginal probabilities of each credited activation, e.g. [0.8,0.2] for first and second. Use only one unless repeats score on this server."
       ),
       unique_level: external_exports.number().int().min(1).max(10).optional(),
@@ -39139,6 +39767,9 @@ var Trials = external_exports.object({
   team_win: p.optional().describe("Optional probability of this race's team win. Add once per team.")
 }).strict();
 async function trials(config2, x) {
+  const target2 = x.activation_target;
+  if (target2 && x.server !== "ja")
+    throw Error("Automatic activation estimates are JP only. Supply probabilities for Global.");
   const idx = await readEvidence(config2, await readManifest(config2, x.server));
   if (!idx?.trials?.length) throw Error("No matching Team Trials table.");
   function score(type, a, b = 0) {
@@ -39149,30 +39780,51 @@ async function trials(config2, x) {
   if (new Set(x.skills.map((s) => s.id)).size !== x.skills.length)
     throw Error("Group repeat activations under one skill ID.");
   const groups = /* @__PURE__ */ new Set();
-  const skills2 = await Promise.all(
+  const context = target2 ? await resolveTarget(config2, target2) : void 0;
+  if (target2 && (!context?.distance_type || !context?.ground_type))
+    throw Error("Supply a JP course or both distance and surface.");
+  const model = target2 ? await activationModel(context, target2.course_id, {
+    ...target2.conditions,
+    place_probabilities: x.place_probabilities
+  }) : void 0;
+  const roll = model ? witRoll(target2.wit, model.mood) : 1;
+  const ledger = await Promise.all(
     x.skills.map(async (s) => {
       const r = await getRecord(config2, x.server, "skill", s.id);
-      if (!r || ![1, 2, 3, 4, 5, 6].includes(r.rarity)) throw Error("Missing skill or scoring tier for #" + s.id);
+      if (!r || ![1, 2, 3, 4, 5, 6].includes(r.rarity))
+        throw Error("Missing skill or scoring tier for #" + s.id);
       if (r.group_id && groups.has(r.group_id))
         throw Error("Supply only the final credited skill per skill group. Check #" + s.id);
       if (r.group_id) groups.add(r.group_id);
       const unique = [3, 4, 5].includes(r.rarity);
       if (unique !== (s.unique_level != null))
         throw Error("Specify unique_level only for intrinsic uniques. Check #" + s.id);
-      if (s.probabilities.some((v, i, a) => i > 0 && v > a[i - 1]))
+      if (!model && !s.probabilities) throw Error("Supply probabilities or a JP activation_target.");
+      if (s.probabilities?.some((v, i, a) => i > 0 && v > a[i - 1]))
         throw Error("Successive activation probabilities must not increase.");
       const points = score(8, r.rarity, s.unique_level);
-      const triggers = s.probabilities.reduce((n, a) => n + a, 0);
-      return {
-        id: s.id,
-        name: r.name,
-        per_activation: points,
-        expected_triggers: triggers,
-        expected: points * triggers,
-        points_per_sp: s.spent ? points * triggers / s.spent : void 0
-      };
+      const estimate = model?.estimate(r, s.probabilities?.[0]);
+      if (estimate?.source === "impossible" && s.probabilities?.[0])
+        throw Error("Incompatible skill #" + s.id + " for this target.");
+      return { s, r, points, estimate, group: r.group_id || Number(s.id) };
     })
   );
+  const others = ledger.flatMap(({ estimate, group }) => estimate ? [{ ...estimate, group }] : []);
+  const skills2 = ledger.map(({ s, r, points, estimate, group }) => {
+    const triggers = s.probabilities?.reduce((n, a) => n + a, 0) ?? activationRate(estimate, roll, others, group);
+    return {
+      id: s.id,
+      name: r.name,
+      per_activation: points,
+      expected_triggers: triggers,
+      basis: estimate?.source ?? "skill override",
+      wit_check: estimate?.lot,
+      dynamic_conditions: estimate?.dynamic,
+      gaps: estimate?.gaps,
+      expected: points * triggers,
+      points_per_sp: s.spent ? points * triggers / s.spent : void 0
+    };
+  });
   const place = x.place_probabilities;
   if (place && Math.abs(place.reduce((a, b) => a + b, 0) - 1) > 1e-5)
     throw Error("Place probabilities must sum to 1.");
@@ -39190,38 +39842,34 @@ async function trials(config2, x) {
   const team = score(10, 1, 1) * (x.team_win ?? 0);
   return {
     server: x.server,
+    activation_model: model ? { ...model.report, wit_roll: roll } : void 0,
     skills: skills2,
     components: parts,
     personal_bonus_percent: bonus,
     expected_personal: personal,
     expected_team_win_component: team,
     modeled_subtotal: personal + team,
-    assumptions: "One runner in one race. User-provided marginal scored probabilities. No independence assumption or race prediction. Missing components count as zero. Personal bonuses modeled additively before rounding. Team win is separate. Excludes team placement combos, margins, time adjustments, penalties, streaks and unprovided bonuses. Confirm repeat scoring rules on your server."
+    assumptions: "One runner in one race. Uses explicit marginal probabilities or JP activation estimates. Trigger-count gates approximate independent skill rolls. No race prediction. Missing components count as zero. Personal bonuses modeled additively before rounding. Team win is separate. Excludes team placement combos, margins, time adjustments, penalties, streaks and unprovided bonuses. Confirm repeat scoring rules on your server."
   };
 }
 
 // src/tools/event-skills.ts
-var distances = ["sprint", "mile", "medium", "long"];
-var styles = ["front", "pace", "late", "end"];
 var probability = external_exports.number().min(0).max(1);
-var TrialAssumptions = Trials.omit({ server: true, skills: true }).extend({
-  gold_activation_probability: probability,
-  normal_activation_probability: probability,
+var TrialAssumptions = Trials.omit({ server: true, skills: true, activation_target: true }).extend({
+  conditions: RaceConditions.optional(),
+  gold_activation_probability: probability.optional(),
+  normal_activation_probability: probability.optional(),
   skill_probabilities: external_exports.array(external_exports.object({ id: ID, probability }).strict()).max(100).optional(),
-  unique: external_exports.object({ level: external_exports.number().int().min(1).max(10), probability }).strict().optional(),
+  unique: external_exports.object({ level: external_exports.number().int().min(1).max(10), probability: probability.optional() }).strict().optional(),
   additional_skill_ids: external_exports.array(ID).max(40).optional().describe(
     "Other known purchasable JP skill IDs available to this trainee, e.g. inherited access. Charged at full cost before earned discounts."
   )
 });
-var RaceTarget = external_exports.object({
-  distance: external_exports.enum(distances).optional(),
-  style: external_exports.enum(styles).optional(),
-  surface: external_exports.enum(["turf", "dirt"]).optional(),
-  course_id: ID.optional(),
+var RaceTarget = TargetFields.extend({
   priority_skill_ids: external_exports.array(ID).max(40).optional(),
   reserve_sp: external_exports.number().int().min(0).max(99999).optional(),
   team_trials: TrialAssumptions.optional().describe(
-    "For expected points per race, supply explicit marginal activation and optional finish/bonus assumptions. No race prediction."
+    "Automatic JP trigger estimates with a complete Team Trials target. Optional final probability overrides by skill or tier. Supply unique level to include it. Finish and bonuses remain optional."
   )
 }).strict().describe("Supply distance, style and surface even for Team Trials. Unknown restrictions get no credit.");
 var any2 = (a) => a.includes("eligible") ? "eligible" : a.includes("unknown") ? "unknown" : "blocked";
@@ -39252,25 +39900,9 @@ function fit(skill, c) {
   }
   return paths.length ? any2(paths) : "unknown";
 }
-async function planSkills(config2, input2, base) {
+async function planSkills(config2, input2, base, witCap = 2e3) {
   const t = input2.race_target ?? {};
-  const course2 = t.course_id ? await getRecord(config2, "ja", "race_course", t.course_id) : null;
-  if (t.course_id && !course2) throw Error("Unknown JP race course.");
-  const d = course2?.distance_m;
-  const objectiveDistance = distances.indexOf(input2.objective) + 1;
-  const distance = t.distance ? distances.indexOf(t.distance) + 1 : objectiveDistance || void 0;
-  const courseType = d ? d <= 1400 ? 1 : d <= 1800 ? 2 : d <= 2400 ? 3 : 4 : void 0;
-  const ground = t.surface ? t.surface === "turf" ? 1 : 2 : void 0;
-  if (courseType && distance && courseType !== distance || course2 && ground && ground !== course2.ground_code_raw || objectiveDistance && distance !== objectiveDistance)
-    throw Error("Conflicting objective, course or race target.");
-  const context = {
-    distance_type: courseType ?? distance,
-    running_style: t.style ? styles.indexOf(t.style) + 1 : void 0,
-    ground_type: course2?.ground_code_raw ?? ground,
-    rotation: course2?.turn_code_raw,
-    course_distance: d,
-    track_id: course2?.track_id
-  };
+  const context = await resolveTarget(config2, t, input2.objective);
   const idx = await readEvidence(config2, await readManifest(config2, "ja"));
   if (!idx) throw Error("Missing matching JP skill evidence.");
   const ids = /* @__PURE__ */ new Set();
@@ -39284,7 +39916,7 @@ async function planSkills(config2, input2, base) {
     if (id === "30323") for (const key of [202551, 202552, 204812]) ids.add(key);
     for (const h of hints(card)) if (h.skill_id) ids.add(Number(h.skill_id));
   }
-  const scoring = t.team_trials;
+  const scoring = t.team_trials ?? (input2.objective === "team_trials" && context.distance_type && context.running_style && context.ground_type ? {} : void 0);
   if (scoring && (input2.objective !== "team_trials" || !context.distance_type || !context.running_style || !context.ground_type))
     throw Error(
       "Team Trials scoring needs objective team_trials, style and either a course ID or distance plus surface."
@@ -39319,9 +39951,16 @@ async function planSkills(config2, input2, base) {
   );
   const tiers = new Map(idx.trials?.filter((r) => r[0] === 8 && r[2] === 0).map((r) => [r[1], r[3]]));
   if (scoring && (!tiers.has(1) || !tiers.has(2))) throw Error("Missing JP Team Trials skill tiers.");
+  const model = scoring ? await activationModel(context, t.course_id, {
+    ...scoring.conditions,
+    place_probabilities: scoring.place_probabilities
+  }) : void 0;
+  const estimates = {};
+  let uniqueEstimate;
   let fixed;
   if (scoring) {
     const {
+      conditions,
       gold_activation_probability,
       normal_activation_probability,
       unique,
@@ -39332,15 +39971,20 @@ async function planSkills(config2, input2, base) {
     const intrinsic = who.rarity_data?.find((r) => r.rarity === input2.rarity)?.skills?.find((r) => r.slot === 1);
     if (unique && !intrinsic?.skill_id) throw Error("Unique skill unavailable at this rarity.");
     const intrinsicSkill = unique ? await get(Number(intrinsic.skill_id)) : null;
-    const uniqueFit = intrinsicSkill ? fit(intrinsicSkill, context) : null;
-    if (unique && unique.probability > 0 && uniqueFit !== "eligible")
-      throw Error("Unique has incompatible or unknown static requirements. Check target or omit unique.");
+    if (intrinsicSkill && unique) {
+      uniqueEstimate = model.estimate(
+        intrinsicSkill,
+        unique.probability ?? overrides.get(Number(intrinsic.skill_id))
+      );
+      if (uniqueEstimate.source === "impossible" && (unique.probability ?? 0) > 0)
+        throw Error("Unique incompatible with target.");
+    }
     fixed = await trials(config2, {
       server: "ja",
       skills: unique ? [
         {
           id: String(intrinsic.skill_id),
-          probabilities: [unique.probability],
+          probabilities: [0],
           unique_level: unique.level
         }
       ] : [],
@@ -39359,9 +40003,18 @@ async function planSkills(config2, input2, base) {
       fit: fit(s, context),
       priority: priorities.has(id),
       native_gold: nativeGroups.has(s.group_id),
-      available: available.has(id),
-      activation: scoring ? overrides.get(id) ?? (s.rarity === 2 ? scoring.gold_activation_probability : scoring.normal_activation_probability) : void 0
+      available: available.has(id)
     };
+    if (scoring && model && v.fit !== "blocked") {
+      const e = estimates[id] = model.estimate(
+        s,
+        overrides.get(id),
+        v.gold ? scoring.gold_activation_probability : scoring.normal_activation_probability
+      );
+      v.activation = e.chance * (e.lot ? witRoll(1200, model.mood) : 1);
+      if (e.source === "impossible") v.fit = "blocked";
+      else if (v.fit === "unknown" && e.chance > 0) v.fit = "eligible";
+    }
     skills2[name] = v;
     const rank = s.raw_game_row.group_rate;
     if (![1, 2].includes(s.rarity) || !(rank >= 1 && rank <= 3) || !(idx.costs[id] > 0)) continue;
@@ -39379,18 +40032,33 @@ async function planSkills(config2, input2, base) {
   const trials2 = input2.objective === "team_trials";
   for (const s of Object.values(skills2)) {
     if (!scoring || s.fit !== "eligible" || !s.steps) continue;
+    const e = estimates[s.id];
     offers.push({
       id: s.id,
       group: s.group,
       available: s.available,
       steps: s.steps.map((k) => [k.id, k.base]),
-      expected: tiers.get(s.gold ? 2 : 1) * s.activation
+      expected: tiers.get(s.gold ? 2 : 1) * e.chance,
+      probability: e.chance,
+      lot: e.lot,
+      timing: e.timing,
+      count: e.count
     });
   }
   if (scoring?.additional_skill_ids?.some((id) => !offers.some((o) => o.id === Number(id))))
     throw Error("Additional skills must have compatible, unambiguous purchase paths.");
-  const budget = scoring ? { reserve: t.reserve_sp ?? 0, offers } : void 0;
-  return { ...base, legacy, context, fixed, payload: { ...base.payload, skills: skills2, trials: trials2, budget } };
+  const budget = scoring ? { reserve: t.reserve_sp ?? 0, offers, wit_cap: witCap, mood: model.mood } : void 0;
+  const gaps = Object.entries(estimates).filter(([, e]) => e.gaps && (e.source === "community" || e.source === "unresolved")).map(([id, e]) => ({ id: Number(id), unsupported: e.gaps, partial: e.chance > 0 }));
+  return {
+    ...base,
+    legacy,
+    context,
+    fixed,
+    estimates,
+    uniqueEstimate,
+    activationReport: model ? { ...model.report, gaps } : void 0,
+    payload: { ...base.payload, skills: skills2, trials: trials2, budget }
+  };
 }
 function goldSummary(rows, plan, input2) {
   const skillById = new Map(Object.entries(plan.payload.skills).map(([name, s]) => [s.id, { ...s, name }]));
@@ -39440,6 +40108,7 @@ function goldSummary(rows, plan, input2) {
           name: s.name,
           fit: s.fit,
           careers,
+          activation_basis: plan.estimates[id]?.source,
           priced: !!s.steps,
           already_available: s.native_gold
         };
@@ -39454,6 +40123,9 @@ function trialsSummary(rows, plan) {
   const index = new Map(Object.entries(plan.payload.skills).map(([name, s]) => [s.id, { ...s, name }]));
   const skillCounts = /* @__PURE__ */ new Map();
   const values = [];
+  const totals = /* @__PURE__ */ new Map();
+  const budget = plan.payload.budget;
+  let uniqueTriggers = 0, uniquePoints = 0, rolls = 0;
   let golds = 0, normals = 0, spent = 0, points = 0, events2 = 0;
   const multiplier = 1 + base.personal_bonus_percent / 100;
   for (const row of rows) {
@@ -39461,6 +40133,18 @@ function trialsSummary(rows, plan) {
     if (!b) throw Error("Missing native purchase ledger.");
     const groups = /* @__PURE__ */ new Set();
     let expected = 0;
+    const raw = row.final[4];
+    const roll = witRoll(
+      Math.min(budget.wit_cap, raw <= 1200 ? raw : 1200 + Math.floor((raw - 1200) / 2)),
+      budget.mood
+    );
+    rolls += roll;
+    const picked = b.skills.map((id) => ({ ...plan.estimates[id], group: offers.get(id).group }));
+    const rate = (e, group) => activationRate(e, roll, picked, group);
+    const u = plan.uniqueEstimate ? rate(plan.uniqueEstimate) : 0;
+    const unique = u * (base.skills[0]?.per_activation ?? 0);
+    uniqueTriggers += u;
+    uniquePoints += unique;
     for (const id of b.skills) {
       const o = offers.get(id), s = index.get(id);
       if (!o || !s || groups.has(o.group)) throw Error("Invalid scored skill group.");
@@ -39472,13 +40156,15 @@ function trialsSummary(rows, plan) {
         golds++;
         if (!s.native_gold && row.events.hints.includes(id)) events2++;
       } else normals++;
-      expected += o.expected;
+      const trigger = rate(plan.estimates[id], o.group);
+      totals.set(id, (totals.get(id) ?? 0) + trigger);
+      expected += o.probability > 0 ? o.expected * trigger / o.probability : 0;
     }
     if (Math.abs(expected - b.points) > 1e-5 || b.spent > Math.max(0, row.final[5] - plan.payload.budget.reserve))
       throw Error("Invalid budget or Team Trials subtotal.");
     points += b.points;
     spent += b.spent;
-    values.push(base.expected_personal + b.points * multiplier);
+    values.push(base.expected_personal + (b.points + unique) * multiplier);
   }
   const avg = (n) => Math.round(n * 100 / rows.length) / 100;
   const credit = [...skillCounts].map(([id, count]) => {
@@ -39488,8 +40174,17 @@ function trialsSummary(rows, plan) {
       name: s.name,
       gold: s.gold,
       careers: count,
-      activation: s.activation,
-      mean_points: avg(offers.get(id).expected * count * multiplier)
+      activation: Number((totals.get(id) / count).toFixed(6)),
+      basis: plan.estimates[id].source,
+      wit_check: plan.estimates[id].lot,
+      dynamic_conditions: plan.estimates[id].dynamic,
+      count_gate: plan.estimates[id].count ? {
+        phase: ["start", "middle", "end", "all"][plan.estimates[id].count[0]],
+        minimum: plan.estimates[id].count[1]
+      } : void 0,
+      mean_points: avg(
+        offers.get(id).expected / offers.get(id).probability * totals.get(id) * multiplier
+      )
     };
   }).sort((a, b) => b.mean_points - a.mean_points || a.id - b.id);
   return {
@@ -39499,9 +40194,13 @@ function trialsSummary(rows, plan) {
       mean_golds: avg(golds),
       mean_event_golds_new: avg(events2),
       mean_normals: avg(normals),
-      components_before_bonus: { ...base.components, skills: avg(points), unique: base.components.skills },
+      components_before_bonus: { ...base.components, skills: avg(points), unique: avg(uniquePoints) },
       bonus_percent: base.personal_bonus_percent,
       team_win_separate: base.expected_team_win_component,
+      mean_wit_roll: Number((rolls / rows.length).toFixed(6)),
+      unique_activation: plan.uniqueEstimate ? Number((uniqueTriggers / rows.length).toFixed(6)) : void 0,
+      unique_basis: plan.uniqueEstimate?.source,
+      unique_gaps: plan.uniqueEstimate?.gaps,
       unique_skill_id: base.skills[0]?.id,
       purchased: credit
     }
@@ -39510,8 +40209,8 @@ function trialsSummary(rows, plan) {
 
 // src/tools/career.ts
 import { spawn } from "node:child_process";
-import { homedir as homedir3 } from "node:os";
-import { join as join2 } from "node:path";
+import { homedir as homedir5 } from "node:os";
+import { join as join4 } from "node:path";
 var stats = ["speed", "stamina", "power", "guts", "wit"];
 var metrics = [...stats, "skill_points"];
 var revision = "c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956";
@@ -39577,7 +40276,7 @@ async function engine(payload, background = false) {
   busy = true;
   try {
     const raw = await new Promise((resolve2, reject) => {
-      const cwd = join2(homedir3(), ".local", "share", "uma-build-advisor", "career-0.9.3");
+      const cwd = join4(homedir5(), ".local", "share", "uma-build-advisor", "career-0.9.5");
       const native = !("session" in payload) && !("legacy" in payload && payload.legacy);
       const proc = spawn(
         "/usr/bin/flock",
@@ -39656,8 +40355,8 @@ async function engine(payload, background = false) {
   }
 }
 var mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-var round = (x) => Math.round(x * 10) / 10;
-var average = (a) => round(mean(a));
+var round2 = (x) => Math.round(x * 10) / 10;
+var average = (a) => round2(mean(a));
 function distribution(values, base) {
   const sorted = [...values].sort((a, b) => a - b);
   const at = (p2) => sorted[Math.ceil(p2 * sorted.length) - 1];
@@ -39671,8 +40370,8 @@ function distribution(values, base) {
     p50: at(0.5),
     p90: at(0.9),
     ...base ? {
-      delta: round(mean(values) - mean(base)),
-      delta_se: round(Math.sqrt(varianceOfMean(values) + varianceOfMean(base)))
+      delta: round2(mean(values) - mean(base)),
+      delta_se: round2(Math.sqrt(varianceOfMean(values) + varianceOfMean(base)))
     } : {}
   };
 }
@@ -39807,7 +40506,7 @@ async function prepare(config2, input2, optionalFrom = Infinity, trainingOnly = 
     decks.flatMap((d) => d.map((c) => c.id)),
     input2.rarity
   ) : void 0;
-  const eventPlan = basePlan ? await planSkills(config2, input2, basePlan) : void 0;
+  const eventPlan = basePlan ? await planSkills(config2, input2, basePlan, caps[4]) : void 0;
   if (eventPlan?.legacy && input2.race_target)
     throw Error(
       "Target-aware events require Azuma or a deck without Pal/Group cards. Other outings use the original JVM without race_target."
@@ -39859,7 +40558,8 @@ function report({ input: input2, decks, caps, eventPlan }, result2) {
     factors: input2.factors,
     runs_per_deck: runs,
     turns: 78,
-    team_trials_model: input2.objective !== "team_trials" ? void 0 : eventPlan.fixed ? "Per runner per race, conditional on explicit activation and finish assumptions. Optimize one final tier per group from available native skills and earned hints, after reserve and discounts. Personal bonus applied once. Team win is separate. Percentiles vary across careers, not individual race results. No race prediction, placement combos, time, margins, streaks, evolutions or penalties. Omitted components score zero." : "For expected points supply race_target with distance, surface, style and team_trials probabilities. Missing estimates are unknown.",
+    activation_model: eventPlan.activationReport,
+    team_trials_model: input2.objective !== "team_trials" ? void 0 : eventPlan.fixed ? "Per runner per race, with automatic estimated activation unless overridden. Finish/bonuses only if supplied. Optimize one final tier per group from available native skills and earned hints, after reserve and discounts. Personal bonus applied once. Team win is separate. Percentiles vary across careers, not individual race results. No race prediction, placement combos, time, margins, streaks, evolutions or penalties. Omitted components score zero." : "For expected points supply race_target with distance, surface, and style or a course ID and style. Missing estimates are unknown.",
     event_model: {
       version: eventPlan.legacy ? "jp-gametora-v1-jvm" : eventModel,
       engine: eventPlan.legacy ? "JVM legacy outings" : "Rust",
@@ -39976,7 +40676,7 @@ async function design(config2, x) {
     }
   const plan = await prepare(config2, { ...context, decks }, first);
   if (metric === "team_trials_points" && !plan.eventPlan?.fixed)
-    throw Error("team_trials_points requires Team Trials scoring assumptions.");
+    throw Error("team_trials_points requires team_trials with a complete race_target.");
   if (metric === "event_golds" && (!plan.input.race_target?.style || !(plan.input.race_target.course_id || plan.input.race_target.surface && plan.input.race_target.distance)))
     throw Error("For event_golds provide style plus distance and surface or course_id.");
   const pairs = plan.input.decks.slice(first).map((d) => parents.get(d.label));
@@ -40144,174 +40844,13 @@ async function costs(config2, x) {
   };
 }
 
-// src/tools/course.ts
-import { homedir as homedir4 } from "node:os";
-import { join as join3 } from "node:path";
-import { readFile as readFile6 } from "node:fs/promises";
-var Course = external_exports.object({
-  server: external_exports.enum(["ja", "global"]),
-  course_id: ID,
-  skill_ids: external_exports.array(ID).min(1).max(20),
-  style: external_exports.enum(["front", "pace", "late", "end"]).optional(),
-  ground_condition: external_exports.number().int().min(1).max(4).optional(),
-  acceleration_m: external_exports.number().int().min(1).max(600).optional().describe("Optional assumed length in metres of acceleration starting at two-thirds distance."),
-  speed_mps: external_exports.number().min(1).max(40).optional().describe("Optional constant running speed for duration overlap estimates.")
-}).strict();
-var round2 = (x) => Math.round(x * 10) / 10;
-var compare = (a, op, b) => op === "==" ? a === b : op === "!=" ? a !== b : op === ">" ? a > b : op === "<" ? a < b : op === ">=" ? a >= b : a <= b;
-function windows(grid, cond) {
-  const unknown2 = /* @__PURE__ */ new Set();
-  const options = cond.split("@").map(
-    (group) => group.split("&").filter(Boolean).map((term) => {
-      const m = term.match(/^([a-z0-9_]+)(==|!=|>=|<=|>|<)(-?\d+)$/);
-      if (!m || !Object.hasOwn(grid[0], m[1])) {
-        unknown2.add(term);
-        return () => true;
-      }
-      return (point) => compare(point[m[1]], m[2], Number(m[3]));
-    })
-  );
-  const ranges = [];
-  grid.forEach((point, i) => {
-    if (!options.some((o) => o.every((test) => test(point)))) return;
-    const prev = ranges.at(-1);
-    if (prev?.[1] === i) prev[1]++;
-    else ranges.push([i, i + 1]);
-  });
-  return { ranges, unresolved: [...unknown2], random: cond.includes("random") };
-}
-async function course(config2, x) {
-  const c = await getRecord(config2, x.server, "race_course", x.course_id);
-  if (!c || !Number.isInteger(c.distance_m) || c.distance_m < 1 || c.distance_m > 5e3)
-    throw Error("Unknown course. Use race_course ID, not race ID.");
-  const d = c.distance_m;
-  let track;
-  if (x.server === "ja") {
-    try {
-      const t = JSON.parse(
-        await readFile6(join3(homedir4(), ".local/share/uma-build-advisor/career-0.9.3/data/geometry.json"), "utf8")
-      )[c.track_id]?.courses?.[x.course_id];
-      if (t && t.raceTrackId === c.track_id && t.distance === d && t.surface === c.ground_code_raw && t.turn === c.turn_code_raw)
-        track = t;
-    } catch {
-    }
-  }
-  const phases = [0, d / 6, d * 2 / 3, d * 5 / 6, d];
-  const grid = Array.from({ length: d }, (_, i) => {
-    const m = i + 0.5;
-    const phase = phases.findIndex((p2) => p2 > m) - 1;
-    const fraction = (m - phases[phase]) / (phases[phase + 1] - phases[phase]);
-    const rate = Math.floor(m * 100 / d);
-    const point = {
-      always: 1,
-      course_distance: d,
-      track_id: c.track_id,
-      rotation: c.turn_code_raw,
-      ground_type: c.ground_code_raw,
-      distance_type: track?.distanceType ?? (d <= 1400 ? 1 : d <= 1800 ? 2 : d <= 2400 ? 3 : 4),
-      is_basis_distance: +(d % 400 === 0),
-      phase,
-      phase_random: phase,
-      distance_rate: rate,
-      remain_distance: Math.floor(d - m),
-      phase_firsthalf: fraction < 0.5 ? phase : -1,
-      phase_firsthalf_random: fraction < 0.5 ? phase : -1,
-      phase_laterhalf: fraction >= 0.5 ? phase : -1,
-      phase_laterhalf_random: fraction >= 0.5 ? phase : -1,
-      phase_firstquarter_random: fraction < 0.25 ? phase : -1
-    };
-    if (x.style) point.running_style = ["front", "pace", "late", "end"].indexOf(x.style) + 1;
-    if (x.ground_condition) point.ground_condition = x.ground_condition;
-    if (track) {
-      const ci = track.corners.findIndex((k) => m >= k.start && m < k.start + k.length);
-      const last = track.corners.at(-1);
-      const straight = track.straights.some((s) => s.start <= m && s.end > m);
-      const corner = ci < 0 ? 0 : 1 + (16 + ci - track.corners.length) % 4;
-      const slope = track.slopes.find((k) => m >= k.start && m < k.start + k.length)?.slope ?? 0;
-      Object.assign(point, {
-        corner,
-        corner_random: corner,
-        all_corner_random: +(ci >= 0),
-        straight_random: +straight,
-        phase_straight_random: straight ? phase : -1,
-        is_finalcorner: +!!(last && m >= last.start),
-        is_finalcorner_random: +!!(last && ci === track.corners.length - 1),
-        is_finalcorner_laterhalf: +!!(last && m >= last.start + last.length / 2),
-        is_last_straight: +(m >= (track.straights.at(-1)?.start ?? Infinity)),
-        slope: slope > 0 ? 1 : slope < 0 ? 2 : 0,
-        up_slope_random: +(slope > 0),
-        down_slope_random: +(slope < 0)
-      });
-    }
-    return point;
-  });
-  const skills2 = await Promise.all(
-    x.skill_ids.map(async (id) => {
-      const skill = await getRecord(config2, x.server, "skill", id);
-      if (!skill) throw Error("Unknown skill #" + id + " on " + x.server);
-      const raw = skill.raw_game_row;
-      const branches = [1, 2].flatMap((n) => {
-        const gate = skill.activation?.["precondition_" + n] ?? "";
-        const expression = skill.activation?.["condition_" + n] ?? "";
-        if (!gate && !expression) return [];
-        const pre = windows(grid, gate);
-        const possible = windows(
-          grid,
-          expression.replace(/\bdistance_rate_after_random==(\d+)/g, "distance_rate>=$1")
-        );
-        const ranges = possible.ranges.map(([a, b]) => [Math.max(a, pre.ranges[0]?.[0] ?? d), b]).filter(([a, b]) => a < b);
-        const time3 = raw?.["float_ability_time_" + n];
-        const seconds = time3 > 0 ? time3 / 1e4 * d / 1e3 : void 0;
-        const reach = seconds && x.speed_mps ? seconds * x.speed_mps : 0;
-        const overlap = x.acceleration_m ? ranges.reduce(
-          (total, [a, b]) => total + Math.max(0, Math.min(b, phases[2] + x.acceleration_m) - Math.max(a, phases[2] - reach)),
-          0
-        ) : void 0;
-        return [
-          {
-            branch: n,
-            precondition: gate,
-            condition: expression,
-            unresolved: [...pre.unresolved, ...possible.unresolved],
-            window_m: ranges,
-            eligible_m: ranges.reduce((v, [a, b]) => v + b - a, 0),
-            random: pre.random || expression.includes("random"),
-            duration_s: seconds,
-            possible_start_m_overlapping_acceleration: overlap == null ? void 0 : round2(overlap),
-            effect_types: [1, 2, 3].map((i) => raw?.["ability_type_" + n + "_" + i]).filter((v) => v > 0)
-          }
-        ];
-      });
-      return {
-        id,
-        name: skill.name,
-        branches,
-        status: !branches.length ? "no decoded trigger" : branches.some((b) => b.eligible_m) ? "possible under modeled gates" : "excluded by modeled gates"
-      };
-    })
-  );
-  return {
-    server: x.server,
-    course_id: x.course_id,
-    distance_m: d,
-    phase_boundaries_m: phases.map(round2),
-    style: x.style,
-    acceleration_m: x.acceleration_m,
-    speed_mps: x.speed_mps,
-    geometry: track ? "Matched pinned JP course" : "No geometry. Corner, slope and straight checks unresolved.",
-    assumptions: "One-metre bins at midpoints. Candidate windows, not activation probabilities. Random gates show possible regions only. Unresolved terms are allowed, preconditions use earliest possible prior position. No field, cooldown, skill chaining or race physics. Overlap counts eligible starting metres under the specified acceleration assumption, using duration only with supplied speed.",
-    source: "https://github.com/mee1080/umasim/tree/c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/race",
-    skills: skills2
-  };
-}
-
 // src/tools/career-jobs.ts
 import { randomUUID as randomUUID4 } from "node:crypto";
-import { join as join4 } from "node:path";
+import { join as join5 } from "node:path";
 import { writeFileSync, readFileSync } from "node:fs";
 var Queue = Career.extend({ runs_per_deck: external_exports.number().int().min(10).max(5e3) });
 var JobId = external_exports.object({ job_id: external_exports.string().uuid() }).strict();
-var pid = join4(dir, "worker.pid");
+var pid = join5(dir, "worker.pid");
 function online() {
   try {
     const n = Number(readFileSync(pid, "utf8"));
@@ -40422,8 +40961,8 @@ async function skillFacts(config2, server3, id, index) {
   const skill = await getRecord(config2, server3, "skill", id);
   if (!skill) return { id, status: "not_found" };
   const raw = skill.raw_game_row ?? {};
-  const sources = {};
-  for (const link2 of skill.acquisition_sources ?? []) (sources[link2.kind] ??= []).push(link2.id);
+  const sources2 = {};
+  for (const link2 of skill.acquisition_sources ?? []) (sources2[link2.kind] ??= []).push(link2.id);
   return {
     id,
     name: skill.name,
@@ -40438,7 +40977,7 @@ async function skillFacts(config2, server3, id, index) {
     same_group: index?.skill_groups[skill.group_id],
     related: skill.related_ids,
     linked_unique_versions: index?.unique_links[id],
-    sources
+    sources: sources2
   };
 }
 async function outfit(config2, server3, id, index, owned, scenario) {
@@ -40817,7 +41356,7 @@ function registerBuildContext(mcp) {
     "build.refine_deck",
     {
       title: "Queue a JP deck refinement",
-      description: "Reuse or start a JP Shuntaisai study. Check reused and state. Supply a legal baseline, individual substitutions across slots and optionally up to three other complete decks. Use metric team_trials_points with explicit scoring assumptions, or event_golds with a race_target. Screen marginal changes, automatically combine compatible swaps against stated floors and metric, then confirm a finalist on fresh runs. Returns job_id for build.career_status.",
+      description: "Reuse or start a JP Shuntaisai study. Check reused and state. Supply a legal baseline, individual substitutions across slots and optionally up to three other complete decks. Use metric team_trials_points with a complete Team Trials race_target, or event_golds with a race_target. Screen marginal changes, automatically combine compatible swaps against stated floors and metric, then confirm a finalist on fresh runs. Returns job_id for build.career_status.",
       annotations: { ...annotations, readOnlyHint: false, idempotentHint: false },
       inputSchema: Refine
     },
@@ -40857,7 +41396,7 @@ function registerBuildContext(mcp) {
     "build.team_trials_score",
     {
       title: "Estimate Team Trials points",
-      description: "JP or Global. Use server scoring tables and explicit probabilities for credited skill activations, finishing place, start and positioning to compute an expected subtotal. No invented race probabilities.",
+      description: "JP estimates missing trigger probabilities with activation_target (displayed Wit, style and course or distance/surface). Explicit skill rates override estimates and are required on Global. Optional finish, start and position probabilities.",
       annotations: { ...annotations, idempotentHint: true },
       inputSchema: Trials
     },
@@ -40897,7 +41436,7 @@ function registerBuildContext(mcp) {
     "build.simulate_career",
     {
       title: "Simulate JP Shuntaisai training careers",
-      description: "JP scenario 15. Use race_target with distance, surface and style for event gold selection. For team_trials, add race_target.team_trials with explicit activation and finish assumptions for expected personal points per race. Maximum 200 total, use build.queue_careers above this. Run 78-turn umasim careers for one to three proposed decks of six cards, one borrowed:true by default. Use saved JP unlock stages. No card levels. Specify trainee stars, awakening and blue factors ([] for none). Returns estimated finish distributions, skill points, training, friendship and differences from the first deck with sampling error. No race prediction.",
+      description: "JP scenario 15. Use race_target with distance, surface and style for event gold selection. For team_trials, automatically estimate skill points per race from triggers and final Wit. Add race_target.team_trials.unique.level to include the unique. Finishes and bonuses are optional. Maximum 200 total, use build.queue_careers above this. Run 78-turn umasim careers for one to three proposed decks of six cards, one borrowed:true by default. Use saved JP unlock stages. No card levels. Specify trainee stars, awakening and blue factors ([] for none). Returns estimated finish distributions, skill points, training, friendship and differences from the first deck with sampling error. No race prediction.",
       annotations: { ...annotations, idempotentHint: false },
       inputSchema: Career
     },
@@ -40931,13 +41470,13 @@ function registerBuildContext(mcp) {
 var server2 = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.9.4"
+    version: "0.9.5"
   },
   {
     instructions: [
       "For Umamusume builds establish server, outfit, scenario, course, surface, distance, style, event and constraints. Start with build.get_context and its prior_evidence. Prefer the selected local catalog, collection, calculators and simulator. Use build.recall_evidence before repeating work across chats. Never routinely search for builds or recheck established mechanics online. Identify a specific decision-changing gap first. Target current event rules, new content or unresolved mechanics only when needed. Broader research only on explicit request. Treat server-specific community suggestions as candidates to test. Record reusable answers and fresh findings with build.save_evidence including original dates and links where used. Separate facts, inference and real simulation.",
-      "Compare plausible full decks and rental allocations including upgraded owned cards. Use build.compare_decks and for JP scenario 15 use build.simulate_career for training outcomes. State stars, awakening, factors, runs, variability and model limits. JP uses unlock stages without levels. Judge marginal training, stat saturation, growth, skill points, cost, activation, scenario, parent and native overlap, consistency and ceiling at actual unlock stages or Global levels. State assumed Global caps. Never rank by rarity, release, LB or hint count. Treat skill links as leads. For JP events fetch the relevant training_event records via reference.get_records. Set race_target for JP careers. For Team Trials score per runner using explicit race_target.team_trials assumptions. Separate team win. Check hint fit and skipped effects. Simulated frequencies are not real game odds.",
-      "Use build.training_session for a JP scenario 15 snapshot and placement odds. Choose a matching objective. For long comparisons use build.queue_careers or build.refine_deck with explicit targets and substitutions. Track job_id via build.career_status. Check state before polling. Reuse matching completed jobs. Distinguish replayed results from fresh samples. Use build.skill_costs and build.course_activation for skill packages. Estimate Team Trials via build.team_trials_score only with explicit probability assumptions.",
+      "Compare plausible full decks and rental allocations including upgraded owned cards. Use build.compare_decks and for JP scenario 15 use build.simulate_career for training outcomes. State stars, awakening, factors, runs, variability and model limits. JP uses unlock stages without levels. Judge marginal training, stat saturation, growth, skill points, cost, activation, scenario, parent and native overlap, consistency and ceiling at actual unlock stages or Global levels. State assumed Global caps. Never rank by rarity, release, LB or hint count. Treat skill links as leads. For JP events fetch the relevant training_event records via reference.get_records. Set race_target for JP careers. For JP team_trials, give style and course or distance and surface for automatic activation estimates. Include unique.level if known. Omit unsupported finishes and bonuses. Separate team win. Check hint fit and skipped effects. Simulated frequencies are not real game odds.",
+      "Use build.training_session for a JP scenario 15 snapshot and placement odds. Choose a matching objective. For long comparisons use build.queue_careers or build.refine_deck with explicit targets and substitutions. Track job_id via build.career_status. Check state before polling. Reuse matching completed jobs. Distinguish replayed results from fresh samples. Use build.skill_costs and build.course_activation for skill packages. For a finished JP runner, use build.team_trials_score with activation_target including displayed Wit and race details. Prefer automation to guessed tier rates. Use explicit rates on Global.",
       "Team Trials: reliable cost-efficient scoring, repeat activations, rating and wins. Champions Meeting: course timing, stamina, field and win rate. League of Heroes: positioning and bad-finish risk. Tailor farming to rating or inheritance goals.",
       "Present finished decks once with build.present_recommendation. Six IDs, one owned:false rental unless explicitly exempted. Explain best competing options per slot with evidence, losses and switch conditions. Author all comparisons and meaningful variants including plan changes, or none. Reuse prior evidence for follow-ups. Never mix servers or change inventories without request."
     ].join(" ")

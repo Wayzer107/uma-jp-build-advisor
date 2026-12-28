@@ -89,7 +89,7 @@ export async function design(config: AdvisorConfig, x: Settings) {
   // Reject any bad explicit proposal. Skip only invalid generated combinations.
   const plan = await prepare(config, { ...context, decks }, first);
   if (metric === "team_trials_points" && !plan.eventPlan?.fixed)
-    throw Error("team_trials_points requires Team Trials scoring assumptions.");
+    throw Error("team_trials_points requires team_trials with a complete race_target.");
   if (
     metric === "event_golds" &&
     (!plan.input.race_target?.style ||

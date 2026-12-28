@@ -1,4 +1,4 @@
-# Planning tools · 0.9.3
+# Planning tools · 0.9.5
 
 ## Start with prior evidence
 
@@ -76,10 +76,10 @@ Give course_id from a race_course record, skill_ids and, if known, style and gro
 
 ### Team Trials
 
-The two server-specific indexes contain the selected client's team_stadium_raw_score and team_stadium_score_bonus tables. Supply one runner's final skills and marginal probabilities of each credited activation. For example [0.8, 0.2] means 80% for at least one and 20% for at least two, or one expected activation. Verify repeated credit on that server. Supply the intrinsic unique level and optionally the actual SP spent. Include a finishing distribution summing to one, start dash and positioning probabilities, ace and any assumed additional personal bonus. Personal bonuses are modeled additively. Team win is separate and counts once. The result is a subtotal. Missing categories, margin, time, penalties, streaks and team placement combinations are excluded. It cannot infer winning odds.
+The two server-specific indexes contain the selected client's team_stadium_raw_score and team_stadium_score_bonus tables. For JP, [estimate missing rates automatically](activation.md) by passing activation_target with displayed wit, style and course_id or distance and surface. For Global supply the marginal probabilities of each credited activation. Explicit JP rates take precedence. For example [0.8, 0.2] means 80% for at least one and 20% for at least two, or one expected activation. Verify repeated credit on that server. Supply the intrinsic unique level and optionally the actual SP spent. Include a finishing distribution summing to one, start dash and positioning probabilities, ace and any assumed additional personal bonus. Personal bonuses are modeled additively. Team win is separate and counts once. The result is a subtotal. Missing categories, margin, time, penalties, streaks and team placement combinations are excluded. It cannot infer winning odds.
 
 ## Operating the Pi worker
 
-Build the [local simulator](../simulator/README.md), including the upstream race source directory for geometry. Install its complete output under the service user's private career-0.9.3 directory. Build the server with corepack pnpm build in mcp-server. Use Node 22.23 or newer with node:sqlite. Install deploy/uma-career-worker.service.example as uma-career-worker.service after replacing the user placeholder and verifying the Node path. Enable it with systemd. The worker does not need tunnel credentials or network access.
+Build the [local simulator](../simulator/README.md), including the upstream race source directory for geometry. Install its complete output under the service user's private career-0.9.5 directory. Build the server with corepack pnpm build in mcp-server. Use Node 22.23 or newer with node:sqlite. Install deploy/uma-career-worker.service.example as uma-career-worker.service after replacing the user placeholder and verifying the Node path. Enable it with systemd. The worker does not need tunnel credentials or network access.
 
 Jobs are private in ~/.local/state/uma-build-advisor/jobs-v1. Keep this directory out of version control and public exports. The worker stores validated setup and intermediate samples for active jobs. It drops the samples at completion and expires cancelled or failed jobs after 24 hours and completed reports after up to 30 days. Avoid upgrading engine versions mid-job. The foreground and worker each run at most one simulator process. Target-aware jobs use Rust. Check systemd, then build.career_status and a short comparison. Validate the worker separately from the account plugin and tunnel.

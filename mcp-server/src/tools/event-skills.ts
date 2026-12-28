@@ -1,3 +1,12 @@
+import {
+  resolveTarget,
+  TargetFields,
+  activationRate,
+  activationModel,
+  type Estimate,
+  RaceConditions,
+  witRoll,
+} from "./activation.js";
 import { trials as scoreTrials, Trials } from "./trials.js";
 import { z } from "zod";
 import type { AdvisorConfig } from "../config.js";
@@ -7,18 +16,17 @@ import { ID } from "../types/recommendation.js";
 import type { CareerInput, Sample } from "./career.js";
 import type { planEvents } from "./jp-events.js";
 
-const distances = ["sprint", "mile", "medium", "long"] as const;
-const styles = ["front", "pace", "late", "end"] as const;
 const probability = z.number().min(0).max(1);
-const TrialAssumptions = Trials.omit({ server: true, skills: true }).extend({
-  gold_activation_probability: probability,
-  normal_activation_probability: probability,
+const TrialAssumptions = Trials.omit({ server: true, skills: true, activation_target: true }).extend({
+  conditions: RaceConditions.optional(),
+  gold_activation_probability: probability.optional(),
+  normal_activation_probability: probability.optional(),
   skill_probabilities: z
     .array(z.object({ id: ID, probability }).strict())
     .max(100)
     .optional(),
   unique: z
-    .object({ level: z.number().int().min(1).max(10), probability })
+    .object({ level: z.number().int().min(1).max(10), probability: probability.optional() })
     .strict()
     .optional(),
   additional_skill_ids: z
@@ -29,18 +37,13 @@ const TrialAssumptions = Trials.omit({ server: true, skills: true }).extend({
       "Other known purchasable JP skill IDs available to this trainee, e.g. inherited access. Charged at full cost before earned discounts.",
     ),
 });
-export const RaceTarget = z
-  .object({
-    distance: z.enum(distances).optional(),
-    style: z.enum(styles).optional(),
-    surface: z.enum(["turf", "dirt"]).optional(),
-    course_id: ID.optional(),
-    priority_skill_ids: z.array(ID).max(40).optional(),
-    reserve_sp: z.number().int().min(0).max(99999).optional(),
-    team_trials: TrialAssumptions.optional().describe(
-      "For expected points per race, supply explicit marginal activation and optional finish/bonus assumptions. No race prediction.",
-    ),
-  })
+export const RaceTarget = TargetFields.extend({
+  priority_skill_ids: z.array(ID).max(40).optional(),
+  reserve_sp: z.number().int().min(0).max(99999).optional(),
+  team_trials: TrialAssumptions.optional().describe(
+    "Automatic JP trigger estimates with a complete Team Trials target. Optional final probability overrides by skill or tier. Supply unique level to include it. Finish and bonuses remain optional.",
+  ),
+})
   .strict()
   .describe("Supply distance, style and surface even for Team Trials. Unknown restrictions get no credit.");
 type Fit = "eligible" | "blocked" | "unknown";
@@ -109,29 +112,10 @@ export async function planSkills(
   config: AdvisorConfig,
   input: CareerInput,
   base: ReturnType<typeof planEvents>,
+  witCap = 2000,
 ) {
   const t = input.race_target ?? {};
-  const course = t.course_id ? await getRecord(config, "ja", "race_course", t.course_id) : null;
-  if (t.course_id && !course) throw Error("Unknown JP race course.");
-  const d: number | undefined = course?.distance_m;
-  const objectiveDistance = distances.indexOf(input.objective as (typeof distances)[number]) + 1;
-  const distance = t.distance ? distances.indexOf(t.distance) + 1 : objectiveDistance || undefined;
-  const courseType = d ? (d <= 1400 ? 1 : d <= 1800 ? 2 : d <= 2400 ? 3 : 4) : undefined;
-  const ground = t.surface ? (t.surface === "turf" ? 1 : 2) : undefined;
-  if (
-    (courseType && distance && courseType !== distance) ||
-    (course && ground && ground !== course.ground_code_raw) ||
-    (objectiveDistance && distance !== objectiveDistance)
-  )
-    throw Error("Conflicting objective, course or race target.");
-  const context: Context = {
-    distance_type: courseType ?? distance,
-    running_style: t.style ? styles.indexOf(t.style) + 1 : undefined,
-    ground_type: course?.ground_code_raw ?? ground,
-    rotation: course?.turn_code_raw,
-    course_distance: d,
-    track_id: course?.track_id,
-  };
+  const context = await resolveTarget(config, t, input.objective);
   const idx = await readEvidence(config, await readManifest(config, "ja"));
   if (!idx) throw Error("Missing matching JP skill evidence.");
   const ids = new Set<number>();
@@ -145,7 +129,14 @@ export async function planSkills(
     if (id === "30323") for (const key of [202551, 202552, 204812]) ids.add(key);
     for (const h of hints(card)) if (h.skill_id) ids.add(Number(h.skill_id));
   }
-  const scoring = t.team_trials;
+  const scoring =
+    t.team_trials ??
+    (input.objective === "team_trials" &&
+    context.distance_type &&
+    context.running_style &&
+    context.ground_type
+      ? ({} as z.infer<typeof TrialAssumptions>)
+      : undefined);
   if (
     scoring &&
     (input.objective !== "team_trials" ||
@@ -188,9 +179,18 @@ export async function planSkills(
   );
   const tiers = new Map(idx.trials?.filter((r) => r[0] === 8 && r[2] === 0).map((r) => [r[1], r[3]]));
   if (scoring && (!tiers.has(1) || !tiers.has(2))) throw Error("Missing JP Team Trials skill tiers.");
+  const model = scoring
+    ? await activationModel(context, t.course_id, {
+        ...scoring.conditions,
+        place_probabilities: scoring.place_probabilities,
+      })
+    : undefined;
+  const estimates: Record<number, Estimate> = {};
+  let uniqueEstimate: Estimate | undefined;
   let fixed: Awaited<ReturnType<typeof scoreTrials>> | undefined;
   if (scoring) {
     const {
+      conditions,
       gold_activation_probability,
       normal_activation_probability,
       unique,
@@ -203,16 +203,21 @@ export async function planSkills(
       ?.skills?.find((r: any) => r.slot === 1);
     if (unique && !intrinsic?.skill_id) throw Error("Unique skill unavailable at this rarity.");
     const intrinsicSkill = unique ? await get(Number(intrinsic.skill_id)) : null;
-    const uniqueFit = intrinsicSkill ? fit(intrinsicSkill, context) : null;
-    if (unique && unique.probability > 0 && uniqueFit !== "eligible")
-      throw Error("Unique has incompatible or unknown static requirements. Check target or omit unique.");
+    if (intrinsicSkill && unique) {
+      uniqueEstimate = model!.estimate(
+        intrinsicSkill,
+        unique.probability ?? overrides.get(Number(intrinsic.skill_id)),
+      );
+      if (uniqueEstimate.source === "impossible" && (unique.probability ?? 0) > 0)
+        throw Error("Unique incompatible with target.");
+    }
     fixed = await scoreTrials(config, {
       server: "ja",
       skills: unique
         ? [
             {
               id: String(intrinsic.skill_id),
-              probabilities: [unique.probability],
+              probabilities: [0],
               unique_level: unique.level,
             },
           ]
@@ -225,6 +230,10 @@ export async function planSkills(
     group: number;
     available: boolean;
     expected: number;
+    lot: boolean;
+    probability: number;
+    timing: Estimate["timing"];
+    count?: Estimate["count"];
     steps: [number, number][];
   }[] = [];
   const skills: Record<string, Skill> = {};
@@ -240,11 +249,19 @@ export async function planSkills(
       priority: priorities.has(id),
       native_gold: nativeGroups.has(s.group_id),
       available: available.has(id),
-      activation: scoring
-        ? (overrides.get(id) ??
-          (s.rarity === 2 ? scoring.gold_activation_probability : scoring.normal_activation_probability))
-        : undefined,
     };
+    if (scoring && model && v.fit !== "blocked") {
+      const e = (estimates[id] = model.estimate(
+        s,
+        overrides.get(id),
+        v.gold ? scoring.gold_activation_probability : scoring.normal_activation_probability,
+      ));
+      // The final Wit and purchases are unavailable during events. Rank new
+      // hints at the 1200 benchmark, then reprice at actual displayed Wit.
+      v.activation = e.chance * (e.lot ? witRoll(1200, model.mood) : 1);
+      if (e.source === "impossible") v.fit = "blocked";
+      else if (v.fit === "unknown" && e.chance > 0) v.fit = "eligible";
+    }
     skills[name] = v;
     const rank = s.raw_game_row.group_rate;
     if (![1, 2].includes(s.rarity) || !(rank >= 1 && rank <= 3) || !(idx.costs[id] > 0)) continue;
@@ -262,18 +279,37 @@ export async function planSkills(
   const trials = input.objective === "team_trials";
   for (const s of Object.values(skills)) {
     if (!scoring || s.fit !== "eligible" || !s.steps) continue;
+    const e = estimates[s.id];
     offers.push({
       id: s.id,
       group: s.group,
       available: s.available,
       steps: s.steps.map((k) => [k.id, k.base]),
-      expected: tiers.get(s.gold ? 2 : 1)! * s.activation!,
+      expected: tiers.get(s.gold ? 2 : 1)! * e.chance,
+      probability: e.chance,
+      lot: e.lot,
+      timing: e.timing,
+      count: e.count,
     });
   }
   if (scoring?.additional_skill_ids?.some((id) => !offers.some((o) => o.id === Number(id))))
     throw Error("Additional skills must have compatible, unambiguous purchase paths.");
-  const budget = scoring ? { reserve: t.reserve_sp ?? 0, offers } : undefined;
-  return { ...base, legacy, context, fixed, payload: { ...base.payload, skills, trials, budget } };
+  const budget = scoring
+    ? { reserve: t.reserve_sp ?? 0, offers, wit_cap: witCap, mood: model!.mood }
+    : undefined;
+  const gaps = Object.entries(estimates)
+    .filter(([, e]) => e.gaps && (e.source === "community" || e.source === "unresolved"))
+    .map(([id, e]) => ({ id: Number(id), unsupported: e.gaps, partial: e.chance > 0 }));
+  return {
+    ...base,
+    legacy,
+    context,
+    fixed,
+    estimates,
+    uniqueEstimate,
+    activationReport: model ? { ...model.report, gaps } : undefined,
+    payload: { ...base.payload, skills, trials, budget },
+  };
 }
 
 type Plan = Awaited<ReturnType<typeof planSkills>>;
@@ -335,6 +371,7 @@ export function goldSummary(rows: Sample[], plan: Plan, input: CareerInput) {
             name: s.name,
             fit: s.fit,
             careers,
+            activation_basis: plan.estimates[id]?.source,
             priced: !!s.steps,
             already_available: s.native_gold,
           };
@@ -350,6 +387,11 @@ export function trialsSummary(rows: Sample[], plan: Plan) {
   const index = new Map(Object.entries(plan.payload.skills).map(([name, s]) => [s.id, { ...s, name }]));
   const skillCounts = new Map<number, number>();
   const values: number[] = [];
+  const totals = new Map<number, number>();
+  const budget = plan.payload.budget!;
+  let uniqueTriggers = 0,
+    uniquePoints = 0,
+    rolls = 0;
   let golds = 0,
     normals = 0,
     spent = 0,
@@ -361,6 +403,18 @@ export function trialsSummary(rows: Sample[], plan: Plan) {
     if (!b) throw Error("Missing native purchase ledger.");
     const groups = new Set<number>();
     let expected = 0;
+    const raw = row.final[4];
+    const roll = witRoll(
+      Math.min(budget.wit_cap, raw <= 1200 ? raw : 1200 + Math.floor((raw - 1200) / 2)),
+      budget.mood,
+    );
+    rolls += roll;
+    const picked = b.skills.map((id) => ({ ...plan.estimates[id], group: offers.get(id)!.group }));
+    const rate = (e: Estimate, group?: number) => activationRate(e, roll, picked, group);
+    const u = plan.uniqueEstimate ? rate(plan.uniqueEstimate) : 0;
+    const unique = u * (base.skills[0]?.per_activation ?? 0);
+    uniqueTriggers += u;
+    uniquePoints += unique;
     for (const id of b.skills) {
       const o = offers.get(id),
         s = index.get(id);
@@ -373,7 +427,9 @@ export function trialsSummary(rows: Sample[], plan: Plan) {
         golds++;
         if (!s.native_gold && row.events.hints.includes(id)) events++;
       } else normals++;
-      expected += o.expected;
+      const trigger = rate(plan.estimates[id], o.group);
+      totals.set(id, (totals.get(id) ?? 0) + trigger);
+      expected += o.probability > 0 ? (o.expected * trigger) / o.probability : 0;
     }
     if (
       Math.abs(expected - b.points) > 1e-5 ||
@@ -382,7 +438,7 @@ export function trialsSummary(rows: Sample[], plan: Plan) {
       throw Error("Invalid budget or Team Trials subtotal.");
     points += b.points;
     spent += b.spent;
-    values.push(base.expected_personal + b.points * multiplier);
+    values.push(base.expected_personal + (b.points + unique) * multiplier);
   }
   const avg = (n: number) => Math.round((n * 100) / rows.length) / 100;
   const credit = [...skillCounts]
@@ -393,8 +449,19 @@ export function trialsSummary(rows: Sample[], plan: Plan) {
         name: s.name,
         gold: s.gold,
         careers: count,
-        activation: s.activation,
-        mean_points: avg(offers.get(id)!.expected * count * multiplier),
+        activation: Number((totals.get(id)! / count).toFixed(6)),
+        basis: plan.estimates[id].source,
+        wit_check: plan.estimates[id].lot,
+        dynamic_conditions: plan.estimates[id].dynamic,
+        count_gate: plan.estimates[id].count
+          ? {
+              phase: ["start", "middle", "end", "all"][plan.estimates[id].count![0]],
+              minimum: plan.estimates[id].count![1],
+            }
+          : undefined,
+        mean_points: avg(
+          (offers.get(id)!.expected / offers.get(id)!.probability) * totals.get(id)! * multiplier,
+        ),
       };
     })
     .sort((a, b) => b.mean_points - a.mean_points || a.id - b.id);
@@ -405,9 +472,13 @@ export function trialsSummary(rows: Sample[], plan: Plan) {
       mean_golds: avg(golds),
       mean_event_golds_new: avg(events),
       mean_normals: avg(normals),
-      components_before_bonus: { ...base.components, skills: avg(points), unique: base.components.skills },
+      components_before_bonus: { ...base.components, skills: avg(points), unique: avg(uniquePoints) },
       bonus_percent: base.personal_bonus_percent,
       team_win_separate: base.expected_team_win_component,
+      mean_wit_roll: Number((rolls / rows.length).toFixed(6)),
+      unique_activation: plan.uniqueEstimate ? Number((uniqueTriggers / rows.length).toFixed(6)) : undefined,
+      unique_basis: plan.uniqueEstimate?.source,
+      unique_gaps: plan.uniqueEstimate?.gaps,
       unique_skill_id: base.skills[0]?.id,
       purchased: credit,
     },

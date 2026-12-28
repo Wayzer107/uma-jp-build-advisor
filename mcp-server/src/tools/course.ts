@@ -28,7 +28,7 @@ export const Course = z
       .describe("Optional constant running speed for duration overlap estimates."),
   })
   .strict();
-type Track = {
+export type Track = {
   raceTrackId: number;
   distance: number;
   distanceType: number;
@@ -40,7 +40,7 @@ type Track = {
 };
 type Interval = [number, number];
 const round = (x: number) => Math.round(x * 10) / 10;
-const compare = (a: number, op: string, b: number) =>
+export const compare = (a: number, op: string, b: number) =>
   op === "=="
     ? a === b
     : op === "!="
@@ -76,31 +76,14 @@ function windows(grid: Record<string, number>[], cond: string) {
   });
   return { ranges, unresolved: [...unknown], random: cond.includes("random") };
 }
-export async function course(config: AdvisorConfig, x: z.infer<typeof Course>) {
-  const c = await getRecord(config, x.server, "race_course", x.course_id);
-  if (!c || !Number.isInteger(c.distance_m) || c.distance_m < 1 || c.distance_m > 5000)
-    throw Error("Unknown course. Use race_course ID, not race ID.");
-  const d: number = c.distance_m;
-  let track: Track | undefined;
-  if (x.server === "ja") {
-    try {
-      const t: Track = JSON.parse(
-        await readFile(join(homedir(), ".local/share/uma-build-advisor/career-0.9.3/data/geometry.json"), "utf8"),
-      )[c.track_id]?.courses?.[x.course_id];
-      if (
-        t &&
-        t.raceTrackId === c.track_id &&
-        t.distance === d &&
-        t.surface === c.ground_code_raw &&
-        t.turn === c.turn_code_raw
-      )
-        track = t;
-    } catch {
-      /* Phase and distance checks remain available without a geometry match. */
-    }
-  }
+export function courseGrid(
+  c: { track_id?: number; turn_code_raw?: number; ground_code_raw?: number },
+  d: number,
+  x: { style?: string; ground_condition?: number },
+  track?: Track,
+) {
   const phases = [0, d / 6, (d * 2) / 3, (d * 5) / 6, d];
-  const grid = Array.from({ length: d }, (_, i) => {
+  return Array.from({ length: d }, (_, i) => {
     const m = i + 0.5;
     const phase = phases.findIndex((p) => p > m) - 1;
     const fraction = (m - phases[phase]) / (phases[phase + 1] - phases[phase]);
@@ -108,15 +91,15 @@ export async function course(config: AdvisorConfig, x: z.infer<typeof Course>) {
     const point: Record<string, number> = {
       always: 1,
       course_distance: d,
-      track_id: c.track_id,
-      rotation: c.turn_code_raw,
-      ground_type: c.ground_code_raw,
+      track_id: c.track_id!,
+      rotation: c.turn_code_raw!,
+      ground_type: c.ground_code_raw!,
       distance_type: track?.distanceType ?? (d <= 1400 ? 1 : d <= 1800 ? 2 : d <= 2400 ? 3 : 4),
       is_basis_distance: +(d % 400 === 0),
       phase,
       phase_random: phase,
       distance_rate: rate,
-      remain_distance: Math.floor(d - m),
+      remain_distance: d - i,
       phase_firsthalf: fraction < 0.5 ? phase : -1,
       phase_firsthalf_random: fraction < 0.5 ? phase : -1,
       phase_laterhalf: fraction >= 0.5 ? phase : -1,
@@ -136,10 +119,12 @@ export async function course(config: AdvisorConfig, x: z.infer<typeof Course>) {
         corner_random: corner,
         all_corner_random: +(ci >= 0),
         straight_random: +straight,
+        phase_corner_random: ci >= 0 ? phase : -1,
         phase_straight_random: straight ? phase : -1,
         is_finalcorner: +!!(last && m >= last.start),
         is_finalcorner_random: +!!(last && ci === track.corners.length - 1),
         is_finalcorner_laterhalf: +!!(last && m >= last.start + last.length / 2),
+        is_last_straight_onetime: +(i === Math.floor(track.straights.at(-1)?.start ?? -1)),
         is_last_straight: +(m >= (track.straights.at(-1)?.start ?? Infinity)),
         slope: slope > 0 ? 1 : slope < 0 ? 2 : 0,
         up_slope_random: +(slope > 0),
@@ -148,6 +133,40 @@ export async function course(config: AdvisorConfig, x: z.infer<typeof Course>) {
     }
     return point;
   });
+}
+export async function course(config: AdvisorConfig, x: z.infer<typeof Course>) {
+  const c = await getRecord(config, x.server, "race_course", x.course_id);
+  if (!c || !Number.isInteger(c.distance_m) || c.distance_m < 1 || c.distance_m > 5000)
+    throw Error("Unknown course. Use race_course ID, not race ID.");
+  const d: number = c.distance_m;
+  let track: Track | undefined;
+  if (x.server === "ja") {
+    try {
+      const t: Track = JSON.parse(
+        await readFile(
+          join(homedir(), ".local/share/uma-build-advisor/career-0.9.5/data/geometry.json"),
+          "utf8",
+        ),
+      )[c.track_id]?.courses?.[x.course_id];
+      if (
+        t &&
+        t.raceTrackId === c.track_id &&
+        t.distance === d &&
+        t.surface === c.ground_code_raw &&
+        t.turn === c.turn_code_raw
+      )
+        track = t;
+    } catch {
+      /* Phase and distance checks remain available without a geometry match. */
+    }
+  }
+  const phases = [0, d / 6, (d * 2) / 3, (d * 5) / 6, d];
+  const grid = courseGrid(
+    { track_id: c.track_id, turn_code_raw: c.turn_code_raw, ground_code_raw: c.ground_code_raw },
+    d,
+    x,
+    track,
+  );
   const skills = await Promise.all(
     x.skill_ids.map(async (id) => {
       const skill = await getRecord(config, x.server, "skill", id);
@@ -171,7 +190,8 @@ export async function course(config: AdvisorConfig, x: z.infer<typeof Course>) {
         const overlap = x.acceleration_m
           ? ranges.reduce(
               (total, [a, b]) =>
-                total + Math.max(0, Math.min(b, phases[2] + x.acceleration_m!) - Math.max(a, phases[2] - reach)),
+                total +
+                Math.max(0, Math.min(b, phases[2] + x.acceleration_m!) - Math.max(a, phases[2] - reach)),
               0,
             )
           : undefined;
@@ -210,7 +230,9 @@ export async function course(config: AdvisorConfig, x: z.infer<typeof Course>) {
     style: x.style,
     acceleration_m: x.acceleration_m,
     speed_mps: x.speed_mps,
-    geometry: track ? "Matched pinned JP course" : "No geometry. Corner, slope and straight checks unresolved.",
+    geometry: track
+      ? "Matched pinned JP course"
+      : "No geometry. Corner, slope and straight checks unresolved.",
     assumptions:
       "One-metre bins at midpoints. Candidate windows, not activation probabilities. Random gates show possible regions only. Unresolved terms are allowed, preconditions use earliest possible prior position. No field, cooldown, skill chaining or race physics. Overlap counts eligible starting metres under the specified acceleration assumption, using duration only with supplied speed.",
     source: "https://github.com/mee1080/umasim/tree/c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/race",

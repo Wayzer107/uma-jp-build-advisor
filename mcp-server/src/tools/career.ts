@@ -98,7 +98,7 @@ export async function engine(payload: object, background = false): Promise<any> 
   busy = true;
   try {
     const raw = await new Promise<string>((resolve, reject) => {
-      const cwd = join(homedir(), ".local", "share", "uma-build-advisor", "career-0.9.3");
+      const cwd = join(homedir(), ".local", "share", "uma-build-advisor", "career-0.9.5");
       // Keep the JVM for standalone sessions and outing scripts without native parity.
       const native = !("session" in payload) && !("legacy" in payload && payload.legacy);
       const proc = spawn(
@@ -356,7 +356,7 @@ export async function prepare(
         input.rarity,
       )
     : undefined;
-  const eventPlan = basePlan ? await planSkills(config, input, basePlan) : undefined;
+  const eventPlan = basePlan ? await planSkills(config, input, basePlan, caps[4]) : undefined;
   if (eventPlan?.legacy && input.race_target)
     throw Error(
       "Target-aware events require Azuma or a deck without Pal/Group cards. Other outings use the original JVM without race_target.",
@@ -406,12 +406,13 @@ export function report({ input, decks, caps, eventPlan }: Prepared, result: Samp
     factors: input.factors,
     runs_per_deck: runs,
     turns: 78,
+    activation_model: eventPlan.activationReport,
     team_trials_model:
       input.objective !== "team_trials"
         ? undefined
         : eventPlan.fixed
-          ? "Per runner per race, conditional on explicit activation and finish assumptions. Optimize one final tier per group from available native skills and earned hints, after reserve and discounts. Personal bonus applied once. Team win is separate. Percentiles vary across careers, not individual race results. No race prediction, placement combos, time, margins, streaks, evolutions or penalties. Omitted components score zero."
-          : "For expected points supply race_target with distance, surface, style and team_trials probabilities. Missing estimates are unknown.",
+          ? "Per runner per race, with automatic estimated activation unless overridden. Finish/bonuses only if supplied. Optimize one final tier per group from available native skills and earned hints, after reserve and discounts. Personal bonus applied once. Team win is separate. Percentiles vary across careers, not individual race results. No race prediction, placement combos, time, margins, streaks, evolutions or penalties. Omitted components score zero."
+          : "For expected points supply race_target with distance, surface, and style or a course ID and style. Missing estimates are unknown.",
     event_model: {
       version: eventPlan.legacy ? "jp-gametora-v1-jvm" : eventModel,
       engine: eventPlan.legacy ? "JVM legacy outings" : "Rust",
