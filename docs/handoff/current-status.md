@@ -10,6 +10,16 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
+## Release 0.11.0 · Complete trainee lineups
+
+Use [`build.present_lineup`](../inventory-profile.md#multi-build-presentation) once for teams of two to five. It validates every six-card plan before returning the ordered lineup. The advisor checks the returned **Widget roster** against its recommendations. Use `build.present_recommendation` for one trainee. Older tool definitions can still send the remaining builds through the documented compatibility format. The server serves one widget at all 15 resource addresses.
+
+Deployed the Pi runtime and updated the existing private account plugin in place. Verified both catalog and inventory reads, tunnel health and control-plane polling. A Global read failed during concurrent initialization and succeeded on retry. The build, type checks and nine workflow checks passed on both bundles. Packaged checks covered two through five trainees, invalid groups and both JP and Global lineups with 30 distinct supports. A connected call returned four trainees, their decks and variants. In Chromium, the pre-switcher widget originally showed only the lead trainee for four submitted builds. Replaying a new connected response through that cached widget and the current one allowed switching all four names, targets and decks at phone width.
+
+The JP artwork cache now resolves outfits through `card_rarity_data.race_dress_id`. Verified the master relationship, image size, checksum and decoding of icons, portraits and previews for all 276 outfits before and after the cache switch. This filled 114 missing portraits and corrected 17 existing ones. All 2,293 non-trainee records were unchanged. The previous cache and server bundle are backed up outside the repository. No catalog or profile was published.
+
+This session still advertised the previous single-trainee tool definition. Refresh the existing Umamusume MCP connection in ChatGPT Plugins and start a new conversation to pick up `build.present_lineup`. Rendering inside ChatGPT web and native mobile remains unverified.
+
 ## Release 0.10.1 · Trainee switcher
 
 The [Build View](../inventory-profile.md#multi-build-presentation) now opens the first full build and offers named portrait buttons for the other trainees. **All builds** retains the comparison list. Each trainee has independent deck, guidance, support and draft state. Selection stays in the widget and updates model context on hosts that advertise support. The advisor instructions cover teams and trainees selected by the advisor. Each set must arrive in one presentation. Separate responses do not share a widget.

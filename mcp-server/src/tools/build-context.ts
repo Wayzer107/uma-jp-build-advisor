@@ -368,6 +368,7 @@ export async function readBuildContext(config: AdvisorConfig, input: z.infer<typ
         ).catch(() => ({ unavailable: true }));
   const result = boundedPage(cards, (rows) => ({
     ...status,
+    presentation: "Team or shortlist: include all recommended runners in one build.present_lineup builds array (2–5). If unavailable, use build.present_recommendation once with the first build plus additional_builds. If discovery lacks that field, pass additional_builds=<JSON array of remaining complete builds without server> as one constraints.preferences string. Check Widget roster before answering.",
     prior_evidence: prior,
     evidence_index: extra ? "matched" : "missing or mismatched",
     trainee: trainee

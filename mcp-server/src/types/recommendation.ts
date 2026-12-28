@@ -156,15 +156,45 @@ export const BuildInputSchema = Common.extend({
 
 // A flat first plan preserves existing tool callers and single-build results.
 // Other rows share only the server and, by default, scenario and evidence date.
-const AdditionalBuilds = z.array(
-  BuildInputSchema.omit({ server: true }).partial({ scenario: true, evidence_checked_at: true }),
-).min(1).max(4);
+const LineupRow = BuildInputSchema.omit({ server: true }).partial({
+  scenario: true, evidence_checked_at: true,
+});
+const AdditionalBuilds = z.array(LineupRow).min(1).max(4);
+// A lineup has no privileged "first" trainee. The ordered roster is the whole
+// render request. Keeping a separate tool also gives it a new descriptor and UI.
+export const LineupInput = Common.pick({ server: true, scenario: true, evidence_checked_at: true })
+  .extend({
+    builds: z.array(LineupRow).min(2).max(5).describe(
+      "One complete six-card plan per trainee in display order. Omit server on rows. Only scenario and evidence_checked_at default from the group.",
+    ),
+  }).strict();
+export const LineupResult = z.object({
+  builds: z.array(BuildRecommendationSchema).min(2).max(5),
+}).strict();
+
+export function lineupInputs({ server, scenario, evidence_checked_at, builds }: z.infer<typeof LineupInput>): BuildInput[] {
+  return builds.map(row => {
+    if (row.constraints?.preferences?.some(p => p.startsWith("additional_builds=")))
+      throw Error("Nested additional_builds are not allowed.");
+    return { ...row, server, scenario: row.scenario ?? scenario,
+      evidence_checked_at: row.evidence_checked_at ?? evidence_checked_at };
+  });
+}
 export const PresentationInput = BuildInputSchema.extend({
   additional_builds: AdditionalBuilds.optional().describe(
     "For 2–5 trainees, put the first build at the top level and the remaining complete builds here in order. Same server. Only scenario and evidence_checked_at default to the first build. Variants change one trainee's deck.",
   ),
 });
+// Pre-switcher widgets shallow-merge a selected entry from variants. Send a
+// complete identity and plan there only for clients using the old input format.
+// The modern widget removes these mirrors before rendering real deck options.
+const LegacySwitch = BuildRecommendationSchema.omit({ variants: true }).extend({
+  lineup_index: z.number().int().min(1).max(4),
+  label: text,
+  tradeoff: text,
+});
 export const PresentationResult = BuildRecommendationSchema.extend({
+  variants: z.array(z.union([LegacySwitch, Variant.merge(Plan)])).optional(),
   additional_builds: z.array(BuildRecommendationSchema).min(1).max(4).optional(),
 });
 
@@ -192,12 +222,8 @@ export function presentationInputs(input: z.infer<typeof PresentationInput>): Bu
     others = result.data;
     first.constraints = { ...first.constraints, preferences: preferences.filter(p => !p.startsWith(prefix)) };
   }
-  return [first, ...(others ?? []).map(row => {
-    if (row.constraints?.preferences?.some(p => p.startsWith(prefix)))
-      throw Error("Nested additional_builds are not allowed.");
-    return { ...row, server: first.server, scenario: row.scenario ?? first.scenario,
-      evidence_checked_at: row.evidence_checked_at ?? first.evidence_checked_at };
-  })];
+  return [first, ...lineupInputs({ server: first.server, scenario: first.scenario,
+    evidence_checked_at: first.evidence_checked_at, builds: others ?? [] })];
 }
 
 export type BuildInput = z.infer<typeof BuildInputSchema>;

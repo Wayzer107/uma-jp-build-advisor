@@ -37206,15 +37206,43 @@ var BuildInputSchema = Common.extend({
     "Optional coordinated changes. Same ID allowed to move rental. Override changed guidance, use reviews for final slot reasons and comparisons. Comparisons never carry across plans."
   )
 }).strict();
-var AdditionalBuilds = external_exports.array(
-  BuildInputSchema.omit({ server: true }).partial({ scenario: true, evidence_checked_at: true })
-).min(1).max(4);
+var LineupRow = BuildInputSchema.omit({ server: true }).partial({
+  scenario: true,
+  evidence_checked_at: true
+});
+var AdditionalBuilds = external_exports.array(LineupRow).min(1).max(4);
+var LineupInput = Common.pick({ server: true, scenario: true, evidence_checked_at: true }).extend({
+  builds: external_exports.array(LineupRow).min(2).max(5).describe(
+    "One complete six-card plan per trainee in display order. Omit server on rows. Only scenario and evidence_checked_at default from the group."
+  )
+}).strict();
+var LineupResult = external_exports.object({
+  builds: external_exports.array(BuildRecommendationSchema).min(2).max(5)
+}).strict();
+function lineupInputs({ server: server3, scenario, evidence_checked_at, builds }) {
+  return builds.map((row) => {
+    if (row.constraints?.preferences?.some((p2) => p2.startsWith("additional_builds=")))
+      throw Error("Nested additional_builds are not allowed.");
+    return {
+      ...row,
+      server: server3,
+      scenario: row.scenario ?? scenario,
+      evidence_checked_at: row.evidence_checked_at ?? evidence_checked_at
+    };
+  });
+}
 var PresentationInput = BuildInputSchema.extend({
   additional_builds: AdditionalBuilds.optional().describe(
     "For 2\u20135 trainees, put the first build at the top level and the remaining complete builds here in order. Same server. Only scenario and evidence_checked_at default to the first build. Variants change one trainee's deck."
   )
 });
+var LegacySwitch = BuildRecommendationSchema.omit({ variants: true }).extend({
+  lineup_index: external_exports.number().int().min(1).max(4),
+  label: text,
+  tradeoff: text
+});
 var PresentationResult = BuildRecommendationSchema.extend({
+  variants: external_exports.array(external_exports.union([LegacySwitch, Variant.merge(Plan)])).optional(),
   additional_builds: external_exports.array(BuildRecommendationSchema).min(1).max(4).optional()
 });
 function presentationInputs(input2) {
@@ -37242,15 +37270,11 @@ function presentationInputs(input2) {
     others = result2.data;
     first.constraints = { ...first.constraints, preferences: preferences.filter((p2) => !p2.startsWith(prefix)) };
   }
-  return [first, ...(others ?? []).map((row) => {
-    if (row.constraints?.preferences?.some((p2) => p2.startsWith(prefix)))
-      throw Error("Nested additional_builds are not allowed.");
-    return {
-      ...row,
-      server: first.server,
-      scenario: row.scenario ?? first.scenario,
-      evidence_checked_at: row.evidence_checked_at ?? first.evidence_checked_at
-    };
+  return [first, ...lineupInputs({
+    server: first.server,
+    scenario: first.scenario,
+    evidence_checked_at: first.evidence_checked_at,
+    builds: others ?? []
   })];
 }
 var status = (owned) => owned === null ? "unknown" : owned ? "owned" : "not owned";
@@ -38340,8 +38364,9 @@ function registerGameImageTools(server3) {
 }
 
 // src/tools/build-view.ts
-var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.10.1.html";
+var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.11.0.html";
 var BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.10.1.html",
   "ui://uma-build-advisor/build-view-v0.10.0.html",
   "ui://uma-build-advisor/build-view-v0.9.0.html",
   "ui://uma-build-advisor/build-view-v0.8.0.html",
@@ -38368,6 +38393,88 @@ function supportDisplayName(record2, id) {
   const englishSearchName = Array.isArray(record2.search_names) ? record2.search_names.find((name) => typeof name === "string" && /[a-z]/i.test(name)) : null;
   return record2.name_text?.en || englishSearchName || record2.name_text?.ja || `Support card ${id}`;
 }
+function legacySwitches(others) {
+  return others.map(({ variants: _variants, ...build }, index) => ({
+    ...build,
+    lineup_index: index + 1,
+    label: build.trainee.name.replace(/^\[[^\]]+\]\s*/u, "") || build.trainee.name,
+    tradeoff: build.trainee.reason,
+    constraints: build.constraints ?? {},
+    training: build.training ?? [],
+    evolutions: build.evolutions ?? [],
+    event_choices: build.event_choices ?? []
+  }));
+}
+var presentationOptions = {
+  annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
+  _meta: {
+    ui: { resourceUri: BUILD_VIEW_URI, visibility: ["model", "app"] },
+    "openai/outputTemplate": BUILD_VIEW_URI,
+    "openai/toolInvocation/invoking": "Checking decks and loading card stats\u2026",
+    "openai/toolInvocation/invoked": "Build options ready"
+  }
+};
+async function present(input2) {
+  const { config: config2 } = await loadConfig();
+  const grouped = "builds" in input2;
+  const legacy = !grouped && input2.constraints?.preferences?.some((p2) => p2.startsWith("additional_builds="));
+  const assembled = [];
+  let context = "";
+  try {
+    const rows = grouped ? lineupInputs(input2) : presentationInputs(input2);
+    if (grouped && new Set(rows.map((b) => b.trainee.id)).size !== rows.length)
+      throw Error("Use one row per trainee outfit. Place alternate decks under its variants.");
+    for (const [i, row] of rows.entries()) {
+      context = rows.length > 1 ? `Build ${i + 1} (trainee #${row.trainee.id}): ` : "";
+      assembled.push(await assembleBuild(config2, row));
+    }
+  } catch (error62) {
+    return {
+      isError: true,
+      content: [{ type: "text", text: `Build not presented: ${context}${String(error62)}. Check the proposal with build.get_context.` }]
+    };
+  }
+  const builds = assembled.map((row) => row.recommendation);
+  const [first, ...others] = builds;
+  const receipt = builds.map((b) => b.trainee.name + " #" + b.trainee.id).join(" | ");
+  const response = {
+    content: [{ type: "text", text: [
+      `Widget roster (${builds.length}): ${receipt}`,
+      ...others.length ? [] : ["Only one trainee is in this widget. If recommending a team, replace this incomplete result with one grouped call for every trainee."],
+      ...builds.map((build, i) => (others.length ? `Build ${i + 1} of ${builds.length}
+` : "") + recommendationText(build))
+    ].join("\n\n") }],
+    structuredContent: grouped ? { builds } : !others.length ? first : {
+      ...first,
+      additional_builds: others,
+      ...legacy ? { variants: [...first.variants ?? [], ...legacySwitches(others)] } : {}
+    },
+    _meta: {
+      lineup_ids: builds.map((b) => b.trainee.id),
+      card_details: Object.assign({}, ...assembled.map((row) => row.details))
+    }
+  };
+  const budget = MCP_REPLY_BUDGET - Buffer.byteLength(JSON.stringify(response)) - 256;
+  if (budget < 0) return { isError: true, content: [{
+    type: "text",
+    text: "Builds exceed the reply limit. Keep all trainees, shorten explanations and omit optional variants and comparisons."
+  }] };
+  for (const prior of builds) {
+    await saveEvidence(config2, {
+      kind: "proposal",
+      server: prior.server,
+      trainee_id: prior.trainee.id,
+      topic: (prior.scenario + " / " + prior.target).slice(0, 140),
+      summary: prior.deck.map((s) => s.support_id + (s.owned === false ? " rental" : "") + " \u2014 " + s.reason.slice(0, 150)).join("\n"),
+      basis: "Previous proposal only. Recheck target, event, constraints, evidence and rental before use.",
+      urls: [],
+      checked_at: prior.evidence_checked_at
+    }).catch(() => void 0);
+  }
+  if (budget < 2048) return response;
+  const artwork = await loadGameImages(buildArt(builds), 0, budget);
+  return { ...response, _meta: { ...response._meta, artwork } };
+}
 function registerBuildView(server3) {
   for (const uri of [BUILD_VIEW_URI, ...BUILD_VIEW_ALIASES]) G(
     server3,
@@ -38388,69 +38495,27 @@ function registerBuildView(server3) {
   );
   j(
     server3,
+    "build.present_lineup",
+    {
+      ...presentationOptions,
+      title: "Show a team of 2\u20135 Umamusume trainees",
+      description: "Use for every multi-trainee build, team, or selection of runners, including reserves and trainees you suggest. One call with the entire ordered builds array. Each entry has a trainee, role, six supports, its own rental, guidance and optional deck variants. Check Widget roster against the names in your answer. A proposal lead is cached privately for up to one day.",
+      inputSchema: LineupInput,
+      outputSchema: LineupResult
+    },
+    present
+  );
+  j(
+    server3,
     "build.present_recommendation",
     {
-      title: "Compare Umamusume builds and support cards",
-      description: "Show 1\u20135 trainees in one switcher. Include every trainee receiving a build, even those you suggested yourself. Never split the same set across calls. First at top level, others in additional_builds, in order, same server. Each has its own trainee, target, six-slot deck, constraints and guidance. Variants are only for changes to that same trainee. A brief private proposal is cached for up to one day as a starting point for follow-ups. Give each support_id a deck-specific reason. Set owned:false for one rental with proposed LB. Optional comparisons distinguish substitutes, conditional picks and rejections. Provide variants only for meaningful coordinated changes, with guidance overrides. No automatic swaps or options. Skip for standalone facts or explanations.",
-      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
+      ...presentationOptions,
+      title: "Show one Umamusume trainee and deck options",
+      description: "Use for a single trainee. For two or more use build.present_lineup once with every suggested trainee. For older clients additional_builds is still supported. Give each support_id a deck-specific reason. Set owned:false for one rental with proposed LB. Variants change the same trainee's deck. A proposal lead is cached privately for up to one day.",
       inputSchema: PresentationInput,
-      outputSchema: PresentationResult,
-      _meta: {
-        ui: { resourceUri: BUILD_VIEW_URI, visibility: ["model", "app"] },
-        "openai/outputTemplate": BUILD_VIEW_URI,
-        "openai/toolInvocation/invoking": "Checking decks and loading card stats\u2026",
-        "openai/toolInvocation/invoked": "Build options ready"
-      }
+      outputSchema: PresentationResult
     },
-    async (input2) => {
-      const { config: config2 } = await loadConfig();
-      const assembled = [];
-      let context = "";
-      try {
-        const rows = presentationInputs(input2);
-        for (const [i, row] of rows.entries()) {
-          context = rows.length > 1 ? `Build ${i + 1} (trainee #${row.trainee.id}): ` : "";
-          assembled.push(await assembleBuild(config2, row));
-        }
-      } catch (error62) {
-        return {
-          isError: true,
-          content: [{ type: "text", text: `Build not presented: ${context}${String(error62)}. Check the proposal with build.get_context.` }]
-        };
-      }
-      const builds = assembled.map((row) => row.recommendation);
-      const [first, ...others] = builds;
-      const response = {
-        content: [{ type: "text", text: builds.map(
-          (build, i) => (others.length ? `Build ${i + 1} of ${builds.length}
-` : "") + recommendationText(build)
-        ).join("\n\n") }],
-        structuredContent: others.length ? { ...first, additional_builds: others } : first,
-        // Checkpoint tables are catalog data keyed by ID. Copy-specific effects
-        // and ownership stay on each resolved slot, even when IDs overlap.
-        _meta: { card_details: Object.assign({}, ...assembled.map((row) => row.details)) }
-      };
-      const budget = MCP_REPLY_BUDGET - Buffer.byteLength(JSON.stringify(response)) - 256;
-      if (budget < 0) return { isError: true, content: [{
-        type: "text",
-        text: "Builds exceed the reply limit. Keep all trainees, shorten explanations and omit optional variants and comparisons."
-      }] };
-      for (const prior of builds) {
-        await saveEvidence(config2, {
-          kind: "proposal",
-          server: prior.server,
-          trainee_id: prior.trainee.id,
-          topic: (prior.scenario + " / " + prior.target).slice(0, 140),
-          summary: prior.deck.map((s) => s.support_id + (s.owned === false ? " rental" : "") + " \u2014 " + s.reason.slice(0, 150)).join("\n"),
-          basis: "Previous proposal only. Recheck target, event, constraints, evidence and rental before use.",
-          urls: [],
-          checked_at: prior.evidence_checked_at
-        }).catch(() => void 0);
-      }
-      if (budget < 2048) return response;
-      const artwork = await loadGameImages(buildArt(builds), 0, budget);
-      return { ...response, _meta: { ...response._meta, artwork } };
-    }
+    present
   );
   j(
     server3,
@@ -39095,7 +39160,7 @@ function registerReferenceTools(server3) {
         const events2 = await readEvents(config2, manifest);
         return reply3({
           server: selectedServer,
-          runtime_version: "0.10.1",
+          runtime_version: "0.11.0",
           manifest: compactManifest(manifest),
           ...selectedServer === "ja" ? { event_supplement: events2 ? { coverage: events2.coverage, feeds: events2.feeds, fallback_source: events2.source, scope: "Separate JP community supplement. Check the source on each record. Coverage counts parsed choices, including fields the simulator omits." } : null } : {},
           setup_warnings: warnings
@@ -41279,6 +41344,7 @@ async function readBuildContext(config2, input2) {
   ).catch(() => ({ unavailable: true }));
   const result2 = boundedPage(cards, (rows) => ({
     ...status3,
+    presentation: "Team or shortlist: include all recommended runners in one build.present_lineup builds array (2\u20135). If unavailable, use build.present_recommendation once with the first build plus additional_builds. If discovery lacks that field, pass additional_builds=<JSON array of remaining complete builds without server> as one constraints.preferences string. Check Widget roster before answering.",
     prior_evidence: prior,
     evidence_index: extra ? "matched" : "missing or mismatched",
     trainee: trainee ? {
@@ -41556,7 +41622,7 @@ function registerBuildContext(mcp) {
 var server2 = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.10.1"
+    version: "0.11.0"
   },
   {
     instructions: [
@@ -41564,7 +41630,7 @@ var server2 = new McpServer(
       "Compare plausible full decks and rental allocations including upgraded owned cards. Use build.compare_decks and for JP scenario 15 use build.simulate_career for training outcomes. State stars, awakening, factors, runs, variability and model limits. JP uses unlock stages without levels. Judge marginal training, stat saturation, growth, skill points, cost, activation, scenario, parent and native overlap, consistency and ceiling at actual unlock stages or Global levels. State assumed Global caps. Never rank by rarity, release, LB or hint count. Treat skill links as leads. For JP events fetch the relevant training_event records via reference.get_records. Set race_target for JP careers. For JP team_trials, give style and course or distance and surface for automatic activation estimates. Include unique.level if known. Omit unsupported finishes and bonuses. Separate team win. Check hint fit and skipped effects. Simulated frequencies are not real game odds.",
       "Use build.training_session for a JP scenario 15 snapshot and placement odds. Choose a matching objective. For long comparisons use build.queue_careers or build.refine_deck with explicit targets and substitutions. Track job_id via build.career_status. Check state before polling. Reuse matching completed jobs. Distinguish replayed results from fresh samples. Use build.skill_costs and build.course_activation for skill packages. For a finished JP runner, use build.team_trials_score with activation_target including displayed Wit and race details. Prefer automation to guessed tier rates. Use explicit rates on Global.",
       "Team Trials: reliable cost-efficient scoring, repeat activations, rating and wins. Champions Meeting: course timing, stamina, field and win rate. League of Heroes: positioning and bad-finish risk. Tailor farming to rating or inheritance goals.",
-      "Present 1\u20135 finished builds together in ONE build.present_recommendation call so users can switch trainees, including when you choose the trainees. First trainee at top level, the rest in additional_builds in requested order, on the same server. Each row has its own target, guidance, constraints and deck. Variants are only for that same trainee. Six IDs, one owned:false rental unless explicitly exempted. Explain best competing options per slot with evidence, losses and switch conditions. Author all comparisons and meaningful variants including plan changes, or none. Reuse prior evidence for follow-ups. Never mix servers or change inventories without request."
+      "Before recommending a team or shortlist, call build.present_lineup once with every suggested trainee in builds (2\u20135, same server). Check the returned Widget roster matches the names in chat. For one trainee use build.present_recommendation. Each row has its own target, guidance, constraints and deck. Variants are only for that same trainee. Six IDs, one owned:false rental unless explicitly exempted. Explain best competing options per slot with evidence, losses and switch conditions. Author all comparisons and meaningful variants including plan changes, or none. Reuse prior evidence for follow-ups. Never mix servers or change inventories without request."
     ].join(" ")
   }
 );

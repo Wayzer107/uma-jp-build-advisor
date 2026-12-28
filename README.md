@@ -2,9 +2,9 @@
 
 This repository is the public, versioned source for static Umamusume game facts used by the private ChatGPT Build Advisor. The advisor keeps user inventory and training progress in a separate private repository.
 
-## Multi-trainee Build View · 0.10.1
+## Multi-trainee Build View · 0.11.0
 
-Ask for up to five trainees together on one server. The first full build opens immediately. Select a name or portrait above the deck to switch trainees. Each remembers its deck choice, selected support, guidance tab and draft edits while the widget is open. Choose **All builds** to compare every six-card deck and rental. See [multi-build presentation](docs/inventory-profile.md#multi-build-presentation) for the request format and compatibility path.
+Ask for up to five trainees together on one server. The advisor sends teams through `build.present_lineup`, which requires two to five distinct outfits and a complete deck for each. The first full build opens immediately. Select a name or portrait above the deck to switch trainees. Each remembers its deck choice, selected support, guidance tab and draft edits while the widget is open. Choose **All builds** to compare every six-card deck and rental. See [multi-build presentation](docs/inventory-profile.md#multi-build-presentation) for the request format and compatibility path.
 
 ## Rust careers and Team Trials · 0.9.5
 

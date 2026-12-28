@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { useApp, useHostStyleVariables } from "@modelcontextprotocol/ext-apps/react";
 import type { App } from "@modelcontextprotocol/ext-apps";
-import { PresentationResult, type BuildRecommendation } from "../../types/recommendation.js";
+import { LineupResult, PresentationResult, type BuildRecommendation } from "../../types/recommendation.js";
 import type { CardDetails } from "../../types/card-details.js";
 import type { ImagePayload } from "../../types/game-images.js";
 import { Artwork, Avatar } from "./artwork";
@@ -34,12 +34,29 @@ function parseResult(result: {
         return null;
       }
   }
-  const parsed = PresentationResult.safeParse(payload);
-  if (!parsed.success) return null;
-  const { additional_builds = [], ...first } = parsed.data;
-  if (additional_builds.some((row) => row.server !== first.server)) return null;
-  const meta = result._meta as { artwork?: ImagePayload; card_details?: Result["details"] } | undefined;
-  return { builds: [first, ...additional_builds], initial: meta?.artwork, details: meta?.card_details ?? {} };
+  let builds: BuildRecommendation[];
+  if (payload && typeof payload === "object" && "builds" in payload) {
+    const parsed = LineupResult.safeParse(payload);
+    if (!parsed.success) return null;
+    builds = parsed.data.builds;
+  } else {
+    const parsed = PresentationResult.safeParse(payload);
+    if (!parsed.success) return null;
+    const { additional_builds, variants = [], ...first } = parsed.data;
+    const options = variants.filter(v => !("lineup_index" in v));
+    const mirrors = variants.filter(v => "lineup_index" in v);
+    // A cached single-build schema may preserve the legacy switch buttons
+    // while dropping additional_builds. Treat those buttons as trainees.
+    const rest = additional_builds ?? mirrors.map(({ lineup_index, label, tradeoff, ...row }) => row);
+    builds = [{ ...first, variants: options }, ...rest];
+  }
+  const meta = result._meta as {
+    artwork?: ImagePayload; card_details?: Result["details"]; lineup_ids?: string[];
+  } | undefined;
+  if (builds.length > 5 || builds.some(b => b.server !== builds[0].server)) return null;
+  if (meta?.lineup_ids && (meta.lineup_ids.length !== builds.length ||
+    builds.some((b, i) => b.trainee.id !== meta.lineup_ids![i]))) return null;
+  return { builds, initial: meta?.artwork, details: meta?.card_details ?? {} };
 }
 
 function traineeLabels(builds: BuildRecommendation[]) {
@@ -144,7 +161,7 @@ function Lineup({ app, result }: { app: App; result: Result }) {
 function AppView() {
   const [state, setState] = useState<{ result: Result | null; version: number }>();
   const { app, isConnected, error } = useApp({
-    appInfo: { name: "Umamusume Build Advisor", version: "0.10.1" },
+    appInfo: { name: "Umamusume Build Advisor", version: "0.11.0" },
     capabilities: {},
     onAppCreated: (bridge) => {
       bridge.ontoolresult = (result) => {

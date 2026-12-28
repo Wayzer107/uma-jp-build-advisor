@@ -7,17 +7,21 @@ import { loadConfig } from "../config.js";
 import { getRecord } from "../repositories/catalog-reader.js";
 import { saveEvidence } from "./reuse.js";
 import { assembleBuild } from "./assemble-build.js";
-import { PresentationInput, PresentationResult, presentationInputs, recommendationText } from "../types/recommendation.js";
+import {
+  LineupInput, LineupResult, lineupInputs, PresentationInput, PresentationResult, presentationInputs,
+  recommendationText, type BuildRecommendation,
+} from "../types/recommendation.js";
 
 import { buildArt } from "../types/build-art.js";
 import { loadGameImages } from "./game-images.js";
 import type { ImageRequest } from "../types/game-images.js";
 import { MCP_REPLY_BUDGET } from "./response-budget.js";
 
-const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.10.1.html";
+const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.11.0.html";
 // Existing ChatGPT connections may retain a previous tool descriptor. Keep
 // those resource addresses readable rather than breaking presentation.
 const BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.10.1.html",
   "ui://uma-build-advisor/build-view-v0.10.0.html",
   "ui://uma-build-advisor/build-view-v0.9.0.html",
   "ui://uma-build-advisor/build-view-v0.8.0.html",
@@ -49,6 +53,88 @@ function supportDisplayName(record: Record<string, any> | null, id: string): str
   return record.name_text?.en || englishSearchName || record.name_text?.ja || `Support card ${id}`;
 }
 
+// Old widgets render only the root and shallow-merge a clicked deck option.
+// Carry identity, guidance and constraints with the deck, clearing optional
+// fields so that nothing from the lead trainee leaks into another plan.
+function legacySwitches(others: BuildRecommendation[]) {
+  return others.map(({ variants: _variants, ...build }, index) => ({
+    ...build,
+    lineup_index: index + 1,
+    label: build.trainee.name.replace(/^\[[^\]]+\]\s*/u, "") || build.trainee.name,
+    tradeoff: build.trainee.reason,
+    constraints: build.constraints ?? {},
+    training: build.training ?? [],
+    evolutions: build.evolutions ?? [],
+    event_choices: build.event_choices ?? [],
+  }));
+}
+
+const presentationOptions = {
+  annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
+  _meta: {
+    ui: { resourceUri: BUILD_VIEW_URI, visibility: ["model", "app"] as ("model" | "app")[] },
+    "openai/outputTemplate": BUILD_VIEW_URI,
+    "openai/toolInvocation/invoking": "Checking decks and loading card stats…",
+    "openai/toolInvocation/invoked": "Build options ready",
+  },
+};
+
+async function present(input: z.infer<typeof PresentationInput> | z.infer<typeof LineupInput>) {
+  const { config } = await loadConfig();
+  const grouped = "builds" in input;
+  const legacy = !grouped && input.constraints?.preferences?.some(p => p.startsWith("additional_builds="));
+  const assembled: Awaited<ReturnType<typeof assembleBuild>>[] = [];
+  let context = "";
+  try {
+    const rows = grouped ? lineupInputs(input) : presentationInputs(input);
+    if (grouped && new Set(rows.map(b => b.trainee.id)).size !== rows.length)
+      throw Error("Use one row per trainee outfit. Place alternate decks under its variants.");
+    for (const [i, row] of rows.entries()) {
+      context = rows.length > 1 ? `Build ${i + 1} (trainee #${row.trainee.id}): ` : "";
+      assembled.push(await assembleBuild(config, row));
+    }
+  } catch (error) {
+    return {
+      isError: true,
+      content: [{ type: "text" as const, text: `Build not presented: ${context}${String(error)}. Check the proposal with build.get_context.` }],
+    };
+  }
+  const builds = assembled.map(row => row.recommendation);
+  const [first, ...others] = builds;
+  const receipt = builds.map(b => b.trainee.name + " #" + b.trainee.id).join(" | ");
+  const response = {
+    content: [{ type: "text" as const, text: [
+      `Widget roster (${builds.length}): ${receipt}`,
+      ...(others.length ? [] : ["Only one trainee is in this widget. If recommending a team, replace this incomplete result with one grouped call for every trainee."]),
+      ...builds.map((build, i) => (others.length ? `Build ${i + 1} of ${builds.length}\n` : "") + recommendationText(build)),
+    ].join("\n\n") }],
+    structuredContent: grouped ? { builds } : !others.length ? first : {
+      ...first, additional_builds: others,
+      ...(legacy ? { variants: [...(first.variants ?? []), ...legacySwitches(others)] } : {}),
+    },
+    _meta: {
+      lineup_ids: builds.map(b => b.trainee.id),
+      card_details: Object.assign({}, ...assembled.map(row => row.details)),
+    },
+  };
+  const budget = MCP_REPLY_BUDGET - Buffer.byteLength(JSON.stringify(response)) - 256;
+  if (budget < 0) return { isError: true, content: [{ type: "text" as const,
+    text: "Builds exceed the reply limit. Keep all trainees, shorten explanations and omit optional variants and comparisons." }] };
+  // Only cache successful, complete sets. A lead is not verified strategy.
+  for (const prior of builds) {
+    await saveEvidence(config, {
+      kind: "proposal", server: prior.server, trainee_id: prior.trainee.id,
+      topic: (prior.scenario + " / " + prior.target).slice(0, 140),
+      summary: prior.deck.map(s => s.support_id + (s.owned === false ? " rental" : "") + " — " + s.reason.slice(0, 150)).join("\n"),
+      basis: "Previous proposal only. Recheck target, event, constraints, evidence and rental before use.",
+      urls: [], checked_at: prior.evidence_checked_at,
+    }).catch(() => undefined);
+  }
+  if (budget < 2048) return response;
+  const artwork = await loadGameImages(buildArt(builds), 0, budget);
+  return { ...response, _meta: { ...response._meta, artwork } };
+}
+
 export function registerBuildView(server: McpServer): void {
   for (const uri of [BUILD_VIEW_URI, ...BUILD_VIEW_ALIASES]) registerAppResource(
     server,
@@ -70,64 +156,28 @@ export function registerBuildView(server: McpServer): void {
 
   registerAppTool(
     server,
+    "build.present_lineup",
+    {
+      ...presentationOptions,
+      title: "Show a team of 2–5 Umamusume trainees",
+      description: "Use for every multi-trainee build, team, or selection of runners, including reserves and trainees you suggest. One call with the entire ordered builds array. Each entry has a trainee, role, six supports, its own rental, guidance and optional deck variants. Check Widget roster against the names in your answer. A proposal lead is cached privately for up to one day.",
+      inputSchema: LineupInput,
+      outputSchema: LineupResult,
+    },
+    present,
+  );
+
+  registerAppTool(
+    server,
     "build.present_recommendation",
     {
-      title: "Compare Umamusume builds and support cards",
-      description: "Show 1–5 trainees in one switcher. Include every trainee receiving a build, even those you suggested yourself. Never split the same set across calls. First at top level, others in additional_builds, in order, same server. Each has its own trainee, target, six-slot deck, constraints and guidance. Variants are only for changes to that same trainee. A brief private proposal is cached for up to one day as a starting point for follow-ups. Give each support_id a deck-specific reason. Set owned:false for one rental with proposed LB. Optional comparisons distinguish substitutes, conditional picks and rejections. Provide variants only for meaningful coordinated changes, with guidance overrides. No automatic swaps or options. Skip for standalone facts or explanations.",
-      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
+      ...presentationOptions,
+      title: "Show one Umamusume trainee and deck options",
+      description: "Use for a single trainee. For two or more use build.present_lineup once with every suggested trainee. For older clients additional_builds is still supported. Give each support_id a deck-specific reason. Set owned:false for one rental with proposed LB. Variants change the same trainee's deck. A proposal lead is cached privately for up to one day.",
       inputSchema: PresentationInput,
       outputSchema: PresentationResult,
-      _meta: {
-        ui: { resourceUri: BUILD_VIEW_URI, visibility: ["model", "app"] },
-        "openai/outputTemplate": BUILD_VIEW_URI,
-        "openai/toolInvocation/invoking": "Checking decks and loading card stats…",
-        "openai/toolInvocation/invoked": "Build options ready",
-      },
     },
-    async (input: z.infer<typeof PresentationInput>) => {
-      const { config } = await loadConfig();
-      const assembled: Awaited<ReturnType<typeof assembleBuild>>[] = [];
-      let context = "";
-      try {
-        const rows = presentationInputs(input);
-        for (const [i, row] of rows.entries()) {
-          context = rows.length > 1 ? `Build ${i + 1} (trainee #${row.trainee.id}): ` : "";
-          assembled.push(await assembleBuild(config, row));
-        }
-      } catch (error) {
-        return {
-          isError: true,
-          content: [{ type: "text" as const, text: `Build not presented: ${context}${String(error)}. Check the proposal with build.get_context.` }],
-        };
-      }
-      const builds = assembled.map(row => row.recommendation);
-      const [first, ...others] = builds;
-      const response = {
-        content: [{ type: "text" as const, text: builds.map((build, i) =>
-          (others.length ? `Build ${i + 1} of ${builds.length}\n` : "") + recommendationText(build)
-        ).join("\n\n") }],
-        structuredContent: others.length ? { ...first, additional_builds: others } : first,
-        // Checkpoint tables are catalog data keyed by ID. Copy-specific effects
-        // and ownership stay on each resolved slot, even when IDs overlap.
-        _meta: { card_details: Object.assign({}, ...assembled.map(row => row.details)) },
-      };
-      const budget = MCP_REPLY_BUDGET - Buffer.byteLength(JSON.stringify(response)) - 256;
-      if (budget < 0) return { isError: true, content: [{ type: "text" as const,
-        text: "Builds exceed the reply limit. Keep all trainees, shorten explanations and omit optional variants and comparisons." }] };
-      // Only cache successful, complete sets. A lead is not verified strategy.
-      for (const prior of builds) {
-        await saveEvidence(config, {
-          kind: "proposal", server: prior.server, trainee_id: prior.trainee.id,
-          topic: (prior.scenario + " / " + prior.target).slice(0, 140),
-          summary: prior.deck.map(s => s.support_id + (s.owned === false ? " rental" : "") + " — " + s.reason.slice(0, 150)).join("\n"),
-          basis: "Previous proposal only. Recheck target, event, constraints, evidence and rental before use.",
-          urls: [], checked_at: prior.evidence_checked_at,
-        }).catch(() => undefined);
-      }
-      if (budget < 2048) return response;
-      const artwork = await loadGameImages(buildArt(builds), 0, budget);
-      return { ...response, _meta: { ...response._meta, artwork } };
-    },
+    present,
   );
 
   registerAppTool(

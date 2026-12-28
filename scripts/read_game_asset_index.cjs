@@ -175,14 +175,22 @@ function buildAssets(metaDb, masterDb, persistent, server, kind, id) {
     : [];
   const charaId = catalog ? String(catalog.chara_id) : "";
   const base = `chara/chr${charaId}`;
+  // The card number and race costume number differ for alternate outfits.
+  // Keep the card as public identity, but resolve the image via its master
+  // relationship. For multi-rarity cards only accept the matching outfit.
+  const dresses = new Set(rarityRows.map((r) => String(r.race_dress_id)).filter((v) => /^[1-9]\d*$/.test(v)));
+  const dress = dresses.size === 1 ? [...dresses][0] : dresses.has(id) ? id : null;
   const variants = [
-    { variant: "icon", name: `${base}/chr_icon_${charaId}_${id}_01`, expectedKind: "chara" },
-    { variant: "portrait", name: `${base}/chara_stand_${charaId}_${id}`, expectedKind: "chara" },
+    { variant: "icon", name: `${base}/chr_icon_${charaId}_${dress}_01`, expectedKind: "chara" },
+    { variant: "portrait", name: `${base}/chara_stand_${charaId}_${dress}`, expectedKind: "chara" },
   ];
   return variants.map(({ variant, name, expectedKind }) => {
     const record = baseRecord(server, kind, id, variant);
     if (!catalog || !rarityRows.length) {
       return { ...record, status: "unresolved", reason: !catalog ? "exact card_data outfit row not found" : "card_rarity_data relationship rows not found", source_mapping: { master_table: "card_data", master_id: numericId, asset_name: name } };
+    }
+    if (!dress) {
+      return { ...record, status: "unresolved", reason: "no unambiguous race dress for this outfit", source_mapping: { master_table: "card_data", master_id: numericId } };
     }
     const rows = readAssetRows(metaDb, name);
     if (rows.length !== 1) {
