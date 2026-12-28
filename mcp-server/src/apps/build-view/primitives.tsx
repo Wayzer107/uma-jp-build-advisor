@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 const paths = {
   down: "m5 9 7 7 7-7",
   double: "m5 5 7 6 7-6M5 13l7 6 7-6",
+  list: "M4 5h.01M4 12h.01M4 19h.01M9 5h11M9 12h11M9 19h11",
   bookmark: "M5 3.5h14V21l-7-4.5L5 21Z",
   external: "M14 4h6v6m0-6-9 9m-2-8H4v15h15v-5",
   close: "M6 6l12 12M6 18 18 6",

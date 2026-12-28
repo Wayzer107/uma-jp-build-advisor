@@ -14,10 +14,11 @@ import { loadGameImages } from "./game-images.js";
 import type { ImageRequest } from "../types/game-images.js";
 import { MCP_REPLY_BUDGET } from "./response-budget.js";
 
-const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.10.0.html";
+const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.10.1.html";
 // Existing ChatGPT connections may retain a previous tool descriptor. Keep
 // those resource addresses readable rather than breaking presentation.
 const BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.10.0.html",
   "ui://uma-build-advisor/build-view-v0.9.0.html",
   "ui://uma-build-advisor/build-view-v0.8.0.html",
   "ui://uma-build-advisor/build-view-v0.7.0.html",
@@ -61,7 +62,7 @@ export function registerBuildView(server: McpServer): void {
         text: await readFile(fileURLToPath(new URL("./ui/index.html", import.meta.url)), "utf8"),
         _meta: {
           ui: { csp: { resourceDomains: ["blob:"] } },
-          "openai/widgetDescription": "Compare up to five trainees and their six-card decks together. Expand any build for training, skills, legacy and evidence, or select a support for bonuses and swaps. The tool also returns the complete text recommendation; a brief chat summary can accompany this view.",
+          "openai/widgetDescription": "Select a trainee to switch full builds in place. Each trainee has independent deck options, training, skills, legacy and evidence. Choose All builds to compare decks. The tool also returns the complete text recommendation; a brief chat summary can accompany this view.",
         },
       }],
     }),
@@ -72,7 +73,7 @@ export function registerBuildView(server: McpServer): void {
     "build.present_recommendation",
     {
       title: "Compare Umamusume builds and support cards",
-      description: "Present all 1–5 requested trainee builds together ONCE. First at top level, others in additional_builds, in order, same server. Each has its own trainee, target, six-slot deck, constraints and guidance. Variants are only for changes to that same trainee. A brief private proposal is cached for up to one day as a starting point for follow-ups. Give each support_id a deck-specific reason. Set owned:false for one rental with proposed LB. Optional comparisons distinguish substitutes, conditional picks and rejections. Provide variants only for meaningful coordinated changes, with guidance overrides. No automatic swaps or options. Skip for standalone facts or explanations.",
+      description: "Show 1–5 trainees in one switcher. Include every trainee receiving a build, even those you suggested yourself. Never split the same set across calls. First at top level, others in additional_builds, in order, same server. Each has its own trainee, target, six-slot deck, constraints and guidance. Variants are only for changes to that same trainee. A brief private proposal is cached for up to one day as a starting point for follow-ups. Give each support_id a deck-specific reason. Set owned:false for one rental with proposed LB. Optional comparisons distinguish substitutes, conditional picks and rejections. Provide variants only for meaningful coordinated changes, with guidance overrides. No automatic swaps or options. Skip for standalone facts or explanations.",
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
       inputSchema: PresentationInput,
       outputSchema: PresentationResult,

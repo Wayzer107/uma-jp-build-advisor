@@ -10,6 +10,12 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
+## Release 0.10.1 · Trainee switcher
+
+The [Build View](../inventory-profile.md#multi-build-presentation) now opens the first full build and offers named portrait buttons for the other trainees. **All builds** retains the comparison list. Each trainee has independent deck, guidance, support and draft state. Selection stays in the widget and updates model context on hosts that advertise support. The advisor instructions cover teams and trainees selected by the advisor. Each set must arrive in one presentation. Separate responses do not share a widget.
+
+Deployed the Pi runtime and updated the private account plugin in place. Verified the new release files, both catalog and inventory reads, service health, control-plane polling and a connected five-trainee result including five distinct decks and their own variants via the older tool schema. The build, nine workflow checks on both bundles and touch checks passed. Chromium in a simulated MCP host covered switching at seven widths from 320 to 1280 pixels, with and without selection context support. Actual ChatGPT web and native mobile rendering remain unverified. This session still advertised the previous single-build tool definition. Refresh tools on the existing connection and start a fresh chat if needed.
+
 ## Release 0.10.0 · Multi-trainee Build View
 
 [Multi-build presentation](../inventory-profile.md#multi-build-presentation) accepts one to five same-server builds in a single call, with independent decks, rentals, variants and follow-ups. A single build opens directly. For multiple builds the overview shows every trainee and all six supports per row. The server validates the entire set before saving proposal leads. Older resource URIs remain available. Cached tool definitions can use the documented preference encoding until discovery refreshes.

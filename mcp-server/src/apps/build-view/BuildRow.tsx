@@ -22,6 +22,9 @@ type Props = {
   base: BuildRecommendation;
   app: App;
   details: Record<string, CardDetails>;
+  visible: boolean;
+  plan: number;
+  setPlan: (plan: number) => void;
   single: boolean;
   showScenario: boolean;
   showOutfit: boolean;
@@ -29,8 +32,9 @@ type Props = {
   toggle: () => void;
 };
 
-export function BuildRow({ base, app, details, single, showScenario, showOutfit, open, toggle }: Props) {
-  const [plan, setPlan] = useState(0);
+export function BuildRow({
+  base, app, details, visible, plan, setPlan, single, showScenario, showOutfit, open, toggle,
+}: Props) {
   const [selected, select] = useState<number | null>(null);
   const [editing, setEditing] = useState(false);
   const [preference, setPreference] = useState("");
@@ -40,6 +44,8 @@ export function BuildRow({ base, app, details, single, showScenario, showOutfit,
   const [tab, setTab] = useState(0);
   const row = useRef<HTMLElement>(null);
   const id = useId();
+  // Keep each trainee's editor, selected support and guidance tab when switching.
+  if (!visible) return null;
   const option = base.variants?.[plan - 1];
   const build = option ? { ...base, ...option } : base;
   const { trainee, target, deck, server, metrics } = build;

@@ -54,6 +54,35 @@ a svg { color: var(--accent); width: .86em; height: .86em; vertical-align: -.03e
 .toggle-all:hover, .action:hover, .actions button:not([aria-pressed=true]):hover, .refine-cta:hover,
 .fold:hover, .inspect-head button:hover, summary:hover, .tabs button:hover { background: var(--quiet); color: var(--accent) }
 
+/* Keep every trainee one tap away, including on narrow embedded surfaces. */
+.trainees {
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 12px;
+  border-bottom: 1px solid var(--rule); --avatar: 34px;
+}
+.trainees button {
+  flex: 1 1 0; display: flex; align-items: center; justify-content: center;
+  gap: 8px; min-height: 48px; padding: 6px 8px; background: var(--quiet);
+  color: var(--secondary); font-weight: 750; text-wrap: balance; border-radius: 9px;
+}
+.trainees .avatar { flex: none; font-size: 13px }
+.trainees button:hover { color: var(--accent); background: var(--tint) }
+.trainees button[aria-pressed=true] { color: var(--paper); background: var(--accent) }
+.trainees + .lineup-head { padding-top: 12px }
+@media (max-width: 855px) {
+  .trainees:has(> :nth-child(5)) button { flex-direction: column; gap: 5px; font-size: 13px; padding: 7px 4px }
+}
+@media (max-width: 600px) {
+  .trainees { --avatar: 28px; gap: 5px; padding-bottom: 10px }
+  .trainees button, .trainees:has(> :nth-child(5)) button {
+    flex: 1 1 29%; flex-direction: row; font-size: 13px; min-height: 46px; padding: 6px; gap: 5px;
+  }
+  .trainees:has(> :nth-child(4)):not(:has(> :nth-child(5))) button { flex-basis: 45% }
+}
+@media (max-width: 360px) {
+  .trainees { --avatar: 24px }
+  .trainees button, .trainees:has(> :nth-child(5)) button { font-size: 12px; padding-inline: 3px; gap: 3px }
+}
+
 /* The identity, each support and the chevron are separate touch targets. */
 article + article, .lineup-head + article { border-top: 1px solid var(--rule) }
 .collapsed { display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 56fr) minmax(26px, 4fr); align-items: center; padding: clamp(10px,1.95vw,21px) 0 }

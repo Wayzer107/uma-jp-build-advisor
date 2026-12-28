@@ -38340,8 +38340,9 @@ function registerGameImageTools(server3) {
 }
 
 // src/tools/build-view.ts
-var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.10.0.html";
+var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.10.1.html";
 var BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.10.0.html",
   "ui://uma-build-advisor/build-view-v0.9.0.html",
   "ui://uma-build-advisor/build-view-v0.8.0.html",
   "ui://uma-build-advisor/build-view-v0.7.0.html",
@@ -38380,7 +38381,7 @@ function registerBuildView(server3) {
         text: await readFile3(fileURLToPath(new URL("./ui/index.html", import.meta.url)), "utf8"),
         _meta: {
           ui: { csp: { resourceDomains: ["blob:"] } },
-          "openai/widgetDescription": "Compare up to five trainees and their six-card decks together. Expand any build for training, skills, legacy and evidence, or select a support for bonuses and swaps. The tool also returns the complete text recommendation; a brief chat summary can accompany this view."
+          "openai/widgetDescription": "Select a trainee to switch full builds in place. Each trainee has independent deck options, training, skills, legacy and evidence. Choose All builds to compare decks. The tool also returns the complete text recommendation; a brief chat summary can accompany this view."
         }
       }]
     })
@@ -38390,7 +38391,7 @@ function registerBuildView(server3) {
     "build.present_recommendation",
     {
       title: "Compare Umamusume builds and support cards",
-      description: "Present all 1\u20135 requested trainee builds together ONCE. First at top level, others in additional_builds, in order, same server. Each has its own trainee, target, six-slot deck, constraints and guidance. Variants are only for changes to that same trainee. A brief private proposal is cached for up to one day as a starting point for follow-ups. Give each support_id a deck-specific reason. Set owned:false for one rental with proposed LB. Optional comparisons distinguish substitutes, conditional picks and rejections. Provide variants only for meaningful coordinated changes, with guidance overrides. No automatic swaps or options. Skip for standalone facts or explanations.",
+      description: "Show 1\u20135 trainees in one switcher. Include every trainee receiving a build, even those you suggested yourself. Never split the same set across calls. First at top level, others in additional_builds, in order, same server. Each has its own trainee, target, six-slot deck, constraints and guidance. Variants are only for changes to that same trainee. A brief private proposal is cached for up to one day as a starting point for follow-ups. Give each support_id a deck-specific reason. Set owned:false for one rental with proposed LB. Optional comparisons distinguish substitutes, conditional picks and rejections. Provide variants only for meaningful coordinated changes, with guidance overrides. No automatic swaps or options. Skip for standalone facts or explanations.",
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
       inputSchema: PresentationInput,
       outputSchema: PresentationResult,
@@ -39094,7 +39095,7 @@ function registerReferenceTools(server3) {
         const events2 = await readEvents(config2, manifest);
         return reply3({
           server: selectedServer,
-          runtime_version: "0.10.0",
+          runtime_version: "0.10.1",
           manifest: compactManifest(manifest),
           ...selectedServer === "ja" ? { event_supplement: events2 ? { coverage: events2.coverage, feeds: events2.feeds, fallback_source: events2.source, scope: "Separate JP community supplement. Check the source on each record. Coverage counts parsed choices, including fields the simulator omits." } : null } : {},
           setup_warnings: warnings
@@ -41555,7 +41556,7 @@ function registerBuildContext(mcp) {
 var server2 = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.10.0"
+    version: "0.10.1"
   },
   {
     instructions: [
@@ -41563,7 +41564,7 @@ var server2 = new McpServer(
       "Compare plausible full decks and rental allocations including upgraded owned cards. Use build.compare_decks and for JP scenario 15 use build.simulate_career for training outcomes. State stars, awakening, factors, runs, variability and model limits. JP uses unlock stages without levels. Judge marginal training, stat saturation, growth, skill points, cost, activation, scenario, parent and native overlap, consistency and ceiling at actual unlock stages or Global levels. State assumed Global caps. Never rank by rarity, release, LB or hint count. Treat skill links as leads. For JP events fetch the relevant training_event records via reference.get_records. Set race_target for JP careers. For JP team_trials, give style and course or distance and surface for automatic activation estimates. Include unique.level if known. Omit unsupported finishes and bonuses. Separate team win. Check hint fit and skipped effects. Simulated frequencies are not real game odds.",
       "Use build.training_session for a JP scenario 15 snapshot and placement odds. Choose a matching objective. For long comparisons use build.queue_careers or build.refine_deck with explicit targets and substitutions. Track job_id via build.career_status. Check state before polling. Reuse matching completed jobs. Distinguish replayed results from fresh samples. Use build.skill_costs and build.course_activation for skill packages. For a finished JP runner, use build.team_trials_score with activation_target including displayed Wit and race details. Prefer automation to guessed tier rates. Use explicit rates on Global.",
       "Team Trials: reliable cost-efficient scoring, repeat activations, rating and wins. Champions Meeting: course timing, stamina, field and win rate. League of Heroes: positioning and bad-finish risk. Tailor farming to rating or inheritance goals.",
-      "Present 1\u20135 finished builds together in ONE build.present_recommendation call. First trainee at top level, the rest in additional_builds in requested order, on the same server. Each row has its own target, guidance, constraints and deck. Variants are only for that same trainee. Six IDs, one owned:false rental unless explicitly exempted. Explain best competing options per slot with evidence, losses and switch conditions. Author all comparisons and meaningful variants including plan changes, or none. Reuse prior evidence for follow-ups. Never mix servers or change inventories without request."
+      "Present 1\u20135 finished builds together in ONE build.present_recommendation call so users can switch trainees, including when you choose the trainees. First trainee at top level, the rest in additional_builds in requested order, on the same server. Each row has its own target, guidance, constraints and deck. Variants are only for that same trainee. Six IDs, one owned:false rental unless explicitly exempted. Explain best competing options per slot with evidence, losses and switch conditions. Author all comparisons and meaningful variants including plan changes, or none. Reuse prior evidence for follow-ups. Never mix servers or change inventories without request."
     ].join(" ")
   }
 );

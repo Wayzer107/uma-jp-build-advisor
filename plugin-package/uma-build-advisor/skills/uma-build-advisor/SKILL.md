@@ -7,6 +7,10 @@ description: Use for Umamusume, Uma Musume Pretty Derby or ウマ娘 questions o
 
 Use the connected Umamusume MCP tools. The host may prefix or normalize tool names. Use the user's server or the one established in this conversation (JP = ja, EN = global). Ask once if the server or a decision-changing race or outfit constraint is genuinely unclear. Keep all private reads on that server.
 
+## Keep trainee builds together
+
+Whenever you recommend builds for multiple trainees, including a team or trainees you pick yourself, use a single presentation with a switcher for the whole set (up to five per server). Count the trainees receiving decks before calling the presentation tool. Never issue one presentation per trainee or leave another proposed build only in prose. For an older tool without additional_builds use the encoded preference below. Deck variants belong inside each trainee. When the user refers to the current trainee or deck, honor an explicit selection from Build View.
+
 ## Establish the decision
 
 Reuse known preferences. Identify server, exact outfit, scenario, objective and mode, course or course pool, distance, surface, style, conditions, field, fixed picks, exclusions and rental restrictions. Ask only about a gap that could change the decision. For an explanation of a displayed card, reuse the active variant, reasons, assumptions and sources. Compare directly and read only missing facts. Rebuild only on request or a material evidence change.

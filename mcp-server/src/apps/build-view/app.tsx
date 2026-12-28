@@ -5,7 +5,7 @@ import type { App } from "@modelcontextprotocol/ext-apps";
 import { PresentationResult, type BuildRecommendation } from "../../types/recommendation.js";
 import type { CardDetails } from "../../types/card-details.js";
 import type { ImagePayload } from "../../types/game-images.js";
-import { Artwork } from "./artwork";
+import { Artwork, Avatar } from "./artwork";
 import { BuildRow, serverName } from "./BuildRow";
 import { Icon, shortName } from "./primitives";
 import "./styles.css";
@@ -42,15 +42,61 @@ function parseResult(result: {
   return { builds: [first, ...additional_builds], initial: meta?.artwork, details: meta?.card_details ?? {} };
 }
 
+function traineeLabels(builds: BuildRecommendation[]) {
+  const names = builds.map((b) => shortName(b.trainee.name));
+  return builds.map(({ trainee, target }, i) => {
+    if (names.indexOf(names[i]) === names.lastIndexOf(names[i])) return names[i];
+    if (!builds.some((b, j) => i !== j && b.trainee.name === trainee.name)) return trainee.name;
+    return builds.some((b, j) => i !== j && b.trainee.name === trainee.name && b.target === target)
+      ? `${names[i]} · ${i + 1}`
+      : `${names[i]} · ${target}`;
+  });
+}
+
 function Lineup({ app, result }: { app: App; result: Result }) {
   const { builds, details, initial } = result;
-  const single = builds.length === 1;
-  const [open, setOpen] = useState(() => builds.map(() => single));
+  const [active, setActive] = useState<number | null>(0);
+  const [plans, setPlans] = useState(() => builds.map(() => 0));
+  const [open, setOpen] = useState(() => builds.map(() => false));
+  const comparing = active === null;
   const all = open.every(Boolean);
+  const labels = traineeLabels(builds);
   const sameScenario = builds.every((b) => b.scenario === builds[0].scenario);
+
+  // Selection is local. Hosts with context support can also resolve "this trainee"
+  // on the next turn without a chat message or a new recommendation request.
+  function shareSelection(index: number | null, plan = index === null ? 0 : plans[index]) {
+    if (!app.getHostCapabilities()?.updateModelContext?.text) return;
+    const b = index === null ? null : builds[index];
+    const selection = b
+      ? { server: b.server, trainee_id: b.trainee.id, target: b.target, scenario: b.scenario,
+          deck: b.variants?.[plan - 1]?.label ?? "Recommended" }
+      : { view: "All builds", trainee_ids: builds.map((build) => build.trainee.id) };
+    void app.updateModelContext({
+      content: [{ type: "text", text: "Umamusume Build View selection " + JSON.stringify(selection) }],
+    }).catch(() => undefined);
+  }
+  function select(index: number | null) {
+    setActive(index);
+    shareSelection(index);
+  }
   return (
     <Artwork app={app} builds={builds} initial={initial}>
-      {!single && (
+      {builds.length > 1 && (
+        <div className="trainees" role="group" aria-label="Switch trainee">
+          {builds.map((build, i) => (
+            <button key={i} aria-pressed={i === active} onClick={() => select(i)} title={build.trainee.name}>
+              <Avatar build={build} />
+              <span>{labels[i]}</span>
+            </button>
+          ))}
+          <button aria-pressed={comparing} onClick={() => select(null)}>
+            <Icon name="list" />
+            <span>All builds</span>
+          </button>
+        </div>
+      )}
+      {comparing && (
         <header className="lineup-head">
           <div>
             <h1>
@@ -76,12 +122,18 @@ function Lineup({ app, result }: { app: App; result: Result }) {
           base={build}
           app={app}
           details={details}
-          single={single}
+          visible={comparing || active === index}
+          single={!comparing}
+          plan={plans[index]}
+          setPlan={(plan) => {
+            setPlans((prev) => prev.map((v, i) => (i === index ? plan : v)));
+            shareSelection(index, plan);
+          }}
           showScenario={!sameScenario}
           showOutfit={builds.some(
             (b, i) => i !== index && shortName(b.trainee.name) === shortName(build.trainee.name),
           )}
-          open={open[index]}
+          open={!comparing || open[index]}
           toggle={() => setOpen((prev) => prev.map((v, i) => (i === index ? !v : v)))}
         />
       ))}
@@ -92,7 +144,7 @@ function Lineup({ app, result }: { app: App; result: Result }) {
 function AppView() {
   const [state, setState] = useState<{ result: Result | null; version: number }>();
   const { app, isConnected, error } = useApp({
-    appInfo: { name: "Umamusume Build Advisor", version: "0.10.0" },
+    appInfo: { name: "Umamusume Build Advisor", version: "0.10.1" },
     capabilities: {},
     onAppCreated: (bridge) => {
       bridge.ontoolresult = (result) => {
