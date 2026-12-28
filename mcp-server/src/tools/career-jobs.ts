@@ -35,7 +35,7 @@ async function submit(config: AdvisorConfig, plan: JobPlan, total: number) {
   });
   const { id, reused } = transaction(d, () => {
     const text = JSON.stringify({ ...plan, input: { ...plan.input, constraints: undefined } });
-    if (text.length > 200000) throw Error("Request too large.");
+    if (text.length > 600000) throw Error("Request too large.");
     const prior = match();
     if (prior) return { id: String(prior.id), reused: true };
     if (!online()) throw Error("Background worker offline.");

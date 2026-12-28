@@ -3,7 +3,16 @@ import { z } from "zod";
 import { ID, Proposal } from "../types/recommendation.js";
 import { Career, prepare, runChunk, report, type Prepared, type Sample } from "./career.js";
 
-const metrics = ["speed", "stamina", "power", "guts", "wit", "skill_points"] as const;
+const metrics = [
+  "speed",
+  "stamina",
+  "power",
+  "guts",
+  "wit",
+  "skill_points",
+  "event_golds",
+  "team_trials_points",
+] as const;
 const target = z.number().int().positive().max(99999);
 export const Refine = Career.omit({ decks: true, runs_per_deck: true }).extend({
   baseline: Career.shape.decks.element,
@@ -79,6 +88,14 @@ export async function design(config: AdvisorConfig, x: Settings) {
     }
   // Reject any bad explicit proposal. Skip only invalid generated combinations.
   const plan = await prepare(config, { ...context, decks }, first);
+  if (metric === "team_trials_points" && !plan.eventPlan?.fixed)
+    throw Error("team_trials_points requires Team Trials scoring assumptions.");
+  if (
+    metric === "event_golds" &&
+    (!context.race_target?.style ||
+      !(context.race_target.course_id || (context.race_target.surface && context.race_target.distance)))
+  )
+    throw Error("For event_golds provide style plus distance and surface or course_id.");
   const pairs = plan.input.decks.slice(first).map((d) => parents.get(d.label)!);
   for (const [k, v] of Object.entries(floors ?? {})) {
     if (v != null && v > plan.caps[metrics.indexOf(k as typeof metric)])
@@ -136,7 +153,10 @@ export async function advance(plan: JobPlan, history: Block[]) {
         label: d.label,
         shortfall,
         gaps,
-        metric_mean: d.estimated_finish[s.metric].mean,
+        metric_mean:
+          s.metric === "event_golds" || s.metric === "team_trials_points"
+            ? d[s.metric]!.mean
+            : d.estimated_finish[s.metric].mean,
         changes: d.cards.flatMap((c, j) => {
           const prev = plan.decks[0][j];
           return prev.id === Number(c.support_id) && prev.lb === c.limit_break
@@ -144,10 +164,16 @@ export async function advance(plan: JobPlan, history: Block[]) {
             : [{ from: String(prev.id), to: c.support_id, stage: c.limit_break, borrowed: c.borrowed }];
         }),
         marginal: Object.fromEntries(
-          metrics.map((k) => {
-            const f = d.estimated_finish[k];
-            return [k, { mean: f.mean, delta: f.delta, se: f.delta_se }];
-          }),
+          metrics
+            .filter(
+              (k) =>
+                (k !== "event_golds" || d.event_golds) &&
+                (k !== "team_trials_points" || d.team_trials_points),
+            )
+            .map((k) => {
+              const f = k === "event_golds" || k === "team_trials_points" ? d[k]! : d.estimated_finish[k];
+              return [k, { mean: f.mean, delta: f.delta, se: f.delta_se }];
+            }),
         ),
       };
     });

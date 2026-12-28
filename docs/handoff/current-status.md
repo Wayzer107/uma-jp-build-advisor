@@ -10,6 +10,12 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
+## Release 0.9.3 · Targeted JP careers
+
+The [native adapter](../../simulator/README.md#rust-careers-and-team-trials-in-093) runs scenario 15 with SSR Azuma or without outing cards. Use career-0.9.3 for both the JVM files and native executable. Update the worker lock while idle. Keep 0.9.2 available for rollback. The reference supplement remains on the verified 0.9.2 snapshot. No game installation data or personal profiles are packaged.
+
+Use race_target, event_golds and explicit team_trials assumptions to compare expected personal points. The assignment of probabilities is external to the career engine. Confirm that the calling host exposes race_target before relying on its results. The previous version cannot evaluate these targets.
+
 ## Release 0.9.2 · JP event sources and eligibility
 
 Read the [JP event model](../../simulator/README.md#jp-event-model-in-092) before refreshing the catalog. Keep the two pinned source sets, the reviewed exceptions and the master digest together. The importer fails on missing scheduled choices. The supplement covers all 3,290 scheduled IDs including 1,103 stages in 406 ordinary chains. At least one field is outside the simulator for 370 of those IDs. Check each record's provenance, merged finale IDs and unmodeled fields.

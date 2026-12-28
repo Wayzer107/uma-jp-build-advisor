@@ -1,3 +1,4 @@
+import { planSkills, RaceTarget, goldSummary, trialsSummary } from "./event-skills.js";
 import { memoize } from "./reuse.js";
 import { spawn } from "node:child_process";
 import { homedir } from "node:os";
@@ -32,6 +33,7 @@ export const Career = z
         "Default false reuses matching results, including across chats. Set true for independent new samples.",
       ),
     objective: z.enum(["default", "sprint", "mile", "medium", "long", "team_trials", "rating"]).optional(),
+    race_target: RaceTarget.optional(),
     scenario_id: z.literal("15"),
     trainee_id: ID,
     rarity: z.number().int().min(1).max(5).describe("Trainee stars for this experiment"),
@@ -68,6 +70,12 @@ const sample = z.object({
     picked: counts.refine((xs) => xs.length % 2 === 0),
     skipped: counts,
     hints: counts,
+    purchase: z
+      .object({ spent: z.number().int().nonnegative(), skills: counts, points: z.number().nonnegative() })
+      .optional(),
+    fast_learner: z.boolean().default(false),
+    levels: z.array(z.tuple([z.number().int(), z.number().int().min(0).max(5)])).default([]),
+    forced: counts.default([]),
   }),
   final: vector,
   training: vector,
@@ -90,8 +98,9 @@ export async function engine(payload: object, background = false): Promise<any> 
   busy = true;
   try {
     const raw = await new Promise<string>((resolve, reject) => {
-      const cwd = join(homedir(), ".local", "share", "uma-build-advisor", "career-0.9.2");
-      // One small, short-lived JVM. The fixed lock covers separate MCP sessions on the Pi.
+      const cwd = join(homedir(), ".local", "share", "uma-build-advisor", "career-0.9.3");
+      // Keep the JVM for standalone sessions and outing scripts without native parity.
+      const native = !("session" in payload) && !("legacy" in payload && payload.legacy);
       const proc = spawn(
         "/usr/bin/flock",
         [
@@ -100,17 +109,21 @@ export async function engine(payload: object, background = false): Promise<any> 
           "75",
           "-F",
           background ? "batch.lock" : "career.lock",
-          "/usr/bin/java",
-          "-XX:ActiveProcessorCount=2",
-          "-XX:+UseSerialGC",
-          "-XX:TieredStopAtLevel=1",
-          "-Xms24m",
-          "-Xmx128m",
-          "-XX:MaxMetaspaceSize=72m",
-          "-XX:ReservedCodeCacheSize=32m",
-          "-cp",
-          "lib/*",
-          "CareerKt",
+          ...(native
+            ? ["./uma-career"]
+            : [
+                "/usr/bin/java",
+                "-XX:ActiveProcessorCount=2",
+                "-XX:+UseSerialGC",
+                "-XX:TieredStopAtLevel=1",
+                "-Xms24m",
+                "-Xmx128m",
+                "-XX:MaxMetaspaceSize=72m",
+                "-XX:ReservedCodeCacheSize=32m",
+                "-cp",
+                "lib/*",
+                "CareerKt",
+              ]),
         ],
         {
           cwd,
@@ -124,7 +137,7 @@ export async function engine(payload: object, background = false): Promise<any> 
       proc.on("error", () => reject(Error(unavailable)));
       proc.stdout.setEncoding("utf8").on("data", (chunk: string) => {
         data += chunk;
-        if (data.length > 512000) proc.kill("SIGKILL");
+        if (data.length > 2048000) proc.kill("SIGKILL");
       });
       proc.stdin.on("error", () => {}); // Early exit (including lock contention) closes stdin.
       proc.on("close", (code, signal) => {
@@ -133,7 +146,24 @@ export async function engine(payload: object, background = false): Promise<any> 
         else if (signal) reject(Error("Career batch interrupted. Try fewer runs."));
         else reject(Error(unavailable));
       });
-      proc.stdin.end(JSON.stringify(payload) + "\n");
+      // Strict Kotlin request decoding accepts neither the routing flag nor native metadata.
+      const wire =
+        native || "session" in payload
+          ? payload
+          : (() => {
+              const { legacy, eventPlan, ...rest } = payload as ReturnType<typeof requestFor>;
+              if (!eventPlan) throw Error("Missing JVM event data.");
+              return {
+                ...rest,
+                eventPlan: {
+                  supports: eventPlan.supports,
+                  fixed: eventPlan.fixed,
+                  trainee: eventPlan.trainee,
+                  events: eventPlan.events,
+                },
+              };
+            })();
+      proc.stdin.end(JSON.stringify(wire) + "\n");
     });
     let decoded;
     try {
@@ -141,6 +171,7 @@ export async function engine(payload: object, background = false): Promise<any> 
     } catch {
       throw Error(unavailable);
     }
+    if (decoded?.error === "unsupported_outing") throw Error("Unsupported native outing script.");
     if (decoded?.error === "outfit")
       throw Error("Unsupported JP outfit, stars or awakening combination in the simulator.");
     if (decoded?.error === "goals") throw Error("Missing career goals in the simulator.");
@@ -292,7 +323,7 @@ export async function prepare(
     throw Error(
       "JP event supplement missing or outdated. Rebuild it for the current master before simulating.",
     );
-  const eventPlan = library
+  const basePlan = library
     ? planEvents(
         library,
         input.trainee_id,
@@ -300,11 +331,17 @@ export async function prepare(
         input.rarity,
       )
     : undefined;
+  const eventPlan = basePlan ? await planSkills(config, input, basePlan) : undefined;
+  if (eventPlan?.legacy && input.race_target)
+    throw Error(
+      "Target-aware events require Azuma or a deck without Pal/Group cards. Other outings use the original JVM without race_target.",
+    );
   return { input: { ...input, decks: kept }, decks, caps, eventPlan };
 }
 export type Prepared = Awaited<ReturnType<typeof prepare>>;
 export function requestFor({ input, decks, eventPlan }: Prepared, runs: number) {
   return {
+    legacy: eventPlan?.legacy || undefined,
     eventPlan: eventPlan?.payload,
     outfit: Number(input.trainee_id),
     rarity: input.rarity,
@@ -333,6 +370,8 @@ export async function simulateCareer(config: AdvisorConfig, input: CareerInput) 
 export function report({ input, decks, caps, eventPlan }: Prepared, result: Sample[][]) {
   if (!eventPlan) throw Error("Missing career events.");
   const runs = result[0].length;
+  const scores = result.map((rows) => trialsSummary(rows, eventPlan));
+  const golds = result.map((rows) => goldSummary(rows, eventPlan, input));
   return {
     server: input.server,
     scenario_id: input.scenario_id,
@@ -342,16 +381,26 @@ export function report({ input, decks, caps, eventPlan }: Prepared, result: Samp
     factors: input.factors,
     runs_per_deck: runs,
     turns: 78,
+    team_trials_model:
+      input.objective !== "team_trials"
+        ? undefined
+        : eventPlan.fixed
+          ? "Per runner per race, conditional on explicit activation and finish assumptions. Optimize one final tier per group from available native skills and earned hints, after reserve and discounts. Personal bonus applied once. Team win is separate. Percentiles vary across careers, not individual race results. No race prediction, placement combos, time, margins, streaks, evolutions or penalties. Omitted components score zero."
+          : "For expected points supply race_target with distance, surface, style and team_trials probabilities. Missing estimates are unknown.",
     event_model: {
-      version: eventModel,
+      version: eventPlan.legacy ? "jp-gametora-v1-jvm" : eventModel,
+      engine: eventPlan.legacy ? "JVM legacy outings" : "Rust",
+      race_target: input.race_target,
+      static_checks: eventPlan.legacy ? undefined : eventPlan.context,
       source: eventPlan.source,
       revision: eventPlan.revision,
       schedule:
         "Fixed trainee turns 25, 40, 49. Approximate shuffled slots on eligible even turns before 72 outside scenario camps, 85% opportunity assumed. Uncalibrated. Up to six trainee and three common events. No off-deck events.",
-      policy:
-        "Prefer continuing chains, then maximize weighted gains using available energy, mood, bond and hints. Filter by prior choices, mood and energy. Use the lowest-scoring remaining branch and lower bounds. Unsupported predicates, optional effects and special rewards listed in unmodeled_fields are omitted. Partial or ineligible options give no rewards. Merged finales use one event ID. The policy scores hint levels without validating skill fit.",
+      policy: eventPlan.legacy
+        ? "Legacy JVM outing scripts and event policy. No target-aware gold estimates."
+        : "Prefer clean compatible gold choices and continuing chains. Value usable hints and energy headroom, especially at low energy. Unknown odds use the lowest-scoring listed outcome and lower bounds. Partial options and chance-only effects, cures and negative skill acquisitions excluded.",
       counts:
-        "Only this adapter's events. Per-event option counts use source order. Hint counts are careers with a level gain, not skill purchases. Scenario and outings remain upstream. Chain completions require rewards applied for every step and are not game probabilities.",
+        "Scheduled events and native Azuma outing hints. Per-event option counts use source order. Hint counts are careers with a level gain, not skill purchases. Scenario and outings remain upstream. Chain completions require rewards applied for every step and are not game probabilities.",
     },
     model:
       "umasim ShuntaisaiActionSelector, independent random careers. Objective presets are experimental decision weights, not trained or calibrated scores.",
@@ -366,13 +415,20 @@ export function report({ input, decks, caps, eventPlan }: Prepared, result: Samp
       "P10/50/90 are nearest-rank percentiles. Delta compares means to the first deck. Delta_se is sampling standard error, excluding model error. Small differences are inconclusive.",
       "Estimated stats halve raw gains above 1200 at finish and use base scenario caps. Per-turn rounding and inherited cap increases excluded. at_base_cap counts runs. Skill points are gross.",
       "Training raw means sum selected training action results only. Attendance counts chosen sessions, including failed attempts. It cannot isolate a card's causal effect.",
-      "Pinned community data, automated choices and approximate events. Only supplied blue factors. No skill purchasing, full inheritance, race outcomes or win rates.",
+      "Event golds count distinct statically eligible hinted groups affordable from gross SP after reserve, cheapest first with prerequisite costs and observed discounts. Unknown restrictions and ambiguous prices receive no budget credit. Dynamic triggers, prior purchases and competition from other skills are excluded.",
+      "Pinned community data, automated choices and approximate events. Only supplied blue factors. Purchases modeled only for explicit Team Trials estimates. No full inheritance, race outcomes or win rates.",
     ],
     decks: result.map((rows, i) => {
       const { attendance, ...summary } = summarize(rows, i ? result[0] : undefined, caps);
       return {
         label: input.decks[i].label,
         ...summary,
+        team_trials_points: scores[i]
+          ? { ...distribution(scores[i]!.values, i ? scores[0]?.values : undefined), ...scores[i]!.detail }
+          : undefined,
+        event_golds: eventPlan.legacy
+          ? undefined
+          : { ...golds[i].detail, ...distribution(golds[i].counts, i ? golds[0].counts : undefined) },
         cards: decks[i].map((c, j) => ({
           support_id: String(c.id),
           limit_break: c.lb,

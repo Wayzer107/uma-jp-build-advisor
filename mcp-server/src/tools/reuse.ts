@@ -201,7 +201,7 @@ export async function saveEvidence(config: AdvisorConfig, n: Note) {
   });
 }
 // Change with simulator data, adapter, sampling or report semantics.
-const modelBase = "umasim-c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/adapter-0.9.2/jp-gametora-v1";
+const modelBase = "umasim-c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/adapter-0.9.3/jp-rust-target-v1";
 
 export async function experiment(
   config: AdvisorConfig,
@@ -217,6 +217,7 @@ export async function experiment(
     deck.map((card, j) => [card.id, card.lb, !!input.decks[i].cards[j].borrowed]),
   );
   const details = {
+    race_target:input.race_target,
     rarity: input.rarity,
     awakening: input.awakening,
     factors: input.factors,

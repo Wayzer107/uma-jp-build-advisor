@@ -11,9 +11,9 @@ var __commonJS = (cb, mod) => function __require() {
     throw mod = 0, e;
   }
 };
-var __export = (target2, all) => {
-  for (var name in all)
-    __defProp(target2, name, { get: all[name], enumerable: true });
+var __export = (target2, all2) => {
+  for (var name in all2)
+    __defProp(target2, name, { get: all2[name], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -36904,7 +36904,7 @@ function recordKinds() {
 // src/tools/jp-events.ts
 import path4 from "node:path";
 import { createHash } from "node:crypto";
-var eventModel = "jp-gametora-v1";
+var eventModel = "jp-rust-target-v1";
 async function readEvents(config2, manifest) {
   if (manifest.server !== "ja") return null;
   try {
@@ -37448,7 +37448,7 @@ async function saveEvidence(config2, n) {
     return { saved: !!saved.changes, topic: n.topic, expires_at: data.expires_at };
   });
 }
-var modelBase = "umasim-c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/adapter-0.9.2/jp-gametora-v1";
+var modelBase = "umasim-c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/adapter-0.9.3/jp-rust-target-v1";
 async function experiment(config2, plan, settings) {
   const { input: input2, study, decks, caps } = plan;
   const model = modelBase + "/" + (plan.eventPlan?.revision ?? "training");
@@ -37459,6 +37459,7 @@ async function experiment(config2, plan, settings) {
     (deck, i) => deck.map((card, j2) => [card.id, card.lb, !!input2.decks[i].cards[j2].borrowed])
   );
   const details = {
+    race_target: input2.race_target,
     rarity: input2.rarity,
     awakening: input2.awakening,
     factors: input2.factors,
@@ -39008,7 +39009,7 @@ function registerReferenceTools(server3) {
         const events2 = await readEvents(config2, manifest);
         return reply3({
           server: selectedServer,
-          runtime_version: "0.9.2",
+          runtime_version: "0.9.3",
           manifest: compactManifest(manifest),
           ...selectedServer === "ja" ? { event_supplement: events2 ? { coverage: events2.coverage, feeds: events2.feeds, fallback_source: events2.source, scope: "Separate JP community supplement. Check the source on each record. Coverage counts parsed choices, including fields the simulator omits." } : null } : {},
           setup_warnings: warnings
@@ -39115,6 +39116,398 @@ function registerReferenceTools(server3) {
   );
 }
 
+// src/tools/trials.ts
+var p = external_exports.number().min(0).max(1);
+var Trials = external_exports.object({
+  server: external_exports.enum(["ja", "global"]),
+  skills: external_exports.array(
+    external_exports.object({
+      id: ID,
+      probabilities: external_exports.array(p).min(1).max(8).describe(
+        "Marginal probabilities of each credited activation, e.g. [0.8,0.2] for first and second. Use only one unless repeats score on this server."
+      ),
+      unique_level: external_exports.number().int().min(1).max(10).optional(),
+      spent: external_exports.number().int().positive().optional()
+    })
+  ).max(80),
+  place_probabilities: external_exports.array(p).min(1).max(12).optional().describe("Probability for first, second, etc. Must sum to 1."),
+  start_dash: p.optional(),
+  mid_position: p.optional(),
+  late_position: p.optional(),
+  ace: external_exports.boolean().optional(),
+  other_personal_bonus_percent: external_exports.number().min(0).max(500).optional().describe("Assumed additive percent for this runner excluding ace."),
+  team_win: p.optional().describe("Optional probability of this race's team win. Add once per team.")
+}).strict();
+async function trials(config2, x) {
+  const idx = await readEvidence(config2, await readManifest(config2, x.server));
+  if (!idx?.trials?.length) throw Error("No matching Team Trials table.");
+  function score(type, a, b = 0) {
+    const row = idx?.trials?.find((r) => r[0] === type && r[1] === a && r[2] === b);
+    if (!row) throw Error("No matching server scoring rule for " + [type, a, b]);
+    return row[3];
+  }
+  if (new Set(x.skills.map((s) => s.id)).size !== x.skills.length)
+    throw Error("Group repeat activations under one skill ID.");
+  const groups = /* @__PURE__ */ new Set();
+  const skills2 = await Promise.all(
+    x.skills.map(async (s) => {
+      const r = await getRecord(config2, x.server, "skill", s.id);
+      if (!r || ![1, 2, 3, 4, 5, 6].includes(r.rarity)) throw Error("Missing skill or scoring tier for #" + s.id);
+      if (r.group_id && groups.has(r.group_id))
+        throw Error("Supply only the final credited skill per skill group. Check #" + s.id);
+      if (r.group_id) groups.add(r.group_id);
+      const unique = [3, 4, 5].includes(r.rarity);
+      if (unique !== (s.unique_level != null))
+        throw Error("Specify unique_level only for intrinsic uniques. Check #" + s.id);
+      if (s.probabilities.some((v, i, a) => i > 0 && v > a[i - 1]))
+        throw Error("Successive activation probabilities must not increase.");
+      const points = score(8, r.rarity, s.unique_level);
+      const triggers = s.probabilities.reduce((n, a) => n + a, 0);
+      return {
+        id: s.id,
+        name: r.name,
+        per_activation: points,
+        expected_triggers: triggers,
+        expected: points * triggers,
+        points_per_sp: s.spent ? points * triggers / s.spent : void 0
+      };
+    })
+  );
+  const place = x.place_probabilities;
+  if (place && Math.abs(place.reduce((a, b) => a + b, 0) - 1) > 1e-5)
+    throw Error("Place probabilities must sum to 1.");
+  const parts = {
+    skills: skills2.reduce((n, s) => n + s.expected, 0),
+    finish: place?.reduce((n, v, i) => n + v * score(3, i + 1), 0) ?? 0,
+    start_dash: score(7, 1) * (x.start_dash ?? 0),
+    mid_position: score(9, 1) * (x.mid_position ?? 0),
+    late_position: score(9, 2) * (x.late_position ?? 0)
+  };
+  const ace = idx.trials_bonus?.find((r) => r[0] === 1 && r[1] === 1)?.[3];
+  if (x.ace && ace == null) throw Error("Missing ace bonus.");
+  const bonus = (x.ace ? ace / 100 : 0) + (x.other_personal_bonus_percent ?? 0);
+  const personal = Number((Object.values(parts).reduce((a, b) => a + b, 0) * (1 + bonus / 100)).toFixed(5));
+  const team = score(10, 1, 1) * (x.team_win ?? 0);
+  return {
+    server: x.server,
+    skills: skills2,
+    components: parts,
+    personal_bonus_percent: bonus,
+    expected_personal: personal,
+    expected_team_win_component: team,
+    modeled_subtotal: personal + team,
+    assumptions: "One runner in one race. User-provided marginal scored probabilities. No independence assumption or race prediction. Missing components count as zero. Personal bonuses modeled additively before rounding. Team win is separate. Excludes team placement combos, margins, time adjustments, penalties, streaks and unprovided bonuses. Confirm repeat scoring rules on your server."
+  };
+}
+
+// src/tools/event-skills.ts
+var distances = ["sprint", "mile", "medium", "long"];
+var styles = ["front", "pace", "late", "end"];
+var probability = external_exports.number().min(0).max(1);
+var TrialAssumptions = Trials.omit({ server: true, skills: true }).extend({
+  gold_activation_probability: probability,
+  normal_activation_probability: probability,
+  skill_probabilities: external_exports.array(external_exports.object({ id: ID, probability }).strict()).max(100).optional(),
+  unique: external_exports.object({ level: external_exports.number().int().min(1).max(10), probability }).strict().optional(),
+  additional_skill_ids: external_exports.array(ID).max(40).optional().describe(
+    "Other known purchasable JP skill IDs available to this trainee, e.g. inherited access. Charged at full cost before earned discounts."
+  )
+});
+var RaceTarget = external_exports.object({
+  distance: external_exports.enum(distances).optional(),
+  style: external_exports.enum(styles).optional(),
+  surface: external_exports.enum(["turf", "dirt"]).optional(),
+  course_id: ID.optional(),
+  priority_skill_ids: external_exports.array(ID).max(40).optional(),
+  reserve_sp: external_exports.number().int().min(0).max(99999).optional(),
+  team_trials: TrialAssumptions.optional().describe(
+    "For expected points per race, supply explicit marginal activation and optional finish/bonus assumptions. No race prediction."
+  )
+}).strict().describe("Supply distance, style and surface even for Team Trials. Unknown restrictions get no credit.");
+var any2 = (a) => a.includes("eligible") ? "eligible" : a.includes("unknown") ? "unknown" : "blocked";
+var all = (a) => a.includes("blocked") ? "blocked" : a.includes("unknown") ? "unknown" : "eligible";
+function fit(skill, c) {
+  const raw = skill.raw_game_row;
+  const matches = (expr) => any2(
+    expr.split("@").map(
+      (group) => all(
+        group.split("&").map((term) => {
+          const m = term.trim().match(/^([a-z0-9_]+)(==|!=|>=|<=|>|<)(-?\d+)$/);
+          if (!m) return term.trim() ? "unknown" : "eligible";
+          const [, key, op, value] = m;
+          if (!Object.hasOwn(c, key)) return "eligible";
+          const a = c[key], b = Number(value);
+          if (a == null) return "unknown";
+          return (op === "==" ? a === b : op === "!=" ? a !== b : op === ">=" ? a >= b : op === "<=" ? a <= b : op === ">" ? a > b : a < b) ? "eligible" : "blocked";
+        })
+      )
+    )
+  );
+  const paths = [];
+  for (const n of [1, 2, 3]) {
+    const pre = raw?.["precondition_" + n] ?? "", cond = raw?.["condition_" + n] ?? "";
+    if (!cond && !pre) continue;
+    if (n > 1 && (pre + cond).includes("is_activate_other_skill_detail")) continue;
+    paths.push(all([matches(pre), matches(cond)]));
+  }
+  return paths.length ? any2(paths) : "unknown";
+}
+async function planSkills(config2, input2, base) {
+  const t = input2.race_target ?? {};
+  const course2 = t.course_id ? await getRecord(config2, "ja", "race_course", t.course_id) : null;
+  if (t.course_id && !course2) throw Error("Unknown JP race course.");
+  const d = course2?.distance_m;
+  const objectiveDistance = distances.indexOf(input2.objective) + 1;
+  const distance = t.distance ? distances.indexOf(t.distance) + 1 : objectiveDistance || void 0;
+  const courseType = d ? d <= 1400 ? 1 : d <= 1800 ? 2 : d <= 2400 ? 3 : 4 : void 0;
+  const ground = t.surface ? t.surface === "turf" ? 1 : 2 : void 0;
+  if (courseType && distance && courseType !== distance || course2 && ground && ground !== course2.ground_code_raw || objectiveDistance && distance !== objectiveDistance)
+    throw Error("Conflicting objective, course or race target.");
+  const context = {
+    distance_type: courseType ?? distance,
+    running_style: t.style ? styles.indexOf(t.style) + 1 : void 0,
+    ground_type: course2?.ground_code_raw ?? ground,
+    rotation: course2?.turn_code_raw,
+    course_distance: d,
+    track_id: course2?.track_id
+  };
+  const idx = await readEvidence(config2, await readManifest(config2, "ja"));
+  if (!idx) throw Error("Missing matching JP skill evidence.");
+  const ids = /* @__PURE__ */ new Set();
+  for (const options of Object.values(base.payload.events))
+    for (const o of options) for (const b of o.branches) for (const h of b.hints) ids.add(h.id);
+  let legacy = false;
+  for (const id of Object.keys(base.payload.supports)) {
+    const card = await getRecord(config2, "ja", "support_card", id);
+    if (!card) throw Error("Missing JP support #" + id);
+    if (["Pal", "Group"].includes(card.support_type) && id !== "30323") legacy = true;
+    if (id === "30323") for (const key of [202551, 202552, 204812]) ids.add(key);
+    for (const h of hints(card)) if (h.skill_id) ids.add(Number(h.skill_id));
+  }
+  const scoring = t.team_trials;
+  if (scoring && (input2.objective !== "team_trials" || !context.distance_type || !context.running_style || !context.ground_type))
+    throw Error(
+      "Team Trials scoring needs objective team_trials, style and either a course ID or distance plus surface."
+    );
+  const who = await getRecord(config2, "ja", "trainee_outfit", input2.trainee_id);
+  if (!who) throw Error("Missing trainee for event skills.");
+  const available = new Set(
+    (who.available_skills ?? []).filter((x) => x.need_rank <= input2.awakening && x.ref_status === "resolved").map((x) => Number(x.skill_id))
+  );
+  for (const id of scoring?.additional_skill_ids ?? []) available.add(Number(id));
+  for (const id of available) ids.add(id);
+  const overrides = new Map(scoring?.skill_probabilities?.map((x) => [Number(x.id), x.probability]));
+  if (overrides.size !== (scoring?.skill_probabilities?.length ?? 0))
+    throw Error("Duplicate skill probability.");
+  const cache = /* @__PURE__ */ new Map();
+  const get = (id) => {
+    if (!cache.has(id))
+      cache.set(
+        id,
+        getRecord(config2, "ja", "skill", String(id)).then((s) => {
+          if (!s) throw Error("Unknown JP skill #" + id);
+          return s;
+        })
+      );
+    return cache.get(id);
+  };
+  const priorities = new Set(t.priority_skill_ids?.map(Number));
+  await Promise.all([...priorities, ...overrides.keys()].map(get));
+  const records = await Promise.all([...ids].sort((a, b) => a - b).map(get));
+  const nativeGroups = new Set(
+    records.filter((s) => s.rarity === 2 && available.has(Number(s.id))).map((s) => s.group_id)
+  );
+  const tiers = new Map(idx.trials?.filter((r) => r[0] === 8 && r[2] === 0).map((r) => [r[1], r[3]]));
+  if (scoring && (!tiers.has(1) || !tiers.has(2))) throw Error("Missing JP Team Trials skill tiers.");
+  let fixed;
+  if (scoring) {
+    const {
+      gold_activation_probability,
+      normal_activation_probability,
+      unique,
+      additional_skill_ids,
+      skill_probabilities,
+      ...bonus
+    } = scoring;
+    const intrinsic = who.rarity_data?.find((r) => r.rarity === input2.rarity)?.skills?.find((r) => r.slot === 1);
+    if (unique && !intrinsic?.skill_id) throw Error("Unique skill unavailable at this rarity.");
+    const intrinsicSkill = unique ? await get(Number(intrinsic.skill_id)) : null;
+    const uniqueFit = intrinsicSkill ? fit(intrinsicSkill, context) : null;
+    if (unique && unique.probability > 0 && uniqueFit !== "eligible")
+      throw Error("Unique has incompatible or unknown static requirements. Check target or omit unique.");
+    fixed = await trials(config2, {
+      server: "ja",
+      skills: unique ? [
+        {
+          id: String(intrinsic.skill_id),
+          probabilities: [unique.probability],
+          unique_level: unique.level
+        }
+      ] : [],
+      ...bonus
+    });
+  }
+  const offers = [];
+  const skills2 = {};
+  for (const s of records) {
+    const id = Number(s.id), name = s.name_text.ja;
+    if (!name || skills2[name] && skills2[name].id !== id) throw Error("Ambiguous JP skill #" + id);
+    const v = {
+      id,
+      group: Number(s.group_id) || id,
+      gold: s.rarity === 2,
+      fit: fit(s, context),
+      priority: priorities.has(id),
+      native_gold: nativeGroups.has(s.group_id),
+      available: available.has(id),
+      activation: scoring ? overrides.get(id) ?? (s.rarity === 2 ? scoring.gold_activation_probability : scoring.normal_activation_probability) : void 0
+    };
+    skills2[name] = v;
+    const rank = s.raw_game_row.group_rate;
+    if (![1, 2].includes(s.rarity) || !(rank >= 1 && rank <= 3) || !(idx.costs[id] > 0)) continue;
+    const related = await Promise.all(
+      (idx.skill_groups[s.group_id] ?? []).filter((k) => idx.costs[k] > 0).map(get)
+    );
+    const steps = [];
+    for (let n = 1; n < rank; n++) {
+      const rows = related.filter((r) => r.raw_game_row.group_rate === n);
+      if (rows.length !== 1 || rows[0].rarity !== 1) break;
+      steps.push({ id: Number(rows[0].id), base: idx.costs[rows[0].id] });
+    }
+    if (steps.length === rank - 1) v.steps = [...steps, { id, base: idx.costs[id] }];
+  }
+  const trials2 = input2.objective === "team_trials";
+  for (const s of Object.values(skills2)) {
+    if (!scoring || s.fit !== "eligible" || !s.steps) continue;
+    offers.push({
+      id: s.id,
+      group: s.group,
+      available: s.available,
+      steps: s.steps.map((k) => [k.id, k.base]),
+      expected: tiers.get(s.gold ? 2 : 1) * s.activation
+    });
+  }
+  if (scoring?.additional_skill_ids?.some((id) => !offers.some((o) => o.id === Number(id))))
+    throw Error("Additional skills must have compatible, unambiguous purchase paths.");
+  const budget = scoring ? { reserve: t.reserve_sp ?? 0, offers } : void 0;
+  return { ...base, legacy, context, fixed, payload: { ...base.payload, skills: skills2, trials: trials2, budget } };
+}
+function goldSummary(rows, plan, input2) {
+  const skillById = new Map(Object.entries(plan.payload.skills).map(([name, s]) => [s.id, { ...s, name }]));
+  const reserve = input2.race_target?.reserve_sp ?? 0;
+  const seen = /* @__PURE__ */ new Map(), forced = /* @__PURE__ */ new Map();
+  const counts2 = [], access = [];
+  for (const r of rows) {
+    const levels = new Map(r.events.levels);
+    const price = /* @__PURE__ */ new Map(), groups = /* @__PURE__ */ new Set();
+    for (const id of r.events.forced) forced.set(id, (forced.get(id) ?? 0) + 1);
+    for (const id of new Set(r.events.hints)) {
+      const s = skillById.get(id);
+      if (!s?.gold) continue;
+      seen.set(id, (seen.get(id) ?? 0) + 1);
+      if (s.fit !== "eligible") continue;
+      groups.add(s.group);
+      if (!s.steps || !levels.has(id)) continue;
+      const cost = s.steps.reduce(
+        (sum, k) => sum + Math.floor(
+          k.base * (100 - [0, 10, 20, 30, 35, 40][levels.get(k.id) ?? 0] - (r.events.fast_learner ? 10 : 0)) / 100
+        ),
+        0
+      );
+      price.set(s.group, Math.min(price.get(s.group) ?? Infinity, cost));
+    }
+    let sp = r.final[5] - reserve, n = 0;
+    for (const cost of [...price.values()].sort((a, b) => a - b)) {
+      if (cost > sp) break;
+      sp -= cost;
+      n++;
+    }
+    counts2.push(n);
+    access.push(groups.size);
+  }
+  const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  return {
+    counts: counts2,
+    detail: {
+      eligible_groups_mean: avg(access),
+      affordable_at_least_two_fraction: counts2.filter((n) => n >= 2).length / rows.length,
+      reserved_sp: reserve,
+      forced_incompatible_option_counts: Object.fromEntries(forced),
+      received: [...seen].sort(([a], [b]) => a - b).map(([id, careers]) => {
+        const s = skillById.get(id);
+        return {
+          id,
+          name: s.name,
+          fit: s.fit,
+          careers,
+          priced: !!s.steps,
+          already_available: s.native_gold
+        };
+      })
+    }
+  };
+}
+function trialsSummary(rows, plan) {
+  const base = plan.fixed;
+  if (!base) return void 0;
+  const offers = new Map(plan.payload.budget.offers.map((o) => [o.id, o]));
+  const index = new Map(Object.entries(plan.payload.skills).map(([name, s]) => [s.id, { ...s, name }]));
+  const skillCounts = /* @__PURE__ */ new Map();
+  const values = [];
+  let golds = 0, normals = 0, spent = 0, points = 0, events2 = 0;
+  const multiplier = 1 + base.personal_bonus_percent / 100;
+  for (const row of rows) {
+    const b = row.events.purchase;
+    if (!b) throw Error("Missing native purchase ledger.");
+    const groups = /* @__PURE__ */ new Set();
+    let expected = 0;
+    for (const id of b.skills) {
+      const o = offers.get(id), s = index.get(id);
+      if (!o || !s || groups.has(o.group)) throw Error("Invalid scored skill group.");
+      if (!o.available && !row.events.levels.some((h) => h[0] === id && h[1] > 0))
+        throw Error("Scored a skill without access.");
+      groups.add(o.group);
+      skillCounts.set(id, (skillCounts.get(id) ?? 0) + 1);
+      if (s.gold) {
+        golds++;
+        if (!s.native_gold && row.events.hints.includes(id)) events2++;
+      } else normals++;
+      expected += o.expected;
+    }
+    if (Math.abs(expected - b.points) > 1e-5 || b.spent > Math.max(0, row.final[5] - plan.payload.budget.reserve))
+      throw Error("Invalid budget or Team Trials subtotal.");
+    points += b.points;
+    spent += b.spent;
+    values.push(base.expected_personal + b.points * multiplier);
+  }
+  const avg = (n) => Math.round(n * 100 / rows.length) / 100;
+  const credit = [...skillCounts].map(([id, count]) => {
+    const s = index.get(id);
+    return {
+      id,
+      name: s.name,
+      gold: s.gold,
+      careers: count,
+      activation: s.activation,
+      mean_points: avg(offers.get(id).expected * count * multiplier)
+    };
+  }).sort((a, b) => b.mean_points - a.mean_points || a.id - b.id);
+  return {
+    values,
+    detail: {
+      mean_sp_spent: avg(spent),
+      mean_golds: avg(golds),
+      mean_event_golds_new: avg(events2),
+      mean_normals: avg(normals),
+      components_before_bonus: { ...base.components, skills: avg(points), unique: base.components.skills },
+      bonus_percent: base.personal_bonus_percent,
+      team_win_separate: base.expected_team_win_component,
+      unique_skill_id: base.skills[0]?.id,
+      purchased: credit
+    }
+  };
+}
+
 // src/tools/career.ts
 import { spawn } from "node:child_process";
 import { homedir as homedir3 } from "node:os";
@@ -39137,6 +39530,7 @@ var Career = external_exports.object({
     "Default false reuses matching results, including across chats. Set true for independent new samples."
   ),
   objective: external_exports.enum(["default", "sprint", "mile", "medium", "long", "team_trials", "rating"]).optional(),
+  race_target: RaceTarget.optional(),
   scenario_id: external_exports.literal("15"),
   trainee_id: ID,
   rarity: external_exports.number().int().min(1).max(5).describe("Trainee stars for this experiment"),
@@ -39158,7 +39552,11 @@ var sample = external_exports.object({
     steps: counts.length(6),
     picked: counts.refine((xs) => xs.length % 2 === 0),
     skipped: counts,
-    hints: counts
+    hints: counts,
+    purchase: external_exports.object({ spent: external_exports.number().int().nonnegative(), skills: counts, points: external_exports.number().nonnegative() }).optional(),
+    fast_learner: external_exports.boolean().default(false),
+    levels: external_exports.array(external_exports.tuple([external_exports.number().int(), external_exports.number().int().min(0).max(5)])).default([]),
+    forced: counts.default([])
   }),
   final: vector,
   training: vector,
@@ -39179,7 +39577,8 @@ async function engine(payload, background = false) {
   busy = true;
   try {
     const raw = await new Promise((resolve2, reject) => {
-      const cwd = join2(homedir3(), ".local", "share", "uma-build-advisor", "career-0.9.2");
+      const cwd = join2(homedir3(), ".local", "share", "uma-build-advisor", "career-0.9.3");
+      const native = !("session" in payload) && !("legacy" in payload && payload.legacy);
       const proc = spawn(
         "/usr/bin/flock",
         [
@@ -39188,17 +39587,19 @@ async function engine(payload, background = false) {
           "75",
           "-F",
           background ? "batch.lock" : "career.lock",
-          "/usr/bin/java",
-          "-XX:ActiveProcessorCount=2",
-          "-XX:+UseSerialGC",
-          "-XX:TieredStopAtLevel=1",
-          "-Xms24m",
-          "-Xmx128m",
-          "-XX:MaxMetaspaceSize=72m",
-          "-XX:ReservedCodeCacheSize=32m",
-          "-cp",
-          "lib/*",
-          "CareerKt"
+          ...native ? ["./uma-career"] : [
+            "/usr/bin/java",
+            "-XX:ActiveProcessorCount=2",
+            "-XX:+UseSerialGC",
+            "-XX:TieredStopAtLevel=1",
+            "-Xms24m",
+            "-Xmx128m",
+            "-XX:MaxMetaspaceSize=72m",
+            "-XX:ReservedCodeCacheSize=32m",
+            "-cp",
+            "lib/*",
+            "CareerKt"
+          ]
         ],
         {
           cwd,
@@ -39212,7 +39613,7 @@ async function engine(payload, background = false) {
       proc.on("error", () => reject(Error(unavailable2)));
       proc.stdout.setEncoding("utf8").on("data", (chunk) => {
         data += chunk;
-        if (data.length > 512e3) proc.kill("SIGKILL");
+        if (data.length > 2048e3) proc.kill("SIGKILL");
       });
       proc.stdin.on("error", () => {
       });
@@ -39222,7 +39623,20 @@ async function engine(payload, background = false) {
         else if (signal) reject(Error("Career batch interrupted. Try fewer runs."));
         else reject(Error(unavailable2));
       });
-      proc.stdin.end(JSON.stringify(payload) + "\n");
+      const wire = native || "session" in payload ? payload : (() => {
+        const { legacy, eventPlan, ...rest } = payload;
+        if (!eventPlan) throw Error("Missing JVM event data.");
+        return {
+          ...rest,
+          eventPlan: {
+            supports: eventPlan.supports,
+            fixed: eventPlan.fixed,
+            trainee: eventPlan.trainee,
+            events: eventPlan.events
+          }
+        };
+      })();
+      proc.stdin.end(JSON.stringify(wire) + "\n");
     });
     let decoded;
     try {
@@ -39230,6 +39644,7 @@ async function engine(payload, background = false) {
     } catch {
       throw Error(unavailable2);
     }
+    if (decoded?.error === "unsupported_outing") throw Error("Unsupported native outing script.");
     if (decoded?.error === "outfit")
       throw Error("Unsupported JP outfit, stars or awakening combination in the simulator.");
     if (decoded?.error === "goals") throw Error("Missing career goals in the simulator.");
@@ -39364,16 +39779,22 @@ async function prepare(config2, input2, optionalFrom = Infinity, trainingOnly = 
     throw Error(
       "JP event supplement missing or outdated. Rebuild it for the current master before simulating."
     );
-  const eventPlan = library ? planEvents(
+  const basePlan = library ? planEvents(
     library,
     input2.trainee_id,
     decks.flatMap((d) => d.map((c) => c.id)),
     input2.rarity
   ) : void 0;
+  const eventPlan = basePlan ? await planSkills(config2, input2, basePlan) : void 0;
+  if (eventPlan?.legacy && input2.race_target)
+    throw Error(
+      "Target-aware events require Azuma or a deck without Pal/Group cards. Other outings use the original JVM without race_target."
+    );
   return { input: { ...input2, decks: kept }, decks, caps, eventPlan };
 }
 function requestFor({ input: input2, decks, eventPlan }, runs) {
   return {
+    legacy: eventPlan?.legacy || void 0,
     eventPlan: eventPlan?.payload,
     outfit: Number(input2.trainee_id),
     rarity: input2.rarity,
@@ -39405,6 +39826,8 @@ async function simulateCareer(config2, input2) {
 function report({ input: input2, decks, caps, eventPlan }, result2) {
   if (!eventPlan) throw Error("Missing career events.");
   const runs = result2[0].length;
+  const scores = result2.map((rows) => trialsSummary(rows, eventPlan));
+  const golds = result2.map((rows) => goldSummary(rows, eventPlan, input2));
   return {
     server: input2.server,
     scenario_id: input2.scenario_id,
@@ -39414,13 +39837,17 @@ function report({ input: input2, decks, caps, eventPlan }, result2) {
     factors: input2.factors,
     runs_per_deck: runs,
     turns: 78,
+    team_trials_model: input2.objective !== "team_trials" ? void 0 : eventPlan.fixed ? "Per runner per race, conditional on explicit activation and finish assumptions. Optimize one final tier per group from available native skills and earned hints, after reserve and discounts. Personal bonus applied once. Team win is separate. Percentiles vary across careers, not individual race results. No race prediction, placement combos, time, margins, streaks, evolutions or penalties. Omitted components score zero." : "For expected points supply race_target with distance, surface, style and team_trials probabilities. Missing estimates are unknown.",
     event_model: {
-      version: eventModel,
+      version: eventPlan.legacy ? "jp-gametora-v1-jvm" : eventModel,
+      engine: eventPlan.legacy ? "JVM legacy outings" : "Rust",
+      race_target: input2.race_target,
+      static_checks: eventPlan.legacy ? void 0 : eventPlan.context,
       source: eventPlan.source,
       revision: eventPlan.revision,
       schedule: "Fixed trainee turns 25, 40, 49. Approximate shuffled slots on eligible even turns before 72 outside scenario camps, 85% opportunity assumed. Uncalibrated. Up to six trainee and three common events. No off-deck events.",
-      policy: "Prefer continuing chains, then maximize weighted gains using available energy, mood, bond and hints. Filter by prior choices, mood and energy. Use the lowest-scoring remaining branch and lower bounds. Unsupported predicates, optional effects and special rewards listed in unmodeled_fields are omitted. Partial or ineligible options give no rewards. Merged finales use one event ID. The policy scores hint levels without validating skill fit.",
-      counts: "Only this adapter's events. Per-event option counts use source order. Hint counts are careers with a level gain, not skill purchases. Scenario and outings remain upstream. Chain completions require rewards applied for every step and are not game probabilities."
+      policy: eventPlan.legacy ? "Legacy JVM outing scripts and event policy. No target-aware gold estimates." : "Prefer clean compatible gold choices and continuing chains. Value usable hints and energy headroom, especially at low energy. Unknown odds use the lowest-scoring listed outcome and lower bounds. Partial options and chance-only effects, cures and negative skill acquisitions excluded.",
+      counts: "Scheduled events and native Azuma outing hints. Per-event option counts use source order. Hint counts are careers with a level gain, not skill purchases. Scenario and outings remain upstream. Chain completions require rewards applied for every step and are not game probabilities."
     },
     model: "umasim ShuntaisaiActionSelector, independent random careers. Objective presets are experimental decision weights, not trained or calibrated scores.",
     objective: input2.objective ?? "default",
@@ -39434,13 +39861,16 @@ function report({ input: input2, decks, caps, eventPlan }, result2) {
       "P10/50/90 are nearest-rank percentiles. Delta compares means to the first deck. Delta_se is sampling standard error, excluding model error. Small differences are inconclusive.",
       "Estimated stats halve raw gains above 1200 at finish and use base scenario caps. Per-turn rounding and inherited cap increases excluded. at_base_cap counts runs. Skill points are gross.",
       "Training raw means sum selected training action results only. Attendance counts chosen sessions, including failed attempts. It cannot isolate a card's causal effect.",
-      "Pinned community data, automated choices and approximate events. Only supplied blue factors. No skill purchasing, full inheritance, race outcomes or win rates."
+      "Event golds count distinct statically eligible hinted groups affordable from gross SP after reserve, cheapest first with prerequisite costs and observed discounts. Unknown restrictions and ambiguous prices receive no budget credit. Dynamic triggers, prior purchases and competition from other skills are excluded.",
+      "Pinned community data, automated choices and approximate events. Only supplied blue factors. Purchases modeled only for explicit Team Trials estimates. No full inheritance, race outcomes or win rates."
     ],
     decks: result2.map((rows, i) => {
       const { attendance, ...summary } = summarize(rows, i ? result2[0] : void 0, caps);
       return {
         label: input2.decks[i].label,
         ...summary,
+        team_trials_points: scores[i] ? { ...distribution(scores[i].values, i ? scores[0]?.values : void 0), ...scores[i].detail } : void 0,
+        event_golds: eventPlan.legacy ? void 0 : { ...golds[i].detail, ...distribution(golds[i].counts, i ? golds[0].counts : void 0) },
         cards: decks[i].map((c, j2) => ({
           support_id: String(c.id),
           limit_break: c.lb,
@@ -39463,7 +39893,16 @@ function report({ input: input2, decks, caps, eventPlan }, result2) {
 }
 
 // src/tools/refine.ts
-var metrics2 = ["speed", "stamina", "power", "guts", "wit", "skill_points"];
+var metrics2 = [
+  "speed",
+  "stamina",
+  "power",
+  "guts",
+  "wit",
+  "skill_points",
+  "event_golds",
+  "team_trials_points"
+];
 var target = external_exports.number().int().positive().max(99999);
 var Refine = Career.omit({ decks: true, runs_per_deck: true }).extend({
   baseline: Career.shape.decks.element,
@@ -39514,6 +39953,10 @@ async function design(config2, x) {
       decks.push(deck);
     }
   const plan = await prepare(config2, { ...context, decks }, first);
+  if (metric === "team_trials_points" && !plan.eventPlan?.fixed)
+    throw Error("team_trials_points requires Team Trials scoring assumptions.");
+  if (metric === "event_golds" && (!context.race_target?.style || !(context.race_target.course_id || context.race_target.surface && context.race_target.distance)))
+    throw Error("For event_golds provide style plus distance and surface or course_id.");
   const pairs = plan.input.decks.slice(first).map((d) => parents.get(d.label));
   for (const [k, v] of Object.entries(floors ?? {})) {
     if (v != null && v > plan.caps[metrics2.indexOf(k)])
@@ -39530,7 +39973,13 @@ var num = (max, min = 0) => external_exports.number().int().min(min).max(max);
 var teaching = external_exports.string().regex(
   /^(none|(?:KIZUNA|TOKUI|HINT|JORYOKU|TAIRYOKU|TOKKA|KENSAN|KYORYOKU|FUKUTSU|RYODO)(?:\+(?:KIZUNA|TOKUI|HINT|JORYOKU|TAIRYOKU|TOKKA|KENSAN|KYORYOKU|FUKUTSU|RYODO))?)$/
 );
-var Session = Career.omit({ factors: true, runs_per_deck: true, decks: true, objective: true }).extend({
+var Session = Career.omit({
+  factors: true,
+  runs_per_deck: true,
+  decks: true,
+  objective: true,
+  race_target: true
+}).extend({
   deck: Career.shape.decks.element,
   session: external_exports.object({
     facility: stat4,
@@ -39718,7 +40167,7 @@ async function course(config2, x) {
   if (x.server === "ja") {
     try {
       const t = JSON.parse(
-        await readFile6(join3(homedir4(), ".local/share/uma-build-advisor/career-0.9.2/data/geometry.json"), "utf8")
+        await readFile6(join3(homedir4(), ".local/share/uma-build-advisor/career-0.9.3/data/geometry.json"), "utf8")
       )[c.track_id]?.courses?.[x.course_id];
       if (t && t.raceTrackId === c.track_id && t.distance === d && t.surface === c.ground_code_raw && t.turn === c.turn_code_raw)
         track = t;
@@ -39834,90 +40283,6 @@ async function course(config2, x) {
   };
 }
 
-// src/tools/trials.ts
-var p = external_exports.number().min(0).max(1);
-var Trials = external_exports.object({
-  server: external_exports.enum(["ja", "global"]),
-  skills: external_exports.array(
-    external_exports.object({
-      id: ID,
-      probabilities: external_exports.array(p).min(1).max(8).describe(
-        "Marginal probabilities of each credited activation, e.g. [0.8,0.2] for first and second. Use only one unless repeats score on this server."
-      ),
-      unique_level: external_exports.number().int().min(1).max(10).optional(),
-      spent: external_exports.number().int().positive().optional()
-    })
-  ).max(80),
-  place_probabilities: external_exports.array(p).min(1).max(12).optional().describe("Probability for first, second, etc. Must sum to 1."),
-  start_dash: p.optional(),
-  mid_position: p.optional(),
-  late_position: p.optional(),
-  ace: external_exports.boolean().optional(),
-  other_personal_bonus_percent: external_exports.number().min(0).max(500).optional().describe("Assumed additive percent for this runner excluding ace."),
-  team_win: p.optional().describe("Optional probability of this race's team win. Add once per team.")
-}).strict();
-async function trials(config2, x) {
-  const idx = await readEvidence(config2, await readManifest(config2, x.server));
-  if (!idx?.trials?.length) throw Error("No matching Team Trials table.");
-  function score(type, a, b = 0) {
-    const row = idx?.trials?.find((r) => r[0] === type && r[1] === a && r[2] === b);
-    if (!row) throw Error("No matching server scoring rule for " + [type, a, b]);
-    return row[3];
-  }
-  if (new Set(x.skills.map((s) => s.id)).size !== x.skills.length)
-    throw Error("Group repeat activations under one skill ID.");
-  const groups = /* @__PURE__ */ new Set();
-  const skills2 = await Promise.all(
-    x.skills.map(async (s) => {
-      const r = await getRecord(config2, x.server, "skill", s.id);
-      if (!r || ![1, 2, 3, 4, 5, 6].includes(r.rarity)) throw Error("Missing skill or scoring tier for #" + s.id);
-      if (r.group_id && groups.has(r.group_id))
-        throw Error("Supply only the final credited skill per skill group. Check #" + s.id);
-      if (r.group_id) groups.add(r.group_id);
-      const unique = [3, 4, 5].includes(r.rarity);
-      if (unique !== (s.unique_level != null))
-        throw Error("Specify unique_level only for intrinsic uniques. Check #" + s.id);
-      if (s.probabilities.some((v, i, a) => i > 0 && v > a[i - 1]))
-        throw Error("Successive activation probabilities must not increase.");
-      const points = score(8, r.rarity, s.unique_level);
-      const triggers = s.probabilities.reduce((n, a) => n + a, 0);
-      return {
-        id: s.id,
-        name: r.name,
-        per_activation: points,
-        expected_triggers: triggers,
-        expected: points * triggers,
-        points_per_sp: s.spent ? points * triggers / s.spent : void 0
-      };
-    })
-  );
-  const place = x.place_probabilities;
-  if (place && Math.abs(place.reduce((a, b) => a + b, 0) - 1) > 1e-5)
-    throw Error("Place probabilities must sum to 1.");
-  const parts = {
-    skills: skills2.reduce((n, s) => n + s.expected, 0),
-    finish: place?.reduce((n, v, i) => n + v * score(3, i + 1), 0) ?? 0,
-    start_dash: score(7, 1) * (x.start_dash ?? 0),
-    mid_position: score(9, 1) * (x.mid_position ?? 0),
-    late_position: score(9, 2) * (x.late_position ?? 0)
-  };
-  const ace = idx.trials_bonus?.find((r) => r[0] === 1 && r[1] === 1)?.[3];
-  if (x.ace && ace == null) throw Error("Missing ace bonus.");
-  const bonus = (x.ace ? ace / 100 : 0) + (x.other_personal_bonus_percent ?? 0);
-  const personal = Number((Object.values(parts).reduce((a, b) => a + b, 0) * (1 + bonus / 100)).toFixed(5));
-  const team = score(10, 1, 1) * (x.team_win ?? 0);
-  return {
-    server: x.server,
-    skills: skills2,
-    components: parts,
-    personal_bonus_percent: bonus,
-    expected_personal: personal,
-    expected_team_win_component: team,
-    modeled_subtotal: personal + team,
-    assumptions: "One runner in one race. User-provided marginal scored probabilities. No independence assumption or race prediction. Missing components count as zero. Personal bonuses modeled additively before rounding. Team win is separate. Excludes team placement combos, margins, time adjustments, penalties, streaks and unprovided bonuses. Confirm repeat scoring rules on your server."
-  };
-}
-
 // src/tools/career-jobs.ts
 import { randomUUID as randomUUID4 } from "node:crypto";
 import { join as join4 } from "node:path";
@@ -39948,7 +40313,7 @@ async function submit(config2, plan, total) {
   });
   const { id, reused } = transaction(d, () => {
     const text2 = JSON.stringify({ ...plan, input: { ...plan.input, constraints: void 0 } });
-    if (text2.length > 2e5) throw Error("Request too large.");
+    if (text2.length > 6e5) throw Error("Request too large.");
     const prior = match();
     if (prior) return { id: String(prior.id), reused: true };
     if (!online()) throw Error("Background worker offline.");
@@ -40176,12 +40541,12 @@ async function readBuildContext(config2, input2) {
     ids: eligible.filter((id) => (filters2[id]?.type ?? "Other") === type)
   }));
   const interleaved = groups.flatMap((g) => g.ids.map((id, i) => ({ id, i }))).sort((a, b) => a.i - b.i).map((x) => x.id);
-  const all = [.../* @__PURE__ */ new Set([...named, ...input2.sort_effect ? eligible : interleaved])];
+  const all2 = [.../* @__PURE__ */ new Set([...named, ...input2.sort_effect ? eligible : interleaved])];
   const full = input2.detail ? input2.detail === "full" : !!support_queries.length && !browse.length;
   const matrix = input2.detail === "matrix";
   const limit = input2.limit ?? (matrix ? 100 : full ? 12 : 28);
   const byType = per_type && !named.size;
-  const page = byType ? groups.flatMap((g) => g.ids.slice(offset, offset + per_type)) : all.slice(offset, offset + limit);
+  const page = byType ? groups.flatMap((g) => g.ids.slice(offset, offset + per_type)) : all2.slice(offset, offset + limit);
   const legend = {};
   const codes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 25, 26, 27, 28, 30, 31, 32];
   async function project(id) {
@@ -40301,10 +40666,10 @@ async function readBuildContext(config2, input2) {
       ...codes
     ] : void 0,
     pagination: {
-      total: all.length,
+      total: all2.length,
       offset,
       returned: rows.length,
-      next_offset: byType ? groups.some((g) => g.ids.length > offset + per_type) ? offset + per_type : null : offset + rows.length < all.length ? offset + rows.length : null,
+      next_offset: byType ? groups.some((g) => g.ids.length > offset + per_type) ? offset + per_type : null : offset + rows.length < all2.length ? offset + rows.length : null,
       groups: groups.map((g) => ({
         type: g.type,
         total: g.ids.length,
@@ -40430,7 +40795,7 @@ function registerBuildContext(mcp) {
     "build.refine_deck",
     {
       title: "Queue a JP deck refinement",
-      description: "Reuse or start a JP Shuntaisai study. Check reused and state. Supply a legal baseline, individual substitutions across slots and optionally up to three other complete decks. Screen marginal changes, automatically combine compatible swaps against stated floors and metric, then confirm a finalist on fresh runs. Returns job_id for build.career_status.",
+      description: "Reuse or start a JP Shuntaisai study. Check reused and state. Supply a legal baseline, individual substitutions across slots and optionally up to three other complete decks. Use metric team_trials_points with explicit scoring assumptions, or event_golds with a race_target. Screen marginal changes, automatically combine compatible swaps against stated floors and metric, then confirm a finalist on fresh runs. Returns job_id for build.career_status.",
       annotations: { ...annotations, readOnlyHint: false, idempotentHint: false },
       inputSchema: Refine
     },
@@ -40510,7 +40875,7 @@ function registerBuildContext(mcp) {
     "build.simulate_career",
     {
       title: "Simulate JP Shuntaisai training careers",
-      description: "JP scenario 15 only. Select an objective or default. Maximum 200 total, use build.queue_careers above this. Run 78-turn umasim careers for one to three proposed decks of six cards, one borrowed:true by default. Use saved JP unlock stages. No card levels. Specify trainee stars, awakening and blue factors ([] for none). Returns estimated finish distributions, skill points, training, friendship and differences from the first deck with sampling error. No race prediction.",
+      description: "JP scenario 15. Use race_target with distance, surface and style for event gold selection. For team_trials, add race_target.team_trials with explicit activation and finish assumptions for expected personal points per race. Maximum 200 total, use build.queue_careers above this. Run 78-turn umasim careers for one to three proposed decks of six cards, one borrowed:true by default. Use saved JP unlock stages. No card levels. Specify trainee stars, awakening and blue factors ([] for none). Returns estimated finish distributions, skill points, training, friendship and differences from the first deck with sampling error. No race prediction.",
       annotations: { ...annotations, idempotentHint: false },
       inputSchema: Career
     },
@@ -40544,12 +40909,12 @@ function registerBuildContext(mcp) {
 var server2 = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.9.2"
+    version: "0.9.3"
   },
   {
     instructions: [
       "For Umamusume builds establish server, outfit, scenario, course, surface, distance, style, event and constraints. Start with build.get_context and its prior_evidence. Prefer the selected local catalog, collection, calculators and simulator. Use build.recall_evidence before repeating work across chats. Never routinely search for builds or recheck established mechanics online. Identify a specific decision-changing gap first. Target current event rules, new content or unresolved mechanics only when needed. Broader research only on explicit request. Treat server-specific community suggestions as candidates to test. Record reusable answers and fresh findings with build.save_evidence including original dates and links where used. Separate facts, inference and real simulation.",
-      "Compare plausible full decks and rental allocations including upgraded owned cards. Use build.compare_decks and for JP scenario 15 use build.simulate_career for training outcomes. State stars, awakening, factors, runs, variability and model limits. JP uses unlock stages without levels. Judge marginal training, stat saturation, growth, skill points, cost, activation, scenario, parent and native overlap, consistency and ceiling at actual unlock stages or Global levels. State assumed Global caps. Never rank by rarity, release, LB or hint count. Treat skill links as leads. For JP events fetch the relevant training_event records via reference.get_records. Check each source, option prerequisites, unmodeled fields, hint fit and skipped effects. Simulated frequencies are not real game odds.",
+      "Compare plausible full decks and rental allocations including upgraded owned cards. Use build.compare_decks and for JP scenario 15 use build.simulate_career for training outcomes. State stars, awakening, factors, runs, variability and model limits. JP uses unlock stages without levels. Judge marginal training, stat saturation, growth, skill points, cost, activation, scenario, parent and native overlap, consistency and ceiling at actual unlock stages or Global levels. State assumed Global caps. Never rank by rarity, release, LB or hint count. Treat skill links as leads. For JP events fetch the relevant training_event records via reference.get_records. Set race_target for JP careers. For Team Trials score per runner using explicit race_target.team_trials assumptions. Separate team win. Check hint fit and skipped effects. Simulated frequencies are not real game odds.",
       "Use build.training_session for a JP scenario 15 snapshot and placement odds. Choose a matching objective. For long comparisons use build.queue_careers or build.refine_deck with explicit targets and substitutions. Track job_id via build.career_status. Check state before polling. Reuse matching completed jobs. Distinguish replayed results from fresh samples. Use build.skill_costs and build.course_activation for skill packages. Estimate Team Trials via build.team_trials_score only with explicit probability assumptions.",
       "Team Trials: reliable cost-efficient scoring, repeat activations, rating and wins. Champions Meeting: course timing, stamina, field and win rate. League of Heroes: positioning and bad-finish risk. Tailor farming to rating or inheritance goals.",
       "Present finished decks once with build.present_recommendation. Six IDs, one owned:false rental unless explicitly exempted. Explain best competing options per slot with evidence, losses and switch conditions. Author all comparisons and meaningful variants including plan changes, or none. Reuse prior evidence for follow-ups. Never mix servers or change inventories without request."

@@ -2,6 +2,10 @@
 
 This repository is the public, versioned source for static Umamusume game facts used by the private ChatGPT Build Advisor. The advisor keeps user inventory and training progress in a separate private repository.
 
+## Rust careers and Team Trials · 0.9.3
+
+Read the [race target and scoring guide](simulator/README.md#rust-careers-and-team-trials-in-093) for compatible event choices, per-career skill budgets and estimated personal points per race. Team Trials estimates require explicit assumptions. Use the same model for synchronous, queued and refinement requests.
+
 ## JP events · 0.9.2
 
 Read [choice coverage, simulation assumptions and source hashes](simulator/README.md#jp-event-model-in-092). JP event records include per-event sources, reward branches, prerequisites and fields omitted from simulation. The GameTora importer checks the JP story and owner and verifies skill IDs. Simulation reports expose applied and skipped events, card chain coverage and skill hint gains.

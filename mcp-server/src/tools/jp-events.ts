@@ -34,7 +34,7 @@ type Library = {
   events: Record<string, Row>;
   skills: Record<string, string>;
 };
-export const eventModel = "jp-gametora-v1";
+export const eventModel = "jp-rust-target-v1";
 export async function readEvents(
   config: AdvisorConfig,
   manifest: CatalogManifest,

@@ -11,12 +11,21 @@ const teaching = z
   .regex(
     /^(none|(?:KIZUNA|TOKUI|HINT|JORYOKU|TAIRYOKU|TOKKA|KENSAN|KYORYOKU|FUKUTSU|RYODO)(?:\+(?:KIZUNA|TOKUI|HINT|JORYOKU|TAIRYOKU|TOKKA|KENSAN|KYORYOKU|FUKUTSU|RYODO))?)$/,
   );
-export const Session = Career.omit({ factors: true, runs_per_deck: true, decks: true, objective: true }).extend({
+export const Session = Career.omit({
+  factors: true,
+  runs_per_deck: true,
+  decks: true,
+  objective: true,
+  race_target: true,
+}).extend({
   deck: Career.shape.decks.element,
   session: z
     .object({
       facility: stat,
-      levels: z.array(num(5, 1)).length(5).describe("Facility levels, always Speed, Stamina, Power, Guts, Wit."),
+      levels: z
+        .array(num(5, 1))
+        .length(5)
+        .describe("Facility levels, always Speed, Stamina, Power, Guts, Wit."),
       turn: num(78, 3),
       energy: num(120),
       max_energy: num(120, 100).optional(),
@@ -46,7 +55,11 @@ export const Session = Career.omit({ factors: true, runs_per_deck: true, decks: 
         .optional()
         .describe("Friendship, specialty and hint rate bonuses. Initial [0,20,0]."),
       assistance: num(50).optional(),
-      skill_counts: z.array(num(100)).length(3).optional().describe("Speed, recovery, acceleration skill counts."),
+      skill_counts: z
+        .array(num(100))
+        .length(3)
+        .optional()
+        .describe("Speed, recovery, acceleration skill counts."),
       draws: num(10000, 500).optional(),
     })
     .strict(),
