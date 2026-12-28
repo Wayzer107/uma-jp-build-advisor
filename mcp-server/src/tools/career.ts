@@ -90,7 +90,7 @@ export async function engine(payload: object, background = false): Promise<any> 
   busy = true;
   try {
     const raw = await new Promise<string>((resolve, reject) => {
-      const cwd = join(homedir(), ".local", "share", "uma-build-advisor", "career-0.9.1");
+      const cwd = join(homedir(), ".local", "share", "uma-build-advisor", "career-0.9.2");
       // One small, short-lived JVM. The fixed lock covers separate MCP sessions on the Pi.
       const proc = spawn(
         "/usr/bin/flock",
@@ -349,7 +349,7 @@ export function report({ input, decks, caps, eventPlan }: Prepared, result: Samp
       schedule:
         "Fixed trainee turns 25, 40, 49. Approximate shuffled slots on eligible even turns before 72 outside scenario camps, 85% opportunity assumed. Uncalibrated. Up to six trainee and three common events. No off-deck events.",
       policy:
-        "Prefer continuing chains, then maximize weighted gains using available energy, mood, bond and hints. Unknown odds use the lowest-scoring listed branch and lower bounds. Chance-only conditions omitted. Partial options excluded. Missing steps give no rewards and advance the schedule. ID 0 means ambiguous finale.",
+        "Prefer continuing chains, then maximize weighted gains using available energy, mood, bond and hints. Filter by prior choices, mood and energy. Use the lowest-scoring remaining branch and lower bounds. Unsupported predicates, optional effects and special rewards listed in unmodeled_fields are omitted. Partial or ineligible options give no rewards. Merged finales use one event ID. The policy scores hint levels without validating skill fit.",
       counts:
         "Only this adapter's events. Per-event option counts use source order. Hint counts are careers with a level gain, not skill purchases. Scenario and outings remain upstream. Chain completions require rewards applied for every step and are not game probabilities.",
     },

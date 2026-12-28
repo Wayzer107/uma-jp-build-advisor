@@ -12,7 +12,20 @@ data class EventPool(val chain: List<Int>, val common: List<Int>)
 data class EventHint(val id: Int, val name: String, val level: Int)
 
 @Serializable
-data class EventBranch(val values: List<Int>, val hints: List<EventHint>, val end: Boolean, val uncertain: Boolean, val conditions: List<String>) {
+data class EventBranch(
+    val values: List<Int>, val hints: List<EventHint>, val end: Boolean, val uncertain: Boolean,
+    val conditions: List<String>,
+    val requires: List<List<Int>> = emptyList(),
+    val moods: List<Int> = emptyList(),
+    val energy_min: Int? = null,
+    val energy_max: Int? = null
+) {
+    fun available(s: Status, choices: Map<Int, Int>): Boolean =
+        requires.all { (id, option) -> choices[id] == option } &&
+            (moods.isEmpty() || (s.motivation + 3).coerceIn(1, 5) in moods) &&
+            (energy_min == null || s.hp >= energy_min) &&
+            (energy_max == null || s.hp <= energy_max)
+
     fun reward(): Status {
         val v = values
         require(v.size == 10)
@@ -40,6 +53,7 @@ class JpEvents(state: SimulationState, private val plan: EventPlan, private val 
     private val step = IntArray(6)
     private val ended = BooleanArray(6)
     private val applied = IntArray(6)
+    private val choices = mutableMapOf<Int, Int>()
     private val picked = mutableListOf<Int>()
     private val skipped = mutableListOf<Int>()
     private val hintIds = mutableListOf<Int>()
@@ -59,6 +73,21 @@ class JpEvents(state: SimulationState, private val plan: EventPlan, private val 
         slots.addAll(common.shuffled().take(3))
         plan.trainee.shuffled().take(6).forEach { slots.add(Slot(-1, it)) }
         slots.shuffle()
+        // When both trainee events were sampled, play the prerequisite first.
+        // Leave the number and timing of trainee slots unchanged.
+        val pending = slots.filter { it.member < 0 }.toMutableList()
+        for (index in slots.indices) {
+            if (slots[index].member >= 0) continue
+            val next = pending.firstOrNull { candidate ->
+                plan.events[candidate.id].orEmpty().none { option ->
+                    option.branches.any { branch ->
+                        branch.requires.any { req -> pending.any { it.id == req.first() } }
+                    }
+                }
+            } ?: error("Cyclic JP trainee prerequisites")
+            slots[index] = next
+            pending.remove(next)
+        }
     }
 
     // Score actual available energy, mood and bond headroom. Unknown odds use the
@@ -93,13 +122,14 @@ class JpEvents(state: SimulationState, private val plan: EventPlan, private val 
 
     private fun applyEvent(state: SimulationState, id: Int, index: Int, chain: Boolean, fixed: Boolean): SimulationState {
         val member = state.member.getOrNull(index)
-        val options = plan.events[id].orEmpty()
-        if (options.isEmpty()) {
+        val candidates = plan.events[id].orEmpty().mapNotNull { option ->
+            val branch = option.branches.filter { it.available(state.status, choices) }
+                .minByOrNull { score(it, state, member) }
+            branch?.let { option.option to it }
+        }
+        if (candidates.isEmpty()) {
             skipped.add(id)
             return state
-        }
-        val candidates = options.map { option ->
-            option.option to option.branches.minBy { score(it, state, member) }
         }
         val (choice, branch) = candidates.maxBy { (_, b) ->
             score(b, state, member) - (if (chain && b.end) 1000 else 0)
@@ -133,6 +163,7 @@ class JpEvents(state: SimulationState, private val plan: EventPlan, private val 
         }
         if (branch.uncertain) uncertain++
         if (fixed) fixedCount++
+        choices[id] = choice
         picked.add(id)
         picked.add(choice)
         return after

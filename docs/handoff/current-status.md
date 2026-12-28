@@ -10,9 +10,15 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
+## Release 0.9.2 · JP event sources and eligibility
+
+Read the [JP event model](../../simulator/README.md#jp-event-model-in-092) before refreshing the catalog. Keep the two pinned source sets, the reviewed exceptions and the master digest together. The importer fails on missing scheduled choices. The supplement covers all 3,290 scheduled IDs including 1,103 stages in 406 ordinary chains. At least one field is outside the simulator for 370 of those IDs. Check each record's provenance, merged finale IDs and unmodeled fields.
+
+Install career-0.9.2 and switch the worker unit lock alongside the MCP build. The jp-gametora-v1 adapter enforces prior options, mood and energy gates. Preserve the prior directory for rollback. Reference coverage and event frequencies measure different things. Do not reuse previous adapter results for new comparisons. The training policy, race engine and Global catalog are unchanged.
+
 ## Release 0.9.1 · JP events
 
-The [JP event supplement](../../simulator/README.md#jp-event-model-in-091) adds source-identified options to MCP reference reads without altering the installed master snapshot or Global. The JVM in career-0.9.1 replaces generic random rewards with the JP event plan. Use the updated worker unit lock. Preserve the prior directory for rollback. Update the supplement alongside future JP master changes. The model and data revision isolate cache reuse.
+The [JP event supplement](../../simulator/README.md#jp-event-model-in-092) adds source-identified options to MCP reference reads without altering the installed master snapshot or Global. The JVM in career-0.9.1 replaces generic random rewards with the JP event plan. Use the updated worker unit lock. Preserve the prior directory for rollback. Update the supplement alongside future JP master changes. The model and data revision isolate cache reuse.
 
 Windows builds, nine workflow checks, 20 controlled early-stop careers and all event owner, story and hint joins passed. On Pi staging the two-deck sync, replay, 130-career multi-chunk queue and 60-career refinement passed. The schedule, omitted options and conservative outcomes are approximations. No new race engine, gameplay calibration or native mobile verification.
 

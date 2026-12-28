@@ -26358,12 +26358,12 @@ function describe(description) {
   return ch;
 }
 // @__NO_SIDE_EFFECTS__
-function meta(metadata) {
+function meta(metadata2) {
   const ch = new $ZodCheck({ check: "meta" });
   ch._zod.onattach = [
     (inst) => {
       const existing = globalRegistry.get(inst) ?? {};
-      globalRegistry.add(inst, { ...existing, ...metadata });
+      globalRegistry.add(inst, { ...existing, ...metadata2 });
     }
   ];
   ch._zod.check = () => {
@@ -36100,16 +36100,16 @@ var McpServer = class {
     this._promptHandlersInitialized = true;
   }
   resource(name, uriOrTemplate, ...rest) {
-    let metadata;
+    let metadata2;
     if (typeof rest[0] === "object") {
-      metadata = rest.shift();
+      metadata2 = rest.shift();
     }
     const readCallback = rest[0];
     if (typeof uriOrTemplate === "string") {
       if (this._registeredResources[uriOrTemplate]) {
         throw new Error(`Resource ${uriOrTemplate} is already registered`);
       }
-      const registeredResource = this._createRegisteredResource(name, void 0, uriOrTemplate, metadata, readCallback);
+      const registeredResource = this._createRegisteredResource(name, void 0, uriOrTemplate, metadata2, readCallback);
       this.setResourceRequestHandlers();
       this.sendResourceListChanged();
       return registeredResource;
@@ -36117,7 +36117,7 @@ var McpServer = class {
       if (this._registeredResourceTemplates[name]) {
         throw new Error(`Resource template ${name} is already registered`);
       }
-      const registeredResourceTemplate = this._createRegisteredResourceTemplate(name, void 0, uriOrTemplate, metadata, readCallback);
+      const registeredResourceTemplate = this._createRegisteredResourceTemplate(name, void 0, uriOrTemplate, metadata2, readCallback);
       this.setResourceRequestHandlers();
       this.sendResourceListChanged();
       return registeredResourceTemplate;
@@ -36142,11 +36142,11 @@ var McpServer = class {
       return registeredResourceTemplate;
     }
   }
-  _createRegisteredResource(name, title, uri, metadata, readCallback) {
+  _createRegisteredResource(name, title, uri, metadata2, readCallback) {
     const registeredResource = {
       name,
       title,
-      metadata,
+      metadata: metadata2,
       readCallback,
       enabled: true,
       disable: () => registeredResource.update({ enabled: false }),
@@ -36174,11 +36174,11 @@ var McpServer = class {
     this._registeredResources[uri] = registeredResource;
     return registeredResource;
   }
-  _createRegisteredResourceTemplate(name, title, template, metadata, readCallback) {
+  _createRegisteredResourceTemplate(name, title, template, metadata2, readCallback) {
     const registeredResourceTemplate = {
       resourceTemplate: template,
       title,
-      metadata,
+      metadata: metadata2,
       readCallback,
       enabled: true,
       disable: () => registeredResourceTemplate.update({ enabled: false }),
@@ -36904,14 +36904,14 @@ function recordKinds() {
 // src/tools/jp-events.ts
 import path4 from "node:path";
 import { createHash } from "node:crypto";
-var eventModel = "jp-choice-v1";
+var eventModel = "jp-gametora-v1";
 async function readEvents(config2, manifest) {
   if (manifest.server !== "ja") return null;
   try {
     const data = await readJsonCached(
       path4.join(config2.publicRepoRoot, "data/supplements/ja/events.json")
     );
-    return data.server === "ja" && data.master && data.master === manifest.source?.master_sha256 ? data : null;
+    return data.server === "ja" && data.feeds?.evrew && data.master && data.master === manifest.source?.master_sha256 ? data : null;
   } catch (e) {
     if (e.code === "ENOENT") return null;
     throw e;
@@ -36926,20 +36926,59 @@ function eventRevision(data) {
   }
   return key;
 }
+var metadata = /* @__PURE__ */ new Set([
+  "branch",
+  "end_chain",
+  "chance_conditions",
+  "when",
+  "requires",
+  "requires_story",
+  "requires_option",
+  "affects_step",
+  "moods",
+  "energy_min",
+  "energy_max"
+]);
+var unmodeled = /* @__PURE__ */ new Set([
+  "chance_conditions",
+  "when",
+  "random_stats",
+  "last_training",
+  "additional_effects",
+  "cure",
+  "condition_ids",
+  "chance_rewards",
+  "acquired",
+  "other_bonds",
+  "highest_stat",
+  "lowest_stat"
+]);
 function complete(b) {
-  return !b.partial && Object.keys(b).some((k) => !["branch", "end_chain", "chance_conditions"].includes(k));
+  return !b.partial && Object.keys(b).some((k) => !metadata.has(k));
+}
+function sourceFor(data, row) {
+  return row.source ?? (row.feed ? data.feeds[row.feed] : data.source);
 }
 function eventRecord(data, id, story) {
   const row = data.events[id];
   if (!row || row.story !== story) return null;
   return {
     status: "jp_community",
-    source: data.source,
+    source: sourceFor(data, row),
+    dictionary: row.feed ? data.feeds.evrew : void 0,
+    supplement: row.supplement,
+    limitation: row.limitation,
+    merged_event_ids: row.merged_event_ids,
+    unmodeled_fields: [
+      ...new Set(
+        row.choices.flat(1).flatMap((b) => Object.keys(b).filter((k) => unmodeled.has(k)))
+      )
+    ],
     probabilities: null,
-    note: "Choices are numbered in source order. Each list contains alternative outcomes. Numeric pairs are bounds. Partial options are excluded from simulation. Eligibility and timing are separate.",
+    note: "One-based source choices. Each outcome is a separate branch. Stat pairs are bounds. requires lists [event ID, option] pairs. Moods run from 1 (awful) to 5 (great). Energy bounds are inclusive. Unmodeled fields and partial options are excluded from career calculations. Merged finale IDs represent one step.",
     choices: row.choices.map((branches, i) => ({
       option: i + 1,
-      fully_parsed: branches.every(complete),
+      fully_parsed: !!branches.length && branches.every(complete),
       outcomes: branches
     }))
   };
@@ -36973,20 +37012,26 @@ function planEvents(data, trainee, cards, stars) {
     [...ids].filter(Boolean).map((id) => {
       const row = data.events[id];
       const options = (row?.choices ?? []).flatMap((branches, i) => {
-        if (!branches.every(complete)) return [];
+        if (!branches.length || !branches.every(complete)) return [];
         return [
           {
             option: i + 1,
             branches: branches.map((b) => ({
-              values: keys.map((k) => Array.isArray(b[k]) ? b[k][0] : b[k] ?? 0),
+              values: keys.map(
+                (k) => Array.isArray(b[k]) ? b[k][0] : b[k] ?? 0
+              ),
               hints: (b.hints ?? []).map((h) => ({
                 id: h.id,
                 name: data.skills[h.id],
                 level: Math.min(h.level, h.alternative ?? h.level)
               })),
+              requires: b.requires,
+              moods: b.moods,
+              energy_min: b.energy_min,
+              energy_max: b.energy_max,
               conditions: b.conditions ?? [],
               end: !!b.end_chain,
-              uncertain: !!b.chance_conditions || branches.length > 1 || keys.some((k) => Array.isArray(b[k])) || !!b.hints?.some((h) => h.alternative)
+              uncertain: !!row?.limitation || Object.keys(b).some((k) => unmodeled.has(k)) || branches.length > 1 || keys.some((k) => Array.isArray(b[k])) || !!b.hints?.some((h) => h.alternative)
             }))
           }
         ];
@@ -36996,8 +37041,25 @@ function planEvents(data, trainee, cards, stars) {
   );
   return {
     revision: eventRevision(data),
-    source: data.source,
-    payload: { supports, fixed: who.fixed, trainee: [...who.regular, ...outfit2], events: events2 }
+    source: [
+      ...new Set(
+        [...ids].flatMap((id) => {
+          const row = data.events[id];
+          if (!row) return [];
+          return [
+            sourceFor(data, row),
+            ...row.feed ? [data.feeds.evrew] : [],
+            ...row.supplement ? [row.supplement] : []
+          ];
+        })
+      )
+    ],
+    payload: {
+      supports,
+      fixed: who.fixed,
+      trainee: [...who.regular, ...outfit2],
+      events: events2
+    }
   };
 }
 
@@ -37386,7 +37448,7 @@ async function saveEvidence(config2, n) {
     return { saved: !!saved.changes, topic: n.topic, expires_at: data.expires_at };
   });
 }
-var modelBase = "umasim-c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/adapter-0.9.1/jp-choice-v1";
+var modelBase = "umasim-c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/adapter-0.9.2/jp-gametora-v1";
 async function experiment(config2, plan, settings) {
   const { input: input2, study, decks, caps } = plan;
   const model = modelBase + "/" + (plan.eventPlan?.revision ?? "training");
@@ -38145,14 +38207,14 @@ async function loadGameImages(requests, offset = 0, budget = MCP_REPLY_BUDGET) {
   };
   const assets = await Promise.all(requests.slice(nextOffset).map((request) => resolve2(request).catch(() => unavailable(request, "The verified artwork could not be read on this MCP host."))));
   let encodedBytes = 0;
-  const metadata = [];
+  const metadata2 = [];
   for (const resolved of assets) {
     const request = requests[nextOffset];
     encodedBytes += resolved.data_base64?.length ?? 0;
-    metadata.push(resolved.data_base64 ? { ...resolved, data_base64: "" } : resolved);
+    metadata2.push(resolved.data_base64 ? { ...resolved, data_base64: "" } : resolved);
     const candidateOffset = nextOffset + 1;
     const candidate = {
-      assets: metadata,
+      assets: metadata2,
       next_offset: candidateOffset,
       has_more: candidateOffset < requests.length,
       requested: requests.length
@@ -38724,11 +38786,11 @@ async function readCandidate(config2, candidateId) {
   if (!/^(ja|global)-[a-f0-9]{8}-\d{10,16}$/.test(candidateId)) throw new Error("Invalid catalog candidate ID");
   const stateCandidates = path9.join(getStateRoot(), "catalog-candidates");
   const metadataPath = assertPathWithin(stateCandidates, path9.join(stateCandidates, `${candidateId}.json`));
-  const metadata = JSON.parse(await readFile5(metadataPath, "utf8"));
-  if (metadata.candidate_id !== candidateId || !["ja", "global"].includes(metadata.server)) throw new Error("Candidate metadata does not match the requested candidate");
+  const metadata2 = JSON.parse(await readFile5(metadataPath, "utf8"));
+  if (metadata2.candidate_id !== candidateId || !["ja", "global"].includes(metadata2.server)) throw new Error("Candidate metadata does not match the requested candidate");
   const stagingRoot = assertPathWithin(config2.publicRepoRoot, path9.join(config2.publicRepoRoot, ".staging", "catalog-candidates"));
-  const root = assertPathWithin(stagingRoot, String(metadata.catalog_root || ""));
-  return { server: metadata.server, root, metadataPath, metadata };
+  const root = assertPathWithin(stagingRoot, String(metadata2.catalog_root || ""));
+  return { server: metadata2.server, root, metadataPath, metadata: metadata2 };
 }
 async function copyGeneratedCatalog(candidateRoot, destinationRoot) {
   const candidateManifest = JSON.parse(await readFile5(path9.join(candidateRoot, "manifest.json"), "utf8"));
@@ -38831,7 +38893,7 @@ function registerMaintenanceTools(server3) {
         if (result2.code !== 0) throw new Error(result2.stderr.trim() || result2.stdout.trim() || `Catalog export exited with ${result2.code}`);
         const exportSummary = parseSummary(result2.stdout, "Catalog exporter");
         const validation = await runValidator(config2, chosenServer, candidateRoot);
-        const metadata = {
+        const metadata2 = {
           candidate_id: candidateId,
           server: chosenServer,
           created_at_utc: (/* @__PURE__ */ new Date()).toISOString(),
@@ -38843,8 +38905,8 @@ function registerMaintenanceTools(server3) {
           trainee_mapping: exportSummary.gametora_reconciliation?.trainee_outfits,
           blocking_issues: validation.blocking_issues
         };
-        await writeJsonAtomic(path9.join(getStateRoot(), "catalog-candidates", `${candidateId}.json`), metadata);
-        return reply2({ status: "candidate_ready_for_review", ...metadata, coverage_report: validation });
+        await writeJsonAtomic(path9.join(getStateRoot(), "catalog-candidates", `${candidateId}.json`), metadata2);
+        return reply2({ status: "candidate_ready_for_review", ...metadata2, coverage_report: validation });
       } catch (error62) {
         return reply2({ server: selectedServer, status: "refresh_failed", error: String(error62) });
       }
@@ -38946,9 +39008,9 @@ function registerReferenceTools(server3) {
         const events2 = await readEvents(config2, manifest);
         return reply3({
           server: selectedServer,
-          runtime_version: "0.9.1",
+          runtime_version: "0.9.2",
           manifest: compactManifest(manifest),
-          ...selectedServer === "ja" ? { event_supplement: events2 ? { coverage: events2.coverage, source: events2.source, scope: "Separate JP community supplement. Base master lacks choice outcomes. Parsed does not imply scheduled." } : null } : {},
+          ...selectedServer === "ja" ? { event_supplement: events2 ? { coverage: events2.coverage, feeds: events2.feeds, fallback_source: events2.source, scope: "Separate JP community supplement. Check the source on each record. Coverage counts parsed choices, including fields the simulator omits." } : null } : {},
           setup_warnings: warnings
         });
       } catch (error62) {
@@ -39117,7 +39179,7 @@ async function engine(payload, background = false) {
   busy = true;
   try {
     const raw = await new Promise((resolve2, reject) => {
-      const cwd = join2(homedir3(), ".local", "share", "uma-build-advisor", "career-0.9.1");
+      const cwd = join2(homedir3(), ".local", "share", "uma-build-advisor", "career-0.9.2");
       const proc = spawn(
         "/usr/bin/flock",
         [
@@ -39357,7 +39419,7 @@ function report({ input: input2, decks, caps, eventPlan }, result2) {
       source: eventPlan.source,
       revision: eventPlan.revision,
       schedule: "Fixed trainee turns 25, 40, 49. Approximate shuffled slots on eligible even turns before 72 outside scenario camps, 85% opportunity assumed. Uncalibrated. Up to six trainee and three common events. No off-deck events.",
-      policy: "Prefer continuing chains, then maximize weighted gains using available energy, mood, bond and hints. Unknown odds use the lowest-scoring listed branch and lower bounds. Chance-only conditions omitted. Partial options excluded. Missing steps give no rewards and advance the schedule. ID 0 means ambiguous finale.",
+      policy: "Prefer continuing chains, then maximize weighted gains using available energy, mood, bond and hints. Filter by prior choices, mood and energy. Use the lowest-scoring remaining branch and lower bounds. Unsupported predicates, optional effects and special rewards listed in unmodeled_fields are omitted. Partial or ineligible options give no rewards. Merged finales use one event ID. The policy scores hint levels without validating skill fit.",
       counts: "Only this adapter's events. Per-event option counts use source order. Hint counts are careers with a level gain, not skill purchases. Scenario and outings remain upstream. Chain completions require rewards applied for every step and are not game probabilities."
     },
     model: "umasim ShuntaisaiActionSelector, independent random careers. Objective presets are experimental decision weights, not trained or calibrated scores.",
@@ -39656,7 +39718,7 @@ async function course(config2, x) {
   if (x.server === "ja") {
     try {
       const t = JSON.parse(
-        await readFile6(join3(homedir4(), ".local/share/uma-build-advisor/career-0.9.1/data/geometry.json"), "utf8")
+        await readFile6(join3(homedir4(), ".local/share/uma-build-advisor/career-0.9.2/data/geometry.json"), "utf8")
       )[c.track_id]?.courses?.[x.course_id];
       if (t && t.raceTrackId === c.track_id && t.distance === d && t.surface === c.ground_code_raw && t.turn === c.turn_code_raw)
         track = t;
@@ -40482,12 +40544,12 @@ function registerBuildContext(mcp) {
 var server2 = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.9.1"
+    version: "0.9.2"
   },
   {
     instructions: [
       "For Umamusume builds establish server, outfit, scenario, course, surface, distance, style, event and constraints. Start with build.get_context and its prior_evidence. Prefer the selected local catalog, collection, calculators and simulator. Use build.recall_evidence before repeating work across chats. Never routinely search for builds or recheck established mechanics online. Identify a specific decision-changing gap first. Target current event rules, new content or unresolved mechanics only when needed. Broader research only on explicit request. Treat server-specific community suggestions as candidates to test. Record reusable answers and fresh findings with build.save_evidence including original dates and links where used. Separate facts, inference and real simulation.",
-      "Compare plausible full decks and rental allocations including upgraded owned cards. Use build.compare_decks and for JP scenario 15 use build.simulate_career for training outcomes. State stars, awakening, factors, runs, variability and model limits. JP uses unlock stages without levels. Judge marginal training, stat saturation, growth, skill points, cost, activation, scenario, parent and native overlap, consistency and ceiling at actual unlock stages or Global levels. State assumed Global caps. Never rank by rarity, release, LB or hint count. Treat skill links as leads. For JP events fetch the relevant training_event records via reference.get_records. Check the community options, simulation coverage and skipped effects. Simulated frequencies are not real game odds.",
+      "Compare plausible full decks and rental allocations including upgraded owned cards. Use build.compare_decks and for JP scenario 15 use build.simulate_career for training outcomes. State stars, awakening, factors, runs, variability and model limits. JP uses unlock stages without levels. Judge marginal training, stat saturation, growth, skill points, cost, activation, scenario, parent and native overlap, consistency and ceiling at actual unlock stages or Global levels. State assumed Global caps. Never rank by rarity, release, LB or hint count. Treat skill links as leads. For JP events fetch the relevant training_event records via reference.get_records. Check each source, option prerequisites, unmodeled fields, hint fit and skipped effects. Simulated frequencies are not real game odds.",
       "Use build.training_session for a JP scenario 15 snapshot and placement odds. Choose a matching objective. For long comparisons use build.queue_careers or build.refine_deck with explicit targets and substitutions. Track job_id via build.career_status. Check state before polling. Reuse matching completed jobs. Distinguish replayed results from fresh samples. Use build.skill_costs and build.course_activation for skill packages. Estimate Team Trials via build.team_trials_score only with explicit probability assumptions.",
       "Team Trials: reliable cost-efficient scoring, repeat activations, rating and wins. Champions Meeting: course timing, stamina, field and win rate. League of Heroes: positioning and bad-finish risk. Tailor farming to rating or inheritance goals.",
       "Present finished decks once with build.present_recommendation. Six IDs, one owned:false rental unless explicitly exempted. Explain best competing options per slot with evidence, losses and switch conditions. Author all comparisons and meaningful variants including plan changes, or none. Reuse prior evidence for follow-ups. Never mix servers or change inventories without request."

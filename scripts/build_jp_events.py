@@ -1,4 +1,5 @@
 """Build the JP numeric event supplement. No dialogue, choice text or private data."""
+
 import argparse
 from collections import defaultdict
 import hashlib
@@ -7,6 +8,7 @@ from pathlib import Path
 import re
 import unicodedata
 import urllib.request
+import gametora_events as gt
 
 REV = "b170f482e75e512e76b5b36fbc6ed9ff494b016e"
 URL = f"https://github.com/Cilda/UmaUmaChecker/tree/{REV}/UmaUmaChecker/Library"
@@ -14,13 +16,22 @@ SHA = {
     "Events": "df89ea02f9b86bc64f386c03d48ec41e61fa465f89624a2e53f5926e51e579ae",
     "Chara": "52eabd4e307e398a69dc29b6938d7880ae81d110d0c9df3805e596b5ccc63034",
 }
-STATS = dict(zip("スピード スタミナ パワー 根性 賢さ スキルPt 体力 やる気 体力最大値".split(),
-                 "speed stamina power guts wit skill_points energy mood max_energy".split()))
+STATS = dict(
+    zip(
+        "スピード スタミナ パワー 根性 賢さ スキルPt 体力 やる気 体力最大値".split(),
+        "speed stamina power guts wit skill_points energy mood max_energy".split(),
+    )
+)
 LABELS = {"成功": "success", "大成功": "great", "失敗": "failure", "通常": "normal"}
 
 
 def norm(s):
-    return "".join(unicodedata.normalize("NFKC", s or "").split()).replace("～", "~").replace("−", "-").replace("◯", "○")
+    return (
+        "".join(unicodedata.normalize("NFKC", s or "").split())
+        .replace("～", "~")
+        .replace("−", "-")
+        .replace("◯", "○")
+    )
 
 
 def title_key(s):
@@ -33,8 +44,13 @@ def read_source(name, folder):
     if folder:
         raw = (folder / (name + ".json")).read_bytes()
     else:
-        with urllib.request.urlopen(URL.replace("github.com", "raw.githubusercontent.com")
-                                    .replace("/tree/", "/") + "/" + name + ".json", timeout=45) as f:
+        with urllib.request.urlopen(
+            URL.replace("github.com", "raw.githubusercontent.com").replace("/tree/", "/")
+            + "/"
+            + name
+            + ".json",
+            timeout=45,
+        ) as f:
             raw = f.read()
     if hashlib.sha256(raw).hexdigest() != SHA[name]:
         raise ValueError(f"{name} source hash mismatch")
@@ -54,7 +70,12 @@ def parse_effect(text, chara, skills):
     effect = {}
     text = re.sub(r"(?m)^((?:大成功|成功|失敗)時?[：:])(?=\S)", r"\1\n", text)
     for raw in text.splitlines():
-        line = norm(raw).replace("スキルpt", "スキルPt").replace("体力の最大値", "体力最大値")
+        line = (
+            norm(raw)
+            .replace("全ステータス+", "5種ステータス+")
+            .replace("スキルpt", "スキルPt")
+            .replace("体力の最大値", "体力最大値")
+        )
         if not line:
             continue
         if m := re.fullmatch(r"(成功|大成功|失敗|通常|パターン[1-9])時?:", line):
@@ -71,9 +92,13 @@ def parse_effect(text, chara, skills):
         if m := re.fullmatch(r"『(.+?)』のヒントLv\+([1-5])(?:(?:もしくは|または)ヒントLv\+([1-5]))?", line):
             ids = skills.get(norm(m[1]), [])
             if len(ids) == 1:
-                effect.setdefault("hints", []).append({"id": ids[0], "level": int(m[2]), **({"alternative": int(m[3])} if m[3] else {})})
+                effect.setdefault("hints", []).append(
+                    {"id": ids[0], "level": int(m[2]), **({"alternative": int(m[3])} if m[3] else {})}
+                )
                 continue
-        if m := re.fullmatch(r"(ランダムで?)?[『「](愛嬌○|練習上手○|注目株|切れ者)[』」](?:になる|取得|を獲得)", line):
+        if m := re.fullmatch(
+            r"(ランダムで?)?[『「](愛嬌○|練習上手○|注目株|切れ者)[』」](?:になる|取得|を獲得)", line
+        ):
             if m[1]:
                 effect.setdefault("chance_conditions", []).append(m[2])
                 continue
@@ -81,7 +106,7 @@ def parse_effect(text, chara, skills):
                 effect.setdefault("conditions", []).append(m[2])
                 continue
         if chara and line.startswith(chara + "の絆ゲージ"):
-            line = line[len(chara + "の"):]
+            line = line[len(chara + "の") :]
         if m := re.fullmatch(r"(.+?)([+-]\d+)(?:~([+-]?\d+))?", line):
             stat, value, high = m.groups()
             keys = []
@@ -108,11 +133,40 @@ def parse_effect(text, chara, skills):
     return branches
 
 
+META = {
+    "branch",
+    "end_chain",
+    "chance_conditions",
+    "when",
+    "requires",
+    "requires_story",
+    "requires_option",
+    "affects_step",
+    "moods",
+    "energy_min",
+    "energy_max",
+}
+UNMODELED = {
+    "chance_conditions",
+    "when",
+    "random_stats",
+    "last_training",
+    "additional_effects",
+    "cure",
+    "condition_ids",
+    "chance_rewards",
+    "acquired",
+    "other_bonds",
+    "highest_stat",
+    "lowest_stat",
+}
+
+
 def usable(branches):
-    return all(not b.get("partial") and (b.keys() - {"branch", "end_chain", "chance_conditions"}) for b in branches)
+    return bool(branches) and all(not b.get("partial") and (b.keys() - META) for b in branches)
 
 
-def build(records, folder):
+def build(records, folder, gametora=None):
     ev = records["events"]
     skills = defaultdict(list)
     for s in records["skills"].values():
@@ -173,16 +227,19 @@ def build(records, folder):
             if support and owner["support_type"] not in ("Pal", "Group"):
                 ordered = []
                 for step, ids in sorted(chain.items()):
-                    if step != len(ordered) + 1 or any(ev[i]["chain"]["progress_2_raw"] != len(chain) for i in ids):
+                    if step != len(ordered) + 1 or any(
+                        ev[i]["chain"]["progress_2_raw"] != len(chain) for i in ids
+                    ):
                         raise ValueError(f"Check irregular support chain {oid}")
                     # Distinct finale stories at the same step require branch evidence.
-                    ordered.append(ids[0] if len(ids) == 1 else 0)
-                    if len(ids) > 1:
-                        for i in ids:
-                            found.pop(i, None)
+                    if len(ids) > 1 and ids not in ([5426, 5427], [7776, 7777]):
+                        raise ValueError(f"Review multiple finale stories for {oid}")
+                    ordered.append(ids[0])
                 decks[oid] = dict(chain=ordered, common=list(common.values()))
             if not support:
-                trainees[oid] = dict(fixed=fixed, outfit=list(outfit.values()), regular=list(regular.values()))
+                trainees[oid] = dict(
+                    fixed=fixed, outfit=list(outfit.values()), regular=list(regular.values())
+                )
 
     rows = {}
     for i, variants in sorted(found.items()):
@@ -190,30 +247,95 @@ def build(records, folder):
             continue
         choices = next(iter(variants.values()))
         rows[i] = dict(story=ev[i]["story_id"], choices=choices)
+    sources = gt.import_rows(records, rows, decks, trainees, gametora)
+    rows = dict(sorted(rows.items()))
     playable = {i for i, r in rows.items() if any(map(usable, r["choices"]))}
-    hints = {h["id"] for r in rows.values() for opts in r["choices"] for b in opts for h in b.get("hints", [])}
+    hints = {
+        h["id"]
+        for r in rows.values()
+        for opts in r["choices"]
+        for b in opts
+        for effect in [b, *b.get("chance_rewards", [])]
+        for h in effect.get("hints", [])
+    }
     chain_ids = [i for d in decks.values() for i in d["chain"]]
-    counts = dict(catalog_events=len(ev), matched=len(rows), executable=len(playable),
-                  all_options_parsed=sum(all(map(usable, r["choices"])) for r in rows.values()),
-                  chain_steps=len(chain_ids), executable_steps=sum(i in playable for i in chain_ids),
-                  full_chains=sum(bool(d["chain"]) and set(d["chain"]) <= playable for d in decks.values()),
-                  supports_with_chains=sum(bool(d["chain"]) for d in decks.values()),
-                  outfits_with_three_fixed=sum(len(d["fixed"]) == 3 and set(d["fixed"].values()) <= playable
-                                               for d in trainees.values()), outfits=len(trainees))
-    return dict(server="ja", source=URL, hashes=SHA, coverage=counts, supports=decks, trainees=trainees,
-                skills={i: records["skills"][i]["name_text"]["ja"] for i in sorted(hints)}, events=rows)
+    common = {i for d in decks.values() for i in d["common"]}
+    trainee_ids = {
+        i for d in trainees.values() for i in d["outfit"] + d["regular"] + list(d["fixed"].values())
+    }
+    scheduled = set(chain_ids) | common | trainee_ids
+    complete = {i for i, row in rows.items() if row["choices"] and all(map(usable, row["choices"]))}
+    if not scheduled or scheduled - complete:
+        raise ValueError(f"Check incomplete JP event schedule: {sorted(scheduled - complete)}")
+    for i, row in rows.items():
+        for option in row["choices"]:
+            for branch in option:
+                if (
+                    i in scheduled
+                    and ("requires_option" in branch or "requires_story" in branch)
+                    and not branch.get("requires")
+                ):
+                    raise ValueError(f"Unresolved gate for {i}")
+                for effect in [branch, *branch.get("chance_rewards", [])]:
+                    for hint in effect.get("hints", []):
+                        if hint["id"] not in records["skills"] or not all(
+                            1 <= n <= 5 for n in (hint["level"], hint.get("alternative", 1))
+                        ):
+                            raise ValueError(f"Review hint for {i}: {hint}")
+    counts = dict(
+        catalog_events=len(ev),
+        matched=len(rows),
+        executable=len(playable),
+        all_options_parsed=len(complete),
+        gametora_rows=sum("feed" in row for row in rows.values()),
+        gametora_chain_steps=sum("feed" in rows[i] for i in chain_ids),
+        gametora_scheduled=sum("feed" in rows[i] for i in scheduled),
+        common_events=len(common),
+        trainee_events=len(trainee_ids),
+        scheduled_events=len(scheduled),
+        complete_scheduled_events=len(complete & scheduled),
+        scheduled_with_unmodeled_effects=sum(
+            any(b.keys() & UNMODELED for opt in rows[i]["choices"] for b in opt) for i in scheduled
+        ),
+        chain_steps=len(chain_ids),
+        executable_steps=sum(i in playable for i in chain_ids),
+        full_chains=sum(bool(d["chain"]) and set(d["chain"]) <= playable for d in decks.values()),
+        supports_with_chains=sum(bool(d["chain"]) for d in decks.values()),
+        outfits_with_three_fixed=sum(
+            len(d["fixed"]) == 3 and set(d["fixed"].values()) <= playable for d in trainees.values()
+        ),
+        outfits=len(trainees),
+    )
+    return dict(
+        server="ja",
+        source=URL,
+        feeds=sources,
+        hashes={**SHA, **gt.PINS},
+        coverage=counts,
+        supports=decks,
+        trainees=trainees,
+        skills={i: records["skills"][i]["name_text"]["ja"] for i in sorted(hints)},
+        events=rows,
+    )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source-dir", type=Path, help="Local copies of the pinned Events.json and Chara.json")
+    parser.add_argument(
+        "--source-dir", type=Path, help="Local copies of the pinned Events.json and Chara.json"
+    )
+    parser.add_argument(
+        "--gametora-dir",
+        type=Path,
+        help="Offline snapshot directory containing dict/evrew.json and training_events/*.json",
+    )
     parser.add_argument("--output", type=Path, default=Path("data/supplements/ja/events.json"))
     args = parser.parse_args()
     base = Path("data/ja")
     groups = {}
     for group in ("events", "skills", "support-cards", "trainees"):
         groups[group] = {int(p.stem): json.loads(p.read_bytes()) for p in (base / group).glob("*.json")}
-    output = build(groups, args.source_dir)
+    output = build(groups, args.source_dir, args.gametora_dir)
     output["master"] = json.loads((base / "manifest.json").read_bytes())["source"]["master_sha256"]
     args.output.parent.mkdir(exist_ok=True, parents=True)
     with args.output.open("w", encoding="utf-8", newline="\n") as f:
@@ -223,8 +345,14 @@ def main():
                 f.write(",\n")
             f.write(json.dumps(key) + ":")
             if isinstance(values, dict):
-                f.write("{\n" + ",\n".join(json.dumps(str(k)) + ":" + json.dumps(v, ensure_ascii=False,
-                        separators=(",", ":")) for k, v in values.items()) + "\n}")
+                f.write(
+                    "{\n"
+                    + ",\n".join(
+                        json.dumps(str(k)) + ":" + json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+                        for k, v in values.items()
+                    )
+                    + "\n}"
+                )
             else:
                 f.write(json.dumps(values))
         f.write("\n}\n")

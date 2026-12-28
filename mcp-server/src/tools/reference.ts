@@ -52,8 +52,8 @@ export function registerReferenceTools(server: McpServer): void {
         const { config, warnings } = await loadConfig();
         const manifest = await readManifest(config, selectedServer as Server);
         const events=await readEvents(config,manifest);
-        return reply({ server: selectedServer, runtime_version: "0.9.1", manifest: compactManifest(manifest),
-          ...(selectedServer==="ja"?{event_supplement:events?{coverage:events.coverage,source:events.source,scope:"Separate JP community supplement. Base master lacks choice outcomes. Parsed does not imply scheduled."}:null}:{}), setup_warnings: warnings });
+        return reply({ server: selectedServer, runtime_version: "0.9.2", manifest: compactManifest(manifest),
+          ...(selectedServer==="ja"?{event_supplement:events?{coverage:events.coverage,feeds:events.feeds,fallback_source:events.source,scope:"Separate JP community supplement. Check the source on each record. Coverage counts parsed choices, including fields the simulator omits."}:null}:{}), setup_warnings: warnings });
       } catch (error) {
         return reply({ server: selectedServer, status: "unavailable", error: String(error) });
       }
