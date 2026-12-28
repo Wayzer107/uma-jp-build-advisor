@@ -11,6 +11,7 @@ export function promptFor(
   refinement: string,
   mode: Action,
   replacement?: Comparison,
+  roster: BuildRecommendation[] = [base],
 ) {
   const option = base.variants?.[plan - 1];
   const recommendation = option ? { ...base, ...option } : base;
@@ -29,10 +30,18 @@ export function promptFor(
   }[mode];
   return [
     `Umamusume · ${server}. ${action} Keep this server and focus on ${base.trainee.name} (#${base.trainee.id}) for ${base.target}.`,
-    "Reuse displayed evidence and build.recall_evidence across chats. Check my collection and calculators first. Only research a specific unresolved decision or an explicit research request. Present a completed revision once with build.present_recommendation, respecting rental constraints.",
+    "Reuse displayed evidence and build.recall_evidence across chats. Check my collection and calculators first. Only research a specific unresolved decision or an explicit research request.",
+    (mode === "revise" || mode === "swap") && (roster.length > 1
+      ? "Revise only the selected trainee. Present the entire ordered roster together with build.present_lineup or its additional_builds fallback. Preserve the other builds unless I ask to change the team."
+      : "Present a completed revision once with build.present_recommendation, respecting rental constraints."),
     direction && "My preference: " + direction,
     JSON.stringify({
       server: recommendation.server,
+      lineup: roster.length > 1 ? roster.map(b => ({
+        trainee: b.trainee.id, target: b.target, scenario: b.scenario,
+        supports: b.deck.map(c => c.support_id), rental: b.deck.find(c => c.owned === false)?.support_id,
+        job_id: b.simulation?.job_id,
+      })) : undefined,
       scenario: recommendation.scenario,
       target: recommendation.target,
       trainee: recommendation.trainee.id,

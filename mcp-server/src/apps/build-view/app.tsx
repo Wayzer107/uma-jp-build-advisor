@@ -1,63 +1,13 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { useApp, useHostStyleVariables } from "@modelcontextprotocol/ext-apps/react";
 import type { App } from "@modelcontextprotocol/ext-apps";
-import { LineupResult, PresentationResult, type BuildRecommendation } from "../../types/recommendation.js";
-import type { CardDetails } from "../../types/card-details.js";
-import type { ImagePayload } from "../../types/game-images.js";
+import { receive, viewKey, type Result } from "./replay";
+import type { BuildRecommendation } from "../../types/recommendation.js";
 import { Artwork, Avatar } from "./artwork";
 import { BuildRow, serverName } from "./BuildRow";
 import { Icon, shortName } from "./primitives";
 import "./styles.css";
-
-type Result = {
-  builds: BuildRecommendation[];
-  details: Record<string, CardDetails>;
-  initial?: ImagePayload;
-};
-
-function parseResult(result: {
-  structuredContent?: unknown;
-  content: unknown[];
-  _meta?: unknown;
-}): Result | null {
-  let payload = result.structuredContent;
-  if (!payload) {
-    const text = result.content.find(
-      (c): c is { type: "text"; text: string } =>
-        !!c && typeof c === "object" && "type" in c && c.type === "text",
-    );
-    if (text)
-      try {
-        payload = JSON.parse(text.text)?.structuredContent;
-      } catch {
-        return null;
-      }
-  }
-  let builds: BuildRecommendation[];
-  if (payload && typeof payload === "object" && "builds" in payload) {
-    const parsed = LineupResult.safeParse(payload);
-    if (!parsed.success) return null;
-    builds = parsed.data.builds;
-  } else {
-    const parsed = PresentationResult.safeParse(payload);
-    if (!parsed.success) return null;
-    const { additional_builds, variants = [], ...first } = parsed.data;
-    const options = variants.filter(v => !("lineup_index" in v));
-    const mirrors = variants.filter(v => "lineup_index" in v);
-    // A cached single-build schema may preserve the legacy switch buttons
-    // while dropping additional_builds. Treat those buttons as trainees.
-    const rest = additional_builds ?? mirrors.map(({ lineup_index, label, tradeoff, ...row }) => row);
-    builds = [{ ...first, variants: options }, ...rest];
-  }
-  const meta = result._meta as {
-    artwork?: ImagePayload; card_details?: Result["details"]; lineup_ids?: string[];
-  } | undefined;
-  if (builds.length > 5 || builds.some(b => b.server !== builds[0].server)) return null;
-  if (meta?.lineup_ids && (meta.lineup_ids.length !== builds.length ||
-    builds.some((b, i) => b.trainee.id !== meta.lineup_ids![i]))) return null;
-  return { builds, initial: meta?.artwork, details: meta?.card_details ?? {} };
-}
 
 function traineeLabels(builds: BuildRecommendation[]) {
   const names = builds.map((b) => shortName(b.trainee.name));
@@ -87,7 +37,7 @@ function Lineup({ app, result }: { app: App; result: Result }) {
     const b = index === null ? null : builds[index];
     const selection = b
       ? { server: b.server, trainee_id: b.trainee.id, target: b.target, scenario: b.scenario,
-          deck: b.variants?.[plan - 1]?.label ?? "Recommended" }
+          deck: b.variants?.[plan - 1]?.label ?? "Recommended", trainee_ids: builds.map(row => row.trainee.id) }
       : { view: "All builds", trainee_ids: builds.map((build) => build.trainee.id) };
     void app.updateModelContext({
       content: [{ type: "text", text: "Umamusume Build View selection " + JSON.stringify(selection) }],
@@ -137,6 +87,7 @@ function Lineup({ app, result }: { app: App; result: Result }) {
         <BuildRow
           key={index}
           base={build}
+          roster={builds}
           app={app}
           details={details}
           visible={comparing || active === index}
@@ -159,26 +110,32 @@ function Lineup({ app, result }: { app: App; result: Result }) {
 }
 
 function AppView() {
-  const [state, setState] = useState<{ result: Result | null; version: number }>();
+  const [state, setState] = useState<Result | null>();
+  const current = useRef<Result | null>(null);
+  const sequence = useRef(0);
   const { app, isConnected, error } = useApp({
-    appInfo: { name: "Umamusume Build Advisor", version: "0.12.0" },
+    appInfo: { name: "Umamusume Build Advisor", version: "0.12.1" },
     capabilities: {},
     onAppCreated: (bridge) => {
       bridge.ontoolresult = (result) => {
-        const next = result.isError ? null : parseResult(result);
-        setState((prev) => ({ result: next, version: (prev?.version ?? 0) + 1 }));
+        const ticket = ++sequence.current;
+        void receive(bridge, result, current.current).then(next => {
+          if (ticket !== sequence.current) return;
+          current.current = next;
+          setState(next);
+        });
       };
     },
   });
   useHostStyleVariables(app, app?.getHostContext());
   return (
     <main>
-      {error ? (
+      {app && state ? (
+        <Lineup app={app} key={viewKey(state)} result={state} />
+      ) : error ? (
         <p role="alert">Couldn’t connect to ChatGPT. See the build in chat.</p>
-      ) : state && !state.result ? (
-        <p role="alert">Couldn’t load the build. Check the tool result in chat.</p>
-      ) : app && state?.result ? (
-        <Lineup app={app} key={state.version} result={state.result} />
+      ) : state === null ? (
+        <p role="alert">Couldn’t restore the complete build. Ask to show the full lineup again.</p>
       ) : (
         <p className="muted" role="status">
           {isConnected ? "Waiting for builds…" : "Connecting to the advisor…"}

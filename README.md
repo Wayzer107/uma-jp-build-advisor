@@ -2,7 +2,9 @@
 
 This repository is the public, versioned source for static Umamusume game facts used by the private ChatGPT Build Advisor. The advisor keeps user inventory and training progress in a separate private repository.
 
-## Interactive Build View · 0.12.0
+## Interactive Build View · 0.12.1
+
+A repeated or partial tool result keeps the complete lineup and your current selection in the open widget. A recreated widget can recover the same [multi-trainee presentation](docs/inventory-profile.md#multi-build-presentation) from a short-lived private snapshot.
 
 Every deck shows Speed, Stamina, Power, Guts, Wit and gross SP. Simulated plans include run count, means and P10/P50/P90. Switch decks to see mean changes from the recommendation and the reasons for all six picks. [Presentation inputs](docs/inventory-profile.md#career-results-in-build-view) support direct summaries and completed jobs.
 

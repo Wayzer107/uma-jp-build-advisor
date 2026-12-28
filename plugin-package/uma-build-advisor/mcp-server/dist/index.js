@@ -36901,6 +36901,10 @@ function recordKinds() {
   return Object.keys(ENTITY_LAYOUT);
 }
 
+// src/tools/lineup-replay.ts
+import { randomUUID as randomUUID2 } from "node:crypto";
+import { gzipSync, gunzipSync } from "node:zlib";
+
 // src/tools/jp-events.ts
 import path4 from "node:path";
 import { createHash } from "node:crypto";
@@ -37431,7 +37435,7 @@ function recommendationText(value2) {
 }
 
 // src/tools/presentation-guidance.ts
-var PRESENT_BUILD = "Before answering a build request, open the interactive Build View once in this reply, even for a saved or unchanged deck. For one trainee call build.present_recommendation with six supports and put alternate decks in variants. For 2\u20135 trainees call build.present_lineup with every recommended runner. Each trainee needs five stat_priorities (Speed, Stamina, Power, Guts, Wit) with target (string or null) and a reason on each. Omit unchanged variant goals or repeat all five. Supply simulation for each deck including variants, using {job_id} or {runs_per_deck, estimated_finish} with mean and p10/p50/p90 for every stat and skill_points. For static plans explain unsimulated_reason. Cached tools can pass simulations= followed by a JSON array of those objects in deck order (primary first), or a JSON object with unsimulated_reason, as one constraints.preferences entry per trainee. Explain each card, key skills, opportunity costs and when to switch. Use the widget's game artwork. Skip presentation for explanation-only or text-only requests.";
+var PRESENT_BUILD = "Before answering a build request, open the interactive Build View once in this reply, even for a saved or unchanged deck. For one trainee call build.present_recommendation with six supports and put alternate decks in variants. For 2\u20135 trainees call build.present_lineup with every recommended runner. On a lineup revision keep every trainee in order unless the user changes the roster. A selected trainee identifies the edit target. Each trainee needs five stat_priorities (Speed, Stamina, Power, Guts, Wit) with target (string or null) and a reason on each. Omit unchanged variant goals or repeat all five. Supply simulation for each deck including variants, using {job_id} or {runs_per_deck, estimated_finish} with mean and p10/p50/p90 for every stat and skill_points. For static plans explain unsimulated_reason. Cached tools can pass simulations= followed by a JSON array of those objects in deck order (primary first), or a JSON object with unsimulated_reason, as one constraints.preferences entry per trainee. Explain each card, key skills, opportunity costs and when to switch. Use the widget's game artwork. Skip presentation for explanation-only or text-only requests.";
 var LINEUP_FALLBACK = "If build.present_lineup is missing, call build.present_recommendation with the first build plus additional_builds. If that field is missing too, pass additional_builds=<JSON array of remaining complete builds without server> as one constraints.preferences string. Check Widget roster before answering.";
 
 // src/tools/reuse.ts
@@ -37450,6 +37454,7 @@ async function connect() {
  CREATE TABLE IF NOT EXISTS chunks(job TEXT, start INTEGER, samples TEXT, PRIMARY KEY(job,start));
  CREATE TABLE IF NOT EXISTS experiments(id TEXT PRIMARY KEY REFERENCES jobs(id) ON DELETE CASCADE,owner TEXT,catalog TEXT,model TEXT, fingerprint TEXT,trainee TEXT,scenario TEXT,objective TEXT,kind TEXT,preview TEXT);
  CREATE INDEX IF NOT EXISTS by_request ON experiments(fingerprint);
+ CREATE TABLE IF NOT EXISTS lineup_views(id TEXT PRIMARY KEY,owner TEXT NOT NULL,expires INTEGER NOT NULL,data BLOB NOT NULL);
  CREATE TABLE IF NOT EXISTS evidence(owner TEXT, topic_key TEXT, catalog TEXT, profile TEXT, checked INTEGER, expires INTEGER, data TEXT, PRIMARY KEY(owner,topic_key));
  PRAGMA foreign_keys=ON;`);
     db = conn;
@@ -37469,6 +37474,7 @@ function transaction(d, f) {
 }
 function prune(d) {
   const now = Date.now();
+  d.prepare("DELETE FROM lineup_views WHERE expires<=?").run(now);
   d.prepare("DELETE FROM evidence WHERE expires<=?").run(now);
   d.prepare(
     "DELETE FROM jobs WHERE NOT (" + active + ") AND changed < ? - CASE WHEN state='completed' THEN ? ELSE ? END"
@@ -37734,6 +37740,66 @@ async function recall(config2, q, compact = false) {
       ...JSON.parse(String(preview))
     })),
     next_offset: notes.length > offset + limit || runs.length > limit ? offset + limit : null
+  };
+}
+
+// src/tools/response-budget.ts
+var MCP_REPLY_BUDGET = 900 * 1024;
+function replyBytes(data) {
+  const text2 = JSON.stringify(data);
+  return Buffer.byteLength(JSON.stringify({ content: [{ type: "text", text: text2 }], structuredContent: data }));
+}
+function boundedPage(items, response) {
+  const full = response([...items]);
+  if (replyBytes(full) <= MCP_REPLY_BUDGET) return full;
+  let best = response([]);
+  if (replyBytes(best) > MCP_REPLY_BUDGET) throw new Error("The response metadata exceeds the safe MCP reply budget. Stored data is unchanged.");
+  let low = 1;
+  let high = items.length - 1;
+  let fitted = 0;
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+    const candidate = response(items.slice(0, middle));
+    if (replyBytes(candidate) <= MCP_REPLY_BUDGET) {
+      best = candidate;
+      fitted = middle;
+      low = middle + 1;
+    } else {
+      high = middle - 1;
+    }
+  }
+  if (items.length && !fitted) throw new Error("One record exceeds the safe MCP reply budget. Stored data is unchanged; ownership is not empty.");
+  return best;
+}
+
+// src/tools/lineup-replay.ts
+var Replay = external_exports.object({
+  server: external_exports.enum(["ja", "global"]),
+  id: external_exports.string().uuid()
+}).strict();
+async function saveLineup(config2, builds, details) {
+  const d = await connect();
+  const server3 = builds[0].server;
+  const owner = ownerKey(config2, server3);
+  const id = randomUUID2();
+  const now = Date.now();
+  const data = gzipSync(JSON.stringify({ builds, details }), { level: 1 });
+  transaction(d, () => {
+    d.prepare("DELETE FROM lineup_views WHERE expires <= ?").run(now);
+    d.prepare("INSERT INTO lineup_views (id,owner,expires,data) VALUES (?,?,?,?)").run(id, owner, now + 864e5, data);
+    d.prepare("DELETE FROM lineup_views WHERE id IN (SELECT id FROM lineup_views WHERE owner=? ORDER BY expires DESC, rowid DESC LIMIT -1 OFFSET 32)").run(owner);
+  });
+  return { id, server: server3, count: builds.length };
+}
+async function restoreLineup(config2, { id, server: server3 }) {
+  const db2 = await connect();
+  const row = db2.prepare("SELECT data FROM lineup_views WHERE id=? AND owner=? AND expires>?").get(id, ownerKey(config2, server3), Date.now());
+  if (!(row?.data instanceof Uint8Array)) throw Error("Lineup unavailable or expired.");
+  const { builds, details } = JSON.parse(gunzipSync(row.data, { maxOutputLength: MCP_REPLY_BUDGET }).toString());
+  return {
+    content: [{ type: "text", text: "Restored this presentation." }],
+    structuredContent: { builds },
+    _meta: { lineup_ids: builds.map((b) => b.trainee.id), card_details: details }
   };
 }
 
@@ -38923,37 +38989,6 @@ import { join as join4 } from "node:path";
 
 // src/repositories/profile-reader.ts
 import path6 from "node:path";
-
-// src/tools/response-budget.ts
-var MCP_REPLY_BUDGET = 900 * 1024;
-function replyBytes(data) {
-  const text2 = JSON.stringify(data);
-  return Buffer.byteLength(JSON.stringify({ content: [{ type: "text", text: text2 }], structuredContent: data }));
-}
-function boundedPage(items, response) {
-  const full = response([...items]);
-  if (replyBytes(full) <= MCP_REPLY_BUDGET) return full;
-  let best = response([]);
-  if (replyBytes(best) > MCP_REPLY_BUDGET) throw new Error("The response metadata exceeds the safe MCP reply budget. Stored data is unchanged.");
-  let low = 1;
-  let high = items.length - 1;
-  let fitted = 0;
-  while (low <= high) {
-    const middle = Math.floor((low + high) / 2);
-    const candidate = response(items.slice(0, middle));
-    if (replyBytes(candidate) <= MCP_REPLY_BUDGET) {
-      best = candidate;
-      fitted = middle;
-      low = middle + 1;
-    } else {
-      high = middle - 1;
-    }
-  }
-  if (items.length && !fitted) throw new Error("One record exceeds the safe MCP reply budget. Stored data is unchanged; ownership is not empty.");
-  return best;
-}
-
-// src/repositories/profile-reader.ts
 async function readProfile(config2, server3) {
   const root = assertPathWithin(config2.privateRepoRoot, path6.join(config2.privateRepoRoot, "profiles", server3));
   const currentPath = assertPathWithin(root, path6.join(root, "current.json"));
@@ -39733,7 +39768,7 @@ async function design(config2, x) {
 }
 
 // src/tools/career-jobs.ts
-import { randomUUID as randomUUID2 } from "node:crypto";
+import { randomUUID as randomUUID3 } from "node:crypto";
 import { join as join5 } from "node:path";
 import { writeFileSync, readFileSync } from "node:fs";
 var Queue = Career.extend({ runs_per_deck: external_exports.number().int().min(10).max(5e3) });
@@ -39768,7 +39803,7 @@ async function submit(config2, plan, total) {
     if (!online()) throw Error("Background worker offline.");
     if (Number(d.prepare("SELECT count(*) AS n FROM jobs WHERE " + active).get()?.n) >= 4)
       throw Error("Queue full. Check active jobs before retrying.");
-    const key = randomUUID2();
+    const key = randomUUID3();
     const now = Date.now();
     d.prepare("INSERT INTO jobs VALUES(?,?,?,'queued',?,0,?,NULL)").run(key, now, now, text2, total);
     record2(key);
@@ -40188,8 +40223,9 @@ function registerGameImageTools(server3) {
 }
 
 // src/tools/build-view.ts
-var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.12.0.html";
+var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.12.1.html";
 var BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.12.0.html",
   "ui://uma-build-advisor/build-view-v0.11.0.html",
   "ui://uma-build-advisor/build-view-v0.10.1.html",
   "ui://uma-build-advisor/build-view-v0.10.0.html",
@@ -40283,11 +40319,18 @@ async function present(input2) {
       card_details: Object.assign({}, ...assembled.map((row) => row.details))
     }
   };
-  const budget = MCP_REPLY_BUDGET - Buffer.byteLength(JSON.stringify(response)) - 256;
+  const budget = MCP_REPLY_BUDGET - Buffer.byteLength(JSON.stringify(response)) - 512;
   if (budget < 0) return { isError: true, content: [{
     type: "text",
     text: "Builds exceed the reply limit. Keep all trainees, use job references, trim repeated wording and omit optional card comparisons. Keep all five stats, SP, percentiles and requested decks."
   }] };
+  if (others.length) {
+    const ref = await saveLineup(config2, builds, response._meta.card_details).catch(() => void 0);
+    if (ref) {
+      Object.assign(response._meta, { lineup_ref: ref });
+      response.content[0].text = response.content[0].text.replace("\n\n", "\nBuild View " + ref.server + "/" + ref.id + "/" + ref.count + "\n\n");
+    }
+  }
   for (const prior of builds) {
     await saveEvidence(config2, {
       kind: "proposal",
@@ -40305,6 +40348,13 @@ async function present(input2) {
   return { ...response, _meta: { ...response._meta, artwork } };
 }
 function registerBuildView(server3) {
+  j(server3, "build.restore_lineup", {
+    title: "Restore the displayed lineup",
+    description: "App-only recovery of this exact private Build View after an incomplete host replay.",
+    inputSchema: Replay,
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    _meta: { ui: { visibility: ["app"] } }
+  }, async (input2) => restoreLineup((await loadConfig()).config, input2));
   for (const uri of [BUILD_VIEW_URI, ...BUILD_VIEW_ALIASES]) G(
     server3,
     "Umamusume build recommendation view",
@@ -40328,7 +40378,7 @@ function registerBuildView(server3) {
     {
       ...presentationOptions,
       title: "Show a team of 2\u20135 Umamusume trainees",
-      description: "Use for every multi-trainee build, team, or selection of runners, including reserves and trainees you suggest. One call with the entire ordered builds array. Each entry has a trainee, role, six supports, its own rental, guidance and optional deck variants. Check Widget roster against the names in your answer. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. A proposal lead is cached privately for up to one day.",
+      description: "Use for every multi-trainee build, team, or selection of runners, including reserves and trainees you suggest. One call with the entire ordered builds array. Each entry has a trainee, role, six supports, its own rental, guidance and optional deck variants. Check Widget roster against the names in your answer. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. Proposal leads and multi-trainee replay data are cached privately for up to one day.",
       inputSchema: LineupInput,
       outputSchema: LineupResult
     },
@@ -40340,7 +40390,7 @@ function registerBuildView(server3) {
     {
       ...presentationOptions,
       title: "Open the interactive Umamusume Build View",
-      description: "Call before answering for one trainee, including revised or saved builds and requests to show the deck again. Displays the six game cards, skills and deck variants. Give each support_id a reason. Set owned:false for one rental with proposed LB. For multiple trainees use build.present_lineup or the older additional_builds format. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. A proposal lead is cached privately for up to one day.",
+      description: "Call before answering for one trainee, including revised or saved builds and requests to show the deck again. Displays the six game cards, skills and deck variants. Give each support_id a reason. Set owned:false for one rental with proposed LB. For multiple trainees use build.present_lineup or the older additional_builds format. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. Proposal leads and multi-trainee replay data are cached privately for up to one day.",
       inputSchema: PresentationInput,
       outputSchema: PresentationResult
     },
@@ -40402,7 +40452,7 @@ import { execFile as execFileCallback } from "node:child_process";
 import { promisify } from "node:util";
 import { mkdir, readFile as readFile6, unlink, writeFile } from "node:fs/promises";
 import path8 from "node:path";
-import { randomUUID as randomUUID3 } from "node:crypto";
+import { randomUUID as randomUUID4 } from "node:crypto";
 
 // src/repositories/inventory-query.ts
 async function readInventorySummary(config2, server3) {
@@ -40611,7 +40661,7 @@ function registerInventoryTools(server3) {
         JSON.parse(payload_json);
         const { config: config2 } = await loadConfig();
         const chosenServer = selectedServer;
-        const candidateId = `${chosenServer}-${Date.now().toString(36)}-${randomUUID3().replace(/-/g, "").slice(0, 12)}`;
+        const candidateId = `${chosenServer}-${Date.now().toString(36)}-${randomUUID4().replace(/-/g, "").slice(0, 12)}`;
         const importDir = assertPathWithin(getStateRoot(), path8.join(getStateRoot(), "imports", chosenServer));
         await mkdir(importDir, { recursive: true });
         const inputPath = assertPathWithin(importDir, path8.join(importDir, `${candidateId}.input.json`));
@@ -40696,7 +40746,7 @@ function registerInventoryTools(server3) {
 // src/tools/maintenance.ts
 import { execFile as execFileCallback2 } from "node:child_process";
 import { promisify as promisify2 } from "node:util";
-import { randomUUID as randomUUID4 } from "node:crypto";
+import { randomUUID as randomUUID5 } from "node:crypto";
 import { copyFile, mkdir as mkdir2, readFile as readFile7, stat as stat3, unlink as unlink2, writeFile as writeFile2 } from "node:fs/promises";
 import path9 from "node:path";
 var execFile2 = promisify2(execFileCallback2);
@@ -40860,7 +40910,7 @@ function registerMaintenanceTools(server3) {
           return reply2({ server: chosenServer, status: "source_unavailable", message: "No local Japanese game install is available on this host. Use a Windows machine with the installed game to refresh catalog data; this host can continue serving the published catalog." });
         }
         const stagingRoot = assertPathWithin(config2.publicRepoRoot, path9.join(config2.publicRepoRoot, ".staging", "catalog-candidates"));
-        const candidateId = `ja-${randomUUID4().replace(/-/g, "").slice(0, 8)}-${Date.now()}`;
+        const candidateId = `ja-${randomUUID5().replace(/-/g, "").slice(0, 8)}-${Date.now()}`;
         const candidateRoot = assertPathWithin(stagingRoot, path9.join(stagingRoot, candidateId, "ja"));
         const exporter = assertPathWithin(config2.publicRepoRoot, path9.join(config2.publicRepoRoot, "scripts", "export_catalog.py"));
         const result2 = await runCli(config2.pythonPath, [
@@ -40989,7 +41039,7 @@ function registerReferenceTools(server3) {
         const events2 = await readEvents(config2, manifest);
         return reply3({
           server: selectedServer,
-          runtime_version: "0.12.0",
+          runtime_version: "0.12.1",
           manifest: compactManifest(manifest),
           ...selectedServer === "ja" ? { event_supplement: events2 ? { coverage: events2.coverage, feeds: events2.feeds, fallback_source: events2.source, scope: "Separate JP community supplement. Check the source on each record. Coverage counts parsed choices, including fields the simulator omits." } : null } : {},
           setup_warnings: warnings
@@ -41796,7 +41846,7 @@ function registerBuildContext(mcp) {
 var server2 = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.12.0"
+    version: "0.12.1"
   },
   {
     instructions: [

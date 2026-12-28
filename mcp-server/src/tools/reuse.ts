@@ -26,6 +26,7 @@ export async function connect() {
  CREATE TABLE IF NOT EXISTS chunks(job TEXT, start INTEGER, samples TEXT, PRIMARY KEY(job,start));
  CREATE TABLE IF NOT EXISTS experiments(id TEXT PRIMARY KEY REFERENCES jobs(id) ON DELETE CASCADE,owner TEXT,catalog TEXT,model TEXT, fingerprint TEXT,trainee TEXT,scenario TEXT,objective TEXT,kind TEXT,preview TEXT);
  CREATE INDEX IF NOT EXISTS by_request ON experiments(fingerprint);
+ CREATE TABLE IF NOT EXISTS lineup_views(id TEXT PRIMARY KEY,owner TEXT NOT NULL,expires INTEGER NOT NULL,data BLOB NOT NULL);
  CREATE TABLE IF NOT EXISTS evidence(owner TEXT, topic_key TEXT, catalog TEXT, profile TEXT, checked INTEGER, expires INTEGER, data TEXT, PRIMARY KEY(owner,topic_key));
  PRAGMA foreign_keys=ON;`);
     db = conn;
@@ -45,6 +46,7 @@ export function transaction<T>(d: DatabaseSync, f: () => T) {
 }
 export function prune(d: DatabaseSync) {
   const now = Date.now();
+  d.prepare("DELETE FROM lineup_views WHERE expires<=?").run(now);
   d.prepare("DELETE FROM evidence WHERE expires<=?").run(now);
   d.prepare(
     "DELETE FROM jobs WHERE NOT (" +

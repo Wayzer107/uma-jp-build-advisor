@@ -5,6 +5,7 @@ import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from "@model
 import { z } from "zod";
 import { loadConfig } from "../config.js";
 import { getRecord } from "../repositories/catalog-reader.js";
+import { Replay, restoreLineup, saveLineup } from "./lineup-replay.js";
 import { saveEvidence } from "./reuse.js";
 import { prepareResults, resultResolver } from "./presentation-results.js";
 import { assembleBuild } from "./assemble-build.js";
@@ -18,10 +19,11 @@ import { loadGameImages } from "./game-images.js";
 import type { ImageRequest } from "../types/game-images.js";
 import { MCP_REPLY_BUDGET } from "./response-budget.js";
 
-const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.12.0.html";
+const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.12.1.html";
 // Existing ChatGPT connections may retain a previous tool descriptor. Keep
 // those resource addresses readable rather than breaking presentation.
 const BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.12.0.html",
   "ui://uma-build-advisor/build-view-v0.11.0.html",
   "ui://uma-build-advisor/build-view-v0.10.1.html",
   "ui://uma-build-advisor/build-view-v0.10.0.html",
@@ -123,9 +125,18 @@ async function present(input: z.infer<typeof PresentationInput> | z.infer<typeof
       card_details: Object.assign({}, ...assembled.map(row => row.details)),
     },
   };
-  const budget = MCP_REPLY_BUDGET - Buffer.byteLength(JSON.stringify(response)) - 256;
+  const budget = MCP_REPLY_BUDGET - Buffer.byteLength(JSON.stringify(response)) - 512;
   if (budget < 0) return { isError: true, content: [{ type: "text" as const,
     text: "Builds exceed the reply limit. Keep all trainees, use job references, trim repeated wording and omit optional card comparisons. Keep all five stats, SP, percentiles and requested decks." }] };
+  if (others.length) {
+    const ref = await saveLineup(config, builds, response._meta.card_details).catch(() => undefined);
+    if (ref) {
+      Object.assign(response._meta, { lineup_ref: ref });
+      // Some hosts discard _meta when recreating the iframe. Keep a second
+      // pointer in the receipt without changing legacy structured schemas.
+      response.content[0].text = response.content[0].text.replace("\n\n", "\nBuild View " + ref.server + "/" + ref.id + "/" + ref.count + "\n\n");
+    }
+  }
   // Only cache successful, complete sets. A lead is not verified strategy.
   for (const prior of builds) {
     await saveEvidence(config, {
@@ -142,6 +153,14 @@ async function present(input: z.infer<typeof PresentationInput> | z.infer<typeof
 }
 
 export function registerBuildView(server: McpServer): void {
+  registerAppTool(server, "build.restore_lineup", {
+    title: "Restore the displayed lineup",
+    description: "App-only recovery of this exact private Build View after an incomplete host replay.",
+    inputSchema: Replay,
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    _meta: { ui: { visibility: ["app"] } },
+  }, async (input: z.infer<typeof Replay>) => restoreLineup((await loadConfig()).config, input));
+
   for (const uri of [BUILD_VIEW_URI, ...BUILD_VIEW_ALIASES]) registerAppResource(
     server,
     "Umamusume build recommendation view",
@@ -166,7 +185,7 @@ export function registerBuildView(server: McpServer): void {
     {
       ...presentationOptions,
       title: "Show a team of 2–5 Umamusume trainees",
-      description: "Use for every multi-trainee build, team, or selection of runners, including reserves and trainees you suggest. One call with the entire ordered builds array. Each entry has a trainee, role, six supports, its own rental, guidance and optional deck variants. Check Widget roster against the names in your answer. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. A proposal lead is cached privately for up to one day.",
+      description: "Use for every multi-trainee build, team, or selection of runners, including reserves and trainees you suggest. One call with the entire ordered builds array. Each entry has a trainee, role, six supports, its own rental, guidance and optional deck variants. Check Widget roster against the names in your answer. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. Proposal leads and multi-trainee replay data are cached privately for up to one day.",
       inputSchema: LineupInput,
       outputSchema: LineupResult,
     },
@@ -179,7 +198,7 @@ export function registerBuildView(server: McpServer): void {
     {
       ...presentationOptions,
       title: "Open the interactive Umamusume Build View",
-      description: "Call before answering for one trainee, including revised or saved builds and requests to show the deck again. Displays the six game cards, skills and deck variants. Give each support_id a reason. Set owned:false for one rental with proposed LB. For multiple trainees use build.present_lineup or the older additional_builds format. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. A proposal lead is cached privately for up to one day.",
+      description: "Call before answering for one trainee, including revised or saved builds and requests to show the deck again. Displays the six game cards, skills and deck variants. Give each support_id a reason. Set owned:false for one rental with proposed LB. For multiple trainees use build.present_lineup or the older additional_builds format. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. Proposal leads and multi-trainee replay data are cached privately for up to one day.",
       inputSchema: PresentationInput,
       outputSchema: PresentationResult,
     },

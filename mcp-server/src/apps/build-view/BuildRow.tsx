@@ -21,6 +21,7 @@ function OwnershipCount({ deck }: { deck: DeckSlot[] }) {
 
 type Props = {
   base: BuildRecommendation;
+  roster: BuildRecommendation[];
   app: App;
   details: Record<string, CardDetails>;
   visible: boolean;
@@ -34,7 +35,7 @@ type Props = {
 };
 
 export function BuildRow({
-  base, app, details, visible, plan, setPlan, single, showScenario, showOutfit, open, toggle,
+  base, roster, app, details, visible, plan, setPlan, single, showScenario, showOutfit, open, toggle,
 }: Props) {
   const [selected, select] = useState<number | null>(null);
   const [editing, setEditing] = useState(false);
@@ -69,7 +70,7 @@ export function BuildRow({
   }
   const ask: Ask = async (action, other) => {
     if (sending) return;
-    const text = promptFor(base, plan, selected, preference, action, other);
+    const text = promptFor(base, plan, selected, preference, action, other, roster);
     setCardAction(action !== "revise" && action !== "compare");
     setSending(true);
     setMessage("");
