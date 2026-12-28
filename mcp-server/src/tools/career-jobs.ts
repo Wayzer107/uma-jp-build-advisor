@@ -8,6 +8,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import type { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 import { Career, policies, prepare, runChunk, report, type Sample } from "./career.js";
+import { PRESENT_BUILD } from "./presentation-guidance.js";
 
 export const Queue = Career.extend({ runs_per_deck: z.number().int().min(10).max(5000) });
 export const JobId = z.object({ job_id: z.string().uuid() }).strict();
@@ -73,6 +74,7 @@ export async function status(id?: string) {
     interpretation:
       "Original inputs and labels. Revalidate against current catalog and collection before applying historical results.",
     worker_online: online(),
+    presentation: row.state === "completed" ? PRESENT_BUILD : undefined,
     result: result ? JSON.parse(String(result)) : undefined,
   };
 }

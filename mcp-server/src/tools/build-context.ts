@@ -35,6 +35,7 @@ import { Trials, trials } from "./trials.js";
 import { refine, Queue, JobId, enqueue, status, cancel } from "./career-jobs.js";
 import { Career, simulateCareer } from "./career.js";
 import { asPick, resolver } from "./assemble-build.js";
+import { PRESENT_BUILD, LINEUP_FALLBACK } from "./presentation-guidance.js";
 
 const roles = ["Speed", "Stamina", "Power", "Guts", "Wit", "Pal", "Group"] as const;
 const query = z.string().trim().min(1).max(120);
@@ -368,7 +369,7 @@ export async function readBuildContext(config: AdvisorConfig, input: z.infer<typ
         ).catch(() => ({ unavailable: true }));
   const result = boundedPage(cards, (rows) => ({
     ...status,
-    presentation: "Team or shortlist: include all recommended runners in one build.present_lineup builds array (2–5). If unavailable, use build.present_recommendation once with the first build plus additional_builds. If discovery lacks that field, pass additional_builds=<JSON array of remaining complete builds without server> as one constraints.preferences string. Check Widget roster before answering.",
+    presentation: PRESENT_BUILD + " " + LINEUP_FALLBACK,
     prior_evidence: prior,
     evidence_index: extra ? "matched" : "missing or mismatched",
     trainee: trainee

@@ -172,8 +172,8 @@ export function registerBuildView(server: McpServer): void {
     "build.present_recommendation",
     {
       ...presentationOptions,
-      title: "Show one Umamusume trainee and deck options",
-      description: "Use for a single trainee. For two or more use build.present_lineup once with every suggested trainee. For older clients additional_builds is still supported. Give each support_id a deck-specific reason. Set owned:false for one rental with proposed LB. Variants change the same trainee's deck. A proposal lead is cached privately for up to one day.",
+      title: "Open the interactive Umamusume Build View",
+      description: "Call before answering for one trainee, including revised or saved builds and requests to show the deck again. Displays the six game cards, skills and deck variants. Give each support_id a reason. Set owned:false for one rental with proposed LB. For multiple trainees use build.present_lineup or the older additional_builds format. A proposal lead is cached privately for up to one day.",
       inputSchema: PresentationInput,
       outputSchema: PresentationResult,
     },

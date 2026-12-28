@@ -10,6 +10,16 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
+## Release 0.11.1 · Restore single and saved Build View requests
+
+The lineup change removed the explicit before-answer step for individual builds. Its duplicate-presentation rule was ambiguous across turns. The advisor skill and server now specify one presentation per requested build reply, including a request to show a saved or unchanged deck again. Alternate decks for the same trainee stay in variants. Read-only explanations and explicit text-only requests can skip the widget. Context, standalone evidence recall and completed job results carry the presentation guidance so older tool lists also receive it. The widget and all 15 resource addresses are unchanged.
+
+Deployed the Pi runtime and updated the private account plugin in place. Verified both manifests, skill, unchanged app and tunnel bindings, both connected catalog and inventory reads, liveness, readiness and control-plane polling. The full build and nine workflow checks passed on the build and staged bundle. A connected single-trainee replay returned six cards and three variants from saved results. Chromium in a simulated MCP host verified the connected structured result against the local response, rendering with the server artwork at 390 and 1280 pixels and fetching artwork when metadata was omitted at 320 pixels. Checked the rental marker, deck changes, card details, Skills and Refine build. No careers were rerun.
+
+Both the current and compatibility requests also passed a four-trainee replay at phone width using the installed bundle. Each switch displayed the expected six IDs and **All builds** displayed 24 cards. The connected context, recall and completed report all returned the updated guidance.
+
+The available chat still exposed the older single-build tool definition. Refresh the existing Umamusume MCP connection in ChatGPT Plugins and start a fresh chat for the new lineup descriptor. The conversation that produced the substitute view had no accessible tool trace. Automatic selection and rendering in ordinary ChatGPT web and native mobile remain unverified.
+
 ## Release 0.11.0 · Complete trainee lineups
 
 Use [`build.present_lineup`](../inventory-profile.md#multi-build-presentation) once for teams of two to five. It validates every six-card plan before returning the ordered lineup. The advisor checks the returned **Widget roster** against its recommendations. Use `build.present_recommendation` for one trainee. Older tool definitions can still send the remaining builds through the documented compatibility format. The server serves one widget at all 15 resource addresses.
