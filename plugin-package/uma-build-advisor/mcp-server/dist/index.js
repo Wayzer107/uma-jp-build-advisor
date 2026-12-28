@@ -39009,7 +39009,7 @@ function registerReferenceTools(server3) {
         const events2 = await readEvents(config2, manifest);
         return reply3({
           server: selectedServer,
-          runtime_version: "0.9.3",
+          runtime_version: "0.9.4",
           manifest: compactManifest(manifest),
           ...selectedServer === "ja" ? { event_supplement: events2 ? { coverage: events2.coverage, feeds: events2.feeds, fallback_source: events2.source, scope: "Separate JP community supplement. Check the source on each record. Coverage counts parsed choices, including fields the simulator omits." } : null } : {},
           setup_warnings: warnings
@@ -39739,7 +39739,29 @@ function summarize(rows, base, caps) {
     }))
   };
 }
+function readRaceTarget(input2) {
+  const prefix = "race_target=";
+  const prefs = input2.constraints?.preferences ?? [];
+  const encoded = prefs.filter((v) => v.startsWith(prefix));
+  if (!encoded.length) return input2;
+  if (encoded.length !== 1 || input2.race_target)
+    throw Error("Provide exactly one race target, either in race_target or in preferences.");
+  const text2 = encoded[0].slice(prefix.length);
+  if (text2.length > 16384) throw Error("Encoded race target too long.");
+  let target2;
+  try {
+    target2 = JSON.parse(text2);
+  } catch {
+    throw Error("Expected a JSON object after race_target=.");
+  }
+  return {
+    ...input2,
+    race_target: RaceTarget.parse(target2),
+    constraints: { ...input2.constraints, preferences: prefs.filter((v) => !v.startsWith(prefix)) }
+  };
+}
 async function prepare(config2, input2, optionalFrom = Infinity, trainingOnly = false) {
+  if (!trainingOnly) input2 = readRaceTarget(input2);
   const scenario = await getRecord(config2, input2.server, "scenario", input2.scenario_id);
   const caps = ["speed", "stamina", "pow", "guts", "wiz"].map(
     (k) => 1200 + scenario?.raw_parameters?.["max_" + k]
@@ -39955,7 +39977,7 @@ async function design(config2, x) {
   const plan = await prepare(config2, { ...context, decks }, first);
   if (metric === "team_trials_points" && !plan.eventPlan?.fixed)
     throw Error("team_trials_points requires Team Trials scoring assumptions.");
-  if (metric === "event_golds" && (!context.race_target?.style || !(context.race_target.course_id || context.race_target.surface && context.race_target.distance)))
+  if (metric === "event_golds" && (!plan.input.race_target?.style || !(plan.input.race_target.course_id || plan.input.race_target.surface && plan.input.race_target.distance)))
     throw Error("For event_golds provide style plus distance and surface or course_id.");
   const pairs = plan.input.decks.slice(first).map((d) => parents.get(d.label));
   for (const [k, v] of Object.entries(floors ?? {})) {
@@ -40909,7 +40931,7 @@ function registerBuildContext(mcp) {
 var server2 = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.9.3"
+    version: "0.9.4"
   },
   {
     instructions: [

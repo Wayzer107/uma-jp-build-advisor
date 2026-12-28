@@ -10,6 +10,10 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
+## Release 0.9.4 · Compatibility for cached tool definitions
+
+The MCP package accepts a strictly validated race_target JSON value in constraints.preferences for older clients. See the [request guide](../../simulator/README.md#rust-careers-and-team-trials-in-093). Both input forms produce the same cache identity. Runtime and worker lock remain in career-0.9.3. The simulation engine and scoring formulas are unchanged.
+
 ## Release 0.9.3 · Targeted JP careers
 
 The [native adapter](../../simulator/README.md#rust-careers-and-team-trials-in-093) runs scenario 15 with SSR Azuma or without outing cards. Use career-0.9.3 for both the JVM files and native executable. Update the worker lock while idle. Keep 0.9.2 available for rollback. The reference supplement remains on the verified 0.9.2 snapshot. No game installation data or personal profiles are packaged.

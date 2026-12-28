@@ -275,12 +275,37 @@ function summarize(rows: Sample[], base: Sample[] | undefined, caps: number[]) {
 }
 
 export type CareerInput = z.infer<typeof Career>;
+// A client may still advertise the previous MCP schema. Keep the compatibility
+// encoding explicit, strictly validated and identical in cache identity.
+function readRaceTarget(input: CareerInput): CareerInput {
+  const prefix = "race_target=";
+  const prefs = input.constraints?.preferences ?? [];
+  const encoded = prefs.filter((v) => v.startsWith(prefix));
+  if (!encoded.length) return input;
+  if (encoded.length !== 1 || input.race_target)
+    throw Error("Provide exactly one race target, either in race_target or in preferences.");
+  const text = encoded[0].slice(prefix.length);
+  if (text.length > 16384) throw Error("Encoded race target too long.");
+  let target: unknown;
+  try {
+    target = JSON.parse(text);
+  } catch {
+    throw Error("Expected a JSON object after race_target=.");
+  }
+  return {
+    ...input,
+    race_target: RaceTarget.parse(target),
+    constraints: { ...input.constraints, preferences: prefs.filter((v) => !v.startsWith(prefix)) },
+  };
+}
+
 export async function prepare(
   config: AdvisorConfig,
   input: CareerInput,
   optionalFrom = Infinity,
   trainingOnly = false,
 ) {
+  if (!trainingOnly) input = readRaceTarget(input);
   const scenario = await getRecord(config, input.server, "scenario", input.scenario_id);
   const caps = ["speed", "stamina", "pow", "guts", "wiz"].map(
     (k) => 1200 + scenario?.raw_parameters?.["max_" + k],

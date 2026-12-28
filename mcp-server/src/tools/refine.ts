@@ -92,8 +92,11 @@ export async function design(config: AdvisorConfig, x: Settings) {
     throw Error("team_trials_points requires Team Trials scoring assumptions.");
   if (
     metric === "event_golds" &&
-    (!context.race_target?.style ||
-      !(context.race_target.course_id || (context.race_target.surface && context.race_target.distance)))
+    (!plan.input.race_target?.style ||
+      !(
+        plan.input.race_target.course_id ||
+        (plan.input.race_target.surface && plan.input.race_target.distance)
+      ))
   )
     throw Error("For event_golds provide style plus distance and surface or course_id.");
   const pairs = plan.input.decks.slice(first).map((d) => parents.get(d.label)!);

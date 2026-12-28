@@ -26,6 +26,8 @@ The local worker runs the native scenario 15 engine for decks with SSR Azuma 303
 
 ### Set the race before comparing decks
 
+The 0.9.4 MCP adapter also accepts older clients that omit the race_target property. Send one constraints.preferences string starting with `race_target=` immediately followed by the serialized target object. Use only one representation. Both are validated identically. Check event_model.race_target in the result. If a client has an older metric list, compare fixed decks through synchronous or queued careers.
+
 The following example is a complete race_target object for build.simulate_career, build.queue_careers or build.refine_deck. Choose objective team_trials. These numbers illustrate one sensitivity scenario. Replace the probabilities with evidence from comparable races when available.
 
 ```json
