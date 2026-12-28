@@ -67,7 +67,11 @@ try {
     await f.locator(".swap summary").tap();
     await f.locator(".deck-metrics summary").tap();
     await widthCheck();
-    const content = await body();
+    let content = await body();
+    for (const tab of ["Skills", "Legacy", "Evidence"]) {
+      await f.getByRole("tab", { name: tab }).tap();
+      content += "\n" + await body();
+    }
     for (const phrase of [
       "Revised rationale",
       "Variant training",

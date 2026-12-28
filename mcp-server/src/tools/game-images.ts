@@ -8,32 +8,18 @@ import { getRecord } from "../repositories/catalog-reader.js";
 import { japanCounterpart } from "../repositories/shared-records.js";
 import { loadConfig, isPathWithin } from "../config.js";
 import { readJsonCached } from "../repositories/json-file-cache.js";
+import { ImageRequestSchema, type ImageRequest, type ImagePayload } from "../types/game-images.js";
 import { MCP_REPLY_BUDGET } from "./response-budget.js";
 
 const MAX_REQUESTS = 12;
 const MAX_IMAGE_BYTES = 240 * 1024;
 const MAX_IMAGE_DIMENSION = 1024;
 
-const ImageRequestSchema = z.object({
-  server: z.enum(["ja", "global"]),
-  kind: z.enum(["support_card", "trainee", "training_type"]),
-  catalog_id: z.string().regex(/^\d{1,12}$/),
-  variant: z.enum(["thumbnail", "card", "icon", "portrait"]),
-}).strict().superRefine((request, context) => {
-  const variantMatches = request.kind === "support_card"
-    ? request.variant === "thumbnail" || request.variant === "card" || request.variant === "portrait"
-    : request.kind === "training_type"
-      ? request.variant === "icon"
-      : request.variant === "icon" || request.variant === "portrait";
-  if (!variantMatches) context.addIssue({ code: "custom", message: "The requested art variant does not match its catalog kind." });
-});
-
 const GetImagesSchema = z.object({
   requests: z.array(ImageRequestSchema).min(1).max(MAX_REQUESTS),
   offset: z.number().int().min(0).max(MAX_REQUESTS).default(0),
 }).strict();
 
-export type ImageRequest = z.infer<typeof ImageRequestSchema>;
 type ManifestAsset = {
   key?: unknown;
   server?: unknown;
@@ -50,23 +36,6 @@ type ManifestAsset = {
   sha256?: unknown;
 };
 type ImageManifest = { schema_version?: unknown; assets?: Record<string, ManifestAsset> };
-export type ImagePayload = {
-  assets: Array<{
-    key: string;
-    status: "available" | "missing" | "unresolved" | "unavailable";
-    source_server?: "ja";
-    mime_type?: string;
-    width?: number;
-    height?: number;
-    sha256?: string;
-    data_base64?: string;
-    reason?: string;
-  }>;
-  next_offset: number;
-  has_more: boolean;
-  requested: number;
-};
-
 function keyFor(request: ImageRequest): string {
   return `${request.server}:${request.kind}:${request.catalog_id}:${request.variant}`;
 }
@@ -211,18 +180,25 @@ export async function loadGameImages(requests: ImageRequest[], offset = 0, budge
         if (!global || !await japanCounterpart(config.config, global)) return unavailable(request, "No matching Global and JP records.");
       }
     }
-    const asset = await resolveImage({ ...request, server: "ja" }, config.config.assetRoot, manifest);
+    const local = { ...request, server: "ja" as const };
+    // Older asset caches may only have full portraits. Keep all integrity checks.
+    if (local.variant === "preview" && !manifest.assets?.[keyFor(local)]) local.variant = "portrait";
+    const asset = await resolveImage(local, config.config.assetRoot, manifest);
     return { ...asset, key: keyFor(request) };
   };
   // Only the small, bounded request batch runs in parallel. Size the result
   // in input order so the UI can resume from the first omitted image.
-  const assets = await Promise.all(requests.slice(nextOffset).map(request =>
-    resolve(request).catch(() => unavailable(request, "The verified artwork could not be read on this MCP host."))));
+  async function* batches() {
+    for (let i = nextOffset; i < requests.length; i += MAX_REQUESTS) {
+      yield* await Promise.all(requests.slice(i, i + MAX_REQUESTS).map(request =>
+        resolve(request).catch(() => unavailable(request, "The verified artwork could not be read on this MCP host."))));
+    }
+  }
   // Base64 contains no JSON escapes. Count it once rather than re-encoding
   // every prior portrait at each step of the budget check.
   let encodedBytes = 0;
   const metadata: ImagePayload["assets"] = [];
-  for (const resolved of assets) {
+  for await (const resolved of batches()) {
     const request = requests[nextOffset]!;
     encodedBytes += resolved.data_base64?.length ?? 0;
     metadata.push(resolved.data_base64 ? { ...resolved, data_base64: "" } : resolved);

@@ -154,6 +154,52 @@ export const BuildInputSchema = Common.extend({
     ),
 }).strict();
 
+// A flat first plan preserves existing tool callers and single-build results.
+// Other rows share only the server and, by default, scenario and evidence date.
+const AdditionalBuilds = z.array(
+  BuildInputSchema.omit({ server: true }).partial({ scenario: true, evidence_checked_at: true }),
+).min(1).max(4);
+export const PresentationInput = BuildInputSchema.extend({
+  additional_builds: AdditionalBuilds.optional().describe(
+    "For 2–5 trainees, put the first build at the top level and the remaining complete builds here in order. Same server. Only scenario and evidence_checked_at default to the first build. Variants change one trainee's deck.",
+  ),
+});
+export const PresentationResult = BuildRecommendationSchema.extend({
+  additional_builds: z.array(BuildRecommendationSchema).min(1).max(4).optional(),
+});
+
+export function presentationInputs(input: z.infer<typeof PresentationInput>): BuildInput[] {
+  const { additional_builds, ...first } = input;
+  // Cached tool descriptors can carry the exact same array in one preference.
+  // Strip it before validation, logging, caching or constructing follow-ups.
+  const prefix = "additional_builds=";
+  const preferences = first.constraints?.preferences ?? [];
+  const encoded = preferences.filter(p => p.startsWith(prefix));
+  let others = additional_builds;
+  if (encoded.length) {
+    if (additional_builds || encoded.length !== 1)
+      throw Error("Supply additional_builds once, as a field or one encoded preference.");
+    const json = encoded[0].slice(prefix.length);
+    if (json.length > 250_000) throw Error("Shorten additional_builds.");
+    let parsed;
+    try { parsed = JSON.parse(json); }
+    catch { throw Error("additional_builds must encode a JSON array of 1–4 complete builds."); }
+    const result = AdditionalBuilds.safeParse(parsed);
+    if (!result.success) {
+      const issue = result.error.issues[0];
+      throw Error("additional_builds." + issue.path.join(".") + " — " + issue.message);
+    }
+    others = result.data;
+    first.constraints = { ...first.constraints, preferences: preferences.filter(p => !p.startsWith(prefix)) };
+  }
+  return [first, ...(others ?? []).map(row => {
+    if (row.constraints?.preferences?.some(p => p.startsWith(prefix)))
+      throw Error("Nested additional_builds are not allowed.");
+    return { ...row, server: first.server, scenario: row.scenario ?? first.scenario,
+      evidence_checked_at: row.evidence_checked_at ?? first.evidence_checked_at };
+  })];
+}
+
 export type BuildInput = z.infer<typeof BuildInputSchema>;
 export type BuildRecommendation = z.infer<typeof BuildRecommendationSchema>;
 export type DeckSlot = z.infer<typeof Slot>;

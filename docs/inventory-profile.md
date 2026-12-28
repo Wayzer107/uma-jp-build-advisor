@@ -96,6 +96,14 @@ The planning index in each catalog is bound to the server and master hash. The e
 
 Use `build.compare_decks` with server, trainee_id, optional scenario_id, constraints and up to six labelled decks. Send six cards per deck with support_id, mark the rental borrowed:true and specify limit_break and optionally effective_level on Global only. JP uses performance unlock stages and ignores historical saved levels. JP scenario 15 also supports [career simulation](../simulator/README.md). The result links each deck to a common table of distinct copies. Inspect regular sums, type distribution, duplicate hints, possible native overlap and scenario evolution links. The latter include unconfirmed event sources. A linked evolution does not grant its base skill.
 
+### Multi-build presentation
+
+Call `build.present_recommendation` once for a set of 1–5 builds. The first is a normal single build. Pass 1–4 more in `additional_builds` in display order. Each element uses the single-build input without `server` or nested builds. Only `scenario` and `evidence_checked_at` can default from the first row. Supply the trainee, target, deck, priorities, legacy candidates, assumptions, confidence and sources for every row. Repeat applicable constraints on each. A variant always belongs to its own trainee. Never mix servers.
+
+The response preserves the first recommendation at the root and returns the others in `structuredContent.additional_builds`. Every row has full text, its own validated deck and rental checks, and independent variants. The server validates the entire set before saving proposal leads. A rejected row fails the set. If a client has cached an older tool definition, pass a single `additional_builds=` string followed immediately by the JSON array in the first row's `constraints.preferences`. The server validates and removes that entry before presentation. Do not send both encodings. Previous widget resource addresses resolve to the new bundle.
+
+For the private art cache, run `scripts/extract_game_images.py --previews-only` with the extractor environment to backfill previews from verified portraits. Regular JP extractions maintain them thereafter. The renderer reuses each image once per response. Existing caches without previews can serve full portraits with bounded app-only continuation. Missing artwork never changes a deck.
+
 ### Model-authored plans
 
 For `build.present_recommendation` send each support_id and reason. Mark exactly one rental owned:false with proposed limit_break. Unspecified rental LB defaults to 4. Constraints accept fixed_ids, excluded_ids, rental_id and preferences. Only an explicit user or mode exception may supply rental_count 0 plus exception_reason. Preferences are text for the advisor. Encode hard restrictions as IDs. Verified data overrides legacy display fields. Missing copies in incomplete sections stay unknown. A known missing copy cannot fill an owned slot.

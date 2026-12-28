@@ -33,9 +33,11 @@ SCHEMA_VERSION = 1
 MAX_SOURCE_BUNDLE_BYTES = 64 * 1024 * 1024
 MAX_SOURCE_DIMENSION = 4096
 DERIVATIVE_SPECS = {
+    ("support_card", "preview"): {"max_edge": 192, "quality": 78, "method": 4, "profile": "deck-preview-v1"},
     ("support_card", "thumbnail"): {"max_edge": 320, "quality": 82, "method": 6, "profile": "square-icon-v1"},
     ("support_card", "card"): {"max_edge": 320, "quality": 84, "method": 6, "profile": "framed-square-v1"},
     ("support_card", "portrait"): {"max_edge": 512, "quality": 84, "method": 6, "profile": "full-art-source-aspect-v2"},
+    ("trainee", "preview"): {"max_edge": 256, "quality": 82, "method": 4, "profile": "trainee-preview-v1"},
     ("trainee", "icon"): {"max_edge": 128, "quality": 80, "method": 6},
     ("trainee", "portrait"): {"max_edge": 512, "quality": 84, "method": 6},
     ("training_type", "icon"): {"max_edge": 128, "quality": 90, "method": 6, "lossless": True, "profile": "game-training-icon-lossless-v1"},
@@ -47,6 +49,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--server", choices=("ja", "global"), default="ja")
     parser.add_argument("--game-root", type=Path, default=DEFAULT_GAME_ROOT)
     parser.add_argument("--output-root", type=Path, default=None)
+    parser.add_argument("--previews-only", action="store_true", help="Backfill small deck images from verified cached portraits")
     parser.add_argument("--all", action="store_true", help="Review and incrementally extract every catalog ID and Japanese training-type icon for --server")
     parser.add_argument("--candidate", action="store_true", help="Extract only the explicitly selected IDs")
     parser.add_argument("--support-id", action="append", default=[], help="Exact support_card_data.id; repeat as needed")
@@ -57,14 +60,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--node", default="node", help="Node.js executable used to read the encrypted metadata index")
     parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1), help="Parallel decoder processes (1-8; default 8 or fewer on small hosts)")
     args = parser.parse_args()
-    if args.all and args.candidate:
-        parser.error("Use --all or --candidate, not both")
-    if args.all and (args.support_id or args.trainee_id or args.training_type_id):
-        parser.error("Do not pass selected IDs with --all")
+    if sum((args.all, args.candidate, args.previews_only)) != 1:
+        parser.error("Choose one of --all, --candidate or --previews-only")
+    if not args.candidate and (args.support_id or args.trainee_id or args.training_type_id):
+        parser.error("Pass selected IDs only with --candidate")
     if args.candidate and not (args.support_id or args.trainee_id or args.training_type_id):
         parser.error("--candidate requires at least one --support-id, --trainee-id, or --training-type-id")
-    if not args.all and not args.candidate:
-        parser.error("Choose --all or --candidate")
     if args.output_root is None and sys.platform != "win32":
         data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
         args.output_root = data_home / "uma-build-advisor" / "assets"
@@ -315,9 +316,54 @@ def summarize(entries: dict[str, dict[str, Any]], elapsed: float, newly_extracte
     }
 
 
+def deck_previews(root: Path, assets: dict[str, Any], previous: dict[str, Any]) -> int:
+    """Keep 30 distinct cards inside one widget response without changing full-size chat art."""
+    count = 0
+    for key, portrait in list(assets.items()):
+        if not (key.startswith(("ja:support_card:", "ja:trainee:")) and key.endswith(":portrait")):
+            continue
+        kind = portrait["kind"]
+        card_id = str(portrait["catalog_id"])
+        if not card_id.isdecimal() or key != f"ja:{kind}:{card_id}:portrait":
+            raise ValueError("Invalid cached portrait identity")
+        preview_key = f"ja:{kind}:{card_id}:preview"
+        assets.pop(preview_key, None)
+        if portrait["status"] != "available":
+            continue
+        old = previous.get(preview_key, {})
+        record = {**portrait, "key": preview_key, "variant": "preview"}
+        dest = derivative_relative_path(record)
+        if (old.get("portrait_sha256") == portrait["sha256"]
+                and old.get("derivative_profile") == DERIVATIVE_SPECS[(kind, "preview")]["profile"]
+                and old.get("relative_path") == str(dest)
+                and existing_derivative_matches(root, old, portrait["source_bundle_sha256"])):
+            assets[preview_key] = old
+            continue
+        source = (root / portrait["relative_path"]).resolve()
+        if not source.is_relative_to(root) or sha256_file(source) != portrait["sha256"]:
+            raise ValueError(f"Unverified {kind} portrait {card_id}")
+        with Image.open(source) as image:
+            preview = write_derivative(image.convert("RGBA"), dest, root, record)
+        assets[preview_key] = {**record, **preview, "portrait_sha256": portrait["sha256"]}
+        count += 1
+    return count
+
+
 def main() -> int:
     started = time.perf_counter()
     args = parse_args()
+    if args.previews_only:
+        root = args.output_root.resolve()
+        path = root / "manifest.json"
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        if manifest.get("schema_version") != SCHEMA_VERSION or args.dry_run or args.server != "ja":
+            raise ValueError("Preview backfill requires an existing JP cache and write access")
+        assets = manifest["assets"]
+        count = deck_previews(root, assets, dict(assets))
+        manifest["coverage"] = summarize(assets, time.perf_counter() - started, count, 0)
+        atomic_json(path, manifest)
+        print(f"Generated {count} deck previews")
+        return 0
     if not args.game_root.is_dir():
         raise FileNotFoundError(f"Game root not found: {args.game_root}")
     index = asset_index(args)
@@ -403,6 +449,8 @@ def main() -> int:
                 if position % 50 == 0 or position == len(jobs):
                     print(f"Processed {position}/{len(jobs)} available image mappings", file=sys.stderr, flush=True)
 
+    if args.server == "ja":
+        newly_extracted += deck_previews(output_root, assets, old_manifest["assets"])
     status_summary = summarize(assets, time.perf_counter() - started, newly_extracted, reused)
     total_for_server = {key: value for key, value in assets.items() if value.get("server") == args.server}
     server_summary = summarize(total_for_server, time.perf_counter() - started, newly_extracted, reused)

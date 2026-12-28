@@ -28021,7 +28021,7 @@ function visit(schema, fnOrHandlers) {
   return run(schema);
 }
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
 function isZ4Schema(s) {
   const schema = s;
   return !!schema._zod;
@@ -31036,7 +31036,7 @@ function date4(params) {
   return _coercedDate(ZodDate2, params);
 }
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
 var LATEST_PROTOCOL_VERSION = "2025-11-25";
 var SUPPORTED_PROTOCOL_VERSIONS = [LATEST_PROTOCOL_VERSION, "2025-06-18", "2025-03-26", "2024-11-05", "2024-10-07"];
 var RELATED_TASK_META_KEY = "io.modelcontextprotocol/related-task";
@@ -32567,7 +32567,7 @@ var UrlElicitationRequiredError = class extends McpError {
   }
 };
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
 function isTerminal(status3) {
   return status3 === "completed" || status3 === "failed" || status3 === "cancelled";
 }
@@ -33856,7 +33856,7 @@ var zodToJsonSchema = (schema, options) => {
   return combined;
 };
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
 function mapMiniTarget(t) {
   if (!t)
     return "draft-7";
@@ -33898,7 +33898,7 @@ function parseWithCompat(schema, data) {
   return result2.data;
 }
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
 var DEFAULT_REQUEST_TIMEOUT_MSEC = 6e4;
 var Protocol = class {
   constructor(_options) {
@@ -34875,7 +34875,7 @@ function mergeCapabilities(base, additional) {
   return result2;
 }
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
 var import_ajv = __toESM(require_ajv(), 1);
 var import_ajv_formats = __toESM(require_dist(), 1);
 function createDefaultAjvInstance() {
@@ -34943,7 +34943,7 @@ var AjvJsonSchemaValidator = class {
   }
 };
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
 var ExperimentalServerTasks = class {
   constructor(_server) {
     this._server = _server;
@@ -35156,7 +35156,7 @@ var ExperimentalServerTasks = class {
   }
 };
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
 function assertToolsCallTaskCapability(requests, method, entityName) {
   if (!requests) {
     throw new Error(`${entityName} does not support task creation (required for ${method})`);
@@ -35191,7 +35191,7 @@ function assertClientRequestTaskCapability(requests, method, entityName) {
   }
 }
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
 var Server = class extends Protocol {
   /**
    * Initializes this server with the given name and version information.
@@ -35562,7 +35562,7 @@ var Server = class extends Protocol {
   }
 };
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
 var COMPLETABLE_SYMBOL = /* @__PURE__ */ Symbol.for("mcp.completable");
 function isCompletable(schema) {
   return !!schema && typeof schema === "object" && COMPLETABLE_SYMBOL in schema;
@@ -35576,7 +35576,7 @@ var McpZodTypeKind;
   McpZodTypeKind2["Completable"] = "McpCompletable";
 })(McpZodTypeKind || (McpZodTypeKind = {}));
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
 var TOOL_NAME_REGEX = /^[A-Za-z0-9._-]{1,128}$/;
 function validateToolName(name) {
   const warnings = [];
@@ -35634,7 +35634,7 @@ function validateAndWarnToolName(name) {
   return result2.isValid;
 }
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/mcp-server.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/mcp-server.js
 var ExperimentalMcpServerTasks = class {
   constructor(_mcpServer) {
     this._mcpServer = _mcpServer;
@@ -35649,7 +35649,7 @@ var ExperimentalMcpServerTasks = class {
   }
 };
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
 function toolInputElementCount(value, max) {
   let count = 0;
   const stack = [value];
@@ -36490,10 +36490,10 @@ var EMPTY_COMPLETION_RESULT = {
   }
 };
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 import process2 from "node:process";
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
 var STDIO_DEFAULT_MAX_BUFFER_SIZE = 10 * 1024 * 1024;
 var ReadBuffer = class {
   constructor(options) {
@@ -36530,7 +36530,7 @@ function serializeMessage(message) {
   return JSON.stringify(message) + "\n";
 }
 
-// node_modules/.pnpm/@modelcontextprotocol+sdk@1_37b6cdb12ced52001e82d0750de82384/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 var StdioServerTransport = class {
   constructor(_stdin = process2.stdin, _stdout = process2.stdout, options) {
     this._stdin = _stdin;
@@ -36601,7 +36601,7 @@ var StdioServerTransport = class {
 import { readFile as readFile3 } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
-// node_modules/.pnpm/@modelcontextprotocol+ext-a_6f3bb4b01d2000973e21735ba5aa8489/node_modules/@modelcontextprotocol/ext-apps/dist/src/server/index.js
+// node_modules/.pnpm/@modelcontextprotocol+ext-apps@2.0.4_@modelcontextprotocol+client@2.3.1_@modelcontextpr_6f3bb4b01d2000973e21735ba5aa8489/node_modules/@modelcontextprotocol/ext-apps/dist/src/server/index.js
 var D = "ui/resourceUri";
 var L = "text/html;profile=mcp-app";
 function j(B, Q, F, V) {
@@ -37206,6 +37206,53 @@ var BuildInputSchema = Common.extend({
     "Optional coordinated changes. Same ID allowed to move rental. Override changed guidance, use reviews for final slot reasons and comparisons. Comparisons never carry across plans."
   )
 }).strict();
+var AdditionalBuilds = external_exports.array(
+  BuildInputSchema.omit({ server: true }).partial({ scenario: true, evidence_checked_at: true })
+).min(1).max(4);
+var PresentationInput = BuildInputSchema.extend({
+  additional_builds: AdditionalBuilds.optional().describe(
+    "For 2\u20135 trainees, put the first build at the top level and the remaining complete builds here in order. Same server. Only scenario and evidence_checked_at default to the first build. Variants change one trainee's deck."
+  )
+});
+var PresentationResult = BuildRecommendationSchema.extend({
+  additional_builds: external_exports.array(BuildRecommendationSchema).min(1).max(4).optional()
+});
+function presentationInputs(input2) {
+  const { additional_builds, ...first } = input2;
+  const prefix = "additional_builds=";
+  const preferences = first.constraints?.preferences ?? [];
+  const encoded = preferences.filter((p2) => p2.startsWith(prefix));
+  let others = additional_builds;
+  if (encoded.length) {
+    if (additional_builds || encoded.length !== 1)
+      throw Error("Supply additional_builds once, as a field or one encoded preference.");
+    const json2 = encoded[0].slice(prefix.length);
+    if (json2.length > 25e4) throw Error("Shorten additional_builds.");
+    let parsed;
+    try {
+      parsed = JSON.parse(json2);
+    } catch {
+      throw Error("additional_builds must encode a JSON array of 1\u20134 complete builds.");
+    }
+    const result2 = AdditionalBuilds.safeParse(parsed);
+    if (!result2.success) {
+      const issue2 = result2.error.issues[0];
+      throw Error("additional_builds." + issue2.path.join(".") + " \u2014 " + issue2.message);
+    }
+    others = result2.data;
+    first.constraints = { ...first.constraints, preferences: preferences.filter((p2) => !p2.startsWith(prefix)) };
+  }
+  return [first, ...(others ?? []).map((row) => {
+    if (row.constraints?.preferences?.some((p2) => p2.startsWith(prefix)))
+      throw Error("Nested additional_builds are not allowed.");
+    return {
+      ...row,
+      server: first.server,
+      scenario: row.scenario ?? first.scenario,
+      evidence_checked_at: row.evidence_checked_at ?? first.evidence_checked_at
+    };
+  })];
+}
 var status = (owned) => owned === null ? "unknown" : owned ? "owned" : "not owned";
 function describe3(s) {
   const e = s.evaluation;
@@ -38019,6 +38066,37 @@ async function assembleBuild(config2, input2) {
   return { recommendation, details: api.details };
 }
 
+// src/types/build-art.ts
+function trainingIcon(role) {
+  const match = role.match(/speed|stamina|power|guts|wit|wisdom|intelligence/i);
+  if (!match) return;
+  return { speed: "101", stamina: "102", power: "103", guts: "105" }[match[0].toLowerCase()] ?? "106";
+}
+function imageKey({ server: server3, kind, catalog_id, variant }) {
+  return [server3, kind, catalog_id, variant].join(":");
+}
+function buildArt(builds) {
+  const requests = /* @__PURE__ */ new Map();
+  const server3 = builds[0].server;
+  function add(kind, catalog_id, variant) {
+    const request = { server: server3, kind, catalog_id, variant };
+    requests.set(imageKey(request), request);
+  }
+  const size = builds.length > 1 ? "preview" : "portrait";
+  const primary = builds.flatMap((b) => b.deck);
+  const variants = builds.flatMap((b) => b.variants?.flatMap((v) => v.deck) ?? []);
+  for (const b of builds) add("trainee", b.trainee.id, size);
+  for (const card of primary) add("support_card", card.support_id, size);
+  for (const card of [...primary, ...variants]) {
+    const icon = trainingIcon(card.role);
+    if (icon) add("training_type", icon, "icon");
+  }
+  for (const card of variants) add("support_card", card.support_id, size);
+  for (const card of [...primary, ...variants])
+    for (const other of card.comparisons ?? []) add("support_card", other.support_id, size);
+  return [...requests.values()];
+}
+
 // src/tools/game-images.ts
 import { createHash as createHash3 } from "node:crypto";
 import { readFile as readFile2, realpath, stat as stat2 } from "node:fs/promises";
@@ -38050,19 +38128,25 @@ async function withSharedLinks(config2, record2) {
   };
 }
 
-// src/tools/game-images.ts
-var MAX_REQUESTS = 12;
-var MAX_IMAGE_BYTES = 240 * 1024;
-var MAX_IMAGE_DIMENSION = 1024;
+// src/types/game-images.ts
 var ImageRequestSchema = external_exports.object({
   server: external_exports.enum(["ja", "global"]),
   kind: external_exports.enum(["support_card", "trainee", "training_type"]),
   catalog_id: external_exports.string().regex(/^\d{1,12}$/),
-  variant: external_exports.enum(["thumbnail", "card", "icon", "portrait"])
+  variant: external_exports.enum(["thumbnail", "card", "icon", "portrait", "preview"])
 }).strict().superRefine((request, context) => {
-  const variantMatches = request.kind === "support_card" ? request.variant === "thumbnail" || request.variant === "card" || request.variant === "portrait" : request.kind === "training_type" ? request.variant === "icon" : request.variant === "icon" || request.variant === "portrait";
-  if (!variantMatches) context.addIssue({ code: "custom", message: "The requested art variant does not match its catalog kind." });
+  const variantMatches = request.kind === "support_card" ? request.variant === "preview" || request.variant === "thumbnail" || request.variant === "card" || request.variant === "portrait" : request.kind === "training_type" ? request.variant === "icon" : request.variant === "icon" || request.variant === "portrait" || request.variant === "preview";
+  if (!variantMatches)
+    context.addIssue({
+      code: "custom",
+      message: "The requested art variant does not match its catalog kind."
+    });
 });
+
+// src/tools/game-images.ts
+var MAX_REQUESTS = 12;
+var MAX_IMAGE_BYTES = 240 * 1024;
+var MAX_IMAGE_DIMENSION = 1024;
 var GetImagesSchema = external_exports.object({
   requests: external_exports.array(ImageRequestSchema).min(1).max(MAX_REQUESTS),
   offset: external_exports.number().int().min(0).max(MAX_REQUESTS).default(0)
@@ -38203,13 +38287,19 @@ async function loadGameImages(requests, offset = 0, budget = MCP_REPLY_BUDGET) {
         if (!global || !await japanCounterpart(config2.config, global)) return unavailable(request, "No matching Global and JP records.");
       }
     }
-    const asset = await resolveImage({ ...request, server: "ja" }, config2.config.assetRoot, manifest);
+    const local = { ...request, server: "ja" };
+    if (local.variant === "preview" && !manifest.assets?.[keyFor(local)]) local.variant = "portrait";
+    const asset = await resolveImage(local, config2.config.assetRoot, manifest);
     return { ...asset, key: keyFor(request) };
   };
-  const assets = await Promise.all(requests.slice(nextOffset).map((request) => resolve2(request).catch(() => unavailable(request, "The verified artwork could not be read on this MCP host."))));
+  async function* batches() {
+    for (let i = nextOffset; i < requests.length; i += MAX_REQUESTS) {
+      yield* await Promise.all(requests.slice(i, i + MAX_REQUESTS).map((request) => resolve2(request).catch(() => unavailable(request, "The verified artwork could not be read on this MCP host."))));
+    }
+  }
   let encodedBytes = 0;
   const metadata2 = [];
-  for (const resolved of assets) {
+  for await (const resolved of batches()) {
     const request = requests[nextOffset];
     encodedBytes += resolved.data_base64?.length ?? 0;
     metadata2.push(resolved.data_base64 ? { ...resolved, data_base64: "" } : resolved);
@@ -38250,8 +38340,9 @@ function registerGameImageTools(server3) {
 }
 
 // src/tools/build-view.ts
-var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.9.0.html";
+var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.10.0.html";
 var BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.9.0.html",
   "ui://uma-build-advisor/build-view-v0.8.0.html",
   "ui://uma-build-advisor/build-view-v0.7.0.html",
   "ui://uma-build-advisor/build-view-v0.6.0.html",
@@ -38271,17 +38362,6 @@ var SupportCardArtworkSchema = external_exports.object({
     takeaway: external_exports.string().trim().min(1).max(280)
   }).strict()).min(1).max(2)
 }).strict();
-var TRAINING_TYPE_ROLES = [
-  { id: "101", aliases: ["speed"] },
-  { id: "102", aliases: ["stamina"] },
-  { id: "103", aliases: ["power"] },
-  { id: "105", aliases: ["guts"] },
-  { id: "106", aliases: ["wit", "wisdom", "intelligence"] }
-];
-function trainingTypeIdForRole(role) {
-  const normalized = role.trim().toLocaleLowerCase();
-  return TRAINING_TYPE_ROLES.find((type) => type.aliases.some((alias) => normalized === alias || normalized.includes(alias)))?.id ?? null;
-}
 function supportDisplayName(record2, id) {
   if (!record2) return `Support card ${id}`;
   const englishSearchName = Array.isArray(record2.search_names) ? record2.search_names.find((name) => typeof name === "string" && /[a-z]/i.test(name)) : null;
@@ -38300,7 +38380,7 @@ function registerBuildView(server3) {
         text: await readFile3(fileURLToPath(new URL("./ui/index.html", import.meta.url)), "utf8"),
         _meta: {
           ui: { csp: { resourceDomains: ["blob:"] } },
-          "openai/widgetDescription": "Compare Umamusume decks, select a support for unlock bonuses, reasons and alternatives, or ask a follow-up. The tool also returns the complete text recommendation; a brief chat summary can accompany this view."
+          "openai/widgetDescription": "Compare up to five trainees and their six-card decks together. Expand any build for training, skills, legacy and evidence, or select a support for bonuses and swaps. The tool also returns the complete text recommendation; a brief chat summary can accompany this view."
         }
       }]
     })
@@ -38310,10 +38390,10 @@ function registerBuildView(server3) {
     "build.present_recommendation",
     {
       title: "Compare Umamusume builds and support cards",
-      description: "Present six slots once. A brief private proposal is cached for up to one day as a starting point for follow-ups. Give each support_id a deck-specific reason. Set owned:false for one rental with proposed LB. Optional comparisons distinguish substitutes, conditional picks and rejections. Provide variants only for meaningful coordinated changes, with guidance overrides. No automatic swaps or options. Skip for standalone facts or explanations.",
+      description: "Present all 1\u20135 requested trainee builds together ONCE. First at top level, others in additional_builds, in order, same server. Each has its own trainee, target, six-slot deck, constraints and guidance. Variants are only for changes to that same trainee. A brief private proposal is cached for up to one day as a starting point for follow-ups. Give each support_id a deck-specific reason. Set owned:false for one rental with proposed LB. Optional comparisons distinguish substitutes, conditional picks and rejections. Provide variants only for meaningful coordinated changes, with guidance overrides. No automatic swaps or options. Skip for standalone facts or explanations.",
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
-      inputSchema: BuildInputSchema,
-      outputSchema: BuildRecommendationSchema,
+      inputSchema: PresentationInput,
+      outputSchema: PresentationResult,
       _meta: {
         ui: { resourceUri: BUILD_VIEW_URI, visibility: ["model", "app"] },
         "openai/outputTemplate": BUILD_VIEW_URI,
@@ -38323,46 +38403,51 @@ function registerBuildView(server3) {
     },
     async (input2) => {
       const { config: config2 } = await loadConfig();
-      let assembled;
+      const assembled = [];
+      let context = "";
       try {
-        assembled = await assembleBuild(config2, input2);
+        const rows = presentationInputs(input2);
+        for (const [i, row] of rows.entries()) {
+          context = rows.length > 1 ? `Build ${i + 1} (trainee #${row.trainee.id}): ` : "";
+          assembled.push(await assembleBuild(config2, row));
+        }
       } catch (error62) {
         return {
           isError: true,
-          content: [{ type: "text", text: `Build not presented: ${String(error62)}. Check the conflicting slots with build.get_context.` }]
+          content: [{ type: "text", text: `Build not presented: ${context}${String(error62)}. Check the proposal with build.get_context.` }]
         };
       }
-      const { recommendation, details } = assembled;
+      const builds = assembled.map((row) => row.recommendation);
+      const [first, ...others] = builds;
       const response = {
-        content: [{ type: "text", text: recommendationText(recommendation) }],
-        structuredContent: recommendation,
-        _meta: { card_details: details }
+        content: [{ type: "text", text: builds.map(
+          (build, i) => (others.length ? `Build ${i + 1} of ${builds.length}
+` : "") + recommendationText(build)
+        ).join("\n\n") }],
+        structuredContent: others.length ? { ...first, additional_builds: others } : first,
+        // Checkpoint tables are catalog data keyed by ID. Copy-specific effects
+        // and ownership stay on each resolved slot, even when IDs overlap.
+        _meta: { card_details: Object.assign({}, ...assembled.map((row) => row.details)) }
       };
       const budget = MCP_REPLY_BUDGET - Buffer.byteLength(JSON.stringify(response)) - 256;
-      if (budget < 0) return { isError: true, content: [{ type: "text", text: "Build is too large. Shorten descriptions and omit derived card fields." }] };
-      const prior = recommendation;
-      await saveEvidence(config2, {
-        kind: "proposal",
-        server: prior.server,
-        trainee_id: prior.trainee.id,
-        topic: (prior.scenario + " / " + prior.target).slice(0, 140),
-        summary: prior.deck.map((s) => s.support_id + (s.owned === false ? " rental" : "") + " \u2014 " + s.reason.slice(0, 150)).join("\n"),
-        basis: "Previous proposal only. Recheck target, event, constraints, evidence and rental before use.",
-        urls: [],
-        checked_at: prior.evidence_checked_at
-      }).catch(() => void 0);
+      if (budget < 0) return { isError: true, content: [{
+        type: "text",
+        text: "Builds exceed the reply limit. Keep all trainees, shorten explanations and omit optional variants and comparisons."
+      }] };
+      for (const prior of builds) {
+        await saveEvidence(config2, {
+          kind: "proposal",
+          server: prior.server,
+          trainee_id: prior.trainee.id,
+          topic: (prior.scenario + " / " + prior.target).slice(0, 140),
+          summary: prior.deck.map((s) => s.support_id + (s.owned === false ? " rental" : "") + " \u2014 " + s.reason.slice(0, 150)).join("\n"),
+          basis: "Previous proposal only. Recheck target, event, constraints, evidence and rental before use.",
+          urls: [],
+          checked_at: prior.evidence_checked_at
+        }).catch(() => void 0);
+      }
       if (budget < 2048) return response;
-      const variants = recommendation.variants?.flatMap((v) => v.deck) ?? [];
-      const extraIds = new Set([...recommendation.deck, ...variants].flatMap((slot) => [slot.support_id, ...(slot.comparisons ?? []).map((c) => c.support_id)]));
-      for (const slot of recommendation.deck) extraIds.delete(slot.support_id);
-      const requests = [
-        ...recommendation.deck.map((slot) => ({ server: recommendation.server, kind: "support_card", catalog_id: slot.support_id, variant: "portrait" })),
-        { server: recommendation.server, kind: "trainee", catalog_id: recommendation.trainee.id, variant: "icon" },
-        { server: recommendation.server, kind: "trainee", catalog_id: recommendation.trainee.id, variant: "portrait" },
-        ...[...new Set([...recommendation.deck, ...variants].map((slot) => trainingTypeIdForRole(slot.role)).filter((id) => id !== null))].map((catalog_id) => ({ server: recommendation.server, kind: "training_type", catalog_id, variant: "icon" })),
-        ...[...extraIds].map((catalog_id) => ({ server: recommendation.server, kind: "support_card", catalog_id, variant: "portrait" }))
-      ];
-      const artwork = await loadGameImages(requests, 0, budget);
+      const artwork = await loadGameImages(buildArt(builds), 0, budget);
       return { ...response, _meta: { ...response._meta, artwork } };
     }
   );
@@ -39009,7 +39094,7 @@ function registerReferenceTools(server3) {
         const events2 = await readEvents(config2, manifest);
         return reply3({
           server: selectedServer,
-          runtime_version: "0.9.5",
+          runtime_version: "0.10.0",
           manifest: compactManifest(manifest),
           ...selectedServer === "ja" ? { event_supplement: events2 ? { coverage: events2.coverage, feeds: events2.feeds, fallback_source: events2.source, scope: "Separate JP community supplement. Check the source on each record. Coverage counts parsed choices, including fields the simulator omits." } : null } : {},
           setup_warnings: warnings
@@ -41470,7 +41555,7 @@ function registerBuildContext(mcp) {
 var server2 = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.9.5"
+    version: "0.10.0"
   },
   {
     instructions: [
@@ -41478,7 +41563,7 @@ var server2 = new McpServer(
       "Compare plausible full decks and rental allocations including upgraded owned cards. Use build.compare_decks and for JP scenario 15 use build.simulate_career for training outcomes. State stars, awakening, factors, runs, variability and model limits. JP uses unlock stages without levels. Judge marginal training, stat saturation, growth, skill points, cost, activation, scenario, parent and native overlap, consistency and ceiling at actual unlock stages or Global levels. State assumed Global caps. Never rank by rarity, release, LB or hint count. Treat skill links as leads. For JP events fetch the relevant training_event records via reference.get_records. Set race_target for JP careers. For JP team_trials, give style and course or distance and surface for automatic activation estimates. Include unique.level if known. Omit unsupported finishes and bonuses. Separate team win. Check hint fit and skipped effects. Simulated frequencies are not real game odds.",
       "Use build.training_session for a JP scenario 15 snapshot and placement odds. Choose a matching objective. For long comparisons use build.queue_careers or build.refine_deck with explicit targets and substitutions. Track job_id via build.career_status. Check state before polling. Reuse matching completed jobs. Distinguish replayed results from fresh samples. Use build.skill_costs and build.course_activation for skill packages. For a finished JP runner, use build.team_trials_score with activation_target including displayed Wit and race details. Prefer automation to guessed tier rates. Use explicit rates on Global.",
       "Team Trials: reliable cost-efficient scoring, repeat activations, rating and wins. Champions Meeting: course timing, stamina, field and win rate. League of Heroes: positioning and bad-finish risk. Tailor farming to rating or inheritance goals.",
-      "Present finished decks once with build.present_recommendation. Six IDs, one owned:false rental unless explicitly exempted. Explain best competing options per slot with evidence, losses and switch conditions. Author all comparisons and meaningful variants including plan changes, or none. Reuse prior evidence for follow-ups. Never mix servers or change inventories without request."
+      "Present 1\u20135 finished builds together in ONE build.present_recommendation call. First trainee at top level, the rest in additional_builds in requested order, on the same server. Each row has its own target, guidance, constraints and deck. Variants are only for that same trainee. Six IDs, one owned:false rental unless explicitly exempted. Explain best competing options per slot with evidence, losses and switch conditions. Author all comparisons and meaningful variants including plan changes, or none. Reuse prior evidence for follow-ups. Never mix servers or change inventories without request."
     ].join(" ")
   }
 );

@@ -10,6 +10,14 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
+## Release 0.10.0 · Multi-trainee Build View
+
+[Multi-build presentation](../inventory-profile.md#multi-build-presentation) accepts one to five same-server builds in a single call, with independent decks, rentals, variants and follow-ups. A single build opens directly. For multiple builds the overview shows every trainee and all six supports per row. The server validates the entire set before saving proposal leads. Older resource URIs remain available. Cached tool definitions can use the documented preference encoding until discovery refreshes.
+
+Deployed the Pi MCP bundle and updated the existing private account plugin in place. The previous bundle and artwork manifest are backed up outside the repository. Compact previews stay in the private game cache. The simulator, worker, catalogs and profiles are unchanged. Both catalog and inventory reads, tunnel liveness, readiness and control-plane polling passed. A single connected call using the cached schema returned five distinct six-card decks in the requested order and complete text through build five.
+
+The build, type checks and nine workflow checks passed. Packaged checks covered counts one through five, invalid rows, both servers and a 30-distinct-card response. Chromium checks in a simulated MCP host covered touch, dark mode, individual variants, follow-up messages, artwork and resizing. Ordinary ChatGPT web and native mobile rendering remain unverified. If a new conversation still uses the old view, refresh tools on the existing MCP connection.
+
 ## Release 0.9.5 · JP skill activation
 
 [JP activation](../activation.md) now uses the catalog lottery flag, target, local geometry and sourced priors. Team Trials careers need a complete race_target. The Rust buyer uses each career's displayed Wit and discounts, then checks trigger counters against purchases. The standalone tool accepts activation_target for JP. Explicit overrides remain available. Global still needs explicit rates. Estimates cover one credited activation. Omitted bonuses and placement receive zero points.
