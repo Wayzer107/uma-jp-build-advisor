@@ -150,6 +150,7 @@ export function asPick(change: Proposal, reason: string, original?: PickInput): 
 
 export async function assembleBuild(config: AdvisorConfig, input: BuildInput) {
   const {
+    simulation: _simulation,
     deck: picks,
     variants = [],
     trainee,
@@ -212,7 +213,7 @@ export async function assembleBuild(config: AdvisorConfig, input: BuildInput) {
     generated_at: generated_at ?? new Date().toISOString(),
     trainee: { ...trainee, name: api.trainee.name, gametora_url: api.trainee.gametora?.url ?? null },
     ...main,
-    variants: variants.map(({ label, tradeoff, changes, reviews = [], ...overrides }) => {
+    variants: variants.map(({ label, tradeoff, changes, simulation: _simulation, reviews = [], ...overrides }) => {
       const edits = new Map(changes.map((c) => [c.replace_id, c]));
       if (edits.size !== changes.length || changes.some((c) => !picks.some((p) => p.support_id === c.replace_id)))
         throw Error(label + ": replace each original ID at most once.");

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Simulation, SimulationInput, finishText } from "./finish.js";
 import { Evaluation, Metrics } from "./card-details.js";
 
 const text = z.string().trim().min(1);
@@ -105,6 +106,8 @@ const Common = Guidance.extend({
   evidence_checked_at: z.string().datetime(),
 });
 const Plan = Guidance.extend({
+  simulation: Simulation.optional(),
+  unsimulated_reason: text.optional(),
   deck: z.array(Slot).length(6),
   metrics: Metrics,
   alternatives: Guidance.shape.alternatives.unwrap(),
@@ -117,7 +120,13 @@ export const BuildRecommendationSchema = Common.merge(Plan)
     variants: z.array(Variant.merge(Plan)).optional(),
   })
   .strict();
+const StatGoals = z.array(z.object({
+  name: text, target: text.nullable(), reason: text,
+}).strict()).length(5).describe("Exactly Speed, Stamina, Power, Guts and Wit once each. Give a training target or null and a reason. Keep measured results in simulation.");
 export const BuildInputSchema = Common.extend({
+  stat_priorities: StatGoals,
+  simulation: SimulationInput.optional(),
+  unsimulated_reason: text.optional().describe("Only for an entirely unsimulated build and its variants. Explain why no simulation applies. Otherwise supply simulation on each deck."),
   generated_at: z.string().datetime().optional(),
   trainee: Trainee.partial().required({ id: true, reason: true }),
   deck: z
@@ -128,6 +137,8 @@ export const BuildInputSchema = Common.extend({
     .array(
       Variant.merge(Guidance.partial())
         .extend({
+          stat_priorities: StatGoals.optional().describe("Omit to share all five training goals or supply all five. Results never inherit."),
+          simulation: SimulationInput.optional(),
           changes: z
             .array(Proposal.extend({ replace_id: ID, reason: text }).strict())
             .min(1)
@@ -281,6 +292,7 @@ export function recommendationText(value: BuildRecommendation): string {
     "~ indicates interpolated regular values. Event leads are unverified and may conflict.",
   ];
   function render(plan: Plan, primary?: Plan) {
+    lines.push(...finishText(plan.simulation, plan.unsimulated_reason));
     for (const [i, s] of plan.deck.entries()) {
       lines.push(i + 1 + ". " + describe(s));
       for (const c of s.comparisons ?? [])
@@ -304,7 +316,7 @@ export function recommendationText(value: BuildRecommendation): string {
       "confidence",
       "sources",
     ] as const) {
-      if (primary && JSON.stringify(primary[key]) === JSON.stringify(plan[key])) continue;
+      if (key !== "stat_priorities" && primary && JSON.stringify(primary[key]) === JSON.stringify(plan[key])) continue;
       const items = plan[key];
       if (!items || (Array.isArray(items) && !items.length)) {
         if (primary?.[key]) lines.push(key + " — none");

@@ -101,6 +101,8 @@ function Content({ build: b, tab }: { build: BuildRecommendation; tab: number })
           <p>
             <b className="confidence">{b.confidence.level} confidence</b> · {b.confidence.explanation}
           </p>
+          {b.simulation && <p>Simulation source · {b.simulation.job_id
+            ? "Saved job " + b.simulation.job_id : "Supplied career summary"}</p>}
           {b.assumptions.map((s, i) => (
             <p key={i}>{s}</p>
           ))}

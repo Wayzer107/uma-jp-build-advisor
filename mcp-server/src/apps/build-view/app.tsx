@@ -161,7 +161,7 @@ function Lineup({ app, result }: { app: App; result: Result }) {
 function AppView() {
   const [state, setState] = useState<{ result: Result | null; version: number }>();
   const { app, isConnected, error } = useApp({
-    appInfo: { name: "Umamusume Build Advisor", version: "0.11.0" },
+    appInfo: { name: "Umamusume Build Advisor", version: "0.12.0" },
     capabilities: {},
     onAppCreated: (bridge) => {
       bridge.ontoolresult = (result) => {

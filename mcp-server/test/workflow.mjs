@@ -71,7 +71,10 @@ const base = {
     ][i],
     ...(i === 5 ? { owned: false, limit_break: 4 } : {}),
   })),
-  stat_priorities: [{ name: "Speed", target: "primary target", reason: "Sprint" }],
+  unsimulated_reason: "Static fixture",
+  stat_priorities: ["Speed", "Stamina", "Power", "Guts", "Wit"].map(name => ({
+    name, target: "primary target", reason: "Sprint",
+  })),
   skill_priorities: [{ name: "Sprint Straights", reason: "Course pool" }],
   training: ["Primary training"],
   evolutions: ["Primary evolution"],
@@ -114,7 +117,8 @@ rich.variants = [
         comparisons: [{ support_id: "10002", verdict: "substitute", reason: "Lower race bonus" }],
       },
     ],
-    stat_priorities: [{ name: "Guts", target: "variant target", reason: "Recover loss" }],
+    stat_priorities: base.stat_priorities.map(item => item.name === "Guts"
+      ? { name: "Guts", target: "variant target", reason: "Recover loss" } : item),
     skill_priorities: [],
     training: ["Variant training"],
     evolutions: ["Variant evolution"],

@@ -133,6 +133,8 @@ export function Support({ slot, server, facts, ask, sending, feedback, close }: 
           <Icon name="close" />
         </button>
       </div>
+      <h4>Why this card</h4>
+      <p>{slot.reason}</p>
       <div className="overview">
         <CardArt slot={slot} server={server} plain />
         <div>
@@ -148,9 +150,9 @@ export function Support({ slot, server, facts, ask, sending, feedback, close }: 
               <dd>{copy(slot, server)}</dd>
             </div>
             <div>
-              <dt>Key bonuses</dt>
+              <dt>Regular bonuses</dt>
               <dd>
-                {slot.effects.slice(0, 3).map((text, i) => (
+                {slot.effects.map((text, i) => (
                   <div key={i}>{text}</div>
                 ))}
                 {!slot.effects.length && "No verified values"}
@@ -159,10 +161,10 @@ export function Support({ slot, server, facts, ask, sending, feedback, close }: 
           </dl>
           {e.hints.length > 0 && (
             <>
-              <b>Key skills</b>
+              <b>Skill hints</b>
               <div className="chips">
-                {e.hints.slice(0, 3).map((s, i) => (
-                  <span key={i}>{s.replace(/ #\d+$/, "")}</span>
+                {e.hints.map((s, i) => (
+                  <span key={i}>{s}</span>
                 ))}
               </div>
             </>
@@ -172,23 +174,22 @@ export function Support({ slot, server, facts, ask, sending, feedback, close }: 
       <p className="muted">
         {slot.name} · #{slot.support_id}
       </p>
-      <h4>Why this card</h4>
-      <p>{slot.reason}</p>
       <button className="action" disabled={sending} onClick={() => ask("why")}>
         Ask why in chat
       </button>
       {feedback}
-      <Disclosure label="Bonuses and skill access">
-        <p>{slot.effects.join(" · ") || "No verified values"}</p>
+      <section>
         <p className="muted">~ indicates an estimate between recorded checkpoints.</p>
+        {e.unique.length > 0 && <h4>Unique effects</h4>}
         {e.unique.map((text, i) => (
           <p key={i}>{text}</p>
         ))}
-        {slot.skills.map((s, i) => (
+        {e.event_leads.length > 0 && <h4>Event skill access</h4>}
+        {slot.skills.filter(s => !s.startsWith("Hints: ")).map((s, i) => (
           <p key={i}>{s}</p>
         ))}
         <p className="muted">Event rewards may be conditional or mutually exclusive.</p>
-      </Disclosure>
+      </section>
       {facts?.stats?.length ? (
         <Disclosure label={jp ? "All unlock stages" : "All level checkpoints"}>
           <p>{jp ? "LB0–4 show performance unlocks." : "Only recorded levels are shown."}</p>

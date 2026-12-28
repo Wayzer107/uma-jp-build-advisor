@@ -5,6 +5,7 @@ import type { CardDetails } from "../../types/card-details.js";
 import { Avatar, CardArt } from "./artwork";
 import { Disclosure, Icon, Link, shortName } from "./primitives";
 import { promptFor, type Ask } from "./followup";
+import { Results, Reasoning } from "./Results";
 import { Guidance } from "./Guidance";
 import { Support } from "./Support";
 
@@ -107,6 +108,7 @@ export function BuildRow({
           {open && (
             <>
               <strong>{shortName(card.name)}</strong>
+              <span className="muted">{card.role} · {i === selected ? "Close" : "Details"}</span>
               <span className="level">
                 {card.owned === false ? "Borrow · " : card.owned === null ? "Unverified · " : ""}
                 LB{card.limit_break ?? "?"}
@@ -223,6 +225,8 @@ export function BuildRow({
             <OwnershipCount deck={deck} />
           </div>
           {cards}
+          <Results plan={build} base={base} />
+          <Reasoning plan={build} />
           <Disclosure key={plan} className="deck-metrics" label="Deck bonuses and overlapping hints">
             <p>
               {Object.entries(metrics.types)

@@ -11,7 +11,7 @@ import { PRESENT_BUILD, LINEUP_FALLBACK } from "./tools/presentation-guidance.js
 const server = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.11.1",
+    version: "0.12.0",
   },
   {
     instructions: [

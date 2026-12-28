@@ -54,6 +54,8 @@ export function promptFor(
         reason: replacement.reason,
         when: replacement.when,
       },
+      simulation: recommendation.simulation,
+      unsimulated_reason: recommendation.unsimulated_reason,
       priorities: [recommendation.stat_priorities, recommendation.skill_priorities],
       training: recommendation.training,
       evolutions: recommendation.evolutions,
@@ -63,7 +65,8 @@ export function promptFor(
       selected: option?.label ?? "Recommended",
       compare:
         mode === "compare"
-          ? [{ label: "Recommended", deck: base.deck }, ...(base.variants ?? [])].map(({ label, deck }) => ({
+          ? [{ label: "Recommended", deck: base.deck, simulation: base.simulation }, ...(base.variants ?? [])].map(({ label, deck, simulation }) => ({
+              simulation,
               label,
               cards: deck.map((s) => s.support_id),
               borrow: deck.find((s) => s.owned === false)?.support_id,

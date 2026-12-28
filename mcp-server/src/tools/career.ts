@@ -9,9 +9,8 @@ import { readEvents, planEvents, eventModel } from "./jp-events.js";
 import { getRecord, readManifest } from "../repositories/catalog-reader.js";
 import { Constraints, ID, Proposal } from "../types/recommendation.js";
 import { resolver, asPick } from "./assemble-build.js";
+import { stats, metrics } from "../types/finish.js";
 
-const stats = ["speed", "stamina", "power", "guts", "wit"] as const;
-const metrics = [...stats, "skill_points"];
 const revision = "c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956";
 // Multipliers on the upstream policy's stage-specific marginal weights.
 export const policies = {

@@ -10,6 +10,12 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
+## Release 0.12.0 · Complete deck results and rationale
+
+[Build View](../inventory-profile.md#career-results-in-build-view) separates five required training goals from each deck’s finish distribution. All presentation paths check completeness, including cached descriptors. Job references resolve against the existing private status lookup and require an exact outfit, server, support, unlock and rental match. Direct summaries are caller-supplied. Static plans require an explanation. The widget shows mean, P10/P50/P90, gross SP and changes versus Recommended. The deck rationale and the selected card’s regular bonuses, unique effects and hints are visible without expanding a second disclosure.
+
+Local build, nine workflow checks, direct and cached presentation smoke checks and malformed-input rejections passed. The staged Pi bundle passed the nine workflows and matched all 72 mean and percentile values from three saved 1,000-career plans. A wrong rental LB failed. No simulation policy, career data, catalog or inventory updates. Compatibility HTML remains available at older resource addresses. Previously cached HTML may need a fresh chat after refreshing the connection. Native mobile and ordinary ChatGPT web rendering require separate verification.
+
 ## Release 0.11.1 · Restore single and saved Build View requests
 
 The lineup change removed the explicit before-answer step for individual builds. Its duplicate-presentation rule was ambiguous across turns. The advisor skill and server now specify one presentation per requested build reply, including a request to show a saved or unchanged deck again. Alternate decks for the same trainee stay in variants. Read-only explanations and explicit text-only requests can skip the widget. Context, standalone evidence recall and completed job results carry the presentation guidance so older tool lists also receive it. The widget and all 15 resource addresses are unchanged.
