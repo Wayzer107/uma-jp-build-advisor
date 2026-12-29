@@ -6,6 +6,7 @@ import { z } from "zod";
 import { loadConfig } from "../config.js";
 import { getRecord } from "../repositories/catalog-reader.js";
 import { Replay, restoreLineup, saveLineup } from "./lineup-replay.js";
+import { collectRows } from "./lineup-draft.js";
 import { saveEvidence } from "./reuse.js";
 import { prepareResults, resultResolver } from "./presentation-results.js";
 import { assembleBuild } from "./assemble-build.js";
@@ -19,10 +20,11 @@ import { loadGameImages } from "./game-images.js";
 import type { ImageRequest } from "../types/game-images.js";
 import { MCP_REPLY_BUDGET } from "./response-budget.js";
 
-const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.12.1.html";
+const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.13.0.html";
 // Existing ChatGPT connections may retain a previous tool descriptor. Keep
 // those resource addresses readable rather than breaking presentation.
 const BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.12.1.html",
   "ui://uma-build-advisor/build-view-v0.12.0.html",
   "ui://uma-build-advisor/build-view-v0.11.0.html",
   "ui://uma-build-advisor/build-view-v0.10.1.html",
@@ -86,13 +88,15 @@ const presentationOptions = {
 async function present(input: z.infer<typeof PresentationInput> | z.infer<typeof LineupInput>) {
   const { config } = await loadConfig();
   const grouped = "builds" in input;
-  const legacy = !grouped && input.constraints?.preferences?.some(p => p.startsWith("additional_builds="));
+  const legacy = !grouped && input.constraints?.preferences?.some(p =>
+    p.startsWith("additional_builds=") || p.startsWith("lineup="));
   const assembled: Awaited<ReturnType<typeof assembleBuild>>[] = [];
   let context = "";
   try {
     const attachResults = resultResolver();
-    const rows = grouped ? lineupInputs(input) : presentationInputs(input);
-    if (grouped && new Set(rows.map(b => b.trainee.id)).size !== rows.length)
+    const { rows, stage } = await collectRows(config,
+      grouped ? lineupInputs(input) : presentationInputs(input), grouped ? undefined : input.lineup);
+    if (new Set(rows.map(b => b.trainee.id)).size !== rows.length)
       throw Error("Use one row per trainee outfit. Place alternate decks under its variants.");
     for (const [i, row] of rows.entries()) {
       context = rows.length > 1 ? `Build ${i + 1} (trainee #${row.trainee.id}): ` : "";
@@ -100,6 +104,14 @@ async function present(input: z.infer<typeof PresentationInput> | z.infer<typeof
       const built = await assembleBuild(config, row);
       await attachResults(row, built.recommendation);
       assembled.push(built);
+    }
+    if (stage) {
+      const { progress, text } = await stage();
+      return {
+        content: [{ type: "text" as const, text }],
+        structuredContent: assembled[0].recommendation,
+        _meta: { lineup_progress: progress },
+      };
     }
   } catch (error) {
     return {
@@ -110,11 +122,12 @@ async function present(input: z.infer<typeof PresentationInput> | z.infer<typeof
   const builds = assembled.map(row => row.recommendation);
   const [first, ...others] = builds;
   const receipt = builds.map(b => b.trainee.name + " #" + b.trainee.id).join(" | ");
+  const seen = new Set<string>();
   const response = {
     content: [{ type: "text" as const, text: [
       `Widget roster (${builds.length}): ${receipt}`,
       ...(others.length ? [] : ["Only one trainee is in this widget. If recommending a team, replace this incomplete result with one grouped call for every trainee."]),
-      ...builds.map((build, i) => (others.length ? `Build ${i + 1} of ${builds.length}\n` : "") + recommendationText(build)),
+      ...builds.map((build, i) => (others.length ? `Build ${i + 1} of ${builds.length}\n` : "") + recommendationText(build, seen)),
     ].join("\n\n") }],
     structuredContent: grouped ? { builds } : !others.length ? first : {
       ...first, additional_builds: others,
@@ -198,7 +211,7 @@ export function registerBuildView(server: McpServer): void {
     {
       ...presentationOptions,
       title: "Open the interactive Umamusume Build View",
-      description: "Call before answering for one trainee, including revised or saved builds and requests to show the deck again. Displays the six game cards, skills and deck variants. Give each support_id a reason. Set owned:false for one rental with proposed LB. For multiple trainees use build.present_lineup or the older additional_builds format. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. Proposal leads and multi-trainee replay data are cached privately for up to one day.",
+      description: "Call before answering for one trainee, including revised or saved builds and requests to show the deck again. Displays the six game cards, skills and deck variants. Give each support_id a reason. Set owned:false for one rental with proposed LB. For multiple trainees use build.present_lineup or additional_builds. If one call per finalist is required, start lineup with the ordered outfit IDs, then use each returned draft UUID on the next call. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. Proposal leads and multi-trainee replay data are cached privately for up to one day.",
       inputSchema: PresentationInput,
       outputSchema: PresentationResult,
     },

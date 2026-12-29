@@ -50,6 +50,9 @@ function Lineup({ app, result }: { app: App; result: Result }) {
   return (
     <Artwork app={app} builds={builds} initial={initial}>
       {builds.length > 1 && (
+        <p className="roster-count">{builds.length} trainees · {comparing ? "Comparing all builds" : "Select a trainee to view their decks"}</p>
+      )}
+      {builds.length > 1 && (
         <div className="trainees" role="group" aria-label="Switch trainee">
           {builds.map((build, i) => (
             <button key={i} aria-pressed={i === active} onClick={() => select(i)} title={build.trainee.name}>
@@ -111,17 +114,28 @@ function Lineup({ app, result }: { app: App; result: Result }) {
 
 function AppView() {
   const [state, setState] = useState<Result | null>();
+  const [progress, setProgress] = useState<string>();
   const current = useRef<Result | null>(null);
   const sequence = useRef(0);
   const { app, isConnected, error } = useApp({
-    appInfo: { name: "Umamusume Build Advisor", version: "0.12.1" },
+    appInfo: { name: "Umamusume Build Advisor", version: "0.13.0" },
     capabilities: {},
     onAppCreated: (bridge) => {
       bridge.ontoolresult = (result) => {
+        // The intermediate calls validate individual rows. Never show one of
+        // them as a completed team, even when the host replays just the text.
+        const first = result.content[0];
+        const receipt = first?.type === "text" && /^Lineup in progress \(([1-4])\/([2-5])\)/.exec(first.text);
+        const pending = result._meta?.lineup_progress as { count?: number; total?: number } | undefined;
+        if (receipt || pending?.count) {
+          if (!current.current) setProgress(receipt ? receipt[1] + " of " + receipt[2] : pending?.count + " of " + pending?.total);
+          return;
+        }
         const ticket = ++sequence.current;
         void receive(bridge, result, current.current).then(next => {
           if (ticket !== sequence.current) return;
           current.current = next;
+          if (next) setProgress(undefined);
           setState(next);
         });
       };
@@ -134,6 +148,8 @@ function AppView() {
         <Lineup app={app} key={viewKey(state)} result={state} />
       ) : error ? (
         <p role="alert">Couldn’t connect to ChatGPT. See the build in chat.</p>
+      ) : progress ? (
+        <p className="muted" role="status">Lineup draft · {progress} trainees checked</p>
       ) : state === null ? (
         <p role="alert">Couldn’t restore the complete build. Ask to show the full lineup again.</p>
       ) : (

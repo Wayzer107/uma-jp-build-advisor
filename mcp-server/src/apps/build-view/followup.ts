@@ -14,7 +14,7 @@ export function promptFor(
   roster: BuildRecommendation[] = [base],
 ) {
   const option = base.variants?.[plan - 1];
-  const recommendation = option ? { ...base, ...option } : base;
+  const recommendation = option ? { ...base, ...option, simulation: option.simulation } : base;
   const slot = selected === null ? null : recommendation.deck[selected];
   const direction = refinement.trim();
   const server = recommendation.server === "ja" ? "Japan (ja)" : "Global (global)";

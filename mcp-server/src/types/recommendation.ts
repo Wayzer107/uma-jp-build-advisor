@@ -139,6 +139,7 @@ export const BuildInputSchema = Common.extend({
         .extend({
           stat_priorities: StatGoals.optional().describe("Omit to share all five training goals or supply all five. Results never inherit."),
           simulation: SimulationInput.optional(),
+          unsimulated_reason: text.optional().describe("For an explicitly untested alternative only. Never copy another deck’s results."),
           changes: z
             .array(Proposal.extend({ replace_id: ID, reason: text }).strict())
             .min(1)
@@ -185,13 +186,18 @@ export const LineupResult = z.object({
 
 export function lineupInputs({ server, scenario, evidence_checked_at, builds }: z.infer<typeof LineupInput>): BuildInput[] {
   return builds.map(row => {
-    if (row.constraints?.preferences?.some(p => p.startsWith("additional_builds=")))
-      throw Error("Nested additional_builds are not allowed.");
+    if (row.constraints?.preferences?.some(p => p.startsWith("additional_builds=") || p.startsWith("lineup=")))
+      throw Error("Nested lineup instructions are not allowed.");
     return { ...row, server, scenario: row.scenario ?? scenario,
       evidence_checked_at: row.evidence_checked_at ?? evidence_checked_at };
   });
 }
+export const Roster = z.array(ID).min(2).max(5);
+export const LineupStep = z.union([Roster, z.string().uuid()]);
 export const PresentationInput = BuildInputSchema.extend({
+  lineup: LineupStep.optional().describe(
+    "For an explicit one-call-per-finalist request only. Start with all ordered outfit IDs, then pass the previous draft UUID on each subsequent call. Only the last call displays the lineup.",
+  ),
   additional_builds: AdditionalBuilds.optional().describe(
     "For 2–5 trainees, put the first build at the top level and the remaining complete builds here in order. Same server. Only scenario and evidence_checked_at default to the first build. Variants change one trainee's deck.",
   ),
@@ -210,7 +216,7 @@ export const PresentationResult = BuildRecommendationSchema.extend({
 });
 
 export function presentationInputs(input: z.infer<typeof PresentationInput>): BuildInput[] {
-  const { additional_builds, ...first } = input;
+  const { additional_builds, lineup: _lineup, ...first } = input;
   // Cached tool descriptors can carry the exact same array in one preference.
   // Strip it before validation, logging, caching or constructing follow-ups.
   const prefix = "additional_builds=";
@@ -277,7 +283,17 @@ function describe(s: z.infer<typeof Resolved>) {
     .join(" · ");
 }
 
-export function recommendationText(value: BuildRecommendation): string {
+export function recommendationText(value: BuildRecommendation, seen = new Set<string>()): string {
+  // A full lineup can repeat the same card hundreds of times. Print its
+  // catalog facts once per copy, retaining every slot verdict and rationale.
+  function describeOnce(card: z.infer<typeof Resolved>) {
+    const key = JSON.stringify([card.support_id, card.owned, card.limit_break, card.effective_level, card.borrowed_from]);
+    if (seen.has(key)) return [card.name, "#" + card.support_id,
+      card.owned === false ? "Rental" : status(card.owned), "LB" + (card.limit_break ?? "?"),
+      card.effective_level == null ? "" : "Lv " + card.effective_level, card.reason].filter(Boolean).join(" · ");
+    seen.add(key);
+    return describe(card);
+  }
   const lines = [
     [value.server, value.scenario, value.target].join(" · "),
     value.trainee.name +
@@ -294,10 +310,10 @@ export function recommendationText(value: BuildRecommendation): string {
   function render(plan: Plan, primary?: Plan) {
     lines.push(...finishText(plan.simulation, plan.unsimulated_reason));
     for (const [i, s] of plan.deck.entries()) {
-      lines.push(i + 1 + ". " + describe(s));
+      lines.push(i + 1 + ". " + describeOnce(s));
       for (const c of s.comparisons ?? [])
         lines.push(
-          "  " + c.verdict + " — " + describe(c.card),
+          "  " + c.verdict + " — " + describeOnce(c.card),
           c.when,
           ...(c.evidence ?? []),
           c.confidence && c.confidence.level + " — " + c.confidence.explanation,

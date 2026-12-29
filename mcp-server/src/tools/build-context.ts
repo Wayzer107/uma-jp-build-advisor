@@ -35,7 +35,7 @@ import { Trials, trials } from "./trials.js";
 import { refine, Queue, JobId, enqueue, status, cancel } from "./career-jobs.js";
 import { Career, simulateCareer } from "./career.js";
 import { asPick, resolver } from "./assemble-build.js";
-import { PRESENT_BUILD, LINEUP_FALLBACK } from "./presentation-guidance.js";
+import { PRESENT_BUILD } from "./presentation-guidance.js";
 
 const roles = ["Speed", "Stamina", "Power", "Guts", "Wit", "Pal", "Group"] as const;
 const query = z.string().trim().min(1).max(120);
@@ -369,7 +369,7 @@ export async function readBuildContext(config: AdvisorConfig, input: z.infer<typ
         ).catch(() => ({ unavailable: true }));
   const result = boundedPage(cards, (rows) => ({
     ...status,
-    presentation: PRESENT_BUILD + " " + LINEUP_FALLBACK,
+    presentation: PRESENT_BUILD,
     prior_evidence: prior,
     evidence_index: extra ? "matched" : "missing or mismatched",
     trainee: trainee

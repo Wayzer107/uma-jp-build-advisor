@@ -4,7 +4,7 @@ import { labels, stats, SimulationInput, Summary, type Outcome, type SimulationR
 import { status } from "./career-jobs.js";
 
 const staticRequest = z.object({ unsimulated_reason: z.string().trim().min(1) }).strict();
-const compatibility = z.union([staticRequest, z.array(SimulationInput).min(1).max(7)]);
+const compatibility = z.union([staticRequest, z.array(z.union([SimulationInput, staticRequest])).min(1).max(7)]);
 const reportSchema = z.object({
   server: z.literal("ja"), trainee_id: z.string(), scenario_id: z.literal("15"),
   runs_per_deck: z.number(), objective: z.string().optional(),
@@ -43,7 +43,7 @@ export function prepareResults(row: BuildInput) {
   const preferences = row.constraints?.preferences ?? [];
   const encoded = preferences.filter(p => p.startsWith(prefix));
   if (encoded.length) {
-    if (encoded.length !== 1 || row.unsimulated_reason || plans.some(p => p.simulation))
+    if (encoded.length !== 1 || row.unsimulated_reason || plans.some(p => p.simulation || p.unsimulated_reason))
       throw Error("Supply simulations once, using fields or a single simulations= preference.");
     const json = encoded[0].slice(prefix.length);
     let parsed;
@@ -53,15 +53,20 @@ export function prepareResults(row: BuildInput) {
     if (!result.success) throw Error("Expected simulations= followed by a JSON array of job references or complete finish summaries, or an object with unsimulated_reason.");
     if (Array.isArray(result.data)) {
       if (result.data.length !== plans.length) throw Error("Supply one simulation per deck, primary first.");
-      result.data.forEach((s, i) => { plans[i].simulation = s; });
+      result.data.forEach((s, i) => {
+        if ("unsimulated_reason" in s) {
+          if (!i) throw Error("A mixed comparison requires a simulated primary deck.");
+          plans[i].unsimulated_reason = s.unsimulated_reason;
+        } else plans[i].simulation = s;
+      });
     } else row.unsimulated_reason = result.data.unsimulated_reason;
     row.constraints = { ...row.constraints, preferences: preferences.filter(p => !p.startsWith(prefix)) };
   }
   for (const [i, p] of plans.entries()) {
     const label = i ? "Variant " + i : "Primary";
     if (p.stat_priorities) p.stat_priorities = checkGoals(label, p.stat_priorities);
-    if (row.unsimulated_reason && p.simulation) throw Error("Cannot mix simulated and unsimulated decks.");
-    if (!row.unsimulated_reason && !p.simulation)
+    if ((row.unsimulated_reason || p.unsimulated_reason) && p.simulation) throw Error(label + " cannot be both simulated and untested.");
+    if (!row.unsimulated_reason && !p.unsimulated_reason && !p.simulation)
       throw Error(label + " needs its own simulation. Use {job_id} or {runs_per_deck, estimated_finish} for every deck. For static plans explain unsimulated_reason. Cached tools can use constraints.preferences simulations=[...] or simulations={\"unsimulated_reason\":\"...\"}.");
   }
 }

@@ -2,7 +2,9 @@
 
 This repository is the public, versioned source for static Umamusume game facts used by the private ChatGPT Build Advisor. The advisor keeps user inventory and training progress in a separate private repository.
 
-## Interactive Build View · 0.12.1
+## Interactive Build View · 0.13.0
+
+Two to five finalists share one trainee switcher. When a prompt requires one call per finalist, the advisor can link the rows in order and show the whole lineup on the final call. An untested variant shows training targets without copying another deck’s simulated results.
 
 A repeated or partial tool result keeps the complete lineup and your current selection in the open widget. A recreated widget can recover the same [multi-trainee presentation](docs/inventory-profile.md#multi-build-presentation) from a short-lived private snapshot.
 

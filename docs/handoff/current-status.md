@@ -1,6 +1,6 @@
 # Current handoff status
 
-Updated 2026-12-28
+Updated 2026-12-29
 
 This is the canonical project progress record. Other handoff files should link here rather than maintain competing status or task lists. Private deployment identifiers belong only in the private repository's deployment reference.
 
@@ -9,6 +9,12 @@ This is the canonical project progress record. Other handoff files should link h
 Run Umamusume Build Advisor on the Raspberry Pi through the existing private OpenAI Secure MCP Tunnel. Verify tools and the Build View separately in ordinary ChatGPT web conversations and the target native mobile client. Preserve the existing plugin, tunnel, and separate public catalogs/private profiles. Do not deploy the optional Actions API or public ingress for this workflow.
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
+
+## Release 0.13.0 · One lineup for per-finalist requests
+
+The reported failure came from a prompt asking for one independent presentation per trainee. Replay recovery cannot combine unrelated widgets. Guided multi-finalist prompts now request a single ordered lineup. For existing prompts that require separate calls, the [linked presentation format](../inventory-profile.md#multi-build-presentation) validates one trainee at a time and shows the complete switcher on the last call. Private, ordered draft receipts expire in an hour. Untested alternatives carry their own explanation and cannot inherit simulated results. The text response lists repeated card facts once per copy to keep a five-runner comparison within the reply budget.
+
+Deployed the Pi runtime and updated the existing private account plugin. Source readback matched both manifests, skill and retained connection files. The connected cached schema returned four draft receipts then all five ordered outfits, each with a primary and five alternatives. The tested host payload matched the live structured result except for generation times. Both catalogs and both inventory summaries were readable after startup. Health, readiness and control-plane forwarding passed. The full build, nine checks on both bundles and direct grouped and cached formats passed. Chromium in a simulated host checked every plan, selection retention, incomplete replays, drafts, table values, untested alternatives and all 30 primary cards at 320, 390 and 1280 pixels. Native ChatGPT mobile and ordinary ChatGPT web rendering were unavailable for inspection. No catalog, profile or simulation policy changes.
 
 ## Release 0.12.1 · Preserve the trainee switcher
 

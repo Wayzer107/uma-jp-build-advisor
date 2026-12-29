@@ -55,6 +55,7 @@ a svg { color: var(--accent); width: .86em; height: .86em; vertical-align: -.03e
 .fold:hover, .inspect-head button:hover, summary:hover, .tabs button:hover { background: var(--quiet); color: var(--accent) }
 
 /* Keep every trainee one tap away, including on narrow embedded surfaces. */
+.roster-count { margin: 0 0 6px; font-size: 14px; color: var(--secondary); font-weight: 650 }
 .trainees {
   display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 12px;
   border-bottom: 1px solid var(--rule); --avatar: 34px;
