@@ -97,7 +97,7 @@ export async function engine(payload: object, background = false): Promise<any> 
   busy = true;
   try {
     const raw = await new Promise<string>((resolve, reject) => {
-      const cwd = join(homedir(), ".local", "share", "uma-build-advisor", "career-0.9.5");
+      const cwd = join(homedir(), ".local", "share", "uma-build-advisor", "career-0.15.0");
       // Keep the JVM for standalone sessions and outing scripts without native parity.
       const native = !("session" in payload) && !("legacy" in payload && payload.legacy);
       const proc = spawn(
@@ -355,7 +355,7 @@ export async function prepare(
         input.rarity,
       )
     : undefined;
-  const eventPlan = basePlan ? await planSkills(config, input, basePlan, caps[4]) : undefined;
+  const eventPlan = basePlan ? await planSkills(config, input, basePlan, caps) : undefined;
   if (eventPlan?.legacy && input.race_target)
     throw Error(
       "Target-aware events require Azuma or a deck without Pal/Group cards. Other outings use the original JVM without race_target.",
@@ -440,7 +440,7 @@ export function report({ input, decks, caps, eventPlan }: Prepared, result: Samp
       "P10/50/90 are nearest-rank percentiles. Delta compares means to the first deck. Delta_se is sampling standard error, excluding model error. Small differences are inconclusive.",
       "Estimated stats halve raw gains above 1200 at finish and use base scenario caps. Per-turn rounding and inherited cap increases excluded. at_base_cap counts runs. Skill points are gross.",
       "Training raw means sum selected training action results only. Attendance counts chosen sessions, including failed attempts. It cannot isolate a card's causal effect.",
-      "Event golds count distinct statically eligible hinted groups affordable from gross SP after reserve, cheapest first with prerequisite costs and observed discounts. Unknown restrictions and ambiguous prices receive no budget credit. Dynamic triggers, prior purchases and competition from other skills are excluded.",
+      "Event golds count distinct statically eligible hinted groups affordable from gross SP after reserve, cheapest first with prerequisite costs and observed discounts. The Team Trials buyer estimates uncertain conditions and skips ambiguous prices. Dynamic triggers, prior purchases and competition from other skills are excluded.",
       "Pinned community data, automated choices and approximate events. Only supplied blue factors. Purchases modeled only for explicit Team Trials estimates. No full inheritance, race outcomes or win rates.",
     ],
     decks: result.map((rows, i) => {

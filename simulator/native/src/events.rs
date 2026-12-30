@@ -100,8 +100,7 @@ impl Career<'_> {
             self.sample.events.fast_learner = self.active.contains("切れ者");
             if let Some(budget) = &plan.budget {
                 self.sample.events.purchase = Some(budget.select(
-                    self.stats[5],
-                    self.stats[4],
+                    self.stats,
                     &self.sample.events.levels,
                     self.sample.events.fast_learner,
                 ));

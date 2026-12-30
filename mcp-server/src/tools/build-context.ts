@@ -650,7 +650,7 @@ export function registerBuildContext(mcp: McpServer) {
     {
       title: "Estimate Team Trials points",
       description:
-        "JP estimates missing trigger probabilities with activation_target (displayed Wit, style and course or distance/surface). Explicit skill rates override estimates and are required on Global. Optional finish, start and position probabilities.",
+        "JP estimates trigger probabilities with activation_target (displayed Wit, style and course or distance/surface). Add displayed speed, stamina, power and guts for stat and endurance checks. See labeled assumptions and fallback rates. Explicit skill rates override estimates and are required on Global. Optional finish, start and position probabilities.",
       annotations: { ...annotations, idempotentHint: true },
       inputSchema: Trials,
     },

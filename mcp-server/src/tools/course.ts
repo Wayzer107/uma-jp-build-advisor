@@ -34,6 +34,7 @@ export type Track = {
   distanceType: number;
   surface: number;
   turn: number;
+  tightTrack?: number;
   corners: { start: number; length: number }[];
   straights: { start: number; end: number }[];
   slopes: { start: number; length: number; slope: number }[];
@@ -104,6 +105,8 @@ export function courseGrid(
       phase_firsthalf_random: fraction < 0.5 ? phase : -1,
       phase_laterhalf: fraction >= 0.5 ? phase : -1,
       phase_laterhalf_random: fraction >= 0.5 ? phase : -1,
+      phase_firstquarter: fraction < 0.25 ? phase : -1,
+      furlong: Math.floor(m / 200),
       phase_firstquarter_random: fraction < 0.25 ? phase : -1,
     };
     if (x.style) point.running_style = ["front", "pace", "late", "end"].indexOf(x.style) + 1;
@@ -111,11 +114,20 @@ export function courseGrid(
     if (track) {
       const ci = track.corners.findIndex((k) => m >= k.start && m < k.start + k.length);
       const last = track.corners.at(-1);
-      const straight = track.straights.some((s) => s.start <= m && s.end > m);
+      const si = track.straights.findIndex((s) => s.start <= m && s.end > m);
+      const straight = si >= 0;
       const corner = ci < 0 ? 0 : 1 + ((16 + ci - track.corners.length) % 4);
       const slope = track.slopes.find((k) => m >= k.start && m < k.start + k.length)?.slope ?? 0;
-      Object.assign(point, {
+      const local: Record<string, number> = {
         corner,
+        corner_count: track.corners.length,
+        is_abroad: +(track.raceTrackId >= 10200),
+        is_dirtgrade: +(track.raceTrackId >= 10101 && track.raceTrackId < 10200 && track.surface === 2),
+        straight_front_type: straight ? 1 + ((track.straights.length - 1 - si) % 2) : 0,
+        last_straight_random: +(straight && si === track.straights.length - 1),
+        phase_first_half_straight_random: straight && fraction < 0.5 ? phase : -1,
+        phase_latter_half_straight_random: straight && fraction >= 0.5 ? phase : -1,
+        up_slope_random_later_half: +(slope > 0 && m >= d / 2),
         corner_random: corner,
         all_corner_random: +(ci >= 0),
         straight_random: +straight,
@@ -129,7 +141,9 @@ export function courseGrid(
         slope: slope > 0 ? 1 : slope < 0 ? 2 : 0,
         up_slope_random: +(slope > 0),
         down_slope_random: +(slope < 0),
-      });
+      };
+      if (track.tightTrack != null) local.is_tight_track = track.tightTrack;
+      return Object.assign(local, point);
     }
     return point;
   });
@@ -144,7 +158,7 @@ export async function course(config: AdvisorConfig, x: z.infer<typeof Course>) {
     try {
       const t: Track = JSON.parse(
         await readFile(
-          join(homedir(), ".local/share/uma-build-advisor/career-0.9.5/data/geometry.json"),
+          join(homedir(), ".local/share/uma-build-advisor/career-0.15.0/data/geometry.json"),
           "utf8",
         ),
       )[c.track_id]?.courses?.[x.course_id];
@@ -172,9 +186,9 @@ export async function course(config: AdvisorConfig, x: z.infer<typeof Course>) {
       const skill = await getRecord(config, x.server, "skill", id);
       if (!skill) throw Error("Unknown skill #" + id + " on " + x.server);
       const raw = skill.raw_game_row;
-      const branches = [1, 2].flatMap((n) => {
-        const gate = skill.activation?.["precondition_" + n] ?? "";
-        const expression = skill.activation?.["condition_" + n] ?? "";
+      const branches = [1, 2, 3].flatMap((n) => {
+        const gate = (raw ?? skill.activation)?.["precondition_" + n] ?? "";
+        const expression = (raw ?? skill.activation)?.["condition_" + n] ?? "";
         if (!gate && !expression) return [];
         const pre = windows(grid, gate);
         const possible = windows(
@@ -234,7 +248,7 @@ export async function course(config: AdvisorConfig, x: z.infer<typeof Course>) {
       ? "Matched pinned JP course"
       : "No geometry. Corner, slope and straight checks unresolved.",
     assumptions:
-      "One-metre bins at midpoints. Candidate windows, not activation probabilities. Random gates show possible regions only. Unresolved terms are allowed, preconditions use earliest possible prior position. No field, cooldown, skill chaining or race physics. Overlap counts eligible starting metres under the specified acceleration assumption, using duration only with supplied speed.",
+      "One-metre bins at midpoints. Candidate windows, not activation probabilities. Random gates show possible regions only. Unresolved here means outside the geometry check. For JP Team Trials, build.team_trials_score evaluates race conditions and reports assumptions. Preconditions use the earliest possible prior position. No field, cooldown, skill chaining or race physics. Overlap counts eligible starting metres under the specified acceleration assumption, using duration only with supplied speed.",
     source: "https://github.com/mee1080/umasim/tree/c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/race",
     skills,
   };

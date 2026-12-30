@@ -54,7 +54,8 @@ function skills(deck: Deck) {
         "Mean points average over all careers, including those without the purchase.") +
       table(["Skill", "ID", "Tier", "Bought", "Wit check", "Dynamic gate", "Activation", "Mean points", "Basis"],
         p.purchased.map(s => [s.name, s.id, s.gold ? "Gold" : "Normal", fmt(s.careers), yes(s.wit_check),
-          s.count_gate ? s.count_gate.phase + " ≥ " + s.count_gate.minimum : yes(s.dynamic_conditions),
+          s.count_gate ? ("required_skill_id" in s.count_gate ? "Requires #" + s.count_gate.required_skill_id
+            : s.count_gate.phase + " ≥ " + s.count_gate.minimum) : yes(s.dynamic_conditions),
           pct(s.activation), fmt(s.mean_points), s.basis])));
   }
   return html;
@@ -133,6 +134,12 @@ async function batchDetails(id: string, build: BuildRecommendation, plans: Plan[
     note("Job " + id + " · " + saved.updated_utc + " UTC · " + setup) +
     note("Differences and sampling errors use " + batch.decks[0].label + " as the reference for this batch. " +
       "Chain and hint counts are modeled. Additional comparisons belong to the same batch.");
+  if (model?.note) html += note(model.note);
+  if (model?.assumptions?.length) html += fold("Estimated conditions · " + model.assumptions.length,
+    table(["Skill ID", "Assumptions"], model.assumptions.map(a => [a.id, a.conditions.join(", ")]), "words"));
+  if (model?.fallbacks?.length) html += fold("Fallbacks · " + model.fallbacks.length,
+    table(["Skill ID", "Conditions at " + pct(model.fallback_probability)], model.fallbacks.map(a =>
+      [a.id, a.conditions.join(", ")]), "words"));
   if (model?.gaps?.length) html += fold("Activation gaps · " + model.gaps.length,
     table(["Skill ID", "Coverage", "Unsupported conditions"], model.gaps.map(g =>
       [g.id, g.partial ? "Partial" : "Unresolved", g.unsupported?.join(", ")]), "words"));

@@ -120,7 +120,7 @@ function AppView() {
   const deliver = useRef<(result: Envelope) => void>(() => {});
   const [notice, setNotice] = useState("");
   const { app, isConnected, error } = useApp({
-    appInfo: { name: "Umamusume Build Advisor", version: "0.14.2" },
+    appInfo: { name: "Umamusume Build Advisor", version: "0.15.0" },
     capabilities: {},
     onAppCreated: (bridge) => {
       deliver.current = (incoming) => {

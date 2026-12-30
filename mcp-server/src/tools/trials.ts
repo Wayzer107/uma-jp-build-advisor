@@ -12,18 +12,23 @@ import { getRecord, readManifest } from "../repositories/catalog-reader.js";
 import { readEvidence } from "./evidence.js";
 import { ID } from "../types/recommendation.js";
 
+const displayed = z.number().int().min(1).max(9999).optional().describe("Displayed stat before mood. Omit for an estimate.");
 const p = z.number().min(0).max(1);
 export const Trials = z
   .object({
     server: z.enum(["ja", "global"]),
     activation_target: TargetFields.required({ style: true })
       .extend({
+        speed: displayed,
+        stamina: displayed,
+        power: displayed,
+        guts: displayed,
         wit: z.number().int().min(1).max(9999).describe("Final displayed Wit before mood"),
         conditions: RaceConditions.optional(),
       })
       .optional()
       .describe(
-        "JP only. Estimate missing activation probabilities from Wit, style and course ID or distance plus surface.",
+        "JP only. Supply Wit, style and course ID or distance plus surface. Include displayed Speed, Stamina, Power and Guts for stat and endurance checks.",
       ),
     skills: z
       .array(
@@ -81,6 +86,7 @@ export async function trials(config: AdvisorConfig, x: z.infer<typeof Trials>) {
   const model = target
     ? await activationModel(context!, target.course_id, {
         ...target.conditions,
+        runner: [target.speed, target.stamina, target.power, target.guts, target.wit],
         place_probabilities: x.place_probabilities,
       })
     : undefined;
@@ -118,7 +124,8 @@ export async function trials(config: AdvisorConfig, x: z.infer<typeof Trials>) {
       basis: estimate?.source ?? "skill override",
       wit_check: estimate?.lot,
       dynamic_conditions: estimate?.dynamic,
-      gaps: estimate?.gaps,
+      assumptions: estimate?.assumptions,
+      fallback_conditions: estimate?.fallback,
       expected: points * triggers,
       points_per_sp: s.spent ? (points * triggers) / s.spent : undefined,
     };

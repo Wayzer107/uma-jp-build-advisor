@@ -33,7 +33,7 @@ function compactModel(model: z.infer<typeof reportSchema>["activation_model"]) {
   const { gaps, ...compact } = model;
   if (gaps) compact.gap_count = gaps.length;
   if (compact.sources?.length === sources.length && compact.sources.every((s, i) => s === sources[i])) {
-    compact.source_set = "jp-v1";
+    compact.source_set = "jp-v2";
     delete compact.sources;
   }
   return compact;

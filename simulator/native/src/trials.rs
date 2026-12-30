@@ -4,6 +4,24 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
 
+// The adapter evaluates the same catalog routes for standalone and career
+// scoring. Cases arrive in descending threshold order, most specific first.
+#[derive(Deserialize)]
+struct StatCase {
+    min: [i32; 5],
+    probability: f64,
+    timing: Option<[f64; 3]>,
+}
+
+#[derive(Deserialize)]
+struct OfferInput {
+    #[serde(flatten)]
+    base: Offer,
+    points: Option<f64>,
+    #[serde(default)]
+    stat_cases: Vec<StatCase>,
+}
+
 #[derive(Deserialize, Clone)]
 pub struct Offer {
     id: i32,
@@ -15,14 +33,19 @@ pub struct Offer {
     lot: bool,
     timing: [f64; 3],
     count: Option<[usize; 2]>,
+    #[serde(default)]
+    heal: bool,
+    #[serde(default)]
+    passive: bool,
 }
 
 #[derive(Deserialize)]
 pub struct Budget {
     reserve: i32,
     wit_cap: i32,
+    stat_caps: Option<[i32; 5]>,
     mood: f64,
-    offers: Vec<Offer>,
+    offers: Vec<OfferInput>,
 }
 
 #[derive(Default, Serialize, Clone)]
@@ -39,16 +62,34 @@ impl Offer {
         let Some([phase, n]) = self.count else {
             return 1.;
         };
-        if n > selected.len() || n == 0 || phase > 3 {
+        let independent = selected
+            .iter()
+            .copied()
+            .filter(|s| s.group != self.group && s.count.is_none());
+        // For a specific prerequisite n is a skill ID, never a counter size.
+        if phase == 7 {
+            return independent
+                .filter(|s| s.id as usize == n)
+                .map(|s| s.probability)
+                .next()
+                .unwrap_or(0.);
+        }
+        if n > selected.len() || n == 0 || phase > 6 {
             return 0.;
         }
         let mut mass = vec![0.; n + 1];
         mass[0] = 1.;
-        for other in selected {
-            if other.group == self.group || other.count.is_some() {
-                continue;
-            }
-            let p = other.probability * other.timing.get(phase).copied().unwrap_or(1.);
+        for other in independent {
+            let weight = match phase {
+                0..=2 => other.timing[phase],
+                3 => 1.,
+                // The last third of the middle phase is in the second half.
+                4 => other.timing[2] + other.timing[1] / 3.,
+                5 if other.heal => 1.,
+                6 if other.passive => 1.,
+                _ => continue,
+            };
+            let p = other.probability * weight;
             for k in (0..n).rev() {
                 let moved = mass[k] * p;
                 mass[k] -= moved;
@@ -60,29 +101,43 @@ impl Offer {
 }
 
 impl Budget {
-    pub fn select(&self, sp: i32, raw_wit: i32, levels: &[(i32, i32)], fast: bool) -> Purchase {
-        let wit = if raw_wit > 1200 {
-            1200 + (raw_wit - 1200) / 2
-        } else {
-            raw_wit
-        };
-        let base = (wit.min(self.wit_cap) as f64 * self.mood).clamp(1., 2000.);
+    pub fn select(&self, raw: super::Stats, levels: &[(i32, i32)], fast: bool) -> Purchase {
+        let sp = raw[5];
+        let mut caps = self.stat_caps.unwrap_or([i32::MAX; 5]);
+        caps[4] = caps[4].min(self.wit_cap);
+        let stats: [i32; 5] = std::array::from_fn(|i| {
+            let displayed = raw[i].min(1200) + (raw[i] - 1200).max(0) / 2;
+            displayed.min(caps[i])
+        });
+        let base = (stats[4] as f64 * self.mood).clamp(1., 2000.);
         let roll = (1. - 90. / base).max(0.2);
-        let mut priced: Vec<_> = self
+        let priced: Vec<_> = self
             .offers
             .iter()
-            .filter(|s| {
-                s.expected > 0.
-                    && (s.available || levels.iter().any(|(id, lv)| *id == s.id && *lv > 0))
+            .filter_map(|input| {
+                let offer = &input.base;
+                if !offer.available && !levels.iter().any(|(id, lv)| *id == offer.id && *lv > 0) {
+                    return None;
+                }
+                let mut s = offer.clone();
+                if let Some((case, points)) = input
+                    .stat_cases
+                    .iter()
+                    .find(|case| stats.iter().zip(case.min).all(|(&value, min)| value >= min))
+                    .zip(input.points)
+                {
+                    // A zero benchmark may still qualify at actual career stats.
+                    s.probability = case.probability;
+                    s.expected = points * case.probability;
+                    s.timing = case.timing.unwrap_or(s.timing);
+                }
+                if s.lot {
+                    s.expected *= roll;
+                    s.probability *= roll;
+                }
+                (s.expected > 0.).then_some(s)
             })
-            .cloned()
             .collect();
-        for s in &mut priced {
-            if s.lot {
-                s.expected *= roll;
-                s.probability *= roll;
-            }
-        }
         let regular: Vec<_> = priced.iter().filter(|s| s.count.is_none()).collect();
         let initial = self.solve(sp, levels, fast, &regular);
         if regular.len() == priced.len() {

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { sources } from "./activation-sources.js";
+import { sources, originalSources } from "./activation-sources.js";
 
 export const stats = ["speed", "stamina", "power", "guts", "wit"] as const;
 export const metrics = [...stats, "skill_points"] as const;
@@ -39,7 +39,8 @@ const activation = z.object({
   courses: value.int().optional(),
   sample_races: value.int().optional(),
   gap_count: value.int().optional(),
-  source_set: z.literal("jp-v1").optional(),
+  fallback_count: value.int().optional(),
+  source_set: z.enum(["jp-v1", "jp-v2"]).optional(),
   sources: z.array(z.string().url().startsWith("https://").max(500)).max(12).optional(),
 });
 export const raceTarget = z.object({
@@ -77,7 +78,7 @@ export type Outcome = z.infer<typeof Simulation>;
 
 export function activationSources(simulation?: Outcome): string[] {
   const model = simulation?.activation_model;
-  return model?.sources ?? (model?.source_set === "jp-v1" ? [...sources] : []);
+  return model?.sources ?? (model?.source_set === "jp-v1" ? [...originalSources] : model?.source_set === "jp-v2" ? [...sources] : []);
 }
 
 export function scoreNotes(simulation?: Outcome): string[] {
@@ -108,7 +109,7 @@ export function scoreNotes(simulation?: Outcome): string[] {
     ].filter(Boolean).join(" · "),
     p?.omitted?.length ? "Omitted — " + p.omitted.join(", ") : "",
     m && [m.version, m.course_basis, m.courses != null && m.courses + " courses",
-      m.sample_races != null && m.sample_races + " races", m.gap_count != null && m.gap_count + " activation gaps",
+      m.sample_races != null && m.sample_races + " races", m.fallback_count != null ? m.fallback_count + " skills using fallback rates" : m.gap_count != null && m.gap_count + " activation gaps",
     ].filter(Boolean).join(" · "),
   ].filter((line): line is string => !!line);
 }

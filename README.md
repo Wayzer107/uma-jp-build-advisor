@@ -2,6 +2,10 @@
 
 This repository is the public, versioned source for static Umamusume game facts used by the private ChatGPT Build Advisor. The advisor keeps user inventory and training progress in a separate private repository.
 
+## JP Team Trials activation · 0.15.0
+
+The [activation estimator](docs/activation.md) checks each career’s displayed stats before buying skills. It estimates spurt, duel, lane and spacing requirements. New, unrecognized conditions receive a labeled 50% probability before the Wit check. The planner still excludes incompatible skills. Historical v1 studies remain available by ID and are separate from v2 comparisons.
+
 ## Full lineup and two reports in chat · 0.14.2
 
 The final presentation now supplies two private report resources. The advisor retrieves and attaches both the illustrated HTML and Markdown in the answer. The [report instructions](docs/inventory-profile.md#build-reports) include a fallback for older tool lists. The widget can display a linked group from its own response even when the host blocks additional tool calls. Saved snapshots and exports stay on the private backend.

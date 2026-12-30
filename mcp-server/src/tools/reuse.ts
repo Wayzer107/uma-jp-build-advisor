@@ -204,7 +204,9 @@ export async function saveEvidence(config: AdvisorConfig, n: Note) {
   });
 }
 // Change with simulator data, adapter, sampling or report semantics.
-const modelBase = "umasim-c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/adapter-0.9.5/jp-rust-target-v1";
+const upstream = "umasim-c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956";
+const modelBase = upstream + "/adapter-0.9.5/jp-rust-target-v1";
+const trialsModel = upstream + "/adapter-0.15.0/jp-rust-target-v2";
 
 export async function experiment(
   config: AdvisorConfig,
@@ -212,7 +214,8 @@ export async function experiment(
   settings: { weights: number[]; session?: any },
 ) {
   const { input, study, decks, caps } = plan;
-  const model = modelBase + "/" + (plan.eventPlan?.revision ?? "training");
+  const revision = plan.eventPlan?.revision ?? "training";
+  const model = (input.objective === "team_trials" && plan.eventPlan ? trialsModel : modelBase) + "/" + revision;
   const { owner, catalog } = await scope(config, input.server);
   const kind = settings.session ? "training" : study ? "refinement" : "careers";
   const objective = input.objective ?? "default";
@@ -348,20 +351,21 @@ export async function recall(config: AdvisorConfig, q: z.infer<typeof Recall>, c
   const offset = q.offset ?? 0,
     limit = compact ? 4 : 10;
   const library = q.server === "ja" ? await readEvents(config, await readManifest(config, "ja")) : null;
-  const model = modelBase + "/" + (library ? eventRevision(library) : "unavailable");
+  const revision = library ? eventRevision(library) : "unavailable";
   const runs =
     q.server === "ja" && (!compact || q.trainee_id)
       ? d
           .prepare(
             `SELECT j.id AS job_id,state,changed,kind,trainee AS trainee_id,scenario AS scenario_id,objective,preview
- FROM experiments e JOIN jobs j ON j.id=e.id WHERE owner=? AND catalog=? AND model IN (?,?) AND (state='completed' OR ${active}) AND changed>?
+ FROM experiments e JOIN jobs j ON j.id=e.id WHERE owner=? AND catalog=? AND (model=? OR model=CASE WHEN objective='team_trials' THEN ? ELSE ? END) AND (state='completed' OR ${active}) AND changed>?
  AND (? IS NULL OR trainee=?) AND (? IS NULL OR scenario=?) AND (? IS NULL OR objective=?) ORDER BY changed DESC,j.rowid DESC LIMIT ? OFFSET ?`,
           )
           .all(
             owner,
             catalog,
-            model,
             modelBase + "/training",
+            trialsModel + "/" + revision,
+            modelBase + "/" + revision,
             now - 30 * day,
             q.trainee_id ?? null,
             q.trainee_id ?? null,
