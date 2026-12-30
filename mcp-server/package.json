@@ -1,6 +1,6 @@
 {
   "name": "uma-build-advisor-mcp",
-  "version": "0.15.1",
+  "version": "0.15.2",
   "private": true,
   "type": "module",
   "description": "Local MCP server and ChatGPT MCP App for Umamusume build advice.",
@@ -8,7 +8,10 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test test/workflow.mjs",
+    "test": "pnpm run build && node test/gate.mjs",
+    "test:server": "node --test test/workflow.mjs",
+    "release:check": "pnpm run build && node test/gate.mjs check",
+    "release:stage": "pnpm run build && node test/gate.mjs stage",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.app.json",
     "build:ui": "vite build",
     "build:server": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/index.js && esbuild src/career-worker.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/career-worker.js",
@@ -30,8 +33,10 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "esbuild": "0.28.2",
+    "playwright": "1.66.1",
     "typescript": "7.0.2",
     "vite": "8.4.0",
     "vite-plugin-singlefile": "2.3.4"
-  }
+  },
+  "packageManager": "pnpm@12.14.0"
 }

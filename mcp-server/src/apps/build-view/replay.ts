@@ -13,6 +13,7 @@ export type Result = {
   reportRef?: { server: "ja" | "global"; report_id: string };
   initialIndex?: number;
   presentationId?: string;
+  earlierRef?: Ref;
 };
 
 export type Envelope = {
@@ -186,19 +187,32 @@ function mirrorsOnly(payload: unknown) {
     payload.variants.some(v => object(v) && "lineup_index" in v);
 }
 
+function completeRows(result: Envelope, ref: Ref) {
+  const rows = parseResult(result)?.builds;
+  if (rows?.length === ref.count && rows[0].server === ref.server && !mirrorsOnly(result.structuredContent))
+    return rows;
+}
+
+function losesDecks(before: BuildRecommendation[], after: BuildRecommendation[]) {
+  return after.some((b, i) => (b.variants?.length ?? 0) < (before[i].variants?.length ?? 0));
+}
+
 // A truncated echo must not cancel an in-flight complete delivery. Only
 // combine fragments for the exact same presentation, including on retry.
 export function combineDelivery(last: Envelope | null, incoming: Envelope): Envelope {
   if (!last || incoming.isError || last.isError) return incoming;
   try {
-    const a = pointers(last).current, b = pointers(incoming).current;
-    if (!a || !b || !sameRef(a, b)) return incoming;
+    const a = pointers(last), b = pointers(incoming);
+    if (!a.current || !b.current || !sameRef(a.current, b.current)) return incoming;
+    if ((a.earlier && b.earlier && !sameRef(a.earlier, b.earlier)) ||
+        (a.report && b.report && a.report.report_id !== b.report.report_id)) return last;
     if (last.structuredContent && incoming.structuredContent && last.structuredContent !== incoming.structuredContent) {
-      function complete(result: Envelope, ref: Ref) {
-        const rows = parseResult(result)?.builds;
-        return rows?.length === ref.count && rows[0].server === ref.server && !mirrorsOnly(result.structuredContent);
+      const before = completeRows(last, a.current);
+      if (before) {
+        const after = completeRows(incoming, b.current);
+        if (after?.some((row, i) => !sameMember(row, before[i]))) return last;
+        if (!after || losesDecks(before, after)) return enclosed(last, incoming._meta, incoming.content);
       }
-      if (!complete(incoming, b) && complete(last, a)) return enclosed(last, incoming._meta, incoming.content);
     }
     return enclosed({ ...incoming, structuredContent: incoming.structuredContent ?? last.structuredContent },
       last._meta, last.content);
@@ -307,7 +321,8 @@ export async function receive(app: App, result: Envelope, previous: Result | nul
     const ref = direct ?? (!previous && saved && (!info.expected || info.expected === saved.count) &&
       (!next || next.builds.length <= saved.count) ? saved : undefined);
     const sameWidget = ref && saved && sameRef(ref, saved);
-    let earlier = info.earlier ?? (sameWidget ? prior : undefined);
+    const mounted = ref && previous?.presentationId === ref.id ? previous : undefined;
+    let earlier = info.earlier ?? mounted?.earlierRef ?? (sameWidget ? prior : undefined);
     linked = !!earlier;
     if (ref && ((info.expected && ref.count !== info.expected) || (next && next.builds[0].server !== ref.server)))
       throw Error("Inconsistent Build View.");
@@ -331,7 +346,17 @@ export async function receive(app: App, result: Envelope, previous: Result | nul
       next = { ...recovered.result, initial: next?.initial, markdown: next?.markdown };
     }
     if (ref && next.builds.length !== ref.count) throw Error("Roster count mismatch.");
-    const report = next.reportRef ?? info.report ?? (sameWidget ? ReportRef.safeParse(host?.widgetState?.umaReport).data : undefined);
+    const report = next.reportRef ?? info.report ?? mounted?.reportRef ??
+      (sameWidget ? ReportRef.safeParse(host?.widgetState?.umaReport).data : undefined);
+    // A snapshot is immutable. Matching counts alone cannot authorize a
+    // different earlier group, a different report or reordered trainees.
+    if (mounted) {
+      const rows = mounted.builds.slice(mounted.initialIndex ?? 0);
+      if ((earlier ? !mounted.earlierRef || !sameRef(earlier, mounted.earlierRef) : mounted.earlierRef) ||
+          (report && mounted.reportRef && report.report_id !== mounted.reportRef.report_id) ||
+          rows.length !== next.builds.length || rows.some((row, i) => !sameMember(row, next!.builds[i])))
+        return mounted;
+    }
     if (report?.server === next.builds[0].server) next.reportRef = report;
     next.presentationId = ref?.id;
     if (earlier) {
@@ -352,7 +377,7 @@ export async function receive(app: App, result: Envelope, previous: Result | nul
       if (first.earlier || new Set(builds.map(b => b.trainee.id)).size !== builds.length)
         throw Error("Invalid linked roster.");
       const details = { ...first.result.details, ...next.details };
-      next = { ...next, builds, details, initialIndex: earlier.count };
+      next = { ...next, builds, details, initialIndex: earlier.count, earlierRef: earlier };
       // The report for the second call must cover both groups. If the host
       // retained only a partial file, regenerate it from the validated rows.
       const ids = builds.map(b => b.trainee.id);
@@ -372,7 +397,7 @@ export async function receive(app: App, result: Envelope, previous: Result | nul
           next.builds.every(b => previous.builds.some(old => sameMember(b, old)))) return previous;
       if (next.builds.length === previous.builds.length &&
           next.builds.every((b, i) => sameMember(b, previous.builds[i]) && b.generated_at === previous.builds[i].generated_at) &&
-          next.builds.some((b, i) => (b.variants?.length ?? 0) < (previous.builds[i].variants?.length ?? 0)))
+          losesDecks(previous.builds, next.builds))
         return previous;
     }
     if (ref && deliveries.get(app) === ticket) remember(host, ref, earlier, next.reportRef);

@@ -2,6 +2,10 @@
 
 This repository is the public, versioned source for static Umamusume game facts used by the private ChatGPT Build Advisor. The advisor keeps user inventory and training progress in a separate private repository.
 
+## Build View checks · 0.15.2
+
+The [release checks](docs/build-view-testing.md) exercise the interactive widget in Chromium and WebKit with synthetic MCP responses, including six trainees, 24 decks, interrupted deliveries and older cached readers. From `mcp-server/`, run `corepack pnpm test` for development or `corepack pnpm release:stage` to refresh the packaged bundles after both browser suites pass.
+
 ## JP Team Trials activation · 0.15.0
 
 The [activation estimator](docs/activation.md) checks each career’s displayed stats before buying skills. It estimates spurt, duel, lane and spacing requirements. New, unrecognized conditions receive a labeled 50% probability before the Wit check. The planner still excludes incompatible skills. Historical v1 studies remain available by ID and are separate from v2 comparisons.

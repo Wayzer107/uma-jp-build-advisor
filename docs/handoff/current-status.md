@@ -10,6 +10,14 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
+## Release 0.15.2 · Automated Build View release checks
+
+The [Build View release checks](../build-view-testing.md) exercise the registered HTML with real MCP results from synthetic profiles. The staging command requires Chromium and WebKit before replacing either packaged file. GitHub Actions checks package parity and runs the same suites on pull requests and pushes to main. It has read-only repository access. Branch protection is unchanged.
+
+The new tests reproduced three failures. A truncated echo could lose one of 24 decks before the first render, conflicting replies could change the saved earlier group, and an event-only update could arrive while the widget was still connecting. The widget now retains the complete result, checks linked identities and listens throughout initialization and draft completion.
+
+Local staging passed 14 server checks, six replay checks and 21 browser cases per engine. Both packaged files matched the build, and the packaged server passed all 14 checks again. At 390 pixels the saved Mile responses showed six trainees and 24 decks with no restore calls. The copy without metadata showed no artwork. The Pi runtime and existing private plugin were updated in place. Verified the plugin files and binding, both connected catalogs and profiles, tunnel health, readiness and control-plane polling. The automated browser tests simulate the ChatGPT host. Ordinary ChatGPT web and native mobile rendering remain unverified.
+
 ## Release 0.15.1 · Saved Mile comparison and widget compatibility
 
 Reproduced the reported load error using a saved six-trainee, 24-deck comparison. The cached 0.14.2 widget rejected the new JP bibliography identifier on every deck, including restored decks. The 0.15.0 widget could lose the earlier group when a host wrapped a result or omitted metadata and blocked replay. The screenshot does not establish which path occurred on the phone.

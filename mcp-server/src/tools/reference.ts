@@ -1,3 +1,4 @@
+import { version } from "../version.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { loadConfig } from "../config.js";
@@ -52,7 +53,7 @@ export function registerReferenceTools(server: McpServer): void {
         const { config, warnings } = await loadConfig();
         const manifest = await readManifest(config, selectedServer as Server);
         const events=await readEvents(config,manifest);
-        return reply({ server: selectedServer, runtime_version: "0.15.1", manifest: compactManifest(manifest),
+        return reply({ server: selectedServer, runtime_version: version, manifest: compactManifest(manifest),
           ...(selectedServer==="ja"?{event_supplement:events?{coverage:events.coverage,feeds:events.feeds,fallback_source:events.source,scope:"Separate JP community supplement. Check the source on each record. Coverage counts parsed choices, including fields the simulator omits."}:null}:{}), setup_warnings: warnings });
       } catch (error) {
         return reply({ server: selectedServer, status: "unavailable", error: String(error) });

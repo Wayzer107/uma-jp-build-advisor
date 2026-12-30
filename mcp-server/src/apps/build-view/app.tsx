@@ -1,3 +1,4 @@
+import { version } from "../../version.js";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { useApp, useHostStyleVariables } from "@modelcontextprotocol/ext-apps/react";
@@ -119,8 +120,24 @@ function AppView() {
   const last = useRef<Envelope | null>(null);
   const deliver = useRef<(result: Envelope) => void>(() => {});
   const [notice, setNotice] = useState("");
+  // The host can emit the first delta synchronously during initialization,
+  // before useApp publishes its connected app. Subscribe for the whole mount
+  // so a readiness or draft transition cannot discard half of the result.
+  useEffect(() => {
+    const delta: Record<string, unknown> = {};
+    function globals(event: Event) {
+      const updated = (event as CustomEvent).detail?.globals;
+      if (updated && !("toolOutput" in updated || "toolResponseMetadata" in updated)) return;
+      if (updated && "toolOutput" in updated) delta.toolOutput = updated.toolOutput;
+      if (updated && "toolResponseMetadata" in updated) delta.toolResponseMetadata = updated.toolResponseMetadata;
+      const result = hostDelivery(delta);
+      if (result) deliver.current(result);
+    }
+    window.addEventListener("openai:set_globals", globals);
+    return () => window.removeEventListener("openai:set_globals", globals);
+  }, []);
   const { app, isConnected, error } = useApp({
-    appInfo: { name: "Umamusume Build Advisor", version: "0.15.1" },
+    appInfo: { name: "Umamusume Build Advisor", version },
     capabilities: {},
     onAppCreated: (bridge) => {
       deliver.current = (incoming) => {
@@ -167,21 +184,10 @@ function AppView() {
     },
   });
   useEffect(() => {
-    if (!app) return;
-    // Native hosts may emit deltas without updating window.openai itself.
-    const delta: Record<string, unknown> = {};
-    function globals(event?: Event) {
-      const updated = (event as CustomEvent | undefined)?.detail?.globals;
-      if (updated && !("toolOutput" in updated || "toolResponseMetadata" in updated)) return;
-      if (updated && "toolOutput" in updated) delta.toolOutput = updated.toolOutput;
-      if (updated && "toolResponseMetadata" in updated) delta.toolResponseMetadata = updated.toolResponseMetadata;
-      const result = hostDelivery(delta);
-      if (result && (!current.current || !current.current.initial) && !progress) deliver.current(result);
-    }
-    window.addEventListener("openai:set_globals", globals);
-    if (!last.current) globals();
-    return () => window.removeEventListener("openai:set_globals", globals);
-  }, [app, progress]);
+    if (!app || last.current) return;
+    const initial = hostDelivery();
+    if (initial) deliver.current(initial);
+  }, [app]);
   useHostStyleVariables(app, app?.getHostContext());
   return (
     <main>

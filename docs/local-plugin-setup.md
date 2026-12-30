@@ -33,7 +33,7 @@ The MCP App view remains responsive, and every MCP recommendation must include c
    Copy-Item -LiteralPath .\plugin-package\uma-build-advisor -Destination C:\UmaBuildAdvisorPlugin -Recurse -Force
    ```
 
-   The package contains a prebuilt server bundle; when building a fresh package from source, copy the current `mcp-server\dist\` output into the package before the copy.
+   The package contains a prebuilt server bundle. For a fresh release, run the [Build View release checks](build-view-testing.md) with `corepack pnpm release:stage` before copying the package.
 4. Configure the data and game roots in `%LOCALAPPDATA%\UmaBuildAdvisor\config.json` if the defaults do not match your machine:
 
    ```json
@@ -93,7 +93,7 @@ The Pi can host the MCP server and Secure MCP Tunnel client for ChatGPT web. The
    corepack pnpm build
    ~~~
 
-   The build creates the MCP bundle and the optional Actions API bundle. The MCP package itself remains prebuilt in plugin-package/uma-build-advisor/mcp-server/dist/.
+   The build creates the MCP bundle and the optional Actions API bundle. To update the packaged files used by the tunnel, run the [Build View release checks](build-view-testing.md) with `corepack pnpm release:stage` before restarting the service.
 5. Set up ChatGPT web using the Secure MCP Tunnel, then assess native mobile support separately:
 
    ~~~sh

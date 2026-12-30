@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { gunzipSync } from "node:zlib";
 import { build as bundle } from "esbuild";
 import { test, after } from "node:test";
+import { installTestArt, linkedCases, saveCase } from "./widget-fixtures.mjs";
 import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
@@ -36,6 +37,8 @@ const dir = join(root, "profiles", "ja");
 await mkdir(dir, { recursive: true });
 const save = () => writeFile(join(dir, "current.json"), JSON.stringify(profile));
 await save();
+const assets = join(root, "assets");
+await installTestArt(assets, ids);
 await client.connect(
   new StdioClientTransport({
     command: process.execPath,
@@ -44,7 +47,7 @@ await client.connect(
       HOME: root,
       UMABUILD_PRIVATE_REPO_ROOT: root,
       UMABUILD_PUBLIC_REPO_ROOT: resolve(".."),
-      UMABUILD_ASSET_ROOT: join(root, "empty"),
+      UMABUILD_ASSET_ROOT: assets,
     },
   }),
 );
@@ -148,10 +151,33 @@ test("discovery, current and cached resource aliases", async () => {
   const descriptor = tools.find((t) => t.name === present);
   assert.ok(descriptor.inputSchema.properties.variants);
   assert.ok(descriptor.outputSchema.properties.metrics);
-  for (const suffix of ["-v0.14.1", "-v0.14.0", "-v0.9.0", "-v0.8.0", "-v0.7.0", "-v0.6.0", "-v0.5.0", ""]) {
-    const { contents } = await client.readResource({ uri: "ui://uma-build-advisor/build-view" + suffix + ".html" });
-    assert.match(contents[0].text, /Ask for more comparisons/);
+  const { version } = JSON.parse(await readFile("package.json", "utf8"));
+  assert.equal(client.getServerVersion().version, version);
+  assert.equal((await ok("reference.get_manifest", { server: "ja" })).structuredContent.runtime_version, version);
+  const baseUri = "ui://uma-build-advisor/build-view";
+  const active = baseUri + "-v" + version + ".html";
+  for (const name of [present, "build.present_lineup"]) {
+    const meta = tools.find(t => t.name === name)._meta;
+    assert.equal(meta.ui.resourceUri, active);
+    assert.equal(meta["openai/outputTemplate"], active);
+    assert.equal(meta["openai/widgetAccessible"], true);
   }
+  const { resources } = await client.listResources();
+  const views = new Set(resources.map(r => r.uri).filter(uri => uri.startsWith(baseUri)));
+  // Removing a registered address breaks a client with a cached descriptor.
+  const aliases = ["0.4.1", "0.4.2", "0.4.3", "0.4.4", "0.4.5", "0.4.6", "0.5.0", "0.6.0", "0.7.0", "0.8.0",
+    "0.9.0", "0.10.0", "0.10.1", "0.11.0", "0.12.0", "0.12.1", "0.13.0", "0.14.0", "0.14.1", "0.14.2", "0.15.0", "0.15.1"];
+  for (const uri of [active, baseUri + ".html", ...aliases.map(v => baseUri + "-v" + v + ".html")])
+    assert.ok(views.has(uri), "Missing registered widget " + uri);
+  const widget = (await client.readResource({ uri: active })).contents[0].text;
+  assert.match(widget, /Ask for more comparisons/);
+  for (const uri of views) {
+    const { contents } = await client.readResource({ uri });
+    assert.equal(contents[0].uri, uri);
+    assert.equal(contents[0].mimeType, "text/html;profile=mcp-app");
+    assert.ok(contents[0].text === widget, "Stale widget at " + uri);
+  }
+  await saveCase("widget.html", widget);
 });
 test("all candidates reachable once on each server, exact IDs, saved levels, missing LB and different unlocks", async () => {
   for (const server of ["ja", "global"]) {
@@ -261,6 +287,7 @@ test("rental upgrade, coordinated changes, plan-specific comparisons, bonuses an
   assert.ok(batch.decks[0].scenario_evolution_links.some((s) => s.includes("#202751")));
   assert.equal(Object.keys(batch.cards).length, 8);
   assert.deepEqual(batch.decks[1].metrics, v.metrics);
+  await saveCase("single.json", r);
   if (process.env.WIDGET_FIXTURE) await writeFile(process.env.WIDGET_FIXTURE, JSON.stringify(r));
 });
 test("invalid owned copies, fixed picks, exclusions, trainee, duplicates and extra rentals fail closed", async () => {
@@ -417,8 +444,26 @@ test("Global dirt and mile builds deliver two complete private files without a w
       ...(i === 5 ? { owned: false, limit_break: 4 } : {}) })) };
   const display = await ok(present, p);
   await checkPair(display, ["100501"]);
+  await saveCase("global.json", display);
   assert.ok(display.structuredContent.deck.some(c => c.evaluation.level === 40));
   assert.ok((await call("build.get_report", { ...display._meta.report_ref, server: "ja" })).isError);
+});
+
+test("six finalists retain all 24 JP simulations on direct, cached and restored widget deliveries", async () => {
+  const { second, trainees } = await linkedCases(ok, base);
+  await checkPair(second, trainees);
+});
+
+test("per-trainee draft returns a complete ordered widget only on the last row", async () => {
+  const ids = [base.trainee.id, "100101"];
+  const draft = await ok(present, { ...base, lineup: ids });
+  assert.deepEqual(draft._meta.lineup_progress, { count: 1, total: 2 });
+  const id = draft.content[0].text.match(/lineup=([0-9a-f-]{36})/)[1];
+  const completed = await ok(present, { ...base, trainee: { id: ids[1], reason: "Second finalist" },
+    target: "Long turf Late", lineup: id });
+  assert.deepEqual(completed._meta.lineup_ids, ids);
+  await saveCase("draft.json", draft);
+  await saveCase("completed.json", completed);
 });
 
 test("JP linked groups render without a restore tool, including a 1+2 and a 5+5 roster", async () => {

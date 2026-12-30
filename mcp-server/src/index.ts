@@ -1,3 +1,4 @@
+import { version } from "./version.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { registerBuildView } from "./tools/build-view.js";
@@ -11,7 +12,7 @@ import { PRESENT_BUILD } from "./tools/presentation-guidance.js";
 const server = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.15.1",
+    version,
   },
   {
     instructions: [

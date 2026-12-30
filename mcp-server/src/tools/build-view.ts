@@ -1,3 +1,4 @@
+import { version } from "../version.js";
 import { gzipSync } from "node:zlib";
 import { viewWire, wireExtras, withDisplaySources } from "../types/view-wire.js";
 import { readFile } from "node:fs/promises";
@@ -24,10 +25,11 @@ import { loadGameImages } from "./game-images.js";
 import type { ImageRequest } from "../types/game-images.js";
 import { MCP_REPLY_BUDGET } from "./response-budget.js";
 
-const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.15.1.html";
+const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v" + version + ".html";
 // Existing ChatGPT connections may retain a previous tool descriptor. Keep
 // those resource addresses readable rather than breaking presentation.
 const BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.15.1.html",
   "ui://uma-build-advisor/build-view-v0.15.0.html",
   "ui://uma-build-advisor/build-view-v0.14.2.html",
   "ui://uma-build-advisor/build-view-v0.14.1.html",
