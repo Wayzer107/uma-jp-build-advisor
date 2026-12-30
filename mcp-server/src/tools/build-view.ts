@@ -1,3 +1,5 @@
+import { gzipSync } from "node:zlib";
+import { viewWire, wireExtras } from "../types/view-wire.js";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -22,10 +24,11 @@ import { loadGameImages } from "./game-images.js";
 import type { ImageRequest } from "../types/game-images.js";
 import { MCP_REPLY_BUDGET } from "./response-budget.js";
 
-const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.14.1.html";
+const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.14.2.html";
 // Existing ChatGPT connections may retain a previous tool descriptor. Keep
 // those resource addresses readable rather than breaking presentation.
 const BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.14.1.html",
   "ui://uma-build-advisor/build-view-v0.14.0.html",
   "ui://uma-build-advisor/build-view-v0.13.0.html",
   "ui://uma-build-advisor/build-view-v0.12.1.html",
@@ -84,6 +87,7 @@ const presentationOptions = {
   _meta: {
     ui: { resourceUri: BUILD_VIEW_URI, visibility: ["model", "app"] as ("model" | "app")[] },
     "openai/outputTemplate": BUILD_VIEW_URI,
+    "openai/widgetAccessible": true,
     "openai/toolInvocation/invoking": "Checking decks and loading card stats…",
     "openai/toolInvocation/invoked": "Build options ready",
   },
@@ -119,7 +123,7 @@ async function present(input: z.infer<typeof PresentationInput> | z.infer<typeof
       const { progress, text } = await stage();
       return {
         content: [{ type: "text" as const, text }],
-        structuredContent: assembled[0].recommendation,
+        structuredContent: viewWire(assembled[0].recommendation),
         _meta: { lineup_progress: progress },
       };
     }
@@ -130,7 +134,8 @@ async function present(input: z.infer<typeof PresentationInput> | z.infer<typeof
     };
   }
   const builds = assembled.map(row => row.recommendation);
-  const [first, ...others] = builds;
+  const wire = builds.map(viewWire);
+  const [first, ...others] = wire;
   const receipt = builds.map(b => b.trainee.name + " #" + b.trainee.id).join(" | ");
   const details = Object.assign({}, ...assembled.map(row => row.details));
   const all = [...(prior?.builds ?? []), ...builds];
@@ -154,33 +159,38 @@ async function present(input: z.infer<typeof PresentationInput> | z.infer<typeof
     report.message,
     ...all.filter(b => b.evolution_review?.length).map(b => b.trainee.name + " · " + b.evolution_review![0]),
   ].join("\n\n") };
+  // Both group identities travel with the row even on structured-only replays.
+  // Keep the earlier data in widget-only metadata, out of the conversation.
+  if (prior && ref) first.trainee = { ...first.trainee,
+    lineup: { current: ref, earlier: prior.ref, report_id: report.ref.report_id } };
+  const earlier = prior && ref ? gzipSync(JSON.stringify({ current: ref, earlier: prior.ref,
+    builds: prior.builds, details: prior.details }), { level: 9 }).toString("base64") : undefined;
   const response = {
-    content: [message, report.embedded] as (typeof message | typeof report.embedded | NonNullable<typeof report.link>)[],
-    structuredContent: grouped ? { builds } : !others.length ? first : {
+    content: [message, report.link, report.htmlLink] as (typeof message | typeof report.embedded | typeof report.link)[],
+    structuredContent: grouped ? { builds: wire } : !others.length ? first : {
       ...first, additional_builds: others,
       ...(legacy ? { variants: [...(first.variants ?? []), ...legacySwitches(others)] } : {}),
     },
     _meta: {
       lineup_ids: builds.map(b => b.trainee.id),
-      card_details: details,
+      view_extras: wireExtras(builds),
+      previous_gzip: earlier,
+      // Each linked view merges both detail maps. Avoid spending the image
+      // budget on an identical second copy of shared supports.
+      card_details: prior ? Object.fromEntries(Object.entries(details).filter(([id, value]) =>
+        JSON.stringify(value) !== JSON.stringify(prior.details[id]))) : details,
       lineup_ref: ref,
       previous_lineup: prior?.ref,
       report_ref: report.ref,
     },
   };
-  // Keep the text fallback when it fits. On large lineups prefer the file
-  // over repeating it, then use an exact resource link before dropping art.
+  // Prioritize a complete interactive roster and the artwork of both groups.
+  // Both original files always have their own private resource in content.
   const available = () => MCP_REPLY_BUDGET - Buffer.byteLength(JSON.stringify(response)) - 512;
   let budget = available();
-  if (budget < 0 && report.link) {
-    response.content[1] = report.link;
+  if (budget < 0 && response._meta.previous_gzip) {
+    response._meta.previous_gzip = undefined;
     budget = available();
-  }
-  const fallback = "\n\n" + report.text;
-  const bytes = Buffer.byteLength(JSON.stringify(fallback)) - 2;
-  if (budget >= bytes) {
-    message.text += fallback;
-    budget -= bytes;
   }
   if (budget < 0) return { isError: true, content: [{ type: "text" as const,
     text: "Builds exceed the reply limit. Keep all trainees, use job references, trim repeated wording and omit optional card comparisons. Keep all five stats, SP, percentiles and requested decks." }] };
@@ -194,9 +204,20 @@ async function present(input: z.infer<typeof PresentationInput> | z.infer<typeof
       urls: [], checked_at: prior.evidence_checked_at,
     }).catch(() => undefined);
   }
-  if (budget < 2048) return response;
-  const artwork = await loadGameImages(buildArt(builds), 0, budget);
-  return { ...response, _meta: { ...response._meta, artwork } };
+  const art = buildArt(all);
+  let artwork = budget > 2048 ? await loadGameImages(art, 0, budget) : undefined;
+  if (artwork?.has_more && all.length > 1) {
+    const compact = await loadGameImages(art, 0, budget, true);
+    if (compact.next_offset > artwork.next_offset) artwork = compact;
+  }
+  const final = { ...response, _meta: { ...response._meta, artwork } };
+  // Inline only when there is room after artwork. Never displace a portrait
+  // with a second copy of the report.
+  const free = MCP_REPLY_BUDGET - Buffer.byteLength(JSON.stringify(final)) - 512;
+  const bytes = Buffer.byteLength(JSON.stringify(report.embedded));
+  if (free > bytes) final.content[1] = report.embedded;
+  if (free > 2 * bytes && bytes < 32_768) message.text += "\n\n" + report.text;
+  return final;
 }
 
 export function registerBuildView(server: McpServer): void {
@@ -206,7 +227,7 @@ export function registerBuildView(server: McpServer): void {
     description: "App-only recovery of this exact private Build View after an incomplete host replay.",
     inputSchema: Replay,
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
-    _meta: { ui: { visibility: ["app"] } },
+    _meta: { ui: { visibility: ["app"] }, "openai/widgetAccessible": true },
   }, async (input: z.infer<typeof Replay>) => restoreLineup((await loadConfig()).config, input));
 
   for (const uri of [BUILD_VIEW_URI, ...BUILD_VIEW_ALIASES]) registerAppResource(
@@ -233,7 +254,7 @@ export function registerBuildView(server: McpServer): void {
     {
       ...presentationOptions,
       title: "Show a team of 2–5 Umamusume trainees",
-      description: "Use for every multi-trainee build, team, or selection of runners, including reserves and trainees you suggest. One call with the entire ordered builds array. Each entry has a trainee, role, six supports, its own rental, guidance and optional deck variants. Check Widget roster against the names in your answer. Select style from evolution_fit before comparing raw scores. Pass race_target per trainee. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. For a split lineup or 6–10 trainees make two calls using append_to with the first Build View UUID on the second. Verify Combined roster. Attach the full illustrated HTML report if supported, otherwise point to Save HTML or Download .md in Build View. Reports, proposal leads and replay data are cached privately for up to one day.",
+      description: "Use for every multi-trainee build, team, or selection of runners, including reserves and trainees you suggest. One call with the entire ordered builds array. Each entry has a trainee, role, six supports, its own rental, guidance and optional deck variants. Check Widget roster against the names in your answer. Select style from evolution_fit before comparing raw scores. Pass race_target per trainee. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. For a split lineup or 6–10 trainees make two calls using append_to with the first Build View UUID on the second. Verify Combined roster. Always attach both original files to the reply, illustrated HTML and Markdown. Use the report receipt even without the widget. Reports, proposal leads and replay data are cached privately for up to one day.",
       inputSchema: LineupInput,
       outputSchema: LineupResult,
     },
@@ -246,7 +267,7 @@ export function registerBuildView(server: McpServer): void {
     {
       ...presentationOptions,
       title: "Open the interactive Umamusume Build View",
-      description: "Call before answering for one trainee, including revised or saved builds and requests to show the deck again. Displays the six game cards, skills and deck variants. Give each support_id a reason. Set owned:false for one rental with proposed LB. For multiple trainees use build.present_lineup or additional_builds. If one call per finalist is required, start lineup with the ordered outfit IDs, then use each returned draft UUID on the next call. Select style from evolution_fit before comparing raw scores. Pass race_target per trainee. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. For a split lineup or 6–10 trainees make two calls using append_to with the first Build View UUID on the second. Verify Combined roster. Attach the full illustrated HTML report if supported, otherwise point to Save HTML or Download .md in Build View. Reports, proposal leads and replay data are cached privately for up to one day.",
+      description: "Call before answering for one trainee, including revised or saved builds and requests to show the deck again. Displays the six game cards, skills and deck variants. Give each support_id a reason. Set owned:false for one rental with proposed LB. For multiple trainees use build.present_lineup or additional_builds. If one call per finalist is required, start lineup with the ordered outfit IDs, then use each returned draft UUID on the next call. Select style from evolution_fit before comparing raw scores. Pass race_target per trainee. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. For a split lineup or 6–10 trainees make two calls using append_to with the first Build View UUID on the second. Verify Combined roster. Always attach both original files to the reply, illustrated HTML and Markdown. Use the report receipt even without the widget. Reports, proposal leads and replay data are cached privately for up to one day.",
       inputSchema: PresentationInput,
       outputSchema: PresentationResult,
     },

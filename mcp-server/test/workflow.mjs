@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { gunzipSync } from "node:zlib";
+import { build as bundle } from "esbuild";
 import { test, after } from "node:test";
 import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -39,6 +41,7 @@ await client.connect(
     command: process.execPath,
     args: [process.env.TEST_BUNDLE || "dist/index.js"],
     env: {
+      HOME: root,
       UMABUILD_PRIVATE_REPO_ROOT: root,
       UMABUILD_PUBLIC_REPO_ROOT: resolve(".."),
       UMABUILD_ASSET_ROOT: join(root, "empty"),
@@ -145,7 +148,7 @@ test("discovery, current and cached resource aliases", async () => {
   const descriptor = tools.find((t) => t.name === present);
   assert.ok(descriptor.inputSchema.properties.variants);
   assert.ok(descriptor.outputSchema.properties.metrics);
-  for (const suffix of ["-v0.9.0", "-v0.8.0", "-v0.7.0", "-v0.6.0", "-v0.5.0", ""]) {
+  for (const suffix of ["-v0.14.1", "-v0.14.0", "-v0.9.0", "-v0.8.0", "-v0.7.0", "-v0.6.0", "-v0.5.0", ""]) {
     const { contents } = await client.readResource({ uri: "ui://uma-build-advisor/build-view" + suffix + ".html" });
     assert.match(contents[0].text, /Ask for more comparisons/);
   }
@@ -356,9 +359,11 @@ test("Kiseki's evolution gates take priority over the opposite base triggers", a
     assert.ok(blocked.isError);
     assert.match(blocked.content[0].text, /Late blocks every.*Front/);
     const front = await ok(present, { ...p, target: "Long turf Front" });
-    assert.match(front.structuredContent.evolution_review[0], /2\/2 compatible/);
+    assert.match(front._meta.view_extras[trainee].evolution_review[0], /2\/2 compatible/);
+    assert.ok(front.structuredContent.evolutions.some(line => line.includes("2/2 compatible")));
+    assert.equal("evolution_review" in front.structuredContent, false);
     const off = await ok(present, { ...p, user_requested_style: "late" });
-    assert.match(off.structuredContent.evolution_review[0], /User-requested style.*favors Front/);
+    assert.match(off._meta.view_extras[trainee].evolution_review[0], /User-requested style.*favors Front/);
     copy.raw_value.talent_level = 1;
     await save();
     assert.deepEqual((await outfit(target)).evolution_fit.ranks, []);
@@ -370,6 +375,103 @@ test("Kiseki's evolution gates take priority over the opposite base triggers", a
     await save();
   }
 });
+async function checkPair(result, roster) {
+  const ref = result._meta.report_ref;
+  for (const format of ["html", "markdown"]) {
+    const mimeType = format === "html" ? "text/html" : "text/markdown";
+    const file = result.content.map(c => c.resource ?? c).find(c => c.mimeType === mimeType);
+    assert.ok(file?.uri?.includes(ref.report_id));
+    const read = await client.readResource({ uri: file.uri });
+    let text = "";
+    for (;;) {
+      const offset = text.length;
+      const native = await ok("build.get_report", { ...ref, format, offset });
+      const alias = await ok("build.get_context", { server: ref.server, topic: "report=" + ref.report_id + ":" + format + ":" + offset });
+      assert.deepEqual(alias, native);
+      text += alias.content[0].text;
+      assert.equal(alias.structuredContent.next_offset, text.length);
+      if (!alias.structuredContent.has_more) {
+        assert.equal(alias.structuredContent.total_chars, text.length);
+        break;
+      }
+    }
+    assert.equal(read.contents[0].text, text);
+    assert.equal(read.contents[0].mimeType, mimeType);
+    for (const id of roster) assert.ok(text.includes("#" + id));
+    assert.ok((await call("build.get_context", {
+      server: ref.server === "ja" ? "global" : "ja", topic: "report=" + ref.report_id + ":" + format + ":0",
+    })).isError);
+  }
+  assert.ok((await call("build.get_context", { server: ref.server, topic: "report=" + ref.report_id + ":html:-1" })).isError);
+}
+
+test("Global dirt and mile builds deliver two complete private files without a widget", async () => {
+  const cards = ["10001", "10002", "10003", "10004", "10006", "10007"];
+  const global = { ...profile, server: "global", supports: cards.map(support_id =>
+    ({ support_id, owned: true, limit_break: 4, level: 40 })) };
+  await mkdir(join(root, "profiles", "global"));
+  await writeFile(join(root, "profiles", "global", "current.json"), JSON.stringify(global));
+  const p = { ...base, server: "global", scenario: "URA", target: "Mile dirt Pace",
+    trainee: { id: "100501", reason: "Dirt option" },
+    deck: cards.map((support_id, i) => ({ support_id, reason: "Global copy",
+      ...(i === 5 ? { owned: false, limit_break: 4 } : {}) })) };
+  const display = await ok(present, p);
+  await checkPair(display, ["100501"]);
+  assert.ok(display.structuredContent.deck.some(c => c.evaluation.level === 40));
+  assert.ok((await call("build.get_report", { ...display._meta.report_ref, server: "ja" })).isError);
+});
+
+test("JP linked groups render without a restore tool, including a 1+2 and a 5+5 roster", async () => {
+  // Exercise the shipped replay implementation, including its validation, in isolation.
+  const path = join(root, "replay.mjs");
+  await bundle({ entryPoints: ["src/apps/build-view/replay.ts"], bundle: true, outfile: path, format: "esm" });
+  const { receive, hostDelivery } = await import(path);
+  const old = globalThis.window;
+  globalThis.window = { setTimeout, clearTimeout };
+  const plans = [
+    ["100101", "Long turf Late"], ["100201", "Mile turf Front"], ["100301", "Medium turf Pace"],
+    ["100401", "Mile turf Front"], ["100701", "Long turf End"], ["100801", "Mile turf Late"],
+    ["100901", "Medium turf Pace"], ["101001", "Sprint turf Pace"], ["101101", "Long turf Late"],
+    ["101201", "Medium turf End"],
+  ].map(([id, target]) => ({ ...base, target, trainee: { id, reason: "Course selection" } }));
+  // Gold Ship cannot train with her own support.
+  plans[4].deck = base.deck.map(c => c.support_id === "10006" ? { support_id: "10001", reason: "Replace Gold Ship" } : c);
+  function show(rows, append_to) {
+    if (rows.length === 1) return ok(present, { ...rows[0], append_to });
+    return ok("build.present_lineup", { server: "ja", append_to, scenario: base.scenario,
+      evidence_checked_at: base.evidence_checked_at, builds: rows.map(({ server, ...b }) => b) });
+  }
+  try {
+    for (const [a, b] of [[1, 2], [5, 5]]) {
+      const first = await show(plans.slice(0, a));
+      const last = await show(plans.slice(a, a+b), first._meta.lineup_ref.id);
+      const ids = plans.slice(0, a+b).map(p => p.trainee.id);
+      await checkPair(last, ids);
+      const packed = JSON.parse(gunzipSync(Buffer.from(last._meta.previous_gzip, "base64")));
+      assert.deepEqual(packed.earlier, first._meta.lineup_ref);
+      let calls = 0;
+      const bridge = { callServerTool: async () => { calls++; throw Error("Blocked"); } };
+      for (const delivery of [last, { content: [], ...hostDelivery({ toolResponseMetadata: { mcp_tool_result: last } }) },
+        { content: [{ type: "text", text: JSON.stringify(last) }] }]) {
+        const r = await receive(bridge, delivery, null);
+        assert.deepEqual(r?.builds.map(b => b.trainee.id), ids);
+        assert.equal(r.initialIndex, a);
+        assert.equal(r.reportRef.report_id, last._meta.report_ref.report_id);
+      }
+      const cached = await receive(bridge, first, null);
+      const damaged = { ...last, _meta: { ...last._meta, previous_gzip: "invalid" } };
+      assert.deepEqual((await receive(bridge, damaged, cached)).builds.map(b => b.trainee.id), ids);
+      assert.equal(calls, 0);
+      assert.equal(await receive(bridge, damaged, null), null);
+      assert.equal(await receive(bridge, { content: [], structuredContent: last.structuredContent }, null), null);
+      const restore = await ok("build.restore_lineup", { server: "ja", id: first._meta.lineup_ref.id });
+      globalThis.window.openai = { callTool: async () => restore };
+      assert.deepEqual((await receive(bridge, damaged, null)).builds.map(b => b.trainee.id), ids);
+      delete globalThis.window.openai;
+    }
+  } finally { globalThis.window = old; }
+});
+
 test("partial support section preserves uncertainty and event choices remain model-authored", async () => {
   profile.partial_sections = ["supports"];
   profile.supports = profile.supports.slice(1);

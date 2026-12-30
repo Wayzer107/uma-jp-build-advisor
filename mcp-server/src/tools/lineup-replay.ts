@@ -6,6 +6,7 @@ import {
   BuildRecommendationSchema, LineupReference, type BuildInput, type BuildRecommendation, type LineupStep,
 } from "../types/recommendation.js";
 import { connect, ownerKey, transaction } from "./reuse.js";
+import { viewWire, wireExtras } from "../types/view-wire.js";
 import { MCP_REPLY_BUDGET } from "./response-budget.js";
 
 export const Replay = z.object({
@@ -104,12 +105,14 @@ export async function readSnapshot(owner: string, id: string, limit = MCP_REPLY_
 
 export async function restoreLineup(config: AdvisorConfig, { id, server }: z.infer<typeof Replay>) {
   const { builds, details, ref, previous_lineup, report_ref } = await loadView(config, { id, server });
-  return {
+  const restored = {
     content: [{ type: "text" as const, text: ["Restored this presentation.", viewReceipt(ref),
       previous_lineup && viewReceipt(previous_lineup, true),
       report_ref && "Build report server=" + server + " report_id=" + report_ref.report_id,
     ].filter(Boolean).join("\n") }],
-    structuredContent: { builds },
-    _meta: { lineup_ids: builds.map(b => b.trainee.id), card_details: details, lineup_ref: ref, previous_lineup, report_ref },
+    structuredContent: { builds: builds.map(viewWire) },
+    _meta: { view_extras: wireExtras(builds), lineup_ids: builds.map(b => b.trainee.id), card_details: details, lineup_ref: ref, previous_lineup, report_ref },
   };
+  if (Buffer.byteLength(JSON.stringify(restored)) > MCP_REPLY_BUDGET) throw Error("Build View exceeds the replay limit.");
+  return restored;
 }

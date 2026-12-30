@@ -36844,6 +36844,447 @@ var StdioServerTransport = class {
 };
 
 // src/tools/build-view.ts
+import { gzipSync as gzipSync2 } from "node:zlib";
+
+// src/types/activation-sources.ts
+var sources = [
+  "https://umamusu.wiki/Game%3AMechanics",
+  "https://github.com/mee1080/umasim/blob/c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/race/src/commonMain/kotlin/io/github/mee1080/umasim/race/data2/SkillData.kt#L151-L313",
+  "https://owadablog.com/team-arena-trend/",
+  "https://owadablog.com/team-arena-trend-c6/",
+  "https://owadablog.com/team-arena-summary/",
+  "https://umamusumeschool.com/position_keep/",
+  "https://kamigame.jp/umamusume/page/235690043149153771.html"
+];
+
+// src/types/finish.ts
+var stats = ["speed", "stamina", "power", "guts", "wit"];
+var metrics = [...stats, "skill_points"];
+var labels = {
+  speed: "Speed",
+  stamina: "Stamina",
+  power: "Power",
+  guts: "Guts",
+  wit: "Wit",
+  skill_points: "Gross SP"
+};
+var value = external_exports.number().finite().nonnegative();
+var probability = value.max(1);
+var name = external_exports.string().trim().min(1).max(120);
+var distribution = external_exports.object({ mean: value, p10: value, p50: value, p90: value }).refine((d) => d.p10 <= d.p50 && d.p50 <= d.p90, "Expected P10 \u2264 P50 \u2264 P90.");
+var comparison = distribution.safeExtend({
+  delta: external_exports.number().finite().optional(),
+  delta_se: value.optional()
+}).refine((d) => d.delta_se == null || d.delta != null, "A sampling error needs its matching delta.");
+var Finish = external_exports.object({
+  speed: distribution,
+  stamina: distribution,
+  power: distribution,
+  guts: distribution,
+  wit: distribution,
+  skill_points: comparison
+}).strict();
+var points = comparison.safeExtend({
+  mean_sp_spent: value.optional(),
+  mean_event_golds_new: value.optional(),
+  mean_wit_roll: probability.optional(),
+  unique_basis: name.optional(),
+  unique_activation: probability.optional(),
+  unique_skill_id: external_exports.string().regex(/^\d+$/).optional(),
+  bonus_percent: value.optional(),
+  team_win_separate: value.optional(),
+  omitted: external_exports.array(name).max(16).optional()
+});
+var activation = external_exports.object({
+  version: name.optional(),
+  course_basis: name.optional(),
+  courses: value.int().optional(),
+  sample_races: value.int().optional(),
+  gap_count: value.int().optional(),
+  source_set: external_exports.literal("jp-v1").optional(),
+  sources: external_exports.array(external_exports.string().url().startsWith("https://").max(500)).max(12).optional()
+});
+var raceTarget = external_exports.object({
+  distance: external_exports.enum(["sprint", "mile", "medium", "long"]).optional(),
+  surface: external_exports.enum(["turf", "dirt"]).optional(),
+  style: external_exports.enum(["front", "pace", "late", "end"]).optional(),
+  course_id: external_exports.string().regex(/^\d+$/).optional(),
+  reserve_sp: value.int().optional()
+});
+var Summary = external_exports.object({
+  runs_per_deck: external_exports.number().int().positive(),
+  estimated_finish: Finish,
+  deck_label: name.optional(),
+  reference_label: name.optional().describe("First deck of the original batch for SP and score deltas."),
+  team_trials_points: points.optional().describe("Personal points per race from this exact deck. Keep team win separate."),
+  activation_model: activation.optional(),
+  race_target: raceTarget.optional(),
+  objective: name.optional(),
+  engine: name.optional(),
+  rarity: external_exports.number().int().min(1).max(5).optional(),
+  awakening: external_exports.number().int().min(1).max(5).optional(),
+  factors: external_exports.array(external_exports.object({ stat: external_exports.enum(stats), stars: external_exports.number().int().min(1).max(3) })).max(6).optional()
+}).strict();
+var SimulationInput = external_exports.union([
+  external_exports.object({ job_id: external_exports.string().uuid() }).strict(),
+  Summary
+]).describe("Prefer {job_id} for a completed career or confirmation. For direct results copy runs_per_deck, estimated_finish, any team_trials_points and the original reference_label. Supply each simulated variant separately.");
+var Simulation = Summary.extend({
+  job_id: external_exports.string().uuid().optional(),
+  setup_id: external_exports.string().optional(),
+  stage: external_exports.enum(["confirmation", "batch"]).optional()
+});
+function activationSources(simulation) {
+  const model = simulation?.activation_model;
+  return model?.sources ?? (model?.source_set === "jp-v1" ? [...sources] : []);
+}
+function scoreNotes(simulation) {
+  if (!simulation) return [];
+  const s = simulation, p2 = s.team_trials_points, m = s.activation_model, t = s.race_target;
+  const percent = (v) => +(v * 100).toFixed(2) + "%";
+  const delta2 = (d, unit) => d.delta == null ? "" : (d.delta > 0 ? "+" : "") + d.delta + " " + unit + (d.delta_se == null ? "" : " (SE " + d.delta_se + ")");
+  const changes = [p2 && delta2(p2, "points"), delta2(s.estimated_finish.skill_points, "SP")].filter(Boolean);
+  return [
+    [
+      s.deck_label,
+      t?.course_id && "Course #" + t.course_id,
+      t?.distance,
+      t?.surface,
+      t?.style,
+      t?.reserve_sp != null && t.reserve_sp + " SP reserved",
+      s.rarity && s.rarity + "\u2605",
+      s.awakening && "Awakening " + s.awakening,
+      s.factors && "Blue factors " + (s.factors.map((f) => labels[f.stat] + " " + f.stars + "\u2605").join(", ") || "none")
+    ].filter(Boolean).join(" \xB7 "),
+    changes.length ? "\u0394 vs " + (s.reference_label || "original reference (unnamed)") + " \xB7 " + changes.join(" \xB7 ") : "",
+    p2 && [
+      p2.mean_sp_spent != null && "Mean SP spent " + p2.mean_sp_spent,
+      p2.mean_event_golds_new != null && "New event golds " + p2.mean_event_golds_new,
+      p2.mean_wit_roll != null && "Wit roll " + percent(p2.mean_wit_roll) + " before trigger conditions",
+      p2.bonus_percent != null && "Personal bonus " + p2.bonus_percent + "%"
+    ].filter(Boolean).join(" \xB7 "),
+    p2 && [
+      p2.unique_skill_id && "Unique #" + p2.unique_skill_id,
+      p2.unique_basis && "Unique basis " + p2.unique_basis,
+      p2.unique_activation != null && "Unique activation " + percent(p2.unique_activation),
+      p2.team_win_separate != null && !p2.omitted?.includes("team win") && "Team win " + p2.team_win_separate + " separately, once per team"
+    ].filter(Boolean).join(" \xB7 "),
+    p2?.omitted?.length ? "Omitted \u2014 " + p2.omitted.join(", ") : "",
+    m && [
+      m.version,
+      m.course_basis,
+      m.courses != null && m.courses + " courses",
+      m.sample_races != null && m.sample_races + " races",
+      m.gap_count != null && m.gap_count + " activation gaps"
+    ].filter(Boolean).join(" \xB7 ")
+  ].filter((line) => !!line);
+}
+
+// src/types/card-details.ts
+var Evaluation = external_exports.object({
+  rarity: external_exports.string(),
+  level: external_exports.number().nullable(),
+  basis: external_exports.enum(["saved", "proposed", "assumed cap", "JP unlock stage", "unknown"]),
+  own_copy: external_exports.boolean().nullable(),
+  saved_lb: external_exports.number().nullable(),
+  bonuses: external_exports.record(external_exports.string(), external_exports.number().nullable()),
+  estimated: external_exports.array(external_exports.string()),
+  unique: external_exports.array(external_exports.string()),
+  hints: external_exports.array(external_exports.string()),
+  event_leads: external_exports.array(external_exports.string())
+});
+var Metrics = external_exports.object({
+  types: external_exports.record(external_exports.string(), external_exports.number()),
+  regular_sums: external_exports.record(external_exports.string(), external_exports.number().nullable()),
+  repeated_hints: external_exports.array(external_exports.string()),
+  assumptions: external_exports.string()
+});
+
+// src/types/recommendation.ts
+var text = external_exports.string().trim().min(1);
+var ID = external_exports.string().regex(/^\d{1,12}$/);
+var lb = external_exports.number().int().min(0).max(4);
+var level = external_exports.number().int().min(1).max(50);
+var link = external_exports.string().url().nullable();
+var strings = external_exports.array(external_exports.string());
+var Confidence = external_exports.object({ level: external_exports.enum(["high", "medium", "low"]), explanation: external_exports.string() });
+var Source = external_exports.object({
+  url: external_exports.string().url(),
+  title: external_exports.string(),
+  source_type: external_exports.enum(["game_data", "official", "community", "inference"]),
+  context: external_exports.string(),
+  retrieved_at: external_exports.string().datetime(),
+  confidence_note: external_exports.string()
+});
+var Priority = external_exports.array(
+  external_exports.object({ name: external_exports.string(), target: external_exports.string().nullable().optional(), reason: external_exports.string() })
+);
+var Legacy = external_exports.object({
+  id: external_exports.string().nullable(),
+  name: external_exports.string(),
+  gametora_url: link,
+  reason: external_exports.string(),
+  factors: strings,
+  skills: strings,
+  owned: external_exports.boolean().nullable()
+});
+var Guidance = external_exports.object({
+  stat_priorities: Priority,
+  skill_priorities: Priority,
+  legacy_candidates: external_exports.array(Legacy),
+  assumptions: strings,
+  confidence: Confidence,
+  sources: external_exports.array(Source).describe("Use [] for local evidence without links. For reused sources preserve original dates."),
+  training: strings.optional(),
+  evolutions: strings.optional(),
+  event_choices: strings.optional(),
+  alternatives: external_exports.array(external_exports.object({ label: text, changes: text, tradeoff: text })).optional().describe("Legacy narrative only. Use comparisons for exact swaps.")
+});
+var Constraints = external_exports.object({
+  fixed_ids: external_exports.array(ID).optional(),
+  excluded_ids: external_exports.array(ID).optional(),
+  rental_id: ID.optional(),
+  rental_count: external_exports.union([external_exports.literal(0), external_exports.literal(1)]).optional(),
+  exception_reason: text.optional().describe("Required for zero rentals. Only explicit user or mode exceptions."),
+  preferences: strings.optional()
+}).strict();
+var Card = external_exports.object({
+  support_id: ID,
+  name: external_exports.string(),
+  gametora_url: link,
+  owned: external_exports.boolean().nullable(),
+  limit_break: lb.nullable(),
+  effective_level: level.nullable(),
+  role: external_exports.string(),
+  reason: text,
+  effects: strings,
+  skills: strings,
+  borrowed_from: external_exports.string().nullable().optional()
+});
+var Proposal = external_exports.object({
+  support_id: ID,
+  borrowed: external_exports.boolean().optional(),
+  limit_break: lb.optional(),
+  effective_level: level.optional()
+}).strict();
+var Comparison = Proposal.extend({
+  verdict: external_exports.enum(["substitute", "conditional", "rejected"]),
+  reason: text.describe("Relative gains, losses and deck fit. Explain rejection or when to switch."),
+  when: text.optional(),
+  evidence: strings.optional(),
+  confidence: Confidence.optional()
+}).strict();
+var Resolved = Card.extend({ evaluation: Evaluation });
+var Slot = Resolved.extend({ comparisons: external_exports.array(Comparison.extend({ card: Resolved })).optional() });
+var Pick = Card.partial().required({ support_id: true, reason: true }).extend({
+  comparisons: external_exports.array(Comparison).max(8).optional().describe("Only evidence-backed comparisons. Empty is valid. Single swaps inherit rental status.")
+}).strict();
+var LineupReference = external_exports.object({
+  server: external_exports.enum(["ja", "global"]),
+  id: external_exports.string().uuid(),
+  count: external_exports.number().int().min(1).max(5)
+});
+var Membership = external_exports.object({
+  current: LineupReference,
+  earlier: LineupReference,
+  report_id: external_exports.string().uuid().optional()
+});
+var Trainee = external_exports.object({ id: ID, name: external_exports.string(), gametora_url: link.optional(), reason: text });
+var ReportTables = external_exports.array(external_exports.object({
+  title: text.max(180),
+  note: text.max(2e3).optional(),
+  placement: external_exports.enum(["overview", "trainee"]).optional(),
+  columns: external_exports.array(text.max(60)).min(1).max(12),
+  rows: external_exports.array(external_exports.array(external_exports.string().max(600)).max(12)).min(1).max(160)
+}).strict().refine((t) => t.rows.every((row) => row.length === t.columns.length), "Match every row to the columns.")).min(1).max(5).describe("Extra report tables such as the checked purchase sequence, price steps, shortlist and team comparison. Label assumptions in note.");
+var ReportJobs = external_exports.array(external_exports.string().uuid()).min(1).max(10).describe("Additional completed JP career batches for this outfit and identical setup in the HTML appendix. Displayed decks already include their full batches.");
+var Common = Guidance.extend({
+  report_jobs: ReportJobs.optional(),
+  report_tables: ReportTables.optional(),
+  race_target: raceTarget.omit({ reserve_sp: true }).optional().describe("Match the displayed distance, surface, style and course to the simulation. Check evolved replacements before choosing a style."),
+  user_requested_style: raceTarget.shape.style.describe("Only for an explicit user-requested style comparison or restriction. Never set to justify the advisor\u2019s own style choice."),
+  server: external_exports.enum(["ja", "global"]),
+  scenario: text,
+  target: text,
+  constraints: Constraints.optional(),
+  evidence_checked_at: external_exports.string().datetime()
+});
+var Plan = Guidance.extend({
+  simulation: Simulation.optional(),
+  unsimulated_reason: text.optional(),
+  deck: external_exports.array(Slot).length(6),
+  metrics: Metrics,
+  alternatives: Guidance.shape.alternatives.unwrap()
+});
+var Variant = external_exports.object({ label: text, tradeoff: text });
+var BuildRecommendationSchema = Common.merge(Plan).extend({
+  generated_at: external_exports.string().datetime(),
+  evolution_review: strings.optional(),
+  trainee: Trainee.extend({ lineup: Membership.optional() }),
+  variants: external_exports.array(Variant.merge(Plan)).optional()
+}).strict();
+var StatGoals = external_exports.array(external_exports.object({
+  name: text,
+  target: text.nullable(),
+  reason: text
+}).strict()).length(5).describe("Exactly Speed, Stamina, Power, Guts and Wit once each. Give a training target or null and a reason. Keep measured results in simulation.");
+var BuildInputSchema = Common.extend({
+  stat_priorities: StatGoals,
+  simulation: SimulationInput.optional(),
+  unsimulated_reason: text.optional().describe("Only for an entirely unsimulated build and its variants. Explain why no simulation applies. Otherwise supply simulation on each deck."),
+  generated_at: external_exports.string().datetime().optional(),
+  trainee: Trainee.partial().required({ id: true, reason: true }),
+  deck: external_exports.array(Pick).length(6).describe("IDs and reasons. Mark rental owned:false with proposed LB. Omit derived fields."),
+  variants: external_exports.array(
+    Variant.merge(Guidance.partial()).extend({
+      stat_priorities: StatGoals.optional().describe("Omit to share all five training goals or supply all five. Results never inherit."),
+      simulation: SimulationInput.optional(),
+      unsimulated_reason: text.optional().describe("For an explicitly untested alternative only. Never copy another deck\u2019s results."),
+      changes: external_exports.array(Proposal.extend({ replace_id: ID, reason: text }).strict()).min(1).max(6),
+      reviews: external_exports.array(
+        external_exports.object({
+          support_id: ID,
+          reason: text.optional(),
+          comparisons: external_exports.array(Comparison).max(8).optional()
+        }).strict()
+      ).max(6).optional()
+    }).strict()
+  ).max(6).optional().describe(
+    "Optional coordinated changes. Same ID allowed to move rental. Override changed guidance, use reviews for final slot reasons and comparisons. Comparisons never carry across plans."
+  )
+}).strict();
+var LineupRow = BuildInputSchema.omit({ server: true }).partial({
+  scenario: true,
+  evidence_checked_at: true
+});
+var AdditionalBuilds = external_exports.array(LineupRow).min(1).max(4);
+var appendTo = external_exports.string().uuid().optional().describe(
+  "To show two groups together, supply the first completed Build View UUID on the second call. Use distinct outfits on the same server. Do not combine with lineup drafts."
+);
+var LineupInput = Common.pick({ server: true, scenario: true, evidence_checked_at: true }).extend({
+  append_to: appendTo,
+  builds: external_exports.array(LineupRow).min(2).max(5).describe(
+    "One complete six-card plan per trainee in display order. Omit server on rows. Only scenario and evidence_checked_at default from the group."
+  )
+}).strict();
+var LineupResult = external_exports.object({
+  builds: external_exports.array(BuildRecommendationSchema).min(2).max(5)
+}).strict();
+function lineupInputs({ server: server3, scenario, evidence_checked_at, builds }) {
+  return builds.map((row) => {
+    if (row.constraints?.preferences?.some((p2) => p2.startsWith("additional_builds=") || p2.startsWith("lineup=")))
+      throw Error("Nested lineup instructions are not allowed.");
+    return {
+      ...row,
+      server: server3,
+      scenario: row.scenario ?? scenario,
+      evidence_checked_at: row.evidence_checked_at ?? evidence_checked_at
+    };
+  });
+}
+var Roster = external_exports.array(ID).min(2).max(5);
+var LineupStep = external_exports.union([Roster, external_exports.string().uuid()]);
+var PresentationInput = BuildInputSchema.extend({
+  append_to: appendTo,
+  lineup: LineupStep.optional().describe(
+    "For an explicit one-call-per-finalist request only. Start with all ordered outfit IDs, then pass the previous draft UUID on each subsequent call. Only the last call displays the lineup."
+  ),
+  additional_builds: AdditionalBuilds.optional().describe(
+    "For 2\u20135 trainees, put the first build at the top level and the remaining complete builds here in order. Same server. Only scenario and evidence_checked_at default to the first build. Variants change one trainee's deck."
+  )
+});
+var LegacySwitch = BuildRecommendationSchema.omit({ variants: true }).extend({
+  lineup_index: external_exports.number().int().min(1).max(4),
+  label: text,
+  tradeoff: text
+});
+var PresentationResult = BuildRecommendationSchema.extend({
+  variants: external_exports.array(external_exports.union([LegacySwitch, Variant.merge(Plan)])).optional(),
+  additional_builds: external_exports.array(BuildRecommendationSchema).min(1).max(4).optional()
+});
+function presentationInputs(input2) {
+  const { additional_builds, lineup: _lineup, append_to: _append, ...first } = input2;
+  const prefix = "additional_builds=";
+  const preferences = first.constraints?.preferences ?? [];
+  const encoded = preferences.filter((p2) => p2.startsWith(prefix));
+  let others = additional_builds;
+  if (encoded.length) {
+    if (additional_builds || encoded.length !== 1)
+      throw Error("Supply additional_builds once, as a field or one encoded preference.");
+    const json2 = encoded[0].slice(prefix.length);
+    if (json2.length > 25e4) throw Error("Shorten additional_builds.");
+    let parsed;
+    try {
+      parsed = JSON.parse(json2);
+    } catch {
+      throw Error("additional_builds must encode a JSON array of 1\u20134 complete builds.");
+    }
+    const result2 = AdditionalBuilds.safeParse(parsed);
+    if (!result2.success) {
+      const issue2 = result2.error.issues[0];
+      throw Error("additional_builds." + issue2.path.join(".") + " \u2014 " + issue2.message);
+    }
+    others = result2.data;
+    first.constraints = { ...first.constraints, preferences: preferences.filter((p2) => !p2.startsWith(prefix)) };
+  }
+  return [first, ...lineupInputs({
+    server: first.server,
+    scenario: first.scenario,
+    evidence_checked_at: first.evidence_checked_at,
+    builds: others ?? []
+  })];
+}
+
+// src/types/view-wire.ts
+var Extras = BuildRecommendationSchema.pick({
+  server: true,
+  generated_at: true,
+  scenario: true,
+  target: true,
+  race_target: true,
+  user_requested_style: true,
+  evolution_review: true
+}).extend({
+  trainee_id: ID,
+  // Distinguish an absent list from an explicitly empty one.
+  guidance_lengths: external_exports.array(external_exports.number().int().nonnegative().nullable())
+});
+function guidance(original, review) {
+  const added = [...new Set(review)].filter((line) => !original?.includes(line));
+  return added.length ? [...original ?? [], ...added] : original;
+}
+function viewWire(build) {
+  const { race_target, user_requested_style, evolution_review, ...row } = build;
+  if (evolution_review?.length) {
+    row.evolutions = guidance(row.evolutions, evolution_review);
+    if (row.variants) row.variants = row.variants.map((plan) => ({
+      ...plan,
+      evolutions: guidance(plan.evolutions, evolution_review)
+    }));
+  }
+  return row;
+}
+function wireExtras(builds) {
+  const extras = {};
+  for (const b of builds) {
+    const { server: server3, generated_at, scenario, target: target2, race_target, user_requested_style, evolution_review } = b;
+    if (!race_target && !user_requested_style && !evolution_review) continue;
+    extras[b.trainee.id] = {
+      trainee_id: b.trainee.id,
+      server: server3,
+      generated_at,
+      scenario,
+      target: target2,
+      race_target,
+      user_requested_style,
+      evolution_review,
+      guidance_lengths: [b, ...b.variants ?? []].map((p2) => p2.evolutions?.length ?? null)
+    };
+  }
+  return extras;
+}
+
+// src/tools/build-view.ts
 import { readFile as readFile5 } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
@@ -37151,390 +37592,6 @@ function recordKinds() {
 import { randomUUID as randomUUID2 } from "node:crypto";
 import { gzipSync, gunzipSync } from "node:zlib";
 
-// src/types/activation-sources.ts
-var sources = [
-  "https://umamusu.wiki/Game%3AMechanics",
-  "https://github.com/mee1080/umasim/blob/c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/race/src/commonMain/kotlin/io/github/mee1080/umasim/race/data2/SkillData.kt#L151-L313",
-  "https://owadablog.com/team-arena-trend/",
-  "https://owadablog.com/team-arena-trend-c6/",
-  "https://owadablog.com/team-arena-summary/",
-  "https://umamusumeschool.com/position_keep/",
-  "https://kamigame.jp/umamusume/page/235690043149153771.html"
-];
-
-// src/types/finish.ts
-var stats = ["speed", "stamina", "power", "guts", "wit"];
-var metrics = [...stats, "skill_points"];
-var labels = {
-  speed: "Speed",
-  stamina: "Stamina",
-  power: "Power",
-  guts: "Guts",
-  wit: "Wit",
-  skill_points: "Gross SP"
-};
-var value = external_exports.number().finite().nonnegative();
-var probability = value.max(1);
-var name = external_exports.string().trim().min(1).max(120);
-var distribution = external_exports.object({ mean: value, p10: value, p50: value, p90: value }).refine((d) => d.p10 <= d.p50 && d.p50 <= d.p90, "Expected P10 \u2264 P50 \u2264 P90.");
-var comparison = distribution.safeExtend({
-  delta: external_exports.number().finite().optional(),
-  delta_se: value.optional()
-}).refine((d) => d.delta_se == null || d.delta != null, "A sampling error needs its matching delta.");
-var Finish = external_exports.object({
-  speed: distribution,
-  stamina: distribution,
-  power: distribution,
-  guts: distribution,
-  wit: distribution,
-  skill_points: comparison
-}).strict();
-var points = comparison.safeExtend({
-  mean_sp_spent: value.optional(),
-  mean_event_golds_new: value.optional(),
-  mean_wit_roll: probability.optional(),
-  unique_basis: name.optional(),
-  unique_activation: probability.optional(),
-  unique_skill_id: external_exports.string().regex(/^\d+$/).optional(),
-  bonus_percent: value.optional(),
-  team_win_separate: value.optional(),
-  omitted: external_exports.array(name).max(16).optional()
-});
-var activation = external_exports.object({
-  version: name.optional(),
-  course_basis: name.optional(),
-  courses: value.int().optional(),
-  sample_races: value.int().optional(),
-  gap_count: value.int().optional(),
-  source_set: external_exports.literal("jp-v1").optional(),
-  sources: external_exports.array(external_exports.string().url().startsWith("https://").max(500)).max(12).optional()
-});
-var raceTarget = external_exports.object({
-  distance: external_exports.enum(["sprint", "mile", "medium", "long"]).optional(),
-  surface: external_exports.enum(["turf", "dirt"]).optional(),
-  style: external_exports.enum(["front", "pace", "late", "end"]).optional(),
-  course_id: external_exports.string().regex(/^\d+$/).optional(),
-  reserve_sp: value.int().optional()
-});
-var Summary = external_exports.object({
-  runs_per_deck: external_exports.number().int().positive(),
-  estimated_finish: Finish,
-  deck_label: name.optional(),
-  reference_label: name.optional().describe("First deck of the original batch for SP and score deltas."),
-  team_trials_points: points.optional().describe("Personal points per race from this exact deck. Keep team win separate."),
-  activation_model: activation.optional(),
-  race_target: raceTarget.optional(),
-  objective: name.optional(),
-  engine: name.optional(),
-  rarity: external_exports.number().int().min(1).max(5).optional(),
-  awakening: external_exports.number().int().min(1).max(5).optional(),
-  factors: external_exports.array(external_exports.object({ stat: external_exports.enum(stats), stars: external_exports.number().int().min(1).max(3) })).max(6).optional()
-}).strict();
-var SimulationInput = external_exports.union([
-  external_exports.object({ job_id: external_exports.string().uuid() }).strict(),
-  Summary
-]).describe("Prefer {job_id} for a completed career or confirmation. For direct results copy runs_per_deck, estimated_finish, any team_trials_points and the original reference_label. Supply each simulated variant separately.");
-var Simulation = Summary.extend({
-  job_id: external_exports.string().uuid().optional(),
-  setup_id: external_exports.string().optional(),
-  stage: external_exports.enum(["confirmation", "batch"]).optional()
-});
-function activationSources(simulation) {
-  const model = simulation?.activation_model;
-  return model?.sources ?? (model?.source_set === "jp-v1" ? [...sources] : []);
-}
-function scoreNotes(simulation) {
-  if (!simulation) return [];
-  const s = simulation, p2 = s.team_trials_points, m = s.activation_model, t = s.race_target;
-  const percent = (v) => +(v * 100).toFixed(2) + "%";
-  const delta2 = (d, unit) => d.delta == null ? "" : (d.delta > 0 ? "+" : "") + d.delta + " " + unit + (d.delta_se == null ? "" : " (SE " + d.delta_se + ")");
-  const changes = [p2 && delta2(p2, "points"), delta2(s.estimated_finish.skill_points, "SP")].filter(Boolean);
-  return [
-    [
-      s.deck_label,
-      t?.course_id && "Course #" + t.course_id,
-      t?.distance,
-      t?.surface,
-      t?.style,
-      t?.reserve_sp != null && t.reserve_sp + " SP reserved",
-      s.rarity && s.rarity + "\u2605",
-      s.awakening && "Awakening " + s.awakening,
-      s.factors && "Blue factors " + (s.factors.map((f) => labels[f.stat] + " " + f.stars + "\u2605").join(", ") || "none")
-    ].filter(Boolean).join(" \xB7 "),
-    changes.length ? "\u0394 vs " + (s.reference_label || "original reference (unnamed)") + " \xB7 " + changes.join(" \xB7 ") : "",
-    p2 && [
-      p2.mean_sp_spent != null && "Mean SP spent " + p2.mean_sp_spent,
-      p2.mean_event_golds_new != null && "New event golds " + p2.mean_event_golds_new,
-      p2.mean_wit_roll != null && "Wit roll " + percent(p2.mean_wit_roll) + " before trigger conditions",
-      p2.bonus_percent != null && "Personal bonus " + p2.bonus_percent + "%"
-    ].filter(Boolean).join(" \xB7 "),
-    p2 && [
-      p2.unique_skill_id && "Unique #" + p2.unique_skill_id,
-      p2.unique_basis && "Unique basis " + p2.unique_basis,
-      p2.unique_activation != null && "Unique activation " + percent(p2.unique_activation),
-      p2.team_win_separate != null && !p2.omitted?.includes("team win") && "Team win " + p2.team_win_separate + " separately, once per team"
-    ].filter(Boolean).join(" \xB7 "),
-    p2?.omitted?.length ? "Omitted \u2014 " + p2.omitted.join(", ") : "",
-    m && [
-      m.version,
-      m.course_basis,
-      m.courses != null && m.courses + " courses",
-      m.sample_races != null && m.sample_races + " races",
-      m.gap_count != null && m.gap_count + " activation gaps"
-    ].filter(Boolean).join(" \xB7 ")
-  ].filter((line) => !!line);
-}
-
-// src/types/card-details.ts
-var Evaluation = external_exports.object({
-  rarity: external_exports.string(),
-  level: external_exports.number().nullable(),
-  basis: external_exports.enum(["saved", "proposed", "assumed cap", "JP unlock stage", "unknown"]),
-  own_copy: external_exports.boolean().nullable(),
-  saved_lb: external_exports.number().nullable(),
-  bonuses: external_exports.record(external_exports.string(), external_exports.number().nullable()),
-  estimated: external_exports.array(external_exports.string()),
-  unique: external_exports.array(external_exports.string()),
-  hints: external_exports.array(external_exports.string()),
-  event_leads: external_exports.array(external_exports.string())
-});
-var Metrics = external_exports.object({
-  types: external_exports.record(external_exports.string(), external_exports.number()),
-  regular_sums: external_exports.record(external_exports.string(), external_exports.number().nullable()),
-  repeated_hints: external_exports.array(external_exports.string()),
-  assumptions: external_exports.string()
-});
-
-// src/types/recommendation.ts
-var text = external_exports.string().trim().min(1);
-var ID = external_exports.string().regex(/^\d{1,12}$/);
-var lb = external_exports.number().int().min(0).max(4);
-var level = external_exports.number().int().min(1).max(50);
-var link = external_exports.string().url().nullable();
-var strings = external_exports.array(external_exports.string());
-var Confidence = external_exports.object({ level: external_exports.enum(["high", "medium", "low"]), explanation: external_exports.string() });
-var Source = external_exports.object({
-  url: external_exports.string().url(),
-  title: external_exports.string(),
-  source_type: external_exports.enum(["game_data", "official", "community", "inference"]),
-  context: external_exports.string(),
-  retrieved_at: external_exports.string().datetime(),
-  confidence_note: external_exports.string()
-});
-var Priority = external_exports.array(
-  external_exports.object({ name: external_exports.string(), target: external_exports.string().nullable().optional(), reason: external_exports.string() })
-);
-var Legacy = external_exports.object({
-  id: external_exports.string().nullable(),
-  name: external_exports.string(),
-  gametora_url: link,
-  reason: external_exports.string(),
-  factors: strings,
-  skills: strings,
-  owned: external_exports.boolean().nullable()
-});
-var Guidance = external_exports.object({
-  stat_priorities: Priority,
-  skill_priorities: Priority,
-  legacy_candidates: external_exports.array(Legacy),
-  assumptions: strings,
-  confidence: Confidence,
-  sources: external_exports.array(Source).describe("Use [] for local evidence without links. For reused sources preserve original dates."),
-  training: strings.optional(),
-  evolutions: strings.optional(),
-  event_choices: strings.optional(),
-  alternatives: external_exports.array(external_exports.object({ label: text, changes: text, tradeoff: text })).optional().describe("Legacy narrative only. Use comparisons for exact swaps.")
-});
-var Constraints = external_exports.object({
-  fixed_ids: external_exports.array(ID).optional(),
-  excluded_ids: external_exports.array(ID).optional(),
-  rental_id: ID.optional(),
-  rental_count: external_exports.union([external_exports.literal(0), external_exports.literal(1)]).optional(),
-  exception_reason: text.optional().describe("Required for zero rentals. Only explicit user or mode exceptions."),
-  preferences: strings.optional()
-}).strict();
-var Card = external_exports.object({
-  support_id: ID,
-  name: external_exports.string(),
-  gametora_url: link,
-  owned: external_exports.boolean().nullable(),
-  limit_break: lb.nullable(),
-  effective_level: level.nullable(),
-  role: external_exports.string(),
-  reason: text,
-  effects: strings,
-  skills: strings,
-  borrowed_from: external_exports.string().nullable().optional()
-});
-var Proposal = external_exports.object({
-  support_id: ID,
-  borrowed: external_exports.boolean().optional(),
-  limit_break: lb.optional(),
-  effective_level: level.optional()
-}).strict();
-var Comparison = Proposal.extend({
-  verdict: external_exports.enum(["substitute", "conditional", "rejected"]),
-  reason: text.describe("Relative gains, losses and deck fit. Explain rejection or when to switch."),
-  when: text.optional(),
-  evidence: strings.optional(),
-  confidence: Confidence.optional()
-}).strict();
-var Resolved = Card.extend({ evaluation: Evaluation });
-var Slot = Resolved.extend({ comparisons: external_exports.array(Comparison.extend({ card: Resolved })).optional() });
-var Pick = Card.partial().required({ support_id: true, reason: true }).extend({
-  comparisons: external_exports.array(Comparison).max(8).optional().describe("Only evidence-backed comparisons. Empty is valid. Single swaps inherit rental status.")
-}).strict();
-var Trainee = external_exports.object({ id: ID, name: external_exports.string(), gametora_url: link.optional(), reason: text });
-var ReportTables = external_exports.array(external_exports.object({
-  title: text.max(180),
-  note: text.max(2e3).optional(),
-  placement: external_exports.enum(["overview", "trainee"]).optional(),
-  columns: external_exports.array(text.max(60)).min(1).max(12),
-  rows: external_exports.array(external_exports.array(external_exports.string().max(600)).max(12)).min(1).max(160)
-}).strict().refine((t) => t.rows.every((row) => row.length === t.columns.length), "Match every row to the columns.")).min(1).max(5).describe("Extra report tables such as the checked purchase sequence, price steps, shortlist and team comparison. Label assumptions in note.");
-var ReportJobs = external_exports.array(external_exports.string().uuid()).min(1).max(10).describe("Additional completed JP career batches for this outfit and identical setup in the HTML appendix. Displayed decks already include their full batches.");
-var Common = Guidance.extend({
-  report_jobs: ReportJobs.optional(),
-  report_tables: ReportTables.optional(),
-  race_target: raceTarget.omit({ reserve_sp: true }).optional().describe("Match the displayed distance, surface, style and course to the simulation. Check evolved replacements before choosing a style."),
-  user_requested_style: raceTarget.shape.style.describe("Only for an explicit user-requested style comparison or restriction. Never set to justify the advisor\u2019s own style choice."),
-  server: external_exports.enum(["ja", "global"]),
-  scenario: text,
-  target: text,
-  constraints: Constraints.optional(),
-  evidence_checked_at: external_exports.string().datetime()
-});
-var Plan = Guidance.extend({
-  simulation: Simulation.optional(),
-  unsimulated_reason: text.optional(),
-  deck: external_exports.array(Slot).length(6),
-  metrics: Metrics,
-  alternatives: Guidance.shape.alternatives.unwrap()
-});
-var Variant = external_exports.object({ label: text, tradeoff: text });
-var BuildRecommendationSchema = Common.merge(Plan).extend({
-  generated_at: external_exports.string().datetime(),
-  evolution_review: strings.optional(),
-  trainee: Trainee,
-  variants: external_exports.array(Variant.merge(Plan)).optional()
-}).strict();
-var StatGoals = external_exports.array(external_exports.object({
-  name: text,
-  target: text.nullable(),
-  reason: text
-}).strict()).length(5).describe("Exactly Speed, Stamina, Power, Guts and Wit once each. Give a training target or null and a reason. Keep measured results in simulation.");
-var BuildInputSchema = Common.extend({
-  stat_priorities: StatGoals,
-  simulation: SimulationInput.optional(),
-  unsimulated_reason: text.optional().describe("Only for an entirely unsimulated build and its variants. Explain why no simulation applies. Otherwise supply simulation on each deck."),
-  generated_at: external_exports.string().datetime().optional(),
-  trainee: Trainee.partial().required({ id: true, reason: true }),
-  deck: external_exports.array(Pick).length(6).describe("IDs and reasons. Mark rental owned:false with proposed LB. Omit derived fields."),
-  variants: external_exports.array(
-    Variant.merge(Guidance.partial()).extend({
-      stat_priorities: StatGoals.optional().describe("Omit to share all five training goals or supply all five. Results never inherit."),
-      simulation: SimulationInput.optional(),
-      unsimulated_reason: text.optional().describe("For an explicitly untested alternative only. Never copy another deck\u2019s results."),
-      changes: external_exports.array(Proposal.extend({ replace_id: ID, reason: text }).strict()).min(1).max(6),
-      reviews: external_exports.array(
-        external_exports.object({
-          support_id: ID,
-          reason: text.optional(),
-          comparisons: external_exports.array(Comparison).max(8).optional()
-        }).strict()
-      ).max(6).optional()
-    }).strict()
-  ).max(6).optional().describe(
-    "Optional coordinated changes. Same ID allowed to move rental. Override changed guidance, use reviews for final slot reasons and comparisons. Comparisons never carry across plans."
-  )
-}).strict();
-var LineupRow = BuildInputSchema.omit({ server: true }).partial({
-  scenario: true,
-  evidence_checked_at: true
-});
-var AdditionalBuilds = external_exports.array(LineupRow).min(1).max(4);
-var appendTo = external_exports.string().uuid().optional().describe(
-  "To show two groups together, supply the first completed Build View UUID on the second call. Use distinct outfits on the same server. Do not combine with lineup drafts."
-);
-var LineupReference = external_exports.object({
-  server: external_exports.enum(["ja", "global"]),
-  id: external_exports.string().uuid(),
-  count: external_exports.number().int().min(1).max(5)
-});
-var LineupInput = Common.pick({ server: true, scenario: true, evidence_checked_at: true }).extend({
-  append_to: appendTo,
-  builds: external_exports.array(LineupRow).min(2).max(5).describe(
-    "One complete six-card plan per trainee in display order. Omit server on rows. Only scenario and evidence_checked_at default from the group."
-  )
-}).strict();
-var LineupResult = external_exports.object({
-  builds: external_exports.array(BuildRecommendationSchema).min(2).max(5)
-}).strict();
-function lineupInputs({ server: server3, scenario, evidence_checked_at, builds }) {
-  return builds.map((row) => {
-    if (row.constraints?.preferences?.some((p2) => p2.startsWith("additional_builds=") || p2.startsWith("lineup=")))
-      throw Error("Nested lineup instructions are not allowed.");
-    return {
-      ...row,
-      server: server3,
-      scenario: row.scenario ?? scenario,
-      evidence_checked_at: row.evidence_checked_at ?? evidence_checked_at
-    };
-  });
-}
-var Roster = external_exports.array(ID).min(2).max(5);
-var LineupStep = external_exports.union([Roster, external_exports.string().uuid()]);
-var PresentationInput = BuildInputSchema.extend({
-  append_to: appendTo,
-  lineup: LineupStep.optional().describe(
-    "For an explicit one-call-per-finalist request only. Start with all ordered outfit IDs, then pass the previous draft UUID on each subsequent call. Only the last call displays the lineup."
-  ),
-  additional_builds: AdditionalBuilds.optional().describe(
-    "For 2\u20135 trainees, put the first build at the top level and the remaining complete builds here in order. Same server. Only scenario and evidence_checked_at default to the first build. Variants change one trainee's deck."
-  )
-});
-var LegacySwitch = BuildRecommendationSchema.omit({ variants: true }).extend({
-  lineup_index: external_exports.number().int().min(1).max(4),
-  label: text,
-  tradeoff: text
-});
-var PresentationResult = BuildRecommendationSchema.extend({
-  variants: external_exports.array(external_exports.union([LegacySwitch, Variant.merge(Plan)])).optional(),
-  additional_builds: external_exports.array(BuildRecommendationSchema).min(1).max(4).optional()
-});
-function presentationInputs(input2) {
-  const { additional_builds, lineup: _lineup, append_to: _append, ...first } = input2;
-  const prefix = "additional_builds=";
-  const preferences = first.constraints?.preferences ?? [];
-  const encoded = preferences.filter((p2) => p2.startsWith(prefix));
-  let others = additional_builds;
-  if (encoded.length) {
-    if (additional_builds || encoded.length !== 1)
-      throw Error("Supply additional_builds once, as a field or one encoded preference.");
-    const json2 = encoded[0].slice(prefix.length);
-    if (json2.length > 25e4) throw Error("Shorten additional_builds.");
-    let parsed;
-    try {
-      parsed = JSON.parse(json2);
-    } catch {
-      throw Error("additional_builds must encode a JSON array of 1\u20134 complete builds.");
-    }
-    const result2 = AdditionalBuilds.safeParse(parsed);
-    if (!result2.success) {
-      const issue2 = result2.error.issues[0];
-      throw Error("additional_builds." + issue2.path.join(".") + " \u2014 " + issue2.message);
-    }
-    others = result2.data;
-    first.constraints = { ...first.constraints, preferences: preferences.filter((p2) => !p2.startsWith(prefix)) };
-  }
-  return [first, ...lineupInputs({
-    server: first.server,
-    scenario: first.scenario,
-    evidence_checked_at: first.evidence_checked_at,
-    builds: others ?? []
-  })];
-}
-
 // src/tools/jp-events.ts
 import path4 from "node:path";
 import { createHash } from "node:crypto";
@@ -37704,7 +37761,7 @@ import { join, resolve } from "node:path";
 import { mkdirSync, statSync } from "node:fs";
 
 // src/tools/presentation-guidance.ts
-var PRESENT_BUILD = "Rank styles by usable outfit evolution ranks before raw career points. Use build.get_context saved_progress, evolution_fit and replacement triggers. Base styles can reverse. Fund prerequisites, check unlock conditions and never stack a base with its evolution. Before answering a build request, open the interactive Build View in this reply, even for a saved or unchanged deck. For one trainee call build.present_recommendation with six supports and put alternate decks in variants. For 2\u20135 trainees use one build.present_lineup or a single build.present_recommendation with additional_builds (cached schema: one constraints.preferences entry additional_builds= plus JSON of all remaining rows). For 6\u201310 same-server trainees or any requested split, present TWO complete groups of 1\u20135 sequentially. On call two set append_to to the first Build View UUID (cached: append_to=UUID as a preference on its first row). Verify Combined roster. Never combine unrelated results. Deliver one offline illustrated HTML report for the full selection, including both groups. Use Save HTML in the final view or attach the complete file from build.get_report when supported. Markdown is also available. If explicitly asked to call build.present_recommendation once per finalist for 2\u20135 runners, link calls in order. Start with one constraints.preferences string lineup= followed by a JSON array of all ordered outfit ID strings. On each next call use the returned lineup=UUID instead. Never submit unlinked singles. Check final Widget roster count and IDs. On a lineup revision keep every trainee in order unless the user changes the roster. A selected trainee identifies the edit target. Each trainee needs five stat_priorities (Speed, Stamina, Power, Guts, Wit) with target (string or null) and a reason on each. Omit unchanged variant goals or repeat all five. Supply simulation for each deck including variants, using {job_id} or {runs_per_deck, estimated_finish} with mean and p10/p50/p90 for every stat and skill_points. Use unsimulated_reason for a static plan or explicitly untested variant. Cached tools can pass simulations= followed by a JSON array of those objects in deck order (primary first), or a JSON object with unsimulated_reason, as one constraints.preferences entry per trainee. Use report_jobs for additional matching batches and report_tables for priced steps, shortlist and team decisions. Cached tools can use report_jobs= and report_tables= plus JSON arrays in preferences. Explain each choice, uncertainty, opportunity costs and when to switch. Use the widget's game artwork. Skip presentation for explanation-only or text-only requests.";
+var PRESENT_BUILD = "Rank styles by usable outfit evolution ranks before raw career points. Use build.get_context saved_progress, evolution_fit and replacement triggers. Base styles can reverse. Fund prerequisites, check unlock conditions and never stack a base with its evolution. Before answering a build request, open the interactive Build View in this reply, even for a saved or unchanged deck. For one trainee call build.present_recommendation with six supports and put alternate decks in variants. For 2\u20135 trainees use one build.present_lineup or a single build.present_recommendation with additional_builds (cached schema: one constraints.preferences entry additional_builds= plus JSON of all remaining rows). For 6\u201310 same-server trainees or any requested split, present TWO complete groups of 1\u20135 sequentially. On call two set append_to to the first Build View UUID (cached: append_to=UUID as a preference on its first row). Verify Combined roster. Never combine unrelated results. Always attach BOTH original files for the full selection, including both groups, in the answer. Retrieve illustrated HTML and Markdown via build.get_report or the exact build.get_context topic=report= fallback in the receipt. Verify both before linking. Never replace the artwork with a text-only HTML export or rely on widget buttons. If explicitly asked to call build.present_recommendation once per finalist for 2\u20135 runners, link calls in order. Start with one constraints.preferences string lineup= followed by a JSON array of all ordered outfit ID strings. On each next call use the returned lineup=UUID instead. Never submit unlinked singles. Check final Widget roster count and IDs. On a lineup revision keep every trainee in order unless the user changes the roster. A selected trainee identifies the edit target. Each trainee needs five stat_priorities (Speed, Stamina, Power, Guts, Wit) with target (string or null) and a reason on each. Omit unchanged variant goals or repeat all five. Supply simulation for each deck including variants, using {job_id} or {runs_per_deck, estimated_finish} with mean and p10/p50/p90 for every stat and skill_points. Use unsimulated_reason for a static plan or explicitly untested variant. Cached tools can pass simulations= followed by a JSON array of those objects in deck order (primary first), or a JSON object with unsimulated_reason, as one constraints.preferences entry per trainee. Use report_jobs for additional matching batches and report_tables for priced steps, shortlist and team decisions. Cached tools can use report_jobs= and report_tables= plus JSON arrays in preferences. Explain each choice, uncertainty, opportunity costs and when to switch. Use the widget's game artwork. Skip presentation for explanation-only or text-only requests.";
 
 // src/tools/reuse.ts
 var dir = join(homedir2(), ".local", "state", "uma-build-advisor", "jobs-v1");
@@ -38118,16 +38175,18 @@ async function readSnapshot(owner, id, limit = MCP_REPLY_BUDGET) {
 }
 async function restoreLineup(config2, { id, server: server3 }) {
   const { builds, details, ref, previous_lineup, report_ref } = await loadView(config2, { id, server: server3 });
-  return {
+  const restored = {
     content: [{ type: "text", text: [
       "Restored this presentation.",
       viewReceipt(ref),
       previous_lineup && viewReceipt(previous_lineup, true),
       report_ref && "Build report server=" + server3 + " report_id=" + report_ref.report_id
     ].filter(Boolean).join("\n") }],
-    structuredContent: { builds },
-    _meta: { lineup_ids: builds.map((b) => b.trainee.id), card_details: details, lineup_ref: ref, previous_lineup, report_ref }
+    structuredContent: { builds: builds.map(viewWire) },
+    _meta: { view_extras: wireExtras(builds), lineup_ids: builds.map((b) => b.trainee.id), card_details: details, lineup_ref: ref, previous_lineup, report_ref }
   };
+  if (Buffer.byteLength(JSON.stringify(restored)) > MCP_REPLY_BUDGET) throw Error("Build View exceeds the replay limit.");
+  return restored;
 }
 
 // src/tools/lineup-draft.ts
@@ -39604,7 +39663,7 @@ async function assembleBuild(config2, input2) {
     ...variants.flatMap((v) => [...v.changes.flatMap(ids), ...(v.reviews ?? []).flatMap(ids)])
   ]);
   const signatures = /* @__PURE__ */ new Set();
-  function plan(label2, list, guidance2) {
+  function plan(label2, list, guidance3) {
     const deck2 = list.map(api.resolve);
     api.validate(deck2, label2);
     const key = deck2.map((s) => [s.support_id, s.owned === false, s.limit_break, s.effective_level].join("/")).sort().join(",");
@@ -39627,7 +39686,7 @@ async function assembleBuild(config2, input2) {
         return { ...c, card };
       });
     }
-    return { ...guidance2, alternatives: guidance2.alternatives ?? [], deck: deck2, metrics: deckMetrics(deck2) };
+    return { ...guidance3, alternatives: guidance3.alternatives ?? [], deck: deck2, metrics: deckMetrics(deck2) };
   }
   const main = plan("Primary", picks, guide);
   const recommendation = {
@@ -40798,7 +40857,7 @@ function result(payload) {
 function replyBytes2(payload) {
   return Buffer.byteLength(JSON.stringify(result(payload)));
 }
-async function loadGameImages(requests, offset = 0, budget = MCP_REPLY_BUDGET) {
+async function loadGameImages(requests, offset = 0, budget = MCP_REPLY_BUDGET, smallFaces = false) {
   const config2 = await loadConfig();
   const output2 = [];
   let nextOffset = Math.min(offset, requests.length);
@@ -40815,6 +40874,10 @@ async function loadGameImages(requests, offset = 0, budget = MCP_REPLY_BUDGET) {
       }
     }
     const local = { ...request2, server: "ja" };
+    if (smallFaces && local.kind === "trainee" && local.variant === "preview") {
+      const icon = await resolveImage({ ...local, variant: "icon" }, config2.config.assetRoot, manifest);
+      if (icon.status === "available") return { ...icon, key: keyFor(request2) };
+    }
     if (local.variant === "preview" && !manifest.assets?.[keyFor(local)]) local.variant = "portrait";
     const asset = await resolveImage(local, config2.config.assetRoot, manifest);
     return { ...asset, key: keyFor(request2) };
@@ -40858,7 +40921,7 @@ function registerGameImageTools(server3) {
       description: "App-only read tool. Load verified JP artwork for Japanese cards or matching Global IDs. The app supplies server, record kind, catalog ID, and approved variant; no filesystem paths or image URLs are accepted.",
       annotations: { readOnlyHint: true },
       inputSchema: GetImagesSchema,
-      _meta: { ui: { visibility: ["app"] } }
+      _meta: { ui: { visibility: ["app"] }, "openai/widgetAccessible": true }
     },
     async ({ requests, offset }) => {
       return result(await loadGameImages(requests, offset));
@@ -41212,7 +41275,7 @@ function outcomes(plan, primary) {
   if (precision.length) lines.push("**Sampling check** \xB7 " + precision.join(". ") + ".");
   return lines;
 }
-function guidance(p2, primary) {
+function guidance2(p2, primary) {
   const lines = [];
   const changed = (key) => !primary || JSON.stringify(p2[key]) !== JSON.stringify(primary[key]);
   function section(key, title, body) {
@@ -41405,7 +41468,7 @@ function buildMarkdown(builds, details = {}) {
       const sums = Object.entries(p2.metrics.regular_sums).map(([k, v]) => literal2(k) + " " + fmt2(v));
       if (sums.length) lines.push("**Regular bonuses** \xB7 " + sums.join(" \xB7 "));
       if (p2.metrics.repeated_hints.length) lines.push("**Repeated hints** \xB7 " + p2.metrics.repeated_hints.map(literal2).join(", "));
-      lines.push(...guidance(p2, primary));
+      lines.push(...guidance2(p2, primary));
       if (!primary) extras(build, false);
       for (const url3 of activationSources(p2.simulation)) sources2.add(url3);
     }
@@ -41644,15 +41707,23 @@ async function publishReport(config2, builds, details) {
   const { images, missing } = await portraits(builds, appendix2.cards);
   const html = buildHtml(builds, details, images, appendix2);
   const data = { filename, text: text2, html, missing };
-  const id = await writeSnapshot(scope2(config2, server3), data, 864e5, fileLimit).catch(() => void 0);
-  const uri = id ? "uma-report://build/" + server3 + "/" + id + "/" + filename : "file:///" + filename;
+  const id = await writeSnapshot(scope2(config2, server3), data, 864e5, fileLimit);
+  const root = "uma-report://build/" + server3 + "/" + id + "/";
   const htmlName = filename.replace(/\.md$/, ".html");
+  const resource = (name2, type, body) => ({
+    type: "resource_link",
+    uri: root + name2,
+    name: name2,
+    mimeType: type,
+    size: Buffer.byteLength(body)
+  });
   return {
     text: text2,
-    ref: id ? { server: server3, report_id: id } : void 0,
-    message: "Build reports \xB7 " + htmlName + " and " + filename + (id ? "\nRetrieve via build.get_report with server=" + server3 + " report_id=" + id + " format=html or markdown (up to 24h). For HTML continue at each next_offset until has_more=false." : "\nPrivate report storage unavailable. Use the local Build View export for displayed plans.") + "\nAttach the full illustrated HTML if supported. Otherwise point to Save HTML or Download .md in Build View." + (missing ? "\nVerified artwork missing for " + missing + " entries. IDs shown instead." : ""),
-    embedded: { type: "resource", resource: { uri, mimeType, text: text2 } },
-    link: id ? { type: "resource_link", uri, name: filename, mimeType, size: Buffer.byteLength(text2) } : void 0
+    ref: { server: server3, report_id: id },
+    message: "Build reports \xB7 " + htmlName + " and " + filename + "\nAttach BOTH original files in your answer, including the illustrated HTML with runner and support artwork. Never substitute text-only HTML or require a widget click.\nRetrieve each via build.get_report with server=" + server3 + " report_id=" + id + " format=html then markdown (up to 24h). If missing, use build.get_context with server=" + server3 + " and topic=report=" + id + ":html:0 then :markdown:0. Concatenate content[0].text verbatim, using next_offset until has_more=false. Check total_chars." + (missing ? "\nVerified artwork missing for " + missing + " entries. IDs shown instead." : ""),
+    embedded: { type: "resource", resource: { uri: root + filename, mimeType, text: text2 } },
+    link: resource(filename, mimeType, text2),
+    htmlLink: resource(htmlName, "text/html", html)
   };
 }
 async function retrieve({ server: server3, report_id }) {
@@ -41663,14 +41734,57 @@ var getFile = request.extend({
   format: external_exports.enum(["html", "markdown"]).default("html"),
   offset: external_exports.number().int().min(0).default(0)
 });
+var ReportChunkMeta = external_exports.strictObject({
+  filename: external_exports.string(),
+  mimeType: external_exports.enum(["text/html", mimeType]),
+  total_chars: external_exports.number().int(),
+  next_offset: external_exports.number().int(),
+  has_more: external_exports.boolean(),
+  missing_art: external_exports.number().int()
+});
+var unavailable3 = "Build report unavailable or expired. Present the complete build again to generate a new file.";
+var failure2 = (text2) => ({ isError: true, content: [{ type: "text", text: text2 }] });
+async function reportChunk(input2) {
+  const file2 = await retrieve(input2).catch(() => void 0);
+  const { offset, format } = input2;
+  const text2 = format === "html" ? file2?.html : file2?.text;
+  if (!file2 || !text2 || offset >= text2.length || /[\uDC00-\uDFFF]/.test(text2[offset]))
+    return failure2(file2 ? "Invalid report offset." : unavailable3);
+  let end = Math.min(offset + MCP_REPLY_BUDGET - 2048, text2.length);
+  while (Buffer.byteLength(JSON.stringify(text2.slice(offset, end))) > MCP_REPLY_BUDGET - 2048)
+    end = offset + Math.floor((end - offset) * 0.8);
+  if (end < text2.length && /[\uDC00-\uDFFF]/.test(text2[end])) --end;
+  const meta3 = {
+    filename: format === "html" ? file2.filename.replace(/\.md$/, ".html") : file2.filename,
+    mimeType: format === "html" ? "text/html" : mimeType,
+    total_chars: text2.length,
+    next_offset: end,
+    has_more: end < text2.length,
+    missing_art: file2.missing
+  };
+  return { content: [{ type: "text", text: text2.slice(offset, end) }], _meta: meta3, structuredContent: meta3 };
+}
+function reportFromTopic(input2) {
+  if (!input2.topic || !/^report\s*=/i.test(input2.topic)) return;
+  const parts = /^report=([^:]+):(html|markdown):(0|[1-9]\d*)$/.exec(input2.topic);
+  const parsed = parts && Object.keys(input2).length === 2 && getFile.safeParse({
+    server: input2.server,
+    report_id: parts[1],
+    format: parts[2],
+    offset: Number(parts[3])
+  });
+  if (!parsed || !parsed.success)
+    return failure2("Use only server and topic=report=<UUID>:html:0 or report=<UUID>:markdown:0. Continue at next_offset.");
+  return reportChunk(parsed.data);
+}
 function registerBuildReports(server3) {
-  const unavailable3 = "Build report unavailable or expired. Present the complete build again to generate a new file.";
   server3.registerResource("Build report", new ResourceTemplate(uriTemplate, { list: void 0 }), {
-    mimeType,
-    description: "Private Markdown for a completed Build View, including all trainees and alternatives."
+    description: "Private illustrated HTML and Markdown for a completed Build View, including all trainees and alternatives."
   }, async (uri, variables) => {
     const { filename, ...args } = variables;
     const file2 = await retrieve(request.parse(args)).catch(() => void 0);
+    if (file2?.html && filename === file2.filename.replace(/\.md$/, ".html"))
+      return { contents: [{ uri: uri.href, mimeType: "text/html", text: file2.html }] };
     if (!file2 || filename !== file2.filename) throw Error(unavailable3);
     return { contents: [{ uri: uri.href, mimeType, text: file2.text }] };
   });
@@ -41678,33 +41792,15 @@ function registerBuildReports(server3) {
     title: "Read a complete build report",
     description: "Return the exact offline illustrated HTML or Markdown for a final presentation on the same server. Start at offset 0. Concatenate content[0].text verbatim in order, following structuredContent.next_offset until has_more is false. Check total_chars before attaching. No new careers.",
     inputSchema: getFile,
-    _meta: { ui: { visibility: ["model", "app"] } },
+    _meta: { ui: { visibility: ["model", "app"] }, "openai/widgetAccessible": true },
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false }
-  }, async (input2) => {
-    const file2 = await retrieve(input2).catch(() => void 0);
-    const { offset, format } = input2;
-    const text2 = format === "html" ? file2?.html : file2?.text;
-    if (!file2 || !text2 || offset >= text2.length || /[\uDC00-\uDFFF]/.test(text2[offset]))
-      return { isError: true, content: [{ type: "text", text: file2 ? "Invalid report offset." : unavailable3 }] };
-    let end = Math.min(offset + MCP_REPLY_BUDGET - 2048, text2.length);
-    while (Buffer.byteLength(JSON.stringify(text2.slice(offset, end))) > MCP_REPLY_BUDGET - 2048)
-      end = offset + Math.floor((end - offset) * 0.8);
-    if (end < text2.length && /[\uDC00-\uDFFF]/.test(text2[end])) --end;
-    const meta3 = {
-      filename: format === "html" ? file2.filename.replace(/\.md$/, ".html") : file2.filename,
-      mimeType: format === "html" ? "text/html" : mimeType,
-      total_chars: text2.length,
-      next_offset: end,
-      has_more: end < text2.length,
-      missing_art: file2.missing
-    };
-    return { content: [{ type: "text", text: text2.slice(offset, end) }], _meta: meta3, structuredContent: meta3 };
-  });
+  }, reportChunk);
 }
 
 // src/tools/build-view.ts
-var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.14.1.html";
+var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.14.2.html";
 var BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.14.1.html",
   "ui://uma-build-advisor/build-view-v0.14.0.html",
   "ui://uma-build-advisor/build-view-v0.13.0.html",
   "ui://uma-build-advisor/build-view-v0.12.1.html",
@@ -41754,6 +41850,7 @@ var presentationOptions = {
   _meta: {
     ui: { resourceUri: BUILD_VIEW_URI, visibility: ["model", "app"] },
     "openai/outputTemplate": BUILD_VIEW_URI,
+    "openai/widgetAccessible": true,
     "openai/toolInvocation/invoking": "Checking decks and loading card stats\u2026",
     "openai/toolInvocation/invoked": "Build options ready"
   }
@@ -41787,7 +41884,7 @@ async function present(input2) {
       const { progress, text: text2 } = await stage();
       return {
         content: [{ type: "text", text: text2 }],
-        structuredContent: assembled[0].recommendation,
+        structuredContent: viewWire(assembled[0].recommendation),
         _meta: { lineup_progress: progress }
       };
     }
@@ -41798,7 +41895,8 @@ async function present(input2) {
     };
   }
   const builds = assembled.map((row) => row.recommendation);
-  const [first, ...others] = builds;
+  const wire = builds.map(viewWire);
+  const [first, ...others] = wire;
   const receipt = builds.map((b) => b.trainee.name + " #" + b.trainee.id).join(" | ");
   const details = Object.assign({}, ...assembled.map((row) => row.details));
   const all2 = [...prior?.builds ?? [], ...builds];
@@ -41827,16 +41925,30 @@ async function present(input2) {
     report2.message,
     ...all2.filter((b) => b.evolution_review?.length).map((b) => b.trainee.name + " \xB7 " + b.evolution_review[0])
   ].join("\n\n") };
+  if (prior && ref) first.trainee = {
+    ...first.trainee,
+    lineup: { current: ref, earlier: prior.ref, report_id: report2.ref.report_id }
+  };
+  const earlier = prior && ref ? gzipSync2(JSON.stringify({
+    current: ref,
+    earlier: prior.ref,
+    builds: prior.builds,
+    details: prior.details
+  }), { level: 9 }).toString("base64") : void 0;
   const response = {
-    content: [message, report2.embedded],
-    structuredContent: grouped ? { builds } : !others.length ? first : {
+    content: [message, report2.link, report2.htmlLink],
+    structuredContent: grouped ? { builds: wire } : !others.length ? first : {
       ...first,
       additional_builds: others,
       ...legacy ? { variants: [...first.variants ?? [], ...legacySwitches(others)] } : {}
     },
     _meta: {
       lineup_ids: builds.map((b) => b.trainee.id),
-      card_details: details,
+      view_extras: wireExtras(builds),
+      previous_gzip: earlier,
+      // Each linked view merges both detail maps. Avoid spending the image
+      // budget on an identical second copy of shared supports.
+      card_details: prior ? Object.fromEntries(Object.entries(details).filter(([id, value2]) => JSON.stringify(value2) !== JSON.stringify(prior.details[id]))) : details,
       lineup_ref: ref,
       previous_lineup: prior?.ref,
       report_ref: report2.ref
@@ -41844,15 +41956,9 @@ async function present(input2) {
   };
   const available = () => MCP_REPLY_BUDGET - Buffer.byteLength(JSON.stringify(response)) - 512;
   let budget = available();
-  if (budget < 0 && report2.link) {
-    response.content[1] = report2.link;
+  if (budget < 0 && response._meta.previous_gzip) {
+    response._meta.previous_gzip = void 0;
     budget = available();
-  }
-  const fallback = "\n\n" + report2.text;
-  const bytes = Buffer.byteLength(JSON.stringify(fallback)) - 2;
-  if (budget >= bytes) {
-    message.text += fallback;
-    budget -= bytes;
   }
   if (budget < 0) return { isError: true, content: [{
     type: "text",
@@ -41870,9 +41976,18 @@ async function present(input2) {
       checked_at: prior2.evidence_checked_at
     }).catch(() => void 0);
   }
-  if (budget < 2048) return response;
-  const artwork = await loadGameImages(buildArt(builds), 0, budget);
-  return { ...response, _meta: { ...response._meta, artwork } };
+  const art = buildArt(all2);
+  let artwork = budget > 2048 ? await loadGameImages(art, 0, budget) : void 0;
+  if (artwork?.has_more && all2.length > 1) {
+    const compact = await loadGameImages(art, 0, budget, true);
+    if (compact.next_offset > artwork.next_offset) artwork = compact;
+  }
+  const final = { ...response, _meta: { ...response._meta, artwork } };
+  const free = MCP_REPLY_BUDGET - Buffer.byteLength(JSON.stringify(final)) - 512;
+  const bytes = Buffer.byteLength(JSON.stringify(report2.embedded));
+  if (free > bytes) final.content[1] = report2.embedded;
+  if (free > 2 * bytes && bytes < 32768) message.text += "\n\n" + report2.text;
+  return final;
 }
 function registerBuildView(server3) {
   registerBuildReports(server3);
@@ -41881,7 +41996,7 @@ function registerBuildView(server3) {
     description: "App-only recovery of this exact private Build View after an incomplete host replay.",
     inputSchema: Replay,
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
-    _meta: { ui: { visibility: ["app"] } }
+    _meta: { ui: { visibility: ["app"] }, "openai/widgetAccessible": true }
   }, async (input2) => restoreLineup((await loadConfig()).config, input2));
   for (const uri of [BUILD_VIEW_URI, ...BUILD_VIEW_ALIASES]) G(
     server3,
@@ -41906,7 +42021,7 @@ function registerBuildView(server3) {
     {
       ...presentationOptions,
       title: "Show a team of 2\u20135 Umamusume trainees",
-      description: "Use for every multi-trainee build, team, or selection of runners, including reserves and trainees you suggest. One call with the entire ordered builds array. Each entry has a trainee, role, six supports, its own rental, guidance and optional deck variants. Check Widget roster against the names in your answer. Select style from evolution_fit before comparing raw scores. Pass race_target per trainee. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. For a split lineup or 6\u201310 trainees make two calls using append_to with the first Build View UUID on the second. Verify Combined roster. Attach the full illustrated HTML report if supported, otherwise point to Save HTML or Download .md in Build View. Reports, proposal leads and replay data are cached privately for up to one day.",
+      description: "Use for every multi-trainee build, team, or selection of runners, including reserves and trainees you suggest. One call with the entire ordered builds array. Each entry has a trainee, role, six supports, its own rental, guidance and optional deck variants. Check Widget roster against the names in your answer. Select style from evolution_fit before comparing raw scores. Pass race_target per trainee. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. For a split lineup or 6\u201310 trainees make two calls using append_to with the first Build View UUID on the second. Verify Combined roster. Always attach both original files to the reply, illustrated HTML and Markdown. Use the report receipt even without the widget. Reports, proposal leads and replay data are cached privately for up to one day.",
       inputSchema: LineupInput,
       outputSchema: LineupResult
     },
@@ -41918,7 +42033,7 @@ function registerBuildView(server3) {
     {
       ...presentationOptions,
       title: "Open the interactive Umamusume Build View",
-      description: "Call before answering for one trainee, including revised or saved builds and requests to show the deck again. Displays the six game cards, skills and deck variants. Give each support_id a reason. Set owned:false for one rental with proposed LB. For multiple trainees use build.present_lineup or additional_builds. If one call per finalist is required, start lineup with the ordered outfit IDs, then use each returned draft UUID on the next call. Select style from evolution_fit before comparing raw scores. Pass race_target per trainee. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. For a split lineup or 6\u201310 trainees make two calls using append_to with the first Build View UUID on the second. Verify Combined roster. Attach the full illustrated HTML report if supported, otherwise point to Save HTML or Download .md in Build View. Reports, proposal leads and replay data are cached privately for up to one day.",
+      description: "Call before answering for one trainee, including revised or saved builds and requests to show the deck again. Displays the six game cards, skills and deck variants. Give each support_id a reason. Set owned:false for one rental with proposed LB. For multiple trainees use build.present_lineup or additional_builds. If one call per finalist is required, start lineup with the ordered outfit IDs, then use each returned draft UUID on the next call. Select style from evolution_fit before comparing raw scores. Pass race_target per trainee. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. For a split lineup or 6\u201310 trainees make two calls using append_to with the first Build View UUID on the second. Verify Combined roster. Always attach both original files to the reply, illustrated HTML and Markdown. Use the report receipt even without the widget. Reports, proposal leads and replay data are cached privately for up to one day.",
       inputSchema: PresentationInput,
       outputSchema: PresentationResult
     },
@@ -42296,11 +42411,11 @@ async function runCli(command, args, cwd, timeout = 6e5) {
     });
     return { stdout, stderr, code: 0 };
   } catch (error62) {
-    const failure2 = error62;
+    const failure3 = error62;
     return {
-      stdout: String(failure2.stdout || ""),
-      stderr: String(failure2.stderr || failure2.message || ""),
-      code: typeof failure2.code === "number" ? failure2.code : 1
+      stdout: String(failure3.stdout || ""),
+      stderr: String(failure3.stderr || failure3.message || ""),
+      code: typeof failure3.code === "number" ? failure3.code : 1
     };
   }
 }
@@ -42570,7 +42685,7 @@ function registerReferenceTools(server3) {
         const events2 = await readEvents(config2, manifest);
         return reply3({
           server: selectedServer,
-          runtime_version: "0.14.1",
+          runtime_version: "0.14.2",
           manifest: compactManifest(manifest),
           ...selectedServer === "ja" ? { event_supplement: events2 ? { coverage: events2.coverage, feeds: events2.feeds, fallback_source: events2.source, scope: "Separate JP community supplement. Check the source on each record. Coverage counts parsed choices, including fields the simulator omits." } : null } : {},
           setup_warnings: warnings
@@ -43231,6 +43346,7 @@ var ContextResult = external_exports.object({
   fields: external_exports.string().optional(),
   selection: external_exports.string().optional()
 }).passthrough();
+var ContextOrReport = ContextResult.partial().extend(ReportChunkMeta.partial().shape).refine((row) => ContextResult.safeParse(row).success || ReportChunkMeta.safeParse(row).success);
 var CompareResult = external_exports.object({
   server,
   notes: external_exports.string(),
@@ -43385,12 +43501,12 @@ function registerBuildContext(mcp) {
     "build.get_context",
     {
       title: "Inspect collection, trainee and support evidence",
-      description: "Start JP or Global builds here. Check saved_progress and evolution_fit before selecting style. Supply race_target with distance and surface. Includes prior_evidence across chats. Supply topic, course_id, event edition and objective for relevance. Optional trainee, scenario_id, skill_ids and support_queries. Browse support_types by offset or sort_effect. Inspect named copies and rental breakpoints, skill conditions, costs, evolution requirements and gaps. No strategic ranking.",
+      description: "Start JP or Global builds here. Check saved_progress and evolution_fit before selecting style. Supply race_target with distance and surface. Includes prior_evidence across chats. Supply topic, course_id, event edition and objective for relevance. Optional trainee, scenario_id, skill_ids and support_queries. Browse support_types by offset or sort_effect. Inspect named copies and rental breakpoints, skill conditions, costs, evolution requirements and gaps. No strategic ranking. If build.get_report is unavailable, supply only server and topic=report=<UUID>:html:0 or report=<UUID>:markdown:0. Continue at next_offset until has_more=false.",
       annotations,
       inputSchema: Context,
-      outputSchema: ContextResult
+      outputSchema: ContextOrReport
     },
-    (input2) => reply4((config2) => readBuildContext(config2, input2))
+    (input2) => reportFromTopic(input2) ?? reply4((config2) => readBuildContext(config2, input2))
   );
   mcp.registerTool(
     "build.compare_decks",
@@ -43409,7 +43525,7 @@ function registerBuildContext(mcp) {
 var server2 = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.14.1"
+    version: "0.14.2"
   },
   {
     instructions: [

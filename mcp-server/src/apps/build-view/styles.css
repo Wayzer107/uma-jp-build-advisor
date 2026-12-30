@@ -142,6 +142,7 @@ article { --avatar: clamp(64px,12.6vw,120px) }
 .expanded { --avatar: clamp(66px,9.5vw,110px); padding: 16px 0 }
 .expanded:first-child { padding-top: 0 }
 .build-head { display: grid; grid-template-columns: var(--avatar) 1fr auto; gap: 4px clamp(12px,2vw,22px); align-items: start; padding-bottom: 12px; border-bottom: 1px solid var(--rule) }
+.build-head > p.muted { grid-column: 1 / -1 }
 .build-head .avatar { grid-row: span 2 }
 .intro h2 { font-size: clamp(23px,3.1vw,32px) }
 .intro p { margin: 2px 0 0; color: var(--secondary); line-height: 1.32; font-size: clamp(14px,1.38vw,16px) }

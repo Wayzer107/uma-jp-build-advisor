@@ -2,6 +2,10 @@
 
 This repository is the public, versioned source for static Umamusume game facts used by the private ChatGPT Build Advisor. The advisor keeps user inventory and training progress in a separate private repository.
 
+## Full lineup and two reports in chat · 0.14.2
+
+The final presentation now supplies two private report resources. The advisor retrieves and attaches both the illustrated HTML and Markdown in the answer. The [report instructions](docs/inventory-profile.md#build-reports) include a fallback for older tool lists. The widget can display a linked group from its own response even when the host blocks additional tool calls. Saved snapshots and exports stay on the private backend.
+
 ## Evolution-aware style selection · 0.14.1
 
 The advisor [compares outfit evolutions](docs/inventory-profile.md#evolution-and-style-selection) before using career points to choose a style. Base golds and evolved skills can have opposite race conditions. Build View and the downloadable reports show compatible, conditional and blocked upgrades and flag differences between the saved trainee and the simulated copy.

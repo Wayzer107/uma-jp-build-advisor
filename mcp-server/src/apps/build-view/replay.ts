@@ -1,6 +1,7 @@
 import type { App } from "@modelcontextprotocol/ext-apps";
 import { z } from "zod";
-import { BuildRecommendationSchema, LineupReference, PresentationResult, type BuildRecommendation } from "../../types/recommendation.js";
+import { applyWireExtras } from "../../types/view-wire.js";
+import { BuildRecommendationSchema, LineupReference, Membership, PresentationResult, type BuildRecommendation } from "../../types/recommendation.js";
 import type { CardDetails } from "../../types/card-details.js";
 import type { ImagePayload } from "../../types/game-images.js";
 
@@ -14,33 +15,60 @@ export type Result = {
   presentationId?: string;
 };
 
-type Envelope = {
+export type Envelope = {
   structuredContent?: unknown;
   content: unknown[];
   _meta?: unknown;
   isError?: boolean;
 };
 
-// Some hosts wrap the original MCP response in a JSON text block. Recover
-// the receipt and metadata as well as the cards so a link survives the wrap.
-function unwrap(result: Envelope): Envelope {
-  if (result.structuredContent || result.isError) return result;
-  const text = result.content.find((c): c is { type: "text"; text: string } =>
-    !!c && typeof c === "object" && "type" in c && c.type === "text");
-  if (typeof text?.text === "string" && text.text.trimStart().startsWith("{")) {
-    try {
-      const inner = JSON.parse(text.text);
-      if (inner?.structuredContent) return {
-        structuredContent: inner.structuredContent, isError: inner.isError,
-        content: Array.isArray(inner.content) ? inner.content : result.content, _meta: result._meta ?? inner._meta,
-      };
-    } catch { /* The host may still have the original metadata. */ }
+function object(v: unknown): v is Record<string, unknown> {
+  return !!v && typeof v === "object" && !Array.isArray(v);
+}
+
+// Hosts may supply a standard result, a raw structured payload or a wrapped
+// MCP result. Only unwrap known envelopes. Never read report text as a command.
+export function unwrap(value: unknown, depth = 0): Envelope {
+  if (!object(value) || depth > 3) return { content: [] };
+  const content = Array.isArray(value.content) ? value.content : [];
+  if (value.isError) return { content, isError: true };
+  const meta = object(value._meta) ? value._meta : undefined;
+  const inner = value.mcp_tool_result ?? meta?.mcp_tool_result ?? value.call_tool_result ?? meta?.call_tool_result;
+  if (object(inner) && !value.structuredContent) return unwrap(inner, depth + 1);
+  const wrapped = value.structuredContent;
+  if (object(wrapped) && wrapped.structuredContent) return unwrap(wrapped, depth + 1);
+  const payload = wrapped ?? (value.trainee || value.builds ? value : undefined);
+  if (!payload) {
+    const first = content[0];
+    if (object(first) && typeof first.text === "string" && first.text.trimStart().startsWith("{")) {
+      try {
+        const parsed = unwrap(JSON.parse(first.text), depth + 1);
+        if (parsed.structuredContent) return { ...parsed, _meta: meta ?? parsed._meta };
+      } catch { /* A text receipt may still have the original metadata. */ }
+    }
   }
-  return result;
+  const nested = object(inner) && object(inner._meta) ? inner._meta : undefined;
+  return { content, structuredContent: payload, _meta: nested ?? meta };
+}
+
+export function hostDelivery(update?: unknown): Envelope | undefined {
+  // set_globals is a delta. Late metadata and early structured data can arrive
+  // separately in either order. pointers() verifies the references agree.
+  const globals = { ...hostApi(), ...(object(update) ? update : {}) };
+  const meta = globals.toolResponseMetadata;
+  const result = unwrap(meta);
+  if (result.isError) return result;
+  if (result.structuredContent) return result;
+  if (object(globals.toolOutput)) return unwrap({ structuredContent: globals.toolOutput, _meta: meta });
+  if (object(meta) && meta.lineup_ref) return { content: [], _meta: meta };
 }
 
 // App-only restore also returns a one-row group for a saved single build.
-const Group = z.object({ builds: z.array(BuildRecommendationSchema).min(1).max(5) }).strict();
+// Tolerate new optional display fields while retaining deck and identity checks.
+const Group = z.object({ builds: z.array(BuildRecommendationSchema.strip()).min(1).max(5) });
+const Display = PresentationResult.strip().extend({
+  additional_builds: z.array(BuildRecommendationSchema.strip()).min(1).max(4).optional(),
+});
 function parseResult(result: Envelope): Result | null {
   const payload = result.structuredContent;
   let builds: BuildRecommendation[];
@@ -49,7 +77,7 @@ function parseResult(result: Envelope): Result | null {
     if (!parsed.success) return null;
     builds = parsed.data.builds;
   } else {
-    const parsed = PresentationResult.safeParse(payload);
+    const parsed = Display.safeParse(payload);
     if (!parsed.success) return null;
     const { additional_builds, variants = [], ...first } = parsed.data;
     const options = variants.filter(v => !("lineup_index" in v));
@@ -60,7 +88,7 @@ function parseResult(result: Envelope): Result | null {
     builds = [{ ...first, variants: options }, ...rest];
   }
   const meta = result._meta as {
-    artwork?: ImagePayload; card_details?: Result["details"]; lineup_ids?: string[];
+    view_extras?: unknown; artwork?: ImagePayload; card_details?: Result["details"]; lineup_ids?: string[];
   } | undefined;
   if (builds.length > 5 || builds.some(b => b.server !== builds[0].server) ||
       new Set(builds.map(b => b.trainee.id)).size !== builds.length) return null;
@@ -78,14 +106,19 @@ function parseResult(result: Envelope): Result | null {
       break;
     }
   }
+  applyWireExtras(builds, meta?.view_extras);
   return { builds, initial: meta?.artwork, details: meta?.card_details ?? {}, markdown };
 }
 
 type Ref = z.infer<typeof LineupReference>;
 type Host = {
+  toolResponseMetadata?: unknown;
+  toolOutput?: unknown;
+  callTool?: (name: string, args: Record<string, unknown>) => Promise<unknown>;
   widgetState?: { umaLineup?: unknown; umaEarlierLineup?: unknown; umaReport?: unknown };
   setWidgetState?: (state: Record<string, unknown>) => void | Promise<void>;
 };
+const hostApi = () => (window as Window & { openai?: Host }).openai;
 const ReportRef = z.object({ server: LineupReference.shape.server, report_id: z.string().uuid() });
 
 function sameRef(a: Ref, b: Ref) {
@@ -96,6 +129,10 @@ function pointers(result: Envelope) {
   const meta = result._meta as {
     lineup_ref?: unknown; previous_lineup?: unknown; lineup_ids?: string[]; report_ref?: unknown;
   } | undefined;
+  const payload = result.structuredContent;
+  const lead = object(payload) && Array.isArray(payload.builds) ? payload.builds[0] : payload;
+  const membership = object(lead) && object(lead.trainee) && lead.trainee.lineup != null
+    ? Membership.parse(lead.trainee.lineup) : undefined;
   const text = result.content.find((c): c is { text: string } =>
     !!c && typeof c === "object" && "text" in c && typeof c.text === "string")?.text ?? "";
   const roster = /^Widget roster \(([1-5])\):/.exec(text);
@@ -113,10 +150,17 @@ function pointers(result: Envelope) {
   }
   const header = text.split(/\n# Umamusume Build Advisor/, 1)[0].slice(0, 2048);
   const match = /\bserver=(ja|global) report_id=([a-f0-9-]{36})\b/.exec(header);
-  const report = ReportRef.safeParse(meta?.report_ref ?? (match && { server: match[1], report_id: match[2] })).data;
+  const report = ReportRef.safeParse(meta?.report_ref ?? (match && { server: match[1], report_id: match[2] }) ??
+    (membership && { server: membership.current.server, report_id: membership.report_id })).data;
+  function verified(ref: Ref | undefined, member?: Ref) {
+    if (ref && member && !sameRef(ref, member)) throw Error("Conflicting lineup references.");
+    return ref ?? member;
+  }
+  if (membership?.report_id && report && report.report_id !== membership.report_id)
+    throw Error("Conflicting report references.");
   return {
-    current: pointer(meta?.lineup_ref, "Build View "),
-    earlier: pointer(meta?.previous_lineup, "Earlier Build View "),
+    current: verified(pointer(meta?.lineup_ref, "Build View "), membership?.current),
+    earlier: verified(pointer(meta?.previous_lineup, "Earlier Build View "), membership?.earlier),
     expected: Math.max(Number(roster?.[1] ?? 0), meta?.lineup_ids?.length ?? 0),
     ids: meta?.lineup_ids, report, header,
   };
@@ -145,16 +189,62 @@ function sameMember(a: BuildRecommendation, b: BuildRecommendation) {
   return a.server === b.server && a.trainee.id === b.trainee.id;
 }
 
-async function restore(app: App, ref: Ref) {
-  const response = unwrap(await app.callServerTool({
-    name: "build.restore_lineup", arguments: { server: ref.server, id: ref.id },
-  }, { timeout: 10000 }));
+function readRestored(response: Envelope, ref: Ref) {
   const result = response.isError ? null : parseResult(response);
   const { current, earlier, report } = pointers(response);
   if (!result || result.builds.length !== ref.count || result.builds[0].server !== ref.server ||
       (current && !sameRef(current, ref))) throw Error("Incomplete Build View.");
   if (report?.server === ref.server) result.reportRef = report;
   return { result, earlier };
+}
+
+async function restore(app: App, ref: Ref) {
+  const name = "build.restore_lineup", args = { server: ref.server, id: ref.id };
+  try {
+    return readRestored(unwrap(await app.callServerTool({ name, arguments: args }, { timeout: 10000 })), ref);
+  } catch (error) {
+    const host = hostApi();
+    if (!host?.callTool) throw error;
+    let timer: number | undefined;
+    try {
+      const result = await Promise.race([host.callTool(name, args), new Promise<never>((_, reject) => {
+        timer = window.setTimeout(() => reject(error), 10000);
+      })]);
+      return readRestored(unwrap(result), ref);
+    } finally { window.clearTimeout(timer); }
+  }
+}
+
+const Packed = z.object({
+  current: LineupReference, earlier: LineupReference, builds: Group.shape.builds,
+  details: z.record(z.string(), z.object({
+    rarity: z.string(), unique: z.array(z.string()),
+    stats: z.array(z.object({ name: z.string(), values: z.record(z.string(), z.union([z.number(), z.literal("?")])) })),
+  })),
+});
+
+// The previous group is self-contained in the last widget. Bound both the
+// input and the decompressed byte count before parsing an untrusted replay.
+async function inlineGroup(meta: unknown, current: Ref, earlier: Ref) {
+  if (!object(meta) || typeof meta.previous_gzip !== "string" || meta.previous_gzip.length > 921600) return;
+  const bytes = Uint8Array.from(atob(meta.previous_gzip), c => c.charCodeAt(0));
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let raw = "", size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 1024 * 1024) return;
+      raw += decoder.decode(value, { stream: true });
+    }
+  } finally { void reader.cancel().catch(() => undefined); }
+  const data = Packed.parse(JSON.parse(raw + decoder.decode()));
+  if (!sameRef(data.current, current) || !sameRef(data.earlier, earlier) ||
+      data.builds.length !== earlier.count || data.builds.some(b => b.server !== earlier.server || b.trainee.lineup))
+    throw Error("Mismatched inline group.");
+  return { result: { builds: data.builds, details: data.details }, earlier: undefined };
 }
 
 const deliveries = new WeakMap<App, symbol>();
@@ -166,7 +256,7 @@ export async function receive(app: App, result: Envelope, previous: Result | nul
     result = unwrap(result);
     if (result.isError) return previous;
     const info = pointers(result);
-    const host = (window as Window & { openai?: Host }).openai;
+    const host = hostApi();
     const saved = LineupReference.safeParse(host?.widgetState?.umaLineup).data;
     const prior = LineupReference.safeParse(host?.widgetState?.umaEarlierLineup).data;
     let next = parseResult(result);
@@ -207,11 +297,15 @@ export async function receive(app: App, result: Envelope, previous: Result | nul
     next.presentationId = ref?.id;
     if (earlier) {
       if (!ref || ref.server !== earlier.server || ref.id === earlier.id) throw Error("Invalid linked group.");
-      const cached = previous?.presentationId === ref.id && previous.initialIndex === earlier.count &&
-        previous.builds.length === earlier.count + ref.count;
+      const cached = previous && (
+        (previous.presentationId === ref.id && previous.initialIndex === earlier.count &&
+          previous.builds.length === earlier.count + ref.count) ||
+        (previous.presentationId === earlier.id && !previous.initialIndex &&
+          previous.builds.length === earlier.count && previous.builds.every(b => b.server === earlier!.server))
+      );
       const first = cached
         ? { result: { builds: previous.builds.slice(0, earlier.count), details: previous.details }, earlier: undefined }
-        : await restore(app, earlier);
+        : await inlineGroup(result._meta, ref, earlier).catch(() => undefined) ?? await restore(app, earlier);
       const builds = [...first.result.builds, ...next.builds];
       if (first.earlier || new Set(builds.map(b => b.trainee.id)).size !== builds.length)
         throw Error("Invalid linked roster.");

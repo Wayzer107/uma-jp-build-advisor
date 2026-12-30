@@ -164,7 +164,7 @@ function replyBytes(payload: ImagePayload): number {
   return Buffer.byteLength(JSON.stringify(result(payload)));
 }
 
-export async function loadGameImages(requests: ImageRequest[], offset = 0, budget = MCP_REPLY_BUDGET): Promise<ImagePayload> {
+export async function loadGameImages(requests: ImageRequest[], offset = 0, budget = MCP_REPLY_BUDGET, smallFaces = false): Promise<ImagePayload> {
   const config = await loadConfig();
   const output: ImagePayload["assets"] = [];
   let nextOffset = Math.min(offset, requests.length);
@@ -181,6 +181,12 @@ export async function loadGameImages(requests: ImageRequest[], offset = 0, budge
       }
     }
     const local = { ...request, server: "ja" as const };
+    // A verified 128px icon covers the roster avatar at twice display size.
+    // Keep its preview slot key and its actual dimensions and digest.
+    if (smallFaces && local.kind === "trainee" && local.variant === "preview") {
+      const icon = await resolveImage({ ...local, variant: "icon" }, config.config.assetRoot, manifest);
+      if (icon.status === "available") return { ...icon, key: keyFor(request) };
+    }
     // Older asset caches may only have full portraits. Keep all integrity checks.
     if (local.variant === "preview" && !manifest.assets?.[keyFor(local)]) local.variant = "portrait";
     const asset = await resolveImage(local, config.config.assetRoot, manifest);
@@ -232,7 +238,7 @@ export function registerGameImageTools(server: McpServer): void {
       description: "App-only read tool. Load verified JP artwork for Japanese cards or matching Global IDs. The app supplies server, record kind, catalog ID, and approved variant; no filesystem paths or image URLs are accepted.",
       annotations: { readOnlyHint: true },
       inputSchema: GetImagesSchema,
-      _meta: { ui: { visibility: ["app"] } },
+      _meta: { ui: { visibility: ["app"] }, "openai/widgetAccessible": true },
     },
     async ({ requests, offset }: z.infer<typeof GetImagesSchema>) => {
       return result(await loadGameImages(requests, offset));

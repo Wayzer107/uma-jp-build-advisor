@@ -39,6 +39,7 @@ import { traineeProgress } from "../repositories/trainee-progress.js";
 import { inspectEvolutions, evolutionFor } from "./evolution-fit.js";
 import { TargetFields, distances } from "./activation.js";
 import { PRESENT_BUILD } from "./presentation-guidance.js";
+import { ReportChunkMeta, reportFromTopic } from "./build-report.js";
 
 const roles = ["Speed", "Stamina", "Power", "Guts", "Wit", "Pal", "Group"] as const;
 const query = z.string().trim().min(1).max(120);
@@ -537,6 +538,10 @@ const ContextResult = z
     selection: z.string().optional(),
   })
   .passthrough();
+// The MCP SDK requires a top-level object for output schemas. Validate each
+// complete reply shape while keeping both sets of fields discoverable.
+const ContextOrReport = ContextResult.partial().extend(ReportChunkMeta.partial().shape)
+  .refine(row => ContextResult.safeParse(row).success || ReportChunkMeta.safeParse(row).success);
 const CompareResult = z.object({
   server,
   notes: z.string(),
@@ -700,12 +705,12 @@ export function registerBuildContext(mcp: McpServer) {
     {
       title: "Inspect collection, trainee and support evidence",
       description:
-        "Start JP or Global builds here. Check saved_progress and evolution_fit before selecting style. Supply race_target with distance and surface. Includes prior_evidence across chats. Supply topic, course_id, event edition and objective for relevance. Optional trainee, scenario_id, skill_ids and support_queries. Browse support_types by offset or sort_effect. Inspect named copies and rental breakpoints, skill conditions, costs, evolution requirements and gaps. No strategic ranking.",
+        "Start JP or Global builds here. Check saved_progress and evolution_fit before selecting style. Supply race_target with distance and surface. Includes prior_evidence across chats. Supply topic, course_id, event edition and objective for relevance. Optional trainee, scenario_id, skill_ids and support_queries. Browse support_types by offset or sort_effect. Inspect named copies and rental breakpoints, skill conditions, costs, evolution requirements and gaps. No strategic ranking. If build.get_report is unavailable, supply only server and topic=report=<UUID>:html:0 or report=<UUID>:markdown:0. Continue at next_offset until has_more=false.",
       annotations,
       inputSchema: Context,
-      outputSchema: ContextResult,
+      outputSchema: ContextOrReport,
     },
-    (input) => reply((config) => readBuildContext(config, input)),
+    (input) => reportFromTopic(input) ?? reply((config) => readBuildContext(config, input)),
   );
   mcp.registerTool(
     "build.compare_decks",

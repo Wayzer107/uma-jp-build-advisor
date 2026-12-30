@@ -1,8 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { useApp, useHostStyleVariables } from "@modelcontextprotocol/ext-apps/react";
 import type { App } from "@modelcontextprotocol/ext-apps";
-import { receive, viewKey, type Result } from "./replay";
+import { hostDelivery, receive, unwrap, viewKey, type Envelope, type Result } from "./replay";
 import type { BuildRecommendation } from "../../types/recommendation.js";
 import { Artwork, Avatar } from "./artwork";
 import { BuildRow, serverName } from "./BuildRow";
@@ -116,30 +116,63 @@ function AppView() {
   const [progress, setProgress] = useState<string>();
   const current = useRef<Result | null>(null);
   const sequence = useRef(0);
+  const last = useRef<Envelope | null>(null);
+  const deliver = useRef<(result: Envelope) => void>(() => {});
+  const [notice, setNotice] = useState("");
   const { app, isConnected, error } = useApp({
-    appInfo: { name: "Umamusume Build Advisor", version: "0.14.1" },
+    appInfo: { name: "Umamusume Build Advisor", version: "0.14.2" },
     capabilities: {},
     onAppCreated: (bridge) => {
-      bridge.ontoolresult = (result) => {
+      deliver.current = (incoming) => {
+        let result = unwrap(incoming);
+        // Some hosts signal readiness before providing the MCP result.
+        if (!result.isError && !result.structuredContent && !result.content.length && !result._meta)
+          result = hostDelivery() ?? result;
         // The intermediate calls validate individual rows. Never show one of
         // them as a completed team, even when the host replays just the text.
-        const first = result.content[0];
-        const receipt = first?.type === "text" && /^Lineup in progress \(([1-4])\/([2-5])\)/.exec(first.text);
-        const pending = result._meta?.lineup_progress as { count?: number; total?: number } | undefined;
+        const first = result.content[0] as { type?: string; text?: string } | undefined;
+        const receipt = first?.type === "text" && /^Lineup in progress \(([1-4])\/([2-5])\)/.exec(first.text ?? "");
+        const pending = (result._meta as { lineup_progress?: { count?: number; total?: number } } | undefined)?.lineup_progress;
         if (receipt || pending?.count) {
           if (!current.current) setProgress(receipt ? receipt[1] + " of " + receipt[2] : pending?.count + " of " + pending?.total);
           return;
         }
+        if (result.isError) {
+          if (!current.current) {
+            ++sequence.current;
+            setProgress(undefined);
+            setNotice(first?.type === "text" ? (first.text ?? "").slice(0, 360) : "The advisor could not validate this build.");
+            setState(null);
+          }
+          return;
+        }
+        last.current = result;
         const ticket = ++sequence.current;
         void receive(bridge, result, current.current).then(next => {
           if (ticket !== sequence.current) return;
           current.current = next;
-          if (next) setProgress(undefined);
+          if (next) {
+            setProgress(undefined);
+            setNotice("");
+          } else setNotice("The full build hasn’t loaded. Retry this saved result or open the HTML or Markdown file in chat.");
           setState(next);
         });
       };
+      bridge.ontoolresult = result => deliver.current(result);
     },
   });
+  useEffect(() => {
+    if (!app) return;
+    function globals(event?: Event) {
+      const updated = (event as CustomEvent | undefined)?.detail?.globals;
+      if (updated && !("toolOutput" in updated || "toolResponseMetadata" in updated)) return;
+      const result = hostDelivery(updated);
+      if (result && (!current.current || !current.current.initial) && !progress) deliver.current(result);
+    }
+    window.addEventListener("openai:set_globals", globals);
+    if (!last.current) globals();
+    return () => window.removeEventListener("openai:set_globals", globals);
+  }, [app, progress]);
   useHostStyleVariables(app, app?.getHostContext());
   return (
     <main>
@@ -150,7 +183,12 @@ function AppView() {
       ) : progress ? (
         <p className="muted" role="status">Lineup draft · {progress} trainees checked</p>
       ) : state === null ? (
-        <p role="alert">Couldn’t restore the complete build. Ask to show the full lineup again.</p>
+        <div><p role="alert">{notice}</p>
+          {last.current && <button className="refine-cta" onClick={() => {
+            setState(undefined);
+            deliver.current(last.current!);
+          }}>Retry saved build</button>}
+        </div>
       ) : (
         <p className="muted" role="status">
           {isConnected ? "Waiting for builds…" : "Connecting to the advisor…"}

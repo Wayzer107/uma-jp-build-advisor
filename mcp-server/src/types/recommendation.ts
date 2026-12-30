@@ -97,6 +97,15 @@ const Pick = Card.partial()
       .describe("Only evidence-backed comparisons. Empty is valid. Single swaps inherit rental status."),
   })
   .strict();
+export const LineupReference = z.object({
+  server: z.enum(["ja", "global"]), id: z.string().uuid(), count: z.number().int().min(1).max(5),
+});
+// Keep membership with the displayed trainee if a host retains only structuredContent.
+// Earlier clients ignore new nested fields. Never accept these via the proposal schema.
+export const Membership = z.object({
+  current: LineupReference, earlier: LineupReference,
+  report_id: z.string().uuid().optional(),
+});
 const Trainee = z.object({ id: ID, name: z.string(), gametora_url: link.optional(), reason: text });
 export const ReportTables = z.array(z.object({
   title: text.max(180), note: text.max(2000).optional(),
@@ -131,7 +140,7 @@ export const BuildRecommendationSchema = Common.merge(Plan)
   .extend({
     generated_at: z.string().datetime(),
     evolution_review: strings.optional(),
-    trainee: Trainee,
+    trainee: Trainee.extend({ lineup: Membership.optional() }),
     variants: z.array(Variant.merge(Plan)).optional(),
   })
   .strict();
@@ -190,9 +199,6 @@ const AdditionalBuilds = z.array(LineupRow).min(1).max(4);
 const appendTo = z.string().uuid().optional().describe(
   "To show two groups together, supply the first completed Build View UUID on the second call. Use distinct outfits on the same server. Do not combine with lineup drafts.",
 );
-export const LineupReference = z.object({
-  server: z.enum(["ja", "global"]), id: z.string().uuid(), count: z.number().int().min(1).max(5),
-});
 // A lineup has no privileged "first" trainee. The ordered roster is the whole
 // render request. Keeping a separate tool also gives it a new descriptor and UI.
 export const LineupInput = Common.pick({ server: true, scenario: true, evidence_checked_at: true })

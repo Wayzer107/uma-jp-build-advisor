@@ -48,20 +48,24 @@ export async function publishReport(config: AdvisorConfig, builds: BuildRecommen
   const { images, missing } = await portraits(builds, appendix.cards);
   const html = buildHtml(builds, details, images, appendix);
   const data: File = { filename, text, html, missing };
-  const id = await writeSnapshot(scope(config, server), data, 86400000, fileLimit).catch(() => undefined);
-  const uri = id ? "uma-report://build/" + server + "/" + id + "/" + filename : "file:///" + filename;
+  const id = await writeSnapshot(scope(config, server), data, 86400000, fileLimit);
+  const root = "uma-report://build/" + server + "/" + id + "/";
   const htmlName = filename.replace(/\.md$/, ".html");
+  const resource = (name: string, type: string, body: string) => ({
+    type: "resource_link" as const, uri: root + name, name, mimeType: type, size: Buffer.byteLength(body),
+  });
   return {
     text,
-    ref: id ? { server, report_id: id } : undefined,
+    ref: { server, report_id: id },
     message: "Build reports · " + htmlName + " and " + filename +
-      (id ? "\nRetrieve via build.get_report with server=" + server + " report_id=" + id +
-        " format=html or markdown (up to 24h). For HTML continue at each next_offset until has_more=false." :
-        "\nPrivate report storage unavailable. Use the local Build View export for displayed plans.") +
-      "\nAttach the full illustrated HTML if supported. Otherwise point to Save HTML or Download .md in Build View." +
+      "\nAttach BOTH original files in your answer, including the illustrated HTML with runner and support artwork. Never substitute text-only HTML or require a widget click." +
+      "\nRetrieve each via build.get_report with server=" + server + " report_id=" + id +
+      " format=html then markdown (up to 24h). If missing, use build.get_context with server=" + server +
+      " and topic=report=" + id + ":html:0 then :markdown:0. Concatenate content[0].text verbatim, using next_offset until has_more=false. Check total_chars." +
       (missing ? "\nVerified artwork missing for " + missing + " entries. IDs shown instead." : ""),
-    embedded: { type: "resource" as const, resource: { uri, mimeType, text } },
-    link: id ? { type: "resource_link" as const, uri, name: filename, mimeType, size: Buffer.byteLength(text) } : undefined,
+    embedded: { type: "resource" as const, resource: { uri: root + filename, mimeType, text } },
+    link: resource(filename, mimeType, text),
+    htmlLink: resource(htmlName, "text/html", html),
   };
 }
 
@@ -74,14 +78,50 @@ const getFile = request.extend({
   format: z.enum(["html", "markdown"]).default("html"),
   offset: z.number().int().min(0).default(0),
 });
+export const ReportChunkMeta = z.strictObject({
+  filename: z.string(), mimeType: z.enum(["text/html", mimeType]), total_chars: z.number().int(),
+  next_offset: z.number().int(), has_more: z.boolean(), missing_art: z.number().int(),
+});
+const unavailable = "Build report unavailable or expired. Present the complete build again to generate a new file.";
+const failure = (text: string) => ({ isError: true, content: [{ type: "text" as const, text }] });
+
+async function reportChunk(input: z.infer<typeof getFile>) {
+  const file = await retrieve(input).catch(() => undefined);
+  const { offset, format } = input;
+  const text = format === "html" ? file?.html : file?.text;
+  if (!file || !text || offset >= text.length || /[\uDC00-\uDFFF]/.test(text[offset]))
+    return failure(file ? "Invalid report offset." : unavailable);
+  let end = Math.min(offset + MCP_REPLY_BUDGET - 2048, text.length);
+  while (Buffer.byteLength(JSON.stringify(text.slice(offset, end))) > MCP_REPLY_BUDGET - 2048)
+    end = offset + Math.floor((end - offset) * 0.8);
+  if (end < text.length && /[\uDC00-\uDFFF]/.test(text[end])) --end;
+  const meta = { filename: format === "html" ? file.filename.replace(/\.md$/, ".html") : file.filename,
+    mimeType: format === "html" ? "text/html" : mimeType, total_chars: text.length,
+    next_offset: end, has_more: end < text.length, missing_art: file.missing };
+  return { content: [{ type: "text" as const, text: text.slice(offset, end) }], _meta: meta, structuredContent: meta };
+}
+
+// Cached tool lists may expose get_context without get_report. Reserve only the
+// report= prefix and revalidate the same server, UUID, format and offset.
+export function reportFromTopic(input: { server: Request["server"]; topic?: string }) {
+  if (!input.topic || !/^report\s*=/i.test(input.topic)) return;
+  const parts = /^report=([^:]+):(html|markdown):(0|[1-9]\d*)$/.exec(input.topic);
+  const parsed = parts && Object.keys(input).length === 2 && getFile.safeParse({
+    server: input.server, report_id: parts[1], format: parts[2], offset: Number(parts[3]),
+  });
+  if (!parsed || !parsed.success)
+    return failure("Use only server and topic=report=<UUID>:html:0 or report=<UUID>:markdown:0. Continue at next_offset.");
+  return reportChunk(parsed.data);
+}
 
 export function registerBuildReports(server: McpServer) {
-  const unavailable = "Build report unavailable or expired. Present the complete build again to generate a new file.";
   server.registerResource("Build report", new ResourceTemplate(uriTemplate, { list: undefined }), {
-    mimeType, description: "Private Markdown for a completed Build View, including all trainees and alternatives.",
+    description: "Private illustrated HTML and Markdown for a completed Build View, including all trainees and alternatives.",
   }, async (uri, variables) => {
     const { filename, ...args } = variables;
     const file = await retrieve(request.parse(args)).catch(() => undefined);
+    if (file?.html && filename === file.filename.replace(/\.md$/, ".html"))
+      return { contents: [{ uri: uri.href, mimeType: "text/html", text: file.html }] };
     if (!file || filename !== file.filename) throw Error(unavailable);
     return { contents: [{ uri: uri.href, mimeType, text: file.text }] };
   });
@@ -90,21 +130,7 @@ export function registerBuildReports(server: McpServer) {
     title: "Read a complete build report",
     description: "Return the exact offline illustrated HTML or Markdown for a final presentation on the same server. Start at offset 0. Concatenate content[0].text verbatim in order, following structuredContent.next_offset until has_more is false. Check total_chars before attaching. No new careers.",
     inputSchema: getFile,
-    _meta: { ui: { visibility: ["model", "app"] } },
+    _meta: { ui: { visibility: ["model", "app"] }, "openai/widgetAccessible": true },
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
-  }, async (input: z.infer<typeof getFile>) => {
-    const file = await retrieve(input).catch(() => undefined);
-    const { offset, format } = input;
-    const text = format === "html" ? file?.html : file?.text;
-    if (!file || !text || offset >= text.length || /[\uDC00-\uDFFF]/.test(text[offset]))
-      return { isError: true, content: [{ type: "text", text: file ? "Invalid report offset." : unavailable }] };
-    let end = Math.min(offset + MCP_REPLY_BUDGET - 2048, text.length);
-    while (Buffer.byteLength(JSON.stringify(text.slice(offset, end))) > MCP_REPLY_BUDGET - 2048)
-      end = offset + Math.floor((end - offset) * 0.8);
-    if (end < text.length && /[\uDC00-\uDFFF]/.test(text[end])) --end;
-    const meta = { filename: format === "html" ? file.filename.replace(/\.md$/, ".html") : file.filename,
-      mimeType: format === "html" ? "text/html" : mimeType, total_chars: text.length,
-      next_offset: end, has_more: end < text.length, missing_art: file.missing };
-    return { content: [{ type: "text", text: text.slice(offset, end) }], _meta: meta, structuredContent: meta };
-  });
+  }, reportChunk);
 }
