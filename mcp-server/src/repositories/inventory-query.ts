@@ -1,6 +1,7 @@
 import type { AdvisorConfig } from "../config.js";
 import { matchingIds, readIndex, type Server } from "./catalog-reader.js";
 import { compactProfile, readProfile, type ProfileResult } from "./profile-reader.js";
+import { traineeProgress } from "./trainee-progress.js";
 import { boundedPage } from "../tools/response-budget.js";
 
 export type ProfileSection = "supports" | "trainees" | "veterans";
@@ -57,7 +58,13 @@ export async function queryInventory(config: AdvisorConfig, server: Server, opti
   const result = await readProfile(config, server);
   if (result.status !== "available") return result;
   const profile = compactProfile(result.profile);
-  const section = profile[options.section];
+  // compactProfile preserves row order but intentionally drops raw_value.
+  const section = options.section === "trainees"
+    ? profile.trainees?.map((row, i) => {
+        const { rarity, awakening, ...trainee } = (row ?? {}) as Record<string, unknown>;
+        return { ...trainee, ...traineeProgress(result.profile.trainees?.[i]) };
+      }) ?? null
+    : profile[options.section];
   const offset = options.offset ?? 0;
   const limit = options.limit ?? 20;
   const detail = options.detail ?? "summary";

@@ -68,6 +68,8 @@ export function promptFor(
       priorities: [recommendation.stat_priorities, recommendation.skill_priorities],
       training: recommendation.training,
       evolutions: recommendation.evolutions,
+      evolution_review: base.evolution_review,
+      race_target: base.race_target ?? recommendation.simulation?.race_target,
       event_choices: recommendation.event_choices,
       parents: recommendation.legacy_candidates.map((p) => [p.id, p.name, p.reason]),
       checked: recommendation.evidence_checked_at,

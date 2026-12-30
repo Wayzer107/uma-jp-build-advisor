@@ -35,6 +35,9 @@ import { Trials, trials } from "./trials.js";
 import { refine, Queue, JobId, enqueue, status, cancel } from "./career-jobs.js";
 import { Career, simulateCareer } from "./career.js";
 import { asPick, resolver } from "./assemble-build.js";
+import { traineeProgress } from "../repositories/trainee-progress.js";
+import { inspectEvolutions, evolutionFor } from "./evolution-fit.js";
+import { TargetFields, distances } from "./activation.js";
 import { PRESENT_BUILD } from "./presentation-guidance.js";
 
 const roles = ["Speed", "Stamina", "Power", "Guts", "Wit", "Pal", "Group"] as const;
@@ -46,6 +49,7 @@ export const Context = z
     trainee: query.optional(),
     topic: Recall.shape.query,
     course_id: Recall.shape.course_id,
+    race_target: TargetFields.optional().describe("Supply distance and surface before choosing a style. Compare each outfit’s evolution_fit and replacement triggers."),
     event: Recall.shape.event,
     objective: Recall.shape.objective,
     scenario_id: ID.optional(),
@@ -131,6 +135,8 @@ async function outfit(
   id: string,
   index: Evidence,
   owned: boolean | null,
+  progress: ReturnType<typeof traineeProgress>,
+  target: z.infer<typeof TargetFields>,
   scenario?: CatalogRecord | null,
 ) {
   const r = await getRecord(config, server, "trainee_outfit", id);
@@ -139,6 +145,7 @@ async function outfit(
   const versions = [
     ...new Set<string>((r.rarity_data ?? []).flatMap((x: any) => x.skills.map((s: any) => String(s.skill_id)))),
   ];
+  const evolution = await inspectEvolutions(config, server, r, index, target, progress);
   const routes = index?.routes[r.chara_id]?.filter(([s]) => !s || !scenario || String(s) === String(scenario.id));
   return {
     id,
@@ -151,10 +158,9 @@ async function outfit(
     aptitudes_raw: base?.aptitudes_raw,
     skills: r.available_skills?.map((s: any) => [s.skill_id, s.skill_name, s.need_rank]),
     unique_skills: await Promise.all(versions.map((key) => skillFacts(config, server, key, index))),
-    evolutions: index?.outfit_upgrades[id]?.map((u) => ({
-      ...u,
-      base_skill_ids: r.available_skills.filter((s: any) => s.need_rank === u.rank).map((s: any) => s.skill_id),
-    })),
+    saved_progress: progress,
+    evolution_fit: evolution?.review,
+    evolutions: evolution?.options,
     succession_upgrades: r.special_skill_upgrades,
     event_ids: r.training_event_ids,
     career_routes: routes?.map(([scenario_id, set, condition_set, priority]) => ({
@@ -203,10 +209,18 @@ export async function readBuildContext(config: AdvisorConfig, input: z.infer<typ
     ),
     scenario_id ? getRecord(config, server, "scenario", scenario_id) : undefined,
   ]);
+  if (input.course_id && input.race_target?.course_id && input.course_id !== input.race_target.course_id)
+    throw Error("Conflicting race course IDs.");
+  const target = {
+    ...input.race_target,
+    course_id: input.race_target?.course_id ?? input.course_id,
+    distance: input.race_target?.distance ?? distances.find(d => d === input.objective),
+  };
   const outfits = await Promise.all(
     traineeIds.slice(outfit_offset, outfit_offset + 5).map((id) => {
-      const owned = profile?.trainees?.some((t: any) => String(t.trainee_outfit_id) === id && t.owned === true);
-      return outfit(config, server, id, extra, owned || (known("trainees") ? false : null), scenario);
+      const entry = profile?.trainees?.find((t: any) => String(t.trainee_outfit_id) === id && t.owned === true);
+      return outfit(config, server, id, extra, entry ? true : known("trainees") ? false : null,
+        traineeProgress(entry), target, scenario);
     }),
   );
   const filters = index.support_filters ?? {};
@@ -360,7 +374,7 @@ export async function readBuildContext(config: AdvisorConfig, input: z.infer<typ
             server,
             trainee_id: traineeIds.length === 1 ? String(traineeIds[0]) : undefined,
             scenario_id,
-            course_id: input.course_id,
+            course_id: target.course_id,
             event: input.event,
             objective: input.objective,
             query: [input.topic, ...skill_ids, ...support_queries].filter(Boolean).join(" ").slice(0, 140),
@@ -547,6 +561,18 @@ async function reply(read: (config: AdvisorConfig) => Promise<object>) {
     return { isError: true, content: [{ type: "text" as const, text: String(error) }] };
   }
 }
+// Annotate reads, never mutate an archived result, its experiment key or its score.
+async function withEvolutionReview(config: AdvisorConfig, response: Record<string, any>) {
+  const report = response.result?.confirmation ?? response.result ?? response;
+  if (report?.server !== "ja" || !report.trainee_id || !report.event_model?.race_target) return response;
+  const target = TargetFields.strip().safeParse(report.event_model.race_target);
+  if (!target.success) return response;
+  const data = await evolutionFor(config, "ja", report.trainee_id, target.data,
+    { rarity: report.rarity, awakening: report.awakening }).catch(() => undefined);
+  const extended = { ...response, evolution_fit: data?.review };
+  return replyBytes(extended) <= MCP_REPLY_BUDGET ? extended : response;
+}
+
 export function registerBuildContext(mcp: McpServer) {
   mcp.registerTool(
     "build.recall_evidence",
@@ -634,7 +660,7 @@ export function registerBuildContext(mcp: McpServer) {
       annotations: { ...annotations, readOnlyHint: false, idempotentHint: false },
       inputSchema: Queue,
     },
-    (input) => reply((config) => enqueue(config, input)),
+    (input) => reply(async config => withEvolutionReview(config, await enqueue(config, input))),
   );
   mcp.registerTool(
     "build.career_status",
@@ -645,7 +671,7 @@ export function registerBuildContext(mcp: McpServer) {
       annotations,
       inputSchema: JobId.partial(),
     },
-    (input) => reply(() => status(input.job_id)),
+    (input) => reply(async config => withEvolutionReview(config, await status(input.job_id))),
   );
   mcp.registerTool(
     "build.cancel_careers",
@@ -667,14 +693,14 @@ export function registerBuildContext(mcp: McpServer) {
       annotations: { ...annotations, idempotentHint: false },
       inputSchema: Career,
     },
-    (input) => reply((config) => simulateCareer(config, input)),
+    (input) => reply(async config => withEvolutionReview(config, await simulateCareer(config, input))),
   );
   mcp.registerTool(
     "build.get_context",
     {
       title: "Inspect collection, trainee and support evidence",
       description:
-        "Start JP or Global builds here. Includes prior_evidence across chats. Supply topic, course_id, event edition and objective for relevance. Optional trainee, scenario_id, skill_ids and support_queries. Browse support_types by offset or sort_effect. Inspect named copies and rental breakpoints, skill conditions, costs, evolution requirements and gaps. No strategic ranking.",
+        "Start JP or Global builds here. Check saved_progress and evolution_fit before selecting style. Supply race_target with distance and surface. Includes prior_evidence across chats. Supply topic, course_id, event edition and objective for relevance. Optional trainee, scenario_id, skill_ids and support_queries. Browse support_types by offset or sort_effect. Inspect named copies and rental breakpoints, skill conditions, costs, evolution requirements and gaps. No strategic ranking.",
       annotations,
       inputSchema: Context,
       outputSchema: ContextResult,

@@ -1,3 +1,4 @@
+import { fit, type Fit } from "./skill-fit.js";
 import {
   resolveTarget,
   TargetFields,
@@ -46,56 +47,6 @@ export const RaceTarget = TargetFields.extend({
 })
   .strict()
   .describe("Supply distance, style and surface even for Team Trials. Unknown restrictions get no credit.");
-type Fit = "eligible" | "blocked" | "unknown";
-type Context = Record<string, number | undefined>;
-const any = (a: Fit[]): Fit =>
-  a.includes("eligible") ? "eligible" : a.includes("unknown") ? "unknown" : "blocked";
-const all = (a: Fit[]): Fit =>
-  a.includes("blocked") ? "blocked" : a.includes("unknown") ? "unknown" : "eligible";
-function fit(skill: CatalogRecord, c: Context): Fit {
-  const raw = skill.raw_game_row;
-  const matches = (expr: string): Fit =>
-    any(
-      expr.split("@").map((group) =>
-        all(
-          group.split("&").map((term) => {
-            const m = term.trim().match(/^([a-z0-9_]+)(==|!=|>=|<=|>|<)(-?\d+)$/);
-            if (!m) return term.trim() ? "unknown" : "eligible";
-            const [, key, op, value] = m;
-            if (!Object.hasOwn(c, key)) return "eligible"; // Dynamic race conditions are outside this static check.
-            const a = c[key],
-              b = Number(value);
-            if (a == null) return "unknown";
-            return (
-              op === "=="
-                ? a === b
-                : op === "!="
-                  ? a !== b
-                  : op === ">="
-                    ? a >= b
-                    : op === "<="
-                      ? a <= b
-                      : op === ">"
-                        ? a > b
-                        : a < b
-            )
-              ? "eligible"
-              : "blocked";
-          }),
-        ),
-      ),
-    );
-  const paths: Fit[] = [];
-  for (const n of [1, 2, 3]) {
-    const pre = raw?.["precondition_" + n] ?? "",
-      cond = raw?.["condition_" + n] ?? "";
-    if (!cond && !pre) continue;
-    // A dependent second effect cannot make an ineligible primary activate.
-    if (n > 1 && (pre + cond).includes("is_activate_other_skill_detail")) continue;
-    paths.push(all([matches(pre), matches(cond)]));
-  }
-  return paths.length ? any(paths) : "unknown";
-}
 type Step = { id: number; base: number };
 type Skill = {
   id: number;

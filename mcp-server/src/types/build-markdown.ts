@@ -231,9 +231,11 @@ export function buildMarkdown(builds: BuildRecommendation[], details: Details = 
       const restrictions = [rules.fixed_ids?.length && "Keep #" + rules.fixed_ids.join(", #"),
         rules.excluded_ids?.length && "Exclude #" + rules.excluded_ids.join(", #"),
         rules.rental_id && "Required rental #" + rules.rental_id,
-        rules.rental_count === 0 && "No rental", rules.exception_reason, ...(rules.preferences ?? []).filter(x => !/^(?:simulations|lineup|additional_builds|append_to|report_jobs|report_tables|race_target)=/.test(x))].filter(Boolean);
+        rules.rental_count === 0 && "No rental", rules.exception_reason, ...(rules.preferences ?? []).filter(x => !/^(?:simulations|lineup|additional_builds|append_to|report_jobs|report_tables|race_target|user_requested_style)=/.test(x))].filter(Boolean);
       if (restrictions.length) lines.push("**Constraints** · " + literal(restrictions.join(" · ")));
     }
+    if (build.evolution_review?.length)
+      lines.push("#### Style and outfit evolutions", build.evolution_review.map(s => "- " + literal(s)).join("\n"));
     const variants = build.variants ?? [];
     if (variants.length) lines.push("The alternatives below use the recommended plan’s guidance unless a section changes. Each deck has its own results and card comparisons.");
     if (variants.length && build.simulation) {

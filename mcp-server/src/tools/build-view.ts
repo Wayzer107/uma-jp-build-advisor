@@ -15,16 +15,18 @@ import {
   type BuildRecommendation,
 } from "../types/recommendation.js";
 
+import { readStyleInput, reviewStyle } from "./evolution-presentation.js";
 import { publishReport, registerBuildReports } from "./build-report.js";
 import { buildArt } from "../types/build-art.js";
 import { loadGameImages } from "./game-images.js";
 import type { ImageRequest } from "../types/game-images.js";
 import { MCP_REPLY_BUDGET } from "./response-budget.js";
 
-const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.14.0.html";
+const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.14.1.html";
 // Existing ChatGPT connections may retain a previous tool descriptor. Keep
 // those resource addresses readable rather than breaking presentation.
 const BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.14.0.html",
   "ui://uma-build-advisor/build-view-v0.13.0.html",
   "ui://uma-build-advisor/build-view-v0.12.1.html",
   "ui://uma-build-advisor/build-view-v0.12.0.html",
@@ -100,14 +102,17 @@ async function present(input: z.infer<typeof PresentationInput> | z.infer<typeof
     const submitted = grouped ? lineupInputs(input) : presentationInputs(input);
     const step = grouped ? undefined : input.lineup;
     prior = await previousLineup(config, submitted, input.append_to, step);
+    for (const previous of prior?.builds ?? []) await reviewStyle(config, previous);
     const { rows, stage } = await collectRows(config, submitted, step);
     if (new Set(rows.map(b => b.trainee.id)).size !== rows.length)
       throw Error("Use one row per trainee outfit. Place alternate decks under its variants.");
     for (const [i, row] of rows.entries()) {
       context = rows.length > 1 ? `Build ${i + 1} (trainee #${row.trainee.id}): ` : "";
+      readStyleInput(row);
       prepareResults(row);
       const built = await assembleBuild(config, row);
       await attachResults(row, built.recommendation);
+      await reviewStyle(config, built.recommendation);
       assembled.push(built);
     }
     if (stage) {
@@ -147,6 +152,7 @@ async function present(input: z.infer<typeof PresentationInput> | z.infer<typeof
     ...(!others.length && !prior ? ["Only one trainee is in this widget. If recommending a team, include every trainee in a grouped call."] : []),
     ...(ref && !prior ? ["To add a second group in this reply use append_to=" + ref.id + " on its first row."] : []),
     report.message,
+    ...all.filter(b => b.evolution_review?.length).map(b => b.trainee.name + " · " + b.evolution_review![0]),
   ].join("\n\n") };
   const response = {
     content: [message, report.embedded] as (typeof message | typeof report.embedded | NonNullable<typeof report.link>)[],
@@ -227,7 +233,7 @@ export function registerBuildView(server: McpServer): void {
     {
       ...presentationOptions,
       title: "Show a team of 2–5 Umamusume trainees",
-      description: "Use for every multi-trainee build, team, or selection of runners, including reserves and trainees you suggest. One call with the entire ordered builds array. Each entry has a trainee, role, six supports, its own rental, guidance and optional deck variants. Check Widget roster against the names in your answer. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. For a split lineup or 6–10 trainees make two calls using append_to with the first Build View UUID on the second. Verify Combined roster. Attach the full illustrated HTML report if supported, otherwise point to Save HTML or Download .md in Build View. Reports, proposal leads and replay data are cached privately for up to one day.",
+      description: "Use for every multi-trainee build, team, or selection of runners, including reserves and trainees you suggest. One call with the entire ordered builds array. Each entry has a trainee, role, six supports, its own rental, guidance and optional deck variants. Check Widget roster against the names in your answer. Select style from evolution_fit before comparing raw scores. Pass race_target per trainee. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. For a split lineup or 6–10 trainees make two calls using append_to with the first Build View UUID on the second. Verify Combined roster. Attach the full illustrated HTML report if supported, otherwise point to Save HTML or Download .md in Build View. Reports, proposal leads and replay data are cached privately for up to one day.",
       inputSchema: LineupInput,
       outputSchema: LineupResult,
     },
@@ -240,7 +246,7 @@ export function registerBuildView(server: McpServer): void {
     {
       ...presentationOptions,
       title: "Open the interactive Umamusume Build View",
-      description: "Call before answering for one trainee, including revised or saved builds and requests to show the deck again. Displays the six game cards, skills and deck variants. Give each support_id a reason. Set owned:false for one rental with proposed LB. For multiple trainees use build.present_lineup or additional_builds. If one call per finalist is required, start lineup with the ordered outfit IDs, then use each returned draft UUID on the next call. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. For a split lineup or 6–10 trainees make two calls using append_to with the first Build View UUID on the second. Verify Combined roster. Attach the full illustrated HTML report if supported, otherwise point to Save HTML or Download .md in Build View. Reports, proposal leads and replay data are cached privately for up to one day.",
+      description: "Call before answering for one trainee, including revised or saved builds and requests to show the deck again. Displays the six game cards, skills and deck variants. Give each support_id a reason. Set owned:false for one rental with proposed LB. For multiple trainees use build.present_lineup or additional_builds. If one call per finalist is required, start lineup with the ordered outfit IDs, then use each returned draft UUID on the next call. Select style from evolution_fit before comparing raw scores. Pass race_target per trainee. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. For a split lineup or 6–10 trainees make two calls using append_to with the first Build View UUID on the second. Verify Combined roster. Attach the full illustrated HTML report if supported, otherwise point to Save HTML or Download .md in Build View. Reports, proposal leads and replay data are cached privately for up to one day.",
       inputSchema: PresentationInput,
       outputSchema: PresentationResult,
     },

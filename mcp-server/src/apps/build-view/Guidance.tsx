@@ -64,8 +64,9 @@ function Content({ build: b, tab }: { build: BuildRecommendation; tab: number })
       return (
         <>
           <Priorities title="Skill priorities" items={b.skill_priorities} />
+          <Notes label="Style and outfit evolutions" lines={b.evolution_review} />
           <Notes label="Evolutions" lines={b.evolutions} />
-          {!b.skill_priorities.length && !b.evolutions?.length && (
+          {!b.skill_priorities.length && !b.evolutions?.length && !b.evolution_review?.length && (
             <p>No skill priorities supplied. Select a support for its hints.</p>
           )}
         </>

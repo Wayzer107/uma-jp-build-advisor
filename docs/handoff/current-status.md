@@ -10,6 +10,12 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
+## Release 0.14.1 · Choose running styles around outfit evolutions
+
+The advisor now compares the base and evolved skills separately before ranking styles. It checks each outfit's saved progression, native aptitude, unique and static course requirements. Alternate branches share one awakening rank. A recommendation that blocks every available evolution is rejected when an equally or better rated viable style covers the ranks with at least one confirmed match. A deliberate user-requested style remains available with a warning. The Build View and reports flag differences between saved and simulated progression. Career scores still exclude evolutions and historical runs keep their original settings.
+
+The Pi backend and private plugin were updated in place. Verified both catalogs, plugin file readback, the ten workflow tests, five-person and linked six-person lineups, and offline reports on phone and desktop widths. The connected presentation rejected a Long turf Late Kiseki build and accepted Front with both ranks compatible. This checks tool behavior. Automatic selection and rendering in ordinary ChatGPT clients still require client-side verification.
+
 ## Release 0.14.0 · Illustrated reports and two linked groups
 
 Every complete Build View now offers [HTML and Markdown reports](../inventory-profile.md#build-reports). The offline HTML includes verified artwork, checked job details, score and SP distributions, comparisons, purchase and event evidence. The two-group workflow uses an explicit earlier presentation UUID in the second call. The final switcher and reports retain both groups even when the host only presents the second result. The host still determines how many frames appear. Single replies and the earlier per-finalist draft workflow remain supported.

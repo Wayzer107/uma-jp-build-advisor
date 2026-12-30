@@ -117,7 +117,7 @@ function AppView() {
   const current = useRef<Result | null>(null);
   const sequence = useRef(0);
   const { app, isConnected, error } = useApp({
-    appInfo: { name: "Umamusume Build Advisor", version: "0.14.0" },
+    appInfo: { name: "Umamusume Build Advisor", version: "0.14.1" },
     capabilities: {},
     onAppCreated: (bridge) => {
       bridge.ontoolresult = (result) => {

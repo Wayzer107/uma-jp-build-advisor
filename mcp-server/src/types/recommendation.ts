@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Simulation, SimulationInput } from "./finish.js";
+import { Simulation, SimulationInput, raceTarget } from "./finish.js";
 import { Evaluation, Metrics } from "./card-details.js";
 
 const text = z.string().trim().min(1);
@@ -110,6 +110,9 @@ export const ReportJobs = z.array(z.string().uuid()).min(1).max(10)
 const Common = Guidance.extend({
   report_jobs: ReportJobs.optional(),
   report_tables: ReportTables.optional(),
+  race_target: raceTarget.omit({ reserve_sp: true }).optional()
+    .describe("Match the displayed distance, surface, style and course to the simulation. Check evolved replacements before choosing a style."),
+  user_requested_style: raceTarget.shape.style.describe("Only for an explicit user-requested style comparison or restriction. Never set to justify the advisor’s own style choice."),
   server: z.enum(["ja", "global"]),
   scenario: text,
   target: text,
@@ -127,6 +130,7 @@ const Variant = z.object({ label: text, tradeoff: text });
 export const BuildRecommendationSchema = Common.merge(Plan)
   .extend({
     generated_at: z.string().datetime(),
+    evolution_review: strings.optional(),
     trainee: Trainee,
     variants: z.array(Variant.merge(Plan)).optional(),
   })

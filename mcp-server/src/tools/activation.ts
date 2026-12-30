@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { homedir } from "node:os";
 import { z } from "zod";
-import { getRecord, type CatalogRecord } from "../repositories/catalog-reader.js";
+import { getRecord, type CatalogRecord, type Server } from "../repositories/catalog-reader.js";
 import { compare, courseGrid, type Track } from "./course.js";
 import { weights } from "./trials-courses.js";
 
@@ -36,9 +36,10 @@ export async function resolveTarget(
   config: AdvisorConfig,
   t: z.infer<typeof TargetFields>,
   objective?: string,
+  server: Server = "ja",
 ) {
-  const course = t.course_id ? await getRecord(config, "ja", "race_course", t.course_id) : null;
-  if (t.course_id && !course) throw Error("Unknown JP race course.");
+  const course = t.course_id ? await getRecord(config, server, "race_course", t.course_id) : null;
+  if (t.course_id && !course) throw Error("Unknown " + (server === "ja" ? "JP" : "Global") + " race course.");
   const d: number | undefined = course?.distance_m;
   const objectiveDistance = distances.indexOf(objective as (typeof distances)[number]) + 1;
   const distance = t.distance ? distances.indexOf(t.distance) + 1 : objectiveDistance || undefined;

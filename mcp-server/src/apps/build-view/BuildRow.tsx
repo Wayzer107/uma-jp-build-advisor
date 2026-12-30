@@ -187,6 +187,8 @@ export function BuildRow({
               )}
             </div>
             <p className="rationale">{trainee.reason}</p>
+            {build.evolution_review?.filter((s, i) => s.startsWith("Setup mismatch.") ||
+              (i === 0 && s.includes("compatible ranks"))).map(s => <p key={s} className="muted">{s}</p>)}
           </header>
           {editing && (
             <div className="edit">

@@ -328,6 +328,48 @@ test("explicit mode exception, deliberate coordinated distribution and revised r
   assert.equal(deck.metrics.types.Speed, 3);
   assert.equal(deck.deck[5].limit_break, 2);
 });
+test("Kiseki's evolution gates take priority over the opposite base triggers", async () => {
+  const trainee = "113701";
+  const copy = { trainee_outfit_id: trainee, owned: true, raw_value: { card_id: 113701, rarity: 5, talent_level: 5 } };
+  const target = { distance: "long", surface: "turf", style: "late" };
+  const outfit = async (race_target) => (await context({ trainee, race_target, limit: 1 })).trainee.outfits[0];
+  profile.trainees = [copy];
+  await save();
+  try {
+    const k = await outfit(target);
+    assert.deepEqual(k.saved_progress, { rarity: 5, awakening: 5 });
+    assert.deepEqual(k.evolution_fit.preferred_styles, ["front"]);
+    assert.deepEqual(k.evolution_fit.dominant_styles, ["front"]);
+    assert.deepEqual(k.evolution_fit.by_style.find(x => x.style === "front").compatible_ranks, [3, 5]);
+    for (const e of k.evolutions) {
+      assert.equal(e.base_fit.late, "eligible");
+      assert.equal(e.base_fit.front, "blocked");
+      assert.equal(e.evolved_fit.late, "blocked");
+      assert.equal(e.evolved_fit.front, "eligible");
+    }
+    for (const [race, fit] of [[{ distance: "medium" }, "unknown"], [{ course_id: "10603" }, "blocked"],
+      [{ course_id: "11003" }, "eligible"]]) {
+      assert.equal((await outfit(race)).evolutions.find(e => e.skill_id === 113701211).evolved_fit.front, fit);
+    }
+    const p = { ...base, trainee: { id: trainee, reason: "Evolution check" }, target: "Long turf Late" };
+    const blocked = await call(present, p);
+    assert.ok(blocked.isError);
+    assert.match(blocked.content[0].text, /Late blocks every.*Front/);
+    const front = await ok(present, { ...p, target: "Long turf Front" });
+    assert.match(front.structuredContent.evolution_review[0], /2\/2 compatible/);
+    const off = await ok(present, { ...p, user_requested_style: "late" });
+    assert.match(off.structuredContent.evolution_review[0], /User-requested style.*favors Front/);
+    copy.raw_value.talent_level = 1;
+    await save();
+    assert.deepEqual((await outfit(target)).evolution_fit.ranks, []);
+    copy.raw_value.card_id = 100101;
+    await save();
+    assert.deepEqual((await outfit(target)).saved_progress, {});
+  } finally {
+    profile.trainees = null;
+    await save();
+  }
+});
 test("partial support section preserves uncertainty and event choices remain model-authored", async () => {
   profile.partial_sections = ["supports"];
   profile.supports = profile.supports.slice(1);

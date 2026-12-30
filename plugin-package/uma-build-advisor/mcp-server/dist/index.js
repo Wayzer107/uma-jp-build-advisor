@@ -27483,8 +27483,8 @@ function rewriteKeyNames(ctx) {
       bySchema.set(entry.schema, entry);
   }
   const rewrites = /* @__PURE__ */ new Map();
-  for (const record2 of pendingRecords.get(ctx) ?? []) {
-    const seen = ctx.seen.get(record2);
+  for (const record3 of pendingRecords.get(ctx) ?? []) {
+    const seen = ctx.seen.get(record3);
     const names = (seen?.def ?? seen?.schema)?.propertyNames;
     if (!names || names === true || rewrites.has(names))
       continue;
@@ -35200,10 +35200,10 @@ var Server = class extends Protocol {
     super(options);
     this._serverInfo = _serverInfo;
     this._loggingLevels = /* @__PURE__ */ new Map();
-    this.LOG_LEVEL_SEVERITY = new Map(LoggingLevelSchema.options.map((level2, index) => [level2, index]));
-    this.isMessageIgnored = (level2, sessionId) => {
+    this.LOG_LEVEL_SEVERITY = new Map(LoggingLevelSchema.options.map((level3, index) => [level3, index]));
+    this.isMessageIgnored = (level3, sessionId) => {
       const currentLevel = this._loggingLevels.get(sessionId);
-      return currentLevel ? this.LOG_LEVEL_SEVERITY.get(level2) < this.LOG_LEVEL_SEVERITY.get(currentLevel) : false;
+      return currentLevel ? this.LOG_LEVEL_SEVERITY.get(level3) < this.LOG_LEVEL_SEVERITY.get(currentLevel) : false;
     };
     this._capabilities = options?.capabilities ?? {};
     this._instructions = options?.instructions;
@@ -35213,8 +35213,8 @@ var Server = class extends Protocol {
     if (this._capabilities.logging) {
       this.setRequestHandler(SetLevelRequestSchema, async (request2, extra) => {
         const transportSessionId = extra.sessionId || extra.requestInfo?.headers["mcp-session-id"] || void 0;
-        const { level: level2 } = request2.params;
-        const parseResult = LoggingLevelSchema.safeParse(level2);
+        const { level: level3 } = request2.params;
+        const parseResult = LoggingLevelSchema.safeParse(level3);
         if (parseResult.success) {
           this._loggingLevels.set(transportSessionId, parseResult.data);
         }
@@ -37024,16 +37024,16 @@ async function getRecord(config2, server3, kind, id) {
   const layout = ENTITY_LAYOUT[kind];
   const recordPath = assertPathWithin(root, path3.join(root, layout.folder, `${id}.json`));
   try {
-    const record2 = await readJsonCached(recordPath);
-    if (record2.kind !== kind || String(record2.id) !== id) return null;
-    if (kind === "skill" && record2.server === void 0 && record2.source?.table === "skill_data" && String(record2.source.row_id) === id && record2.kind_path === "skills") {
-      const localeMatches = server3 === "ja" ? !!record2.name_text?.ja : record2.name_text?.ja === null && record2.name_text?.en_source?.kind === "installed_master_text_data";
+    const record3 = await readJsonCached(recordPath);
+    if (record3.kind !== kind || String(record3.id) !== id) return null;
+    if (kind === "skill" && record3.server === void 0 && record3.source?.table === "skill_data" && String(record3.source.row_id) === id && record3.kind_path === "skills") {
+      const localeMatches = server3 === "ja" ? !!record3.name_text?.ja : record3.name_text?.ja === null && record3.name_text?.en_source?.kind === "installed_master_text_data";
       if (!localeMatches) return null;
       const [manifest, index] = await Promise.all([readManifest(config2, server3), readIndex(config2, server3, kind)]);
       if (manifest.coverage_status === "source_unavailable" || index.by_id[id] !== `skills/${id}.json`) return null;
-      return { ...record2, server: server3 };
+      return { ...record3, server: server3 };
     }
-    return record2.server === server3 ? record2 : null;
+    return record3.server === server3 ? record3 : null;
   } catch (error62) {
     if (error62.code === "ENOENT") return null;
     throw error62;
@@ -37108,8 +37108,8 @@ async function matchingIds(config2, server3, kind, query2) {
   }).sort((a, b) => scores.get(a) - scores.get(b) || (index.support_filters?.[a]?.character_id ?? 0) - (index.support_filters?.[b]?.character_id ?? 0) || a.localeCompare(b));
   return { ids, numeric, mark: kind === "skill" ? query2.match(/[◎○◯×]/u)?.[0]?.replace("\u25EF", "\u25CB") : void 0 };
 }
-function matchesSkillMark(record2, mark) {
-  return !mark || [record2.name, record2.name_text?.ja, record2.name_text?.en].some((name2) => typeof name2 === "string" && name2.replaceAll("\u25EF", "\u25CB").includes(mark));
+function matchesSkillMark(record3, mark) {
+  return !mark || [record3.name, record3.name_text?.ja, record3.name_text?.en].some((name2) => typeof name2 === "string" && name2.replaceAll("\u25EF", "\u25CB").includes(mark));
 }
 async function searchRecords(config2, server3, kind, query2, limit = 20, selectedManifest) {
   const manifest = selectedManifest ?? await readManifest(config2, server3);
@@ -37121,20 +37121,20 @@ async function searchRecords(config2, server3, kind, query2, limit = 20, selecte
   for (let start = 0; start < ids.length && summaries.length < cap; start += 8) {
     const group = ids.slice(start, start + 8);
     const records = await Promise.all(group.map((id) => getRecord(config2, server3, kind, id)));
-    for (const record2 of records) {
-      if (!record2 || !matchesSkillMark(record2, mark)) continue;
-      const id = String(record2.id);
+    for (const record3 of records) {
+      if (!record3 || !matchesSkillMark(record3, mark)) continue;
+      const id = String(record3.id);
       summaries.push({
         id,
         kind,
         server: server3,
-        name: typeof record2.name === "string" ? record2.name : null,
-        name_text: record2.name_text,
-        title_text: record2.title_text,
-        gametora: record2.gametora,
-        support_type: record2.support_type,
-        rarity_label: record2.rarity_label,
-        character_id: record2.character_id ?? record2.chara_id,
+        name: typeof record3.name === "string" ? record3.name : null,
+        name_text: record3.name_text,
+        title_text: record3.title_text,
+        gametora: record3.gametora,
+        support_type: record3.support_type,
+        rarity_label: record3.rarity_label,
+        character_id: record3.character_id ?? record3.chara_id,
         record_path: `${ENTITY_LAYOUT[kind].folder}/${id}.json`,
         match_type: numeric ? "id" : "name"
       });
@@ -37396,6 +37396,8 @@ var ReportJobs = external_exports.array(external_exports.string().uuid()).min(1)
 var Common = Guidance.extend({
   report_jobs: ReportJobs.optional(),
   report_tables: ReportTables.optional(),
+  race_target: raceTarget.omit({ reserve_sp: true }).optional().describe("Match the displayed distance, surface, style and course to the simulation. Check evolved replacements before choosing a style."),
+  user_requested_style: raceTarget.shape.style.describe("Only for an explicit user-requested style comparison or restriction. Never set to justify the advisor\u2019s own style choice."),
   server: external_exports.enum(["ja", "global"]),
   scenario: text,
   target: text,
@@ -37412,6 +37414,7 @@ var Plan = Guidance.extend({
 var Variant = external_exports.object({ label: text, tradeoff: text });
 var BuildRecommendationSchema = Common.merge(Plan).extend({
   generated_at: external_exports.string().datetime(),
+  evolution_review: strings.optional(),
   trainee: Trainee,
   variants: external_exports.array(Variant.merge(Plan)).optional()
 }).strict();
@@ -37701,7 +37704,7 @@ import { join, resolve } from "node:path";
 import { mkdirSync, statSync } from "node:fs";
 
 // src/tools/presentation-guidance.ts
-var PRESENT_BUILD = "Before answering a build request, open the interactive Build View in this reply, even for a saved or unchanged deck. For one trainee call build.present_recommendation with six supports and put alternate decks in variants. For 2\u20135 trainees use one build.present_lineup or a single build.present_recommendation with additional_builds (cached schema: one constraints.preferences entry additional_builds= plus JSON of all remaining rows). For 6\u201310 same-server trainees or any requested split, present TWO complete groups of 1\u20135 sequentially. On call two set append_to to the first Build View UUID (cached: append_to=UUID as a preference on its first row). Verify Combined roster. Never combine unrelated results. Deliver one offline illustrated HTML report for the full selection, including both groups. Use Save HTML in the final view or attach the complete file from build.get_report when supported. Markdown is also available. If explicitly asked to call build.present_recommendation once per finalist for 2\u20135 runners, link calls in order. Start with one constraints.preferences string lineup= followed by a JSON array of all ordered outfit ID strings. On each next call use the returned lineup=UUID instead. Never submit unlinked singles. Check final Widget roster count and IDs. On a lineup revision keep every trainee in order unless the user changes the roster. A selected trainee identifies the edit target. Each trainee needs five stat_priorities (Speed, Stamina, Power, Guts, Wit) with target (string or null) and a reason on each. Omit unchanged variant goals or repeat all five. Supply simulation for each deck including variants, using {job_id} or {runs_per_deck, estimated_finish} with mean and p10/p50/p90 for every stat and skill_points. Use unsimulated_reason for a static plan or explicitly untested variant. Cached tools can pass simulations= followed by a JSON array of those objects in deck order (primary first), or a JSON object with unsimulated_reason, as one constraints.preferences entry per trainee. Use report_jobs for additional matching batches and report_tables for priced steps, shortlist and team decisions. Cached tools can use report_jobs= and report_tables= plus JSON arrays in preferences. Explain each choice, uncertainty, opportunity costs and when to switch. Use the widget's game artwork. Skip presentation for explanation-only or text-only requests.";
+var PRESENT_BUILD = "Rank styles by usable outfit evolution ranks before raw career points. Use build.get_context saved_progress, evolution_fit and replacement triggers. Base styles can reverse. Fund prerequisites, check unlock conditions and never stack a base with its evolution. Before answering a build request, open the interactive Build View in this reply, even for a saved or unchanged deck. For one trainee call build.present_recommendation with six supports and put alternate decks in variants. For 2\u20135 trainees use one build.present_lineup or a single build.present_recommendation with additional_builds (cached schema: one constraints.preferences entry additional_builds= plus JSON of all remaining rows). For 6\u201310 same-server trainees or any requested split, present TWO complete groups of 1\u20135 sequentially. On call two set append_to to the first Build View UUID (cached: append_to=UUID as a preference on its first row). Verify Combined roster. Never combine unrelated results. Deliver one offline illustrated HTML report for the full selection, including both groups. Use Save HTML in the final view or attach the complete file from build.get_report when supported. Markdown is also available. If explicitly asked to call build.present_recommendation once per finalist for 2\u20135 runners, link calls in order. Start with one constraints.preferences string lineup= followed by a JSON array of all ordered outfit ID strings. On each next call use the returned lineup=UUID instead. Never submit unlinked singles. Check final Widget roster count and IDs. On a lineup revision keep every trainee in order unless the user changes the roster. A selected trainee identifies the edit target. Each trainee needs five stat_priorities (Speed, Stamina, Power, Guts, Wit) with target (string or null) and a reason on each. Omit unchanged variant goals or repeat all five. Supply simulation for each deck including variants, using {job_id} or {runs_per_deck, estimated_finish} with mean and p10/p50/p90 for every stat and skill_points. Use unsimulated_reason for a static plan or explicitly untested variant. Cached tools can pass simulations= followed by a JSON array of those objects in deck order (primary first), or a JSON object with unsimulated_reason, as one constraints.preferences entry per trainee. Use report_jobs for additional matching batches and report_tables for priced steps, shortlist and team decisions. Cached tools can use report_jobs= and report_tables= plus JSON arrays in preferences. Explain each choice, uncertainty, opportunity costs and when to switch. Use the widget's game artwork. Skip presentation for explanation-only or text-only requests.";
 
 // src/tools/reuse.ts
 var dir = join(homedir2(), ".local", "state", "uma-build-advisor", "jobs-v1");
@@ -37898,7 +37901,7 @@ async function experiment(config2, plan, settings) {
     study
   });
   const d = await connect();
-  function record2(id) {
+  function record3(id) {
     d.prepare("INSERT INTO experiments VALUES(?,?,?,?,?,?,?,?,?,?)").run(
       id,
       owner,
@@ -37919,10 +37922,10 @@ async function experiment(config2, plan, settings) {
  ORDER BY state='completed',changed DESC,j.rowid DESC LIMIT 1`
     ).get(fingerprint2, Number(!input2.fresh), Date.now() - 30 * day);
   }
-  return { d, record: record2, match };
+  return { d, record: record3, match };
 }
 async function memoize(config2, plan, settings, run) {
-  const { d, match, record: record2 } = await experiment(config2, plan, settings);
+  const { d, match, record: record3 } = await experiment(config2, plan, settings);
   const hit = match();
   if (hit && hit.state !== "completed")
     throw Error("Matching job in progress. Use build.career_status with job_id " + String(hit.id));
@@ -37942,7 +37945,7 @@ async function memoize(config2, plan, settings, run) {
       total,
       JSON.stringify(data)
     );
-    record2(id);
+    record3(id);
     prune(d);
   });
   return { ...data, job_id: id, reused: false };
@@ -38164,11 +38167,6 @@ async function collectRows(config2, rows, step) {
 // src/tools/presentation-results.ts
 import { createHash as createHash3 } from "node:crypto";
 
-// src/tools/activation.ts
-import { readFile as readFile3 } from "node:fs/promises";
-import { join as join3 } from "node:path";
-import { homedir as homedir4 } from "node:os";
-
 // src/tools/course.ts
 import { homedir as homedir3 } from "node:os";
 import { join as join2 } from "node:path";
@@ -38344,6 +38342,50 @@ async function course(config2, x) {
   };
 }
 
+// src/tools/skill-fit.ts
+var any2 = (a) => a.includes("eligible") ? "eligible" : a.includes("unknown") ? "unknown" : "blocked";
+var all = (a) => a.includes("blocked") ? "blocked" : a.includes("unknown") ? "unknown" : "eligible";
+function fit(skill, c, useDistanceBand = false) {
+  const raw = skill.raw_game_row ?? skill.activation;
+  const matches2 = (expr) => any2(
+    expr.split("@").map(
+      (group) => all(
+        group.split("&").map((term) => {
+          const m = term.trim().match(/^([a-z0-9_]+)(==|!=|>=|<=|>|<)(-?\d+)$/);
+          if (!m) return term.trim() ? "unknown" : "eligible";
+          const [, key, op, value2] = m;
+          if (!Object.hasOwn(c, key)) return "eligible";
+          const a = c[key], b = Number(value2);
+          if (a == null && useDistanceBand && key === "course_distance" && c.distance_type) {
+            const [lo, hi] = [[1, 1400], [1401, 1800], [1801, 2400], [2401, Infinity]][c.distance_type - 1];
+            if (op === "==" || op === "!=") {
+              if (b >= lo && b <= hi) return "unknown";
+              return op === "==" ? "blocked" : "eligible";
+            }
+            const first = compare(lo, op, b), last = compare(hi, op, b);
+            return first !== last ? "unknown" : first ? "eligible" : "blocked";
+          }
+          if (a == null) return "unknown";
+          return compare(a, op, b) ? "eligible" : "blocked";
+        })
+      )
+    )
+  );
+  const paths = [];
+  for (const n of [1, 2, 3]) {
+    const pre = raw?.["precondition_" + n] ?? "", cond = raw?.["condition_" + n] ?? "";
+    if (!cond && !pre) continue;
+    if (n > 1 && (pre + cond).includes("is_activate_other_skill_detail")) continue;
+    paths.push(all([matches2(pre), matches2(cond)]));
+  }
+  return paths.length ? any2(paths) : "unknown";
+}
+
+// src/tools/activation.ts
+import { readFile as readFile3 } from "node:fs/promises";
+import { join as join3 } from "node:path";
+import { homedir as homedir4 } from "node:os";
+
 // src/tools/trials-courses.ts
 var weights = [
   {
@@ -38452,9 +38494,9 @@ var TargetFields = external_exports.object({
   surface: external_exports.enum(["turf", "dirt"]).optional(),
   course_id: ID.optional()
 }).strict();
-async function resolveTarget(config2, t, objective) {
-  const course2 = t.course_id ? await getRecord(config2, "ja", "race_course", t.course_id) : null;
-  if (t.course_id && !course2) throw Error("Unknown JP race course.");
+async function resolveTarget(config2, t, objective, server3 = "ja") {
+  const course2 = t.course_id ? await getRecord(config2, server3, "race_course", t.course_id) : null;
+  if (t.course_id && !course2) throw Error("Unknown " + (server3 === "ja" ? "JP" : "Global") + " race course.");
   const d = course2?.distance_m;
   const objectiveDistance = distances.indexOf(objective) + 1;
   const distance = t.distance ? distances.indexOf(t.distance) + 1 : objectiveDistance || void 0;
@@ -38795,16 +38837,16 @@ var effectName = (effect) => label(effect.name_text) || "Effect " + effect.type_
 var hints = (card) => (card.hints_and_rewards ?? []).filter((x) => x.skill_ref_status === "resolved");
 var events = (card) => (card.event_skill_links_gametora ?? []).filter((x) => x.ref_status === "resolved");
 var skills = (links) => [...new Set(links.map((x) => (x.skill_name || "Skill") + " #" + x.skill_id))];
-function regularAt(values, level2) {
+function regularAt(values, level3) {
   const keys = Object.keys(values).map(Number).sort((a2, b2) => a2 - b2);
-  if (!keys.length || level2 == null) return { value: null };
-  if (level2 < keys[0]) return { value: 0 };
-  if (values[level2] != null) return { value: values[level2] };
-  const high = keys.findIndex((n) => n > level2);
+  if (!keys.length || level3 == null) return { value: null };
+  if (level3 < keys[0]) return { value: 0 };
+  if (values[level3] != null) return { value: values[level3] };
+  const high = keys.findIndex((n) => n > level3);
   if (high < 0) return { value: values[keys[keys.length - 1]] };
   const a = keys[high - 1], b = keys[high];
   return {
-    value: Math.floor((values[a] * (b - level2) + values[b] * (level2 - a)) / (b - a)),
+    value: Math.floor((values[a] * (b - level3) + values[b] * (level3 - a)) / (b - a)),
     estimated: values[a] !== values[b]
   };
 }
@@ -38813,23 +38855,23 @@ function evaluate(server3, card, caps, copy2, complete2, rental) {
   const cap = lb2 == null ? null : caps?.[lb2];
   const jp = server3 === "ja";
   const actual = jp ? null : rental ? rental.level : copy2?.level;
-  const level2 = actual ?? cap ?? null;
-  if (level2 != null && (!Number.isInteger(level2) || level2 < 1 || level2 > (cap ?? caps?.[4] ?? 50)))
+  const level3 = actual ?? cap ?? null;
+  if (level3 != null && (!Number.isInteger(level3) || level3 < 1 || level3 > (cap ?? caps?.[4] ?? 50)))
     throw Error(
-      "Support " + card.id + ": invalid level " + level2 + " for LB" + (lb2 ?? "?") + ". Check this copy."
+      "Support " + card.id + ": invalid level " + level3 + " for LB" + (lb2 ?? "?") + ". Check this copy."
     );
   const bonuses = {};
   const estimated = [];
   for (const effect of card.effects ?? []) {
     const name2 = effectName(effect);
-    const result2 = regularAt(effect.values_by_level ?? {}, level2);
+    const result2 = regularAt(effect.values_by_level ?? {}, level3);
     bonuses[name2] = result2.value;
     if (result2.estimated) estimated.push(name2);
   }
   return {
     rarity: card.rarity_label,
-    level: jp ? null : level2,
-    basis: jp && cap != null ? "JP unlock stage" : actual != null ? rental ? "proposed" : "saved" : level2 != null ? "assumed cap" : "unknown",
+    level: jp ? null : level3,
+    basis: jp && cap != null ? "JP unlock stage" : actual != null ? rental ? "proposed" : "saved" : level3 != null ? "assumed cap" : "unknown",
     own_copy: copy2?.owned ?? (complete2 ? false : null),
     saved_lb: copy2?.limit_break ?? null,
     bonuses,
@@ -38838,7 +38880,7 @@ function evaluate(server3, card, caps, copy2, complete2, rental) {
       if (jp)
         return "No level gate \xB7 " + (row.description_text?.ja || label(row.description_text) || "condition unavailable");
       const req = row.level_requirement_raw;
-      const state = level2 == null || req == null ? "unknown" : level2 >= req ? "unlocked" : "locked";
+      const state = level3 == null || req == null ? "unknown" : level3 >= req ? "unlocked" : "locked";
       return "Lv " + (req ?? "?") + " (" + state + ") " + (row.description_text?.ja || label(row.description_text) || "condition unavailable");
     }),
     hints: skills(hints(card)),
@@ -38999,34 +39041,6 @@ var RaceTarget = TargetFields.extend({
     "Automatic JP trigger estimates with a complete Team Trials target. Optional final probability overrides by skill or tier. Supply unique level to include it. Finish and bonuses remain optional."
   )
 }).strict().describe("Supply distance, style and surface even for Team Trials. Unknown restrictions get no credit.");
-var any2 = (a) => a.includes("eligible") ? "eligible" : a.includes("unknown") ? "unknown" : "blocked";
-var all = (a) => a.includes("blocked") ? "blocked" : a.includes("unknown") ? "unknown" : "eligible";
-function fit(skill, c) {
-  const raw = skill.raw_game_row;
-  const matches2 = (expr) => any2(
-    expr.split("@").map(
-      (group) => all(
-        group.split("&").map((term) => {
-          const m = term.trim().match(/^([a-z0-9_]+)(==|!=|>=|<=|>|<)(-?\d+)$/);
-          if (!m) return term.trim() ? "unknown" : "eligible";
-          const [, key, op, value2] = m;
-          if (!Object.hasOwn(c, key)) return "eligible";
-          const a = c[key], b = Number(value2);
-          if (a == null) return "unknown";
-          return (op === "==" ? a === b : op === "!=" ? a !== b : op === ">=" ? a >= b : op === "<=" ? a <= b : op === ">" ? a > b : a < b) ? "eligible" : "blocked";
-        })
-      )
-    )
-  );
-  const paths = [];
-  for (const n of [1, 2, 3]) {
-    const pre = raw?.["precondition_" + n] ?? "", cond = raw?.["condition_" + n] ?? "";
-    if (!cond && !pre) continue;
-    if (n > 1 && (pre + cond).includes("is_activate_other_skill_detail")) continue;
-    paths.push(all([matches2(pre), matches2(cond)]));
-  }
-  return paths.length ? any2(paths) : "unknown";
-}
 async function planSkills(config2, input2, base, witCap = 2e3) {
   const t = input2.race_target ?? {};
   const context = await resolveTarget(config2, t, input2.objective);
@@ -39568,6 +39582,8 @@ async function assembleBuild(config2, input2) {
     simulation: _simulation,
     report_jobs,
     report_tables,
+    race_target,
+    user_requested_style,
     deck: picks,
     variants = [],
     trainee,
@@ -39622,6 +39638,8 @@ async function assembleBuild(config2, input2) {
     evidence_checked_at,
     generated_at: generated_at ?? (/* @__PURE__ */ new Date()).toISOString(),
     trainee: { ...trainee, name: api.trainee.name, gametora_url: api.trainee.gametora?.url ?? null },
+    ...race_target ? { race_target } : {},
+    ...user_requested_style ? { user_requested_style } : {},
     ...report_jobs ? { report_jobs } : {},
     ...report_tables ? { report_tables } : {},
     ...main,
@@ -39840,11 +39858,11 @@ function eventSummary(rows) {
 }
 function summarize(rows, base, caps) {
   const avg = (select) => average(rows.map(select));
-  const display = (x, i) => i === 5 ? x : Math.min(caps[i], x <= 1200 ? x : 1200 + Math.floor((x - 1200) / 2));
+  const display2 = (x, i) => i === 5 ? x : Math.min(caps[i], x <= 1200 ? x : 1200 + Math.floor((x - 1200) / 2));
   return {
     estimated_finish: Object.fromEntries(
       metrics.map((name2, i) => {
-        const project = (row) => display(row.final[i], i);
+        const project = (row) => display2(row.final[i], i);
         return [
           name2,
           {
@@ -40148,7 +40166,7 @@ async function refine2(config2, x) {
   return submit(config2, plan, total);
 }
 async function submit(config2, plan, total) {
-  const { d, match, record: record2 } = await experiment(config2, plan, {
+  const { d, match, record: record3 } = await experiment(config2, plan, {
     weights: policies[plan.input.objective ?? "default"]
   });
   const { id, reused } = transaction(d, () => {
@@ -40162,7 +40180,7 @@ async function submit(config2, plan, total) {
     const key = randomUUID3();
     const now = Date.now();
     d.prepare("INSERT INTO jobs VALUES(?,?,?,'queued',?,0,?,NULL)").run(key, now, now, text2, total);
-    record2(key);
+    record3(key);
     return { id: key, reused: false };
   });
   return { ...await status(id), reused };
@@ -40401,6 +40419,211 @@ function resultResolver() {
   };
 }
 
+// src/repositories/trainee-progress.ts
+function record2(value2) {
+  return value2 !== null && typeof value2 === "object" && !Array.isArray(value2);
+}
+function outfitId(value2) {
+  if (typeof value2 === "string" && /^[1-9]\d*$/.test(value2)) return value2;
+  return typeof value2 === "number" && Number.isSafeInteger(value2) && value2 > 0 ? String(value2) : void 0;
+}
+function level2(value2) {
+  return typeof value2 === "number" && Number.isInteger(value2) && value2 >= 1 && value2 <= 5;
+}
+function traineeProgress(entry) {
+  if (!record2(entry) || entry.owned !== true || !record2(entry.raw_value)) return {};
+  const { card_id, rarity, talent_level } = entry.raw_value;
+  const id = outfitId(entry.trainee_outfit_id);
+  if (!id || id !== outfitId(card_id)) return {};
+  if (entry.rarity != null && entry.rarity !== rarity || entry.awakening != null && entry.awakening !== talent_level) return {};
+  return {
+    ...level2(rarity) ? { rarity } : {},
+    ...level2(talent_level) ? { awakening: talent_level } : {}
+  };
+}
+
+// src/tools/evolution-fit.ts
+var aptitudeKeys = ["nige", "senko", "sashi", "oikomi"];
+var grade = (n) => n ? "GFEDCBAS"[n - 1] : void 0;
+var EVOLUTION_POLICY = "Choose style before comparing career points. Among viable styles prioritize distinct usable outfit evolution ranks, then compare triggers, cost, unique fit, reliability and upside. Career scores omit evolutions and can favor the opposite base style. Check unlock conditions and fund the base chain. Credit one final branch per rank, never add a replacement on top of its base.";
+async function inspectEvolutions(config2, server3, outfit2, index, target2, saved, assumed) {
+  const links = index?.outfit_upgrades[String(outfit2.id)] ?? [];
+  if (!links.length) return;
+  const awakening = assumed?.awakening ?? saved.awakening;
+  const rarity = assumed?.rarity ?? saved.rarity ?? outfit2.rarity;
+  const tier = outfit2.rarity_data?.find((x) => x.rarity === rarity);
+  const gates = await resolveTarget(config2, target2, void 0, server3);
+  const load = (id) => getRecord(config2, server3, "skill", String(id));
+  function perStyle(skill) {
+    return Object.fromEntries(styles.map((style, i) => [
+      style,
+      skill ? fit(skill, { ...gates, running_style: i + 1 }, true) : "unknown"
+    ]));
+  }
+  const options = await Promise.all(links.map(async (link3) => {
+    const bases = (outfit2.available_skills ?? []).filter((s) => s.need_rank === link3.rank).map((s) => s.skill_id);
+    const skill = await load(link3.skill_id);
+    const base = bases.length === 1 ? await load(bases[0]) : null;
+    const verified = !!skill && !!base;
+    return {
+      ...link3,
+      name: skill?.name,
+      description: label(skill?.description_text),
+      activation: skill?.activation,
+      base_skill_ids: bases,
+      base_name: base?.name,
+      base_fit: perStyle(base),
+      evolved_fit: perStyle(skill),
+      verified,
+      availability: link3.rank > 5 ? "special unlock" : awakening == null ? "awakening unknown" : link3.rank > awakening ? "locked" : "check training requirements"
+    };
+  }));
+  const unlocked = [...new Set(options.filter((o) => o.rank <= (awakening ?? 5)).map((o) => o.rank))];
+  const intrinsic = tier?.skills?.find((s) => s.slot === 1)?.skill_id;
+  const unique = perStyle(intrinsic ? await load(intrinsic) : null);
+  const byStyle = styles.map((style, i) => {
+    const apt = tier?.aptitudes_raw?.["proper_running_style_" + aptitudeKeys[i]];
+    const certain = [], conditional2 = [], blocked = [];
+    for (const rank of unlocked) {
+      const paths = options.filter((o) => o.rank === rank);
+      if (paths.some((o) => o.verified && o.evolved_fit[style] === "eligible")) certain.push(rank);
+      else if (paths.some((o) => !o.verified || o.evolved_fit[style] === "unknown")) conditional2.push(rank);
+      else blocked.push(rank);
+    }
+    return {
+      style,
+      aptitude: grade(apt),
+      grade_raw: apt,
+      unique_fit: unique[style],
+      compatible_ranks: certain,
+      conditional_ranks: conditional2,
+      blocked_ranks: blocked
+    };
+  });
+  const viable = byStyle.filter((x) => (x.grade_raw ?? 0) >= 6 && x.unique_fit !== "blocked");
+  const confirmed = Math.max(0, ...viable.map((x) => x.compatible_ranks.length));
+  const contenders = viable.filter((x) => x.compatible_ranks.length === confirmed);
+  const conditional = Math.max(0, ...contenders.map((x) => x.conditional_ranks.length));
+  const preferred = confirmed + conditional > 0 ? contenders.filter((x) => x.conditional_ranks.length === conditional).map((x) => x.style) : [];
+  const selected = byStyle.find((x) => x.style === target2.style);
+  const stronger = selected && selected.grade_raw && unlocked.length && selected.blocked_ranks.length === unlocked.length ? viable.filter((x) => x.grade_raw >= selected.grade_raw && x.compatible_ranks.length > 0 && !x.blocked_ranks.length).map((x) => x.style) : [];
+  return {
+    options,
+    review: {
+      saved,
+      evaluated: { rarity, awakening },
+      target: target2,
+      by_style: byStyle,
+      preferred_styles: preferred,
+      dominant_styles: stronger,
+      ranks: unlocked,
+      basis: "Compare native B or better with no known unique conflict. Prioritize compatible ranks, then conditional ones. One replacement per awakening rank. Compatible means static race gates only. Unlock conditions, SP, Wit and dynamic triggers still apply. Unknown awakening shows potential through rank 5.",
+      selection: EVOLUTION_POLICY
+    }
+  };
+}
+async function evolutionFor(config2, server3, id, target2, assumed) {
+  const [outfit2, index, profile] = await Promise.all([
+    getRecord(config2, server3, "trainee_outfit", id),
+    readManifest(config2, server3).then((m) => readEvidence(config2, m)),
+    readProfile(config2, server3)
+  ]);
+  if (!outfit2) return;
+  const entry = profile.status === "available" ? profile.profile.trainees?.find((x) => String(x.trainee_outfit_id) === id) : void 0;
+  return inspectEvolutions(config2, server3, outfit2, index, target2, traineeProgress(entry), assumed);
+}
+
+// src/tools/evolution-presentation.ts
+function readStyleInput(row) {
+  const prefs = row.constraints?.preferences ?? [];
+  const targets = prefs.filter((p2) => p2.startsWith("race_target="));
+  const overrides = prefs.filter((p2) => p2.startsWith("user_requested_style="));
+  if (!targets.length && !overrides.length) return;
+  if (targets.length > 1 || overrides.length > 1 || targets.length && row.race_target || overrides.length && row.user_requested_style) throw Error("Supply each style setting once.");
+  if (targets.length) {
+    try {
+      row.race_target = TargetFields.strip().parse(JSON.parse(targets[0].slice("race_target=".length)));
+    } catch {
+      throw Error("For presentation use race_target= with distance, surface, style or course_id only.");
+    }
+  }
+  if (overrides.length)
+    row.user_requested_style = TargetFields.shape.style.unwrap().parse(overrides[0].slice("user_requested_style=".length));
+  row.constraints = { ...row.constraints, preferences: prefs.filter((p2) => !targets.includes(p2) && !overrides.includes(p2)) };
+}
+function fromLabel(label2) {
+  const single = (a) => a.length === 1 ? a[0] : void 0;
+  const patterns = [
+    /\bfront(?:[ -]?runner)?\b|\bnige\b|逃げ/i,
+    /\bpace(?:[ -]?chaser)?\b|\bsenko[u]?\b|先行/i,
+    /\blate(?:[ -]?surger)?\b|\bsashi\b|差し/i,
+    /\bend(?:[ -]?closer)?\b|\boikomi\b|追込/i
+  ];
+  return {
+    style: single(styles.filter((_, i) => patterns[i].test(label2))),
+    distance: single(distances.filter((d) => new RegExp("\\b" + d + "\\b", "i").test(label2))),
+    surface: single(["turf", "dirt"].filter((s) => new RegExp("\\b" + s + "\\b", "i").test(label2)))
+  };
+}
+function targetOf(build) {
+  const plans = [build, ...build.variants ?? []];
+  const explicit = [build.race_target, ...plans.map((p2) => p2.simulation?.race_target)];
+  const label2 = fromLabel(build.target);
+  function value2(field) {
+    const values = new Set(explicit.map((r) => r?.[field]).filter((x) => x != null));
+    const selected = [...values][0];
+    if (values.size > 1 || selected && label2[field] && selected !== label2[field])
+      throw Error("Conflicting " + field + " in the target or simulation. Use matching results for this trainee. Do not relabel an old run.");
+    return selected ?? label2[field];
+  }
+  const t = { style: value2("style"), distance: value2("distance"), surface: value2("surface"), course_id: value2("course_id") };
+  if (build.user_requested_style && t.style && t.style !== build.user_requested_style)
+    throw Error("The requested style and proposed style differ.");
+  t.style ??= build.user_requested_style;
+  return t;
+}
+var display = (style) => style[0].toUpperCase() + style.slice(1);
+async function reviewStyle(config2, build) {
+  const target2 = targetOf(build);
+  const info = await evolutionFor(config2, build.server, build.trainee.id, target2);
+  if (!info) return;
+  const { review, options } = info;
+  const { dominant_styles, preferred_styles, by_style, ranks, saved } = review;
+  const selection = by_style.find((x) => x.style === target2.style);
+  const preferred = preferred_styles.map(display).join(" or ");
+  const override = build.user_requested_style;
+  if (!selection && preferred && by_style.some((x) => x.blocked_ranks.length === ranks.length))
+    throw Error("Specify a race style for " + build.trainee.name + ". Check " + preferred + " first for its evolved skills. Use race_target.style or name the style in target.");
+  const redirect = dominant_styles.map(display).join(" or ");
+  if (redirect && !override) {
+    throw Error(display(selection.style) + " blocks every available outfit evolution for " + build.trainee.name + ". Check " + redirect + " first. Its aptitude is at least as high and it supports evolved skills. Recheck the deck and price the base skills, then use matching " + redirect + " results. Career points omit evolutions.");
+  }
+  const lines = [];
+  if (selection && ranks.length) {
+    const parts = [
+      selection.compatible_ranks.length + "/" + ranks.length + " compatible ranks",
+      selection.conditional_ranks.length && selection.conditional_ranks.length + " conditional",
+      selection.blocked_ranks.length && selection.blocked_ranks.length + " blocked"
+    ].filter(Boolean);
+    lines.push((override ? "User-requested style \xB7 " : "") + display(selection.style) + (selection.aptitude ? " " + selection.aptitude : "") + " \xB7 " + parts.join(" \xB7 ") + (preferred && !preferred_styles.includes(selection.style) ? ". Evolution fit favors " + preferred + "." : "."));
+  }
+  const progress = (rarity, awakening) => (rarity ?? "?") + "\u2605 / Awakening " + (awakening ?? "?");
+  const mismatches = new Set([build, ...build.variants ?? []].flatMap((p2) => {
+    const s = p2.simulation;
+    return s && (s.rarity && saved.rarity && s.rarity !== saved.rarity || s.awakening && saved.awakening && s.awakening !== saved.awakening) ? [progress(s.rarity, s.awakening)] : [];
+  }));
+  if (mismatches.size) lines.push("Setup mismatch. Saved " + progress(saved.rarity, saved.awakening) + ". Simulated " + [...mismatches].join(", ") + ". Treat those results as conditional.");
+  for (const o of options) {
+    const base = o.base_skill_ids.map((id) => "#" + id).join("/") || "base unverified";
+    const reason = o.rank > 5 || o.availability === "locked" ? o.availability : !o.verified || !selection ? "verify race fit" : { eligible: "compatible", blocked: "blocked", unknown: "conditional" }[o.evolved_fit[selection.style]];
+    const reversal = reason === "compatible" && selection && o.verified && o.base_fit[selection.style] === "blocked" && o.evolved_fit[selection.style] === "eligible" ? " \xB7 base trigger incompatible, fund the upgrade" : "";
+    lines.push("Rank " + o.rank + " \xB7 " + base + " \u2192 " + (o.name ?? "Unknown") + " #" + o.skill_id + " \xB7 " + reason + reversal);
+  }
+  if (review.evaluated.awakening == null) lines.push("Awakening unknown. Coverage assumes potential access through rank 5.");
+  lines.push("Check unlock conditions, purchase costs and dynamic triggers. Choose one branch per rank. Career points exclude evolutions.");
+  build.evolution_review = lines;
+}
+
 // src/tools/game-images.ts
 import { createHash as createHash4 } from "node:crypto";
 import { readFile as readFile4, realpath, stat as stat2 } from "node:fs/promises";
@@ -40416,15 +40639,15 @@ async function japanCounterpart(config2, global) {
   if (global.kind === "support_card" && jp.support_type !== global.support_type) return null;
   return jp;
 }
-async function withSharedLinks(config2, record2) {
-  if (!record2 || record2.server !== "global" || record2.kind !== "support_card") return record2;
-  const jp = await japanCounterpart(config2, record2);
-  if (!jp) return record2;
-  const sameChain = record2.training_event_ids?.length > 0 && JSON.stringify(record2.training_event_ids) === JSON.stringify(jp.training_event_ids);
+async function withSharedLinks(config2, record3) {
+  if (!record3 || record3.server !== "global" || record3.kind !== "support_card") return record3;
+  const jp = await japanCounterpart(config2, record3);
+  if (!jp) return record3;
+  const sameChain = record3.training_event_ids?.length > 0 && JSON.stringify(record3.training_event_ids) === JSON.stringify(jp.training_event_ids);
   const skills3 = sameChain ? await readIndex(config2, "global", "skill").catch(() => null) : null;
   const candidates = (jp.event_skill_ids_gametora ?? []).filter((id) => skills3 && Object.hasOwn(skills3.by_id, id));
   return {
-    ...record2,
+    ...record3,
     jp_supplement: {
       gametora_url: jp.gametora?.url ?? null,
       ...candidates.length ? { possible_event_skill_ids: candidates, global_rewards_confirmed: false } : {}
@@ -41113,10 +41336,12 @@ function buildMarkdown(builds, details = {}) {
         rules.rental_id && "Required rental #" + rules.rental_id,
         rules.rental_count === 0 && "No rental",
         rules.exception_reason,
-        ...(rules.preferences ?? []).filter((x) => !/^(?:simulations|lineup|additional_builds|append_to|report_jobs|report_tables|race_target)=/.test(x))
+        ...(rules.preferences ?? []).filter((x) => !/^(?:simulations|lineup|additional_builds|append_to|report_jobs|report_tables|race_target|user_requested_style)=/.test(x))
       ].filter(Boolean);
       if (restrictions.length) lines.push("**Constraints** \xB7 " + literal2(restrictions.join(" \xB7 ")));
     }
+    if (build.evolution_review?.length)
+      lines.push("#### Style and outfit evolutions", build.evolution_review.map((s) => "- " + literal2(s)).join("\n"));
     const variants = build.variants ?? [];
     if (variants.length) lines.push("The alternatives below use the recommended plan\u2019s guidance unless a section changes. Each deck has its own results and card comparisons.");
     if (variants.length && build.simulation) {
@@ -41478,8 +41703,9 @@ function registerBuildReports(server3) {
 }
 
 // src/tools/build-view.ts
-var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.14.0.html";
+var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.14.1.html";
 var BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.14.0.html",
   "ui://uma-build-advisor/build-view-v0.13.0.html",
   "ui://uma-build-advisor/build-view-v0.12.1.html",
   "ui://uma-build-advisor/build-view-v0.12.0.html",
@@ -41506,10 +41732,10 @@ var SupportCardArtworkSchema = external_exports.object({
     takeaway: external_exports.string().trim().min(1).max(280)
   }).strict()).min(1).max(2)
 }).strict();
-function supportDisplayName(record2, id) {
-  if (!record2) return `Support card ${id}`;
-  const englishSearchName = Array.isArray(record2.search_names) ? record2.search_names.find((name2) => typeof name2 === "string" && /[a-z]/i.test(name2)) : null;
-  return record2.name_text?.en || englishSearchName || record2.name_text?.ja || `Support card ${id}`;
+function supportDisplayName(record3, id) {
+  if (!record3) return `Support card ${id}`;
+  const englishSearchName = Array.isArray(record3.search_names) ? record3.search_names.find((name2) => typeof name2 === "string" && /[a-z]/i.test(name2)) : null;
+  return record3.name_text?.en || englishSearchName || record3.name_text?.ja || `Support card ${id}`;
 }
 function legacySwitches(others) {
   return others.map(({ variants: _variants, ...build }, index) => ({
@@ -41544,14 +41770,17 @@ async function present(input2) {
     const submitted = grouped ? lineupInputs(input2) : presentationInputs(input2);
     const step = grouped ? void 0 : input2.lineup;
     prior = await previousLineup(config2, submitted, input2.append_to, step);
+    for (const previous of prior?.builds ?? []) await reviewStyle(config2, previous);
     const { rows, stage } = await collectRows(config2, submitted, step);
     if (new Set(rows.map((b) => b.trainee.id)).size !== rows.length)
       throw Error("Use one row per trainee outfit. Place alternate decks under its variants.");
     for (const [i, row] of rows.entries()) {
       context = rows.length > 1 ? `Build ${i + 1} (trainee #${row.trainee.id}): ` : "";
+      readStyleInput(row);
       prepareResults(row);
       const built = await assembleBuild(config2, row);
       await attachResults(row, built.recommendation);
+      await reviewStyle(config2, built.recommendation);
       assembled.push(built);
     }
     if (stage) {
@@ -41595,7 +41824,8 @@ async function present(input2) {
     ].join("\n"),
     ...!others.length && !prior ? ["Only one trainee is in this widget. If recommending a team, include every trainee in a grouped call."] : [],
     ...ref && !prior ? ["To add a second group in this reply use append_to=" + ref.id + " on its first row."] : [],
-    report2.message
+    report2.message,
+    ...all2.filter((b) => b.evolution_review?.length).map((b) => b.trainee.name + " \xB7 " + b.evolution_review[0])
   ].join("\n\n") };
   const response = {
     content: [message, report2.embedded],
@@ -41676,7 +41906,7 @@ function registerBuildView(server3) {
     {
       ...presentationOptions,
       title: "Show a team of 2\u20135 Umamusume trainees",
-      description: "Use for every multi-trainee build, team, or selection of runners, including reserves and trainees you suggest. One call with the entire ordered builds array. Each entry has a trainee, role, six supports, its own rental, guidance and optional deck variants. Check Widget roster against the names in your answer. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. For a split lineup or 6\u201310 trainees make two calls using append_to with the first Build View UUID on the second. Verify Combined roster. Attach the full illustrated HTML report if supported, otherwise point to Save HTML or Download .md in Build View. Reports, proposal leads and replay data are cached privately for up to one day.",
+      description: "Use for every multi-trainee build, team, or selection of runners, including reserves and trainees you suggest. One call with the entire ordered builds array. Each entry has a trainee, role, six supports, its own rental, guidance and optional deck variants. Check Widget roster against the names in your answer. Select style from evolution_fit before comparing raw scores. Pass race_target per trainee. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. For a split lineup or 6\u201310 trainees make two calls using append_to with the first Build View UUID on the second. Verify Combined roster. Attach the full illustrated HTML report if supported, otherwise point to Save HTML or Download .md in Build View. Reports, proposal leads and replay data are cached privately for up to one day.",
       inputSchema: LineupInput,
       outputSchema: LineupResult
     },
@@ -41688,7 +41918,7 @@ function registerBuildView(server3) {
     {
       ...presentationOptions,
       title: "Open the interactive Umamusume Build View",
-      description: "Call before answering for one trainee, including revised or saved builds and requests to show the deck again. Displays the six game cards, skills and deck variants. Give each support_id a reason. Set owned:false for one rental with proposed LB. For multiple trainees use build.present_lineup or additional_builds. If one call per finalist is required, start lineup with the ordered outfit IDs, then use each returned draft UUID on the next call. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. For a split lineup or 6\u201310 trainees make two calls using append_to with the first Build View UUID on the second. Verify Combined roster. Attach the full illustrated HTML report if supported, otherwise point to Save HTML or Download .md in Build View. Reports, proposal leads and replay data are cached privately for up to one day.",
+      description: "Call before answering for one trainee, including revised or saved builds and requests to show the deck again. Displays the six game cards, skills and deck variants. Give each support_id a reason. Set owned:false for one rental with proposed LB. For multiple trainees use build.present_lineup or additional_builds. If one call per finalist is required, start lineup with the ordered outfit IDs, then use each returned draft UUID on the next call. Select style from evolution_fit before comparing raw scores. Pass race_target per trainee. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. For a split lineup or 6\u201310 trainees make two calls using append_to with the first Build View UUID on the second. Verify Combined roster. Attach the full illustrated HTML report if supported, otherwise point to Save HTML or Download .md in Build View. Reports, proposal leads and replay data are cached privately for up to one day.",
       inputSchema: PresentationInput,
       outputSchema: PresentationResult
     },
@@ -41719,22 +41949,22 @@ function registerBuildView(server3) {
         { type: "text", text: "Japanese in-game support-card artwork resolved by exact catalog ID from the installed game cache." }
       ];
       const results = cards.map((card, index) => {
-        const record2 = records[index];
-        const label2 = supportDisplayName(record2, card.support_id);
+        const record3 = records[index];
+        const label2 = supportDisplayName(record3, card.support_id);
         const image = payload.assets.find((asset) => asset.key === `${selectedServer}:support_card:${card.support_id}:portrait`);
         content.push({ type: "text", text: `${label2} (support ID ${card.support_id}): ${card.takeaway}` });
         if (image?.status === "available" && image.mime_type === "image/webp" && image.data_base64) {
           content.push({ type: "image", data: image.data_base64, mimeType: image.mime_type });
         } else {
-          content.push({ type: "text", text: record2 ? `Installed-game artwork unavailable: ${image?.reason || "the exact portrait is not in this host's verified cache"}` : "The exact support ID is absent from the selected catalog; no image was returned." });
+          content.push({ type: "text", text: record3 ? `Installed-game artwork unavailable: ${image?.reason || "the exact portrait is not in this host's verified cache"}` : "The exact support ID is absent from the selected catalog; no image was returned." });
         }
         return {
           support_id: card.support_id,
-          catalog_record_found: Boolean(record2),
+          catalog_record_found: Boolean(record3),
           label: label2,
           takeaway: card.takeaway,
-          artwork_status: image?.status || (record2 ? "missing" : "unresolved"),
-          reason: image?.reason || (record2 ? void 0 : "Exact ID is absent from the Japanese catalog.")
+          artwork_status: image?.status || (record3 ? "missing" : "unresolved"),
+          reason: image?.reason || (record3 ? void 0 : "Exact ID is absent from the Japanese catalog.")
         };
       });
       return {
@@ -41788,7 +42018,10 @@ async function queryInventory(config2, server3, options) {
   const result2 = await readProfile(config2, server3);
   if (result2.status !== "available") return result2;
   const profile = compactProfile(result2.profile);
-  const section = profile[options.section];
+  const section = options.section === "trainees" ? profile.trainees?.map((row, i) => {
+    const { rarity, awakening, ...trainee } = row ?? {};
+    return { ...trainee, ...traineeProgress(result2.profile.trainees?.[i]) };
+  }) ?? null : profile[options.section];
   const offset = options.offset ?? 0;
   const limit = options.limit ?? 20;
   const detail = options.detail ?? "summary";
@@ -42295,27 +42528,27 @@ function registerMaintenanceTools(server3) {
 }
 
 // src/tools/reference.ts
-async function enrich(config2, manifest, record2) {
-  if (!record2) return null;
-  const r = { ...await withSharedLinks(config2, record2) ?? record2 };
-  if (manifest.server === "ja" && ["training_event", "support_card", "trainee_outfit"].includes(record2.kind)) {
+async function enrich(config2, manifest, record3) {
+  if (!record3) return null;
+  const r = { ...await withSharedLinks(config2, record3) ?? record3 };
+  if (manifest.server === "ja" && ["training_event", "support_card", "trainee_outfit"].includes(record3.kind)) {
     const d = await readEvents(config2, manifest);
     if (d) {
-      if (record2.kind === "training_event") {
+      if (record3.kind === "training_event") {
         const outcomes2 = eventRecord(d, r.id, r.story_id);
         return outcomes2 ? { ...r, outcomes: outcomes2 } : r;
       }
-      const schedule = record2.kind === "support_card" ? d.supports[r.id] : d.trainees[r.id];
+      const schedule = record3.kind === "support_card" ? d.supports[r.id] : d.trainees[r.id];
       if (schedule) r.jp_event_ids = schedule;
     }
   }
   const x = await readEvidence(config2, manifest);
   if (!x) return r;
-  const { kind, id } = record2;
-  if (kind === "skill") return { ...r, base_cost: x.costs[id] ?? null, same_group: x.skill_groups[record2.group_id], linked_unique_versions: x.unique_links[id] };
-  if (kind === "trainee_outfit") return { ...r, awakening_evolutions: x.outfit_upgrades[id], route_rows: x.routes[record2.chara_id] };
-  if (kind === "support_card") return { ...r, level_caps_by_lb: x.caps[record2.rarity], event_link_status: r.jp_event_ids ? "Event skill links are leads. Read training_event IDs for community choices and limitations." : "Unverified associations. Choices and outcomes unavailable." };
-  if (kind === "scenario") return { ...r, scenario_name: x.scenarios[id], upgrade_conditions: record2.special_skill_upgrades?.map((row) => [row.replacement_skill_id, x.scenario_conditions[row.replacement_skill_id]]) };
+  const { kind, id } = record3;
+  if (kind === "skill") return { ...r, base_cost: x.costs[id] ?? null, same_group: x.skill_groups[record3.group_id], linked_unique_versions: x.unique_links[id] };
+  if (kind === "trainee_outfit") return { ...r, awakening_evolutions: x.outfit_upgrades[id], route_rows: x.routes[record3.chara_id] };
+  if (kind === "support_card") return { ...r, level_caps_by_lb: x.caps[record3.rarity], event_link_status: r.jp_event_ids ? "Event skill links are leads. Read training_event IDs for community choices and limitations." : "Unverified associations. Choices and outcomes unavailable." };
+  if (kind === "scenario") return { ...r, scenario_name: x.scenarios[id], upgrade_conditions: record3.special_skill_upgrades?.map((row) => [row.replacement_skill_id, x.scenario_conditions[row.replacement_skill_id]]) };
   return r;
 }
 function reply3(data) {
@@ -42337,7 +42570,7 @@ function registerReferenceTools(server3) {
         const events2 = await readEvents(config2, manifest);
         return reply3({
           server: selectedServer,
-          runtime_version: "0.14.0",
+          runtime_version: "0.14.1",
           manifest: compactManifest(manifest),
           ...selectedServer === "ja" ? { event_supplement: events2 ? { coverage: events2.coverage, feeds: events2.feeds, fallback_source: events2.source, scope: "Separate JP community supplement. Check the source on each record. Coverage counts parsed choices, including fields the simulator omits." } : null } : {},
           setup_warnings: warnings
@@ -42390,13 +42623,13 @@ function registerReferenceTools(server3) {
       try {
         const { config: config2 } = await loadConfig();
         const manifest = await readManifest(config2, selectedServer);
-        const record2 = manifest.coverage_status === "source_unavailable" ? null : await getRecord(config2, selectedServer, kind, id);
+        const record3 = manifest.coverage_status === "source_unavailable" ? null : await getRecord(config2, selectedServer, kind, id);
         return reply3({
           server: selectedServer,
           catalog_status: manifest.coverage_status,
           catalog_generated_at_utc: manifest.generated_at_utc,
-          record: await enrich(config2, manifest, record2),
-          status: record2 ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found"
+          record: await enrich(config2, manifest, record3),
+          status: record3 ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found"
         });
       } catch (error62) {
         return reply3({ server: selectedServer, kind, id, status: "unavailable", error: String(error62) });
@@ -42421,8 +42654,8 @@ function registerReferenceTools(server3) {
         const results = [];
         for (let start = 0; start < requests.length; start += 8) {
           results.push(...await Promise.all(requests.slice(start, start + 8).map(async ({ kind, id }) => {
-            const record2 = manifest.coverage_status === "source_unavailable" ? null : await getRecord(config2, selectedServer, kind, id);
-            return { kind, id, status: record2 ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found", record: await enrich(config2, manifest, record2) };
+            const record3 = manifest.coverage_status === "source_unavailable" ? null : await getRecord(config2, selectedServer, kind, id);
+            return { kind, id, status: record3 ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found", record: await enrich(config2, manifest, record3) };
           })));
         }
         return reply3(boundedPage(results, (records) => ({
@@ -42608,6 +42841,7 @@ var Context = external_exports.object({
   trainee: query.optional(),
   topic: Recall.shape.query,
   course_id: Recall.shape.course_id,
+  race_target: TargetFields.optional().describe("Supply distance and surface before choosing a style. Compare each outfit\u2019s evolution_fit and replacement triggers."),
   event: Recall.shape.event,
   objective: Recall.shape.objective,
   scenario_id: ID.optional(),
@@ -42653,13 +42887,14 @@ async function skillFacts(config2, server3, id, index) {
     sources: sources2
   };
 }
-async function outfit(config2, server3, id, index, owned, scenario) {
+async function outfit(config2, server3, id, index, owned, progress, target2, scenario) {
   const r = await getRecord(config2, server3, "trainee_outfit", id);
   if (!r) return { id, status: "unavailable" };
   const base = r.rarity_data?.find((x) => x.rarity === r.rarity);
   const versions = [
     ...new Set((r.rarity_data ?? []).flatMap((x) => x.skills.map((s) => String(s.skill_id))))
   ];
+  const evolution = await inspectEvolutions(config2, server3, r, index, target2, progress);
   const routes = index?.routes[r.chara_id]?.filter(([s]) => !s || !scenario || String(s) === String(scenario.id));
   return {
     id,
@@ -42672,10 +42907,9 @@ async function outfit(config2, server3, id, index, owned, scenario) {
     aptitudes_raw: base?.aptitudes_raw,
     skills: r.available_skills?.map((s) => [s.skill_id, s.skill_name, s.need_rank]),
     unique_skills: await Promise.all(versions.map((key) => skillFacts(config2, server3, key, index))),
-    evolutions: index?.outfit_upgrades[id]?.map((u) => ({
-      ...u,
-      base_skill_ids: r.available_skills.filter((s) => s.need_rank === u.rank).map((s) => s.skill_id)
-    })),
+    saved_progress: progress,
+    evolution_fit: evolution?.review,
+    evolutions: evolution?.options,
     succession_upgrades: r.special_skill_upgrades,
     event_ids: r.training_event_ids,
     career_routes: routes?.map(([scenario_id, set2, condition_set, priority]) => ({
@@ -42722,10 +42956,26 @@ async function readBuildContext(config2, input2) {
     ),
     scenario_id ? getRecord(config2, server3, "scenario", scenario_id) : void 0
   ]);
+  if (input2.course_id && input2.race_target?.course_id && input2.course_id !== input2.race_target.course_id)
+    throw Error("Conflicting race course IDs.");
+  const target2 = {
+    ...input2.race_target,
+    course_id: input2.race_target?.course_id ?? input2.course_id,
+    distance: input2.race_target?.distance ?? distances.find((d) => d === input2.objective)
+  };
   const outfits = await Promise.all(
     traineeIds.slice(outfit_offset, outfit_offset + 5).map((id) => {
-      const owned = profile?.trainees?.some((t) => String(t.trainee_outfit_id) === id && t.owned === true);
-      return outfit(config2, server3, id, extra, owned || (known("trainees") ? false : null), scenario);
+      const entry = profile?.trainees?.find((t) => String(t.trainee_outfit_id) === id && t.owned === true);
+      return outfit(
+        config2,
+        server3,
+        id,
+        extra,
+        entry ? true : known("trainees") ? false : null,
+        traineeProgress(entry),
+        target2,
+        scenario
+      );
     })
   );
   const filters2 = index.support_filters ?? {};
@@ -42840,7 +43090,7 @@ async function readBuildContext(config2, input2) {
       by_lb: caps && Object.fromEntries(
         (r.effects ?? []).map((e) => [
           effectName(e),
-          caps.map((level2) => regularAt(e.values_by_level, level2).value)
+          caps.map((level3) => regularAt(e.values_by_level, level3).value)
         ])
       ),
       event_ids: r.training_event_ids,
@@ -42857,7 +43107,7 @@ async function readBuildContext(config2, input2) {
       server: server3,
       trainee_id: traineeIds.length === 1 ? String(traineeIds[0]) : void 0,
       scenario_id,
-      course_id: input2.course_id,
+      course_id: target2.course_id,
       event: input2.event,
       objective: input2.objective,
       query: [input2.topic, ...skill_ids, ...support_queries].filter(Boolean).join(" ").slice(0, 140)
@@ -43005,6 +43255,21 @@ async function reply4(read) {
     return { isError: true, content: [{ type: "text", text: String(error62) }] };
   }
 }
+async function withEvolutionReview(config2, response) {
+  const report2 = response.result?.confirmation ?? response.result ?? response;
+  if (report2?.server !== "ja" || !report2.trainee_id || !report2.event_model?.race_target) return response;
+  const target2 = TargetFields.strip().safeParse(report2.event_model.race_target);
+  if (!target2.success) return response;
+  const data = await evolutionFor(
+    config2,
+    "ja",
+    report2.trainee_id,
+    target2.data,
+    { rarity: report2.rarity, awakening: report2.awakening }
+  ).catch(() => void 0);
+  const extended2 = { ...response, evolution_fit: data?.review };
+  return replyBytes(extended2) <= MCP_REPLY_BUDGET ? extended2 : response;
+}
 function registerBuildContext(mcp) {
   mcp.registerTool(
     "build.recall_evidence",
@@ -43084,7 +43349,7 @@ function registerBuildContext(mcp) {
       annotations: { ...annotations, readOnlyHint: false, idempotentHint: false },
       inputSchema: Queue
     },
-    (input2) => reply4((config2) => enqueue(config2, input2))
+    (input2) => reply4(async (config2) => withEvolutionReview(config2, await enqueue(config2, input2)))
   );
   mcp.registerTool(
     "build.career_status",
@@ -43094,7 +43359,7 @@ function registerBuildContext(mcp) {
       annotations,
       inputSchema: JobId.partial()
     },
-    (input2) => reply4(() => status(input2.job_id))
+    (input2) => reply4(async (config2) => withEvolutionReview(config2, await status(input2.job_id)))
   );
   mcp.registerTool(
     "build.cancel_careers",
@@ -43114,13 +43379,13 @@ function registerBuildContext(mcp) {
       annotations: { ...annotations, idempotentHint: false },
       inputSchema: Career
     },
-    (input2) => reply4((config2) => simulateCareer(config2, input2))
+    (input2) => reply4(async (config2) => withEvolutionReview(config2, await simulateCareer(config2, input2)))
   );
   mcp.registerTool(
     "build.get_context",
     {
       title: "Inspect collection, trainee and support evidence",
-      description: "Start JP or Global builds here. Includes prior_evidence across chats. Supply topic, course_id, event edition and objective for relevance. Optional trainee, scenario_id, skill_ids and support_queries. Browse support_types by offset or sort_effect. Inspect named copies and rental breakpoints, skill conditions, costs, evolution requirements and gaps. No strategic ranking.",
+      description: "Start JP or Global builds here. Check saved_progress and evolution_fit before selecting style. Supply race_target with distance and surface. Includes prior_evidence across chats. Supply topic, course_id, event edition and objective for relevance. Optional trainee, scenario_id, skill_ids and support_queries. Browse support_types by offset or sort_effect. Inspect named copies and rental breakpoints, skill conditions, costs, evolution requirements and gaps. No strategic ranking.",
       annotations,
       inputSchema: Context,
       outputSchema: ContextResult
@@ -43144,7 +43409,7 @@ function registerBuildContext(mcp) {
 var server2 = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.14.0"
+    version: "0.14.1"
   },
   {
     instructions: [

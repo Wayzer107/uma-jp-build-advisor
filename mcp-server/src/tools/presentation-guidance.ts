@@ -1,6 +1,7 @@
 // Cached tool lists can outlive a deployment. Include the same presentation
 // step in live lookup results, including the paths that reuse a saved run.
 export const PRESENT_BUILD =
+  "Rank styles by usable outfit evolution ranks before raw career points. Use build.get_context saved_progress, evolution_fit and replacement triggers. Base styles can reverse. Fund prerequisites, check unlock conditions and never stack a base with its evolution. " +
   "Before answering a build request, open the interactive Build View in this reply, even for a saved or unchanged deck. " +
   "For one trainee call build.present_recommendation with six supports and put alternate decks in variants. " +
   "For 2–5 trainees use one build.present_lineup or a single build.present_recommendation with additional_builds (cached schema: one constraints.preferences entry additional_builds= plus JSON of all remaining rows). " +
