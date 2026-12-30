@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { useApp, useHostStyleVariables } from "@modelcontextprotocol/ext-apps/react";
 import type { App } from "@modelcontextprotocol/ext-apps";
-import { hostDelivery, receive, unwrap, viewKey, type Envelope, type Result } from "./replay";
+import { combineDelivery, hostDelivery, receive, unwrap, viewKey, type Envelope, type Result } from "./replay";
 import type { BuildRecommendation } from "../../types/recommendation.js";
 import { Artwork, Avatar } from "./artwork";
 import { BuildRow, serverName } from "./BuildRow";
@@ -120,14 +120,18 @@ function AppView() {
   const deliver = useRef<(result: Envelope) => void>(() => {});
   const [notice, setNotice] = useState("");
   const { app, isConnected, error } = useApp({
-    appInfo: { name: "Umamusume Build Advisor", version: "0.15.0" },
+    appInfo: { name: "Umamusume Build Advisor", version: "0.15.1" },
     capabilities: {},
     onAppCreated: (bridge) => {
       deliver.current = (incoming) => {
         let result = unwrap(incoming);
         // Some hosts signal readiness before providing the MCP result.
-        if (!result.isError && !result.structuredContent && !result.content.length && !result._meta)
-          result = hostDelivery() ?? result;
+        if (!result.isError && !result.structuredContent && !result.content.length && !result._meta) {
+          const ready = hostDelivery();
+          if (!ready && last.current) return;
+          // On a remount receive() can still recover from widgetState alone.
+          result = ready ?? result;
+        }
         // The intermediate calls validate individual rows. Never show one of
         // them as a completed team, even when the host replays just the text.
         const first = result.content[0] as { type?: string; text?: string } | undefined;
@@ -146,6 +150,7 @@ function AppView() {
           }
           return;
         }
+        result = combineDelivery(last.current, result);
         last.current = result;
         const ticket = ++sequence.current;
         void receive(bridge, result, current.current).then(next => {
@@ -163,10 +168,14 @@ function AppView() {
   });
   useEffect(() => {
     if (!app) return;
+    // Native hosts may emit deltas without updating window.openai itself.
+    const delta: Record<string, unknown> = {};
     function globals(event?: Event) {
       const updated = (event as CustomEvent | undefined)?.detail?.globals;
       if (updated && !("toolOutput" in updated || "toolResponseMetadata" in updated)) return;
-      const result = hostDelivery(updated);
+      if (updated && "toolOutput" in updated) delta.toolOutput = updated.toolOutput;
+      if (updated && "toolResponseMetadata" in updated) delta.toolResponseMetadata = updated.toolResponseMetadata;
+      const result = hostDelivery(delta);
       if (result && (!current.current || !current.current.initial) && !progress) deliver.current(result);
     }
     window.addEventListener("openai:set_globals", globals);
@@ -186,7 +195,7 @@ function AppView() {
         <div><p role="alert">{notice}</p>
           {last.current && <button className="refine-cta" onClick={() => {
             setState(undefined);
-            deliver.current(last.current!);
+            deliver.current(combineDelivery(hostDelivery() ?? null, last.current!));
           }}>Retry saved build</button>}
         </div>
       ) : (

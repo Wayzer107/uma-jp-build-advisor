@@ -10,6 +10,14 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
+## Release 0.15.1 · Saved Mile comparison and widget compatibility
+
+Reproduced the reported load error using a saved six-trainee, 24-deck comparison. The cached 0.14.2 widget rejected the new JP bibliography identifier on every deck, including restored decks. The 0.15.0 widget could lose the earlier group when a host wrapped a result or omitted metadata and blocked replay. The screenshot does not establish which path occurred on the phone.
+
+The server sends explicit links to older displays and keeps a compact earlier group in the structured result when it fits. The current component retains outer metadata, combines matching deliveries and protects a complete roster against truncated echoes. The original jobs and scores are unchanged. The 900 KiB limit still applies. An oversized result can require a working restore tool. Artwork can be missing if the host drops metadata and blocks image calls.
+
+Deployed the Pi bundle and updated the existing private plugin in place. Verified both catalogs and profiles, plugin files and binding, tunnel readiness and control-plane polling. All 23 widget addresses returned the same HTML. Both bundles passed all 12 workflow checks. A connected presentation returned the complete combined roster. Chromium with a simulated host exercised all 24 decks using the connected response with follow-up calls blocked. Checked split and wrapped results, partial echoes, saved-state recovery, retry and 320, 390 and 1280 pixel layouts. The ordinary ChatGPT web and native mobile UIs were unavailable for inspection. A cached earlier widget that receives neither metadata nor a working restore bridge still needs the current HTML.
+
 ## Release 0.15.0 · JP Team Trials activation coverage
 
 [Activation v2](../activation.md) checks per-career displayed thresholds, estimates endurance, runner spacing, lane, duels and conditional skill counts, and keeps precondition timing separate. Unknown gates use an explicit 50% estimate before the Wit check. The Rust buyer and TypeScript ledger use matching stat cases. V1 Team Trials studies remain available by ID. Automatic matching and previews use v2 for new Team Trials comparisons. Global continues to use its own scoring index and explicit rates.

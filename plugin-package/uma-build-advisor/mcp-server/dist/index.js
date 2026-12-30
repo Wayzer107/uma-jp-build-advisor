@@ -37096,7 +37096,8 @@ var LineupReference = external_exports.object({
 var Membership = external_exports.object({
   current: LineupReference,
   earlier: LineupReference,
-  report_id: external_exports.string().uuid().optional()
+  report_id: external_exports.string().uuid().optional(),
+  previous_gzip: external_exports.string().max(900 * 1024).optional()
 });
 var Trainee = external_exports.object({ id: ID, name: external_exports.string(), gametora_url: link.optional(), reason: text });
 var ReportTables = external_exports.array(external_exports.object({
@@ -37262,8 +37263,22 @@ function guidance(original, review) {
   const added = [...new Set(review)].filter((line) => !original?.includes(line));
   return added.length ? [...original ?? [], ...added] : original;
 }
+function planWire(plan) {
+  const sim = plan.simulation;
+  const model = sim?.activation_model;
+  if (!model?.source_set || model.source_set === "jp-v1") return plan;
+  const { source_set, ...fields } = model;
+  return { ...plan, simulation: { ...sim, activation_model: { ...fields, sources: activationSources(sim) } } };
+}
+function withDisplaySources(build) {
+  const row = planWire(build);
+  const plans = row.variants;
+  if (!plans) return row;
+  const variants = plans.map(planWire);
+  return variants.every((v, i) => v === plans[i]) ? row : { ...row, variants };
+}
 function viewWire(build) {
-  const { race_target, user_requested_style, evolution_review, ...row } = build;
+  const { race_target, user_requested_style, evolution_review, ...row } = withDisplaySources(build);
   if (evolution_review?.length) {
     row.evolutions = guidance(row.evolutions, evolution_review);
     if (row.variants) row.variants = row.variants.map((plan) => ({
@@ -42181,8 +42196,9 @@ function registerBuildReports(server3) {
 }
 
 // src/tools/build-view.ts
-var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.15.0.html";
+var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.15.1.html";
 var BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.15.0.html",
   "ui://uma-build-advisor/build-view-v0.14.2.html",
   "ui://uma-build-advisor/build-view-v0.14.1.html",
   "ui://uma-build-advisor/build-view-v0.14.0.html",
@@ -42309,16 +42325,22 @@ async function present(input2) {
     report2.message,
     ...all2.filter((b) => b.evolution_review?.length).map((b) => b.trainee.name + " \xB7 " + b.evolution_review[0])
   ].join("\n\n") };
-  if (prior && ref) first.trainee = {
-    ...first.trainee,
-    lineup: { current: ref, earlier: prior.ref, report_id: report2.ref.report_id }
-  };
-  const earlier = prior && ref ? gzipSync2(JSON.stringify({
-    current: ref,
-    earlier: prior.ref,
-    builds: prior.builds,
-    details: prior.details
-  }), { level: 9 }).toString("base64") : void 0;
+  let earlier;
+  if (prior && ref) {
+    const pack = (rows) => gzipSync2(JSON.stringify({
+      current: ref,
+      earlier: prior.ref,
+      builds: rows,
+      details: prior.details
+    }), { level: 9 }).toString("base64");
+    const compact = pack(prior.builds);
+    const compatible = prior.builds.map(withDisplaySources);
+    earlier = compatible.every((b, i) => b === prior.builds[i]) ? compact : pack(compatible);
+    first.trainee = {
+      ...first.trainee,
+      lineup: { current: ref, earlier: prior.ref, report_id: report2.ref.report_id, previous_gzip: compact }
+    };
+  }
   const response = {
     content: [message, report2.link, report2.htmlLink],
     structuredContent: grouped ? { builds: wire } : !others.length ? first : {
@@ -42344,6 +42366,10 @@ async function present(input2) {
     response._meta.previous_gzip = void 0;
     budget = available();
   }
+  if (budget < 0 && first.trainee.lineup?.previous_gzip) {
+    delete first.trainee.lineup.previous_gzip;
+    budget = available();
+  }
   if (budget < 0) return { isError: true, content: [{
     type: "text",
     text: "Builds exceed the reply limit. Keep all trainees, use job references, trim repeated wording and omit optional card comparisons. Keep all five stats, SP, percentiles and requested decks."
@@ -42360,7 +42386,7 @@ async function present(input2) {
       checked_at: prior2.evidence_checked_at
     }).catch(() => void 0);
   }
-  const art = buildArt(all2);
+  const art = buildArt(prior ? [...builds, ...prior.builds] : builds);
   let artwork = budget > 2048 ? await loadGameImages(art, 0, budget) : void 0;
   if (artwork?.has_more && all2.length > 1) {
     const compact = await loadGameImages(art, 0, budget, true);
@@ -43069,7 +43095,7 @@ function registerReferenceTools(server3) {
         const events2 = await readEvents(config2, manifest);
         return reply3({
           server: selectedServer,
-          runtime_version: "0.15.0",
+          runtime_version: "0.15.1",
           manifest: compactManifest(manifest),
           ...selectedServer === "ja" ? { event_supplement: events2 ? { coverage: events2.coverage, feeds: events2.feeds, fallback_source: events2.source, scope: "Separate JP community supplement. Check the source on each record. Coverage counts parsed choices, including fields the simulator omits." } : null } : {},
           setup_warnings: warnings
@@ -43909,7 +43935,7 @@ function registerBuildContext(mcp) {
 var server2 = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.15.0"
+    version: "0.15.1"
   },
   {
     instructions: [

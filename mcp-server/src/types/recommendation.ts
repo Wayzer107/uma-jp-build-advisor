@@ -105,6 +105,7 @@ export const LineupReference = z.object({
 export const Membership = z.object({
   current: LineupReference, earlier: LineupReference,
   report_id: z.string().uuid().optional(),
+  previous_gzip: z.string().max(900 * 1024).optional(),
 });
 const Trainee = z.object({ id: ID, name: z.string(), gametora_url: link.optional(), reason: text });
 export const ReportTables = z.array(z.object({

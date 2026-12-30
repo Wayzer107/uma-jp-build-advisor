@@ -26,6 +26,17 @@ function object(v: unknown): v is Record<string, unknown> {
   return !!v && typeof v === "object" && !Array.isArray(v);
 }
 
+// A host can put the receipt and metadata outside a nested tool result.
+// Prefer the inner result's own fields, retaining the outer delivery's
+// missing pieces. pointers() still checks the receipt against membership.
+function enclosed(inner: Envelope, meta: unknown, content: unknown[] = []): Envelope {
+  return {
+    ...inner,
+    content: inner.content.length ? inner.content : content,
+    _meta: object(meta) ? { ...meta, ...(object(inner._meta) ? inner._meta : {}) } : inner._meta,
+  };
+}
+
 // Hosts may supply a standard result, a raw structured payload or a wrapped
 // MCP result. Only unwrap known envelopes. Never read report text as a command.
 export function unwrap(value: unknown, depth = 0): Envelope {
@@ -34,21 +45,21 @@ export function unwrap(value: unknown, depth = 0): Envelope {
   if (value.isError) return { content, isError: true };
   const meta = object(value._meta) ? value._meta : undefined;
   const inner = value.mcp_tool_result ?? meta?.mcp_tool_result ?? value.call_tool_result ?? meta?.call_tool_result;
-  if (object(inner) && !value.structuredContent) return unwrap(inner, depth + 1);
+  if (object(inner) && !value.structuredContent) return enclosed(unwrap(inner, depth + 1), meta, content);
   const wrapped = value.structuredContent;
-  if (object(wrapped) && wrapped.structuredContent) return unwrap(wrapped, depth + 1);
+  if (object(wrapped) && wrapped.structuredContent) return enclosed(unwrap(wrapped, depth + 1), meta, content);
   const payload = wrapped ?? (value.trainee || value.builds ? value : undefined);
   if (!payload) {
     const first = content[0];
     if (object(first) && typeof first.text === "string" && first.text.trimStart().startsWith("{")) {
       try {
         const parsed = unwrap(JSON.parse(first.text), depth + 1);
-        if (parsed.structuredContent) return { ...parsed, _meta: meta ?? parsed._meta };
+        if (parsed.structuredContent) return enclosed(parsed, meta);
       } catch { /* A text receipt may still have the original metadata. */ }
     }
   }
   const nested = object(inner) && object(inner._meta) ? inner._meta : undefined;
-  return { content, structuredContent: payload, _meta: nested ?? meta };
+  return { content, structuredContent: payload, _meta: nested ? { ...meta, ...nested } : meta };
 }
 
 export function hostDelivery(update?: unknown): Envelope | undefined {
@@ -58,8 +69,8 @@ export function hostDelivery(update?: unknown): Envelope | undefined {
   const meta = globals.toolResponseMetadata;
   const result = unwrap(meta);
   if (result.isError) return result;
-  if (result.structuredContent) return result;
-  if (object(globals.toolOutput)) return unwrap({ structuredContent: globals.toolOutput, _meta: meta });
+  if (result.structuredContent) return enclosed(result, meta);
+  if (object(globals.toolOutput)) return enclosed(unwrap(globals.toolOutput), meta);
   if (object(meta) && meta.lineup_ref) return { content: [], _meta: meta };
 }
 
@@ -107,6 +118,9 @@ function parseResult(result: Envelope): Result | null {
     }
   }
   applyWireExtras(builds, meta?.view_extras);
+  // pointers() reads the transport copy from the envelope. Keep it out of
+  // the parsed plans used for rendering and comparing subsequent deliveries.
+  if (builds[0].trainee.lineup) delete builds[0].trainee.lineup.previous_gzip;
   return { builds, initial: meta?.artwork, details: meta?.card_details ?? {}, markdown };
 }
 
@@ -161,9 +175,36 @@ function pointers(result: Envelope) {
   return {
     current: verified(pointer(meta?.lineup_ref, "Build View "), membership?.current),
     earlier: verified(pointer(meta?.previous_lineup, "Earlier Build View "), membership?.earlier),
+    packed: membership?.previous_gzip,
     expected: Math.max(Number(roster?.[1] ?? 0), meta?.lineup_ids?.length ?? 0),
     ids: meta?.lineup_ids, report, header,
   };
+}
+
+function mirrorsOnly(payload: unknown) {
+  return object(payload) && !payload.additional_builds && Array.isArray(payload.variants) &&
+    payload.variants.some(v => object(v) && "lineup_index" in v);
+}
+
+// A truncated echo must not cancel an in-flight complete delivery. Only
+// combine fragments for the exact same presentation, including on retry.
+export function combineDelivery(last: Envelope | null, incoming: Envelope): Envelope {
+  if (!last || incoming.isError || last.isError) return incoming;
+  try {
+    const a = pointers(last).current, b = pointers(incoming).current;
+    if (!a || !b || !sameRef(a, b)) return incoming;
+    if (last.structuredContent && incoming.structuredContent && last.structuredContent !== incoming.structuredContent) {
+      function complete(result: Envelope, ref: Ref) {
+        const rows = parseResult(result)?.builds;
+        return rows?.length === ref.count && rows[0].server === ref.server && !mirrorsOnly(result.structuredContent);
+      }
+      if (!complete(incoming, b) && complete(last, a)) return enclosed(last, incoming._meta, incoming.content);
+    }
+    return enclosed({ ...incoming, structuredContent: incoming.structuredContent ?? last.structuredContent },
+      last._meta, last.content);
+  } catch {
+    return incoming;
+  }
 }
 
 // Store references only, scoped to this widget. Never look up a "latest" team.
@@ -225,9 +266,9 @@ const Packed = z.object({
 
 // The previous group is self-contained in the last widget. Bound both the
 // input and the decompressed byte count before parsing an untrusted replay.
-async function inlineGroup(meta: unknown, current: Ref, earlier: Ref) {
-  if (!object(meta) || typeof meta.previous_gzip !== "string" || meta.previous_gzip.length > 921600) return;
-  const bytes = Uint8Array.from(atob(meta.previous_gzip), c => c.charCodeAt(0));
+async function inlineGroup(packed: unknown, current: Ref, earlier: Ref) {
+  if (typeof packed !== "string" || packed.length > 921600) return;
+  const bytes = Uint8Array.from(atob(packed), c => c.charCodeAt(0));
   const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
   const decoder = new TextDecoder("utf-8", { fatal: true });
   let raw = "", size = 0;
@@ -270,10 +311,8 @@ export async function receive(app: App, result: Envelope, previous: Result | nul
     linked = !!earlier;
     if (ref && ((info.expected && ref.count !== info.expected) || (next && next.builds[0].server !== ref.server)))
       throw Error("Inconsistent Build View.");
-    const raw = result.structuredContent as { additional_builds?: unknown; variants?: unknown[] } | undefined;
-    const mirrorsOnly = ref && !raw?.additional_builds && Array.isArray(raw?.variants) &&
-      raw.variants.some(v => v && typeof v === "object" && "lineup_index" in v);
-    if (!next || next.builds.length < (ref?.count ?? info.expected) || (!direct && ref) || mirrorsOnly) {
+    if (!next || next.builds.length < (ref?.count ?? info.expected) || (!direct && ref) ||
+        (ref && mirrorsOnly(result.structuredContent))) {
       if (!ref) return linked ? null : previous;
       const recovered = await restore(app, ref);
       const rows = recovered.result.builds;
@@ -303,9 +342,12 @@ export async function receive(app: App, result: Envelope, previous: Result | nul
         (previous.presentationId === earlier.id && !previous.initialIndex &&
           previous.builds.length === earlier.count && previous.builds.every(b => b.server === earlier!.server))
       );
+      const packed = object(result._meta) ? result._meta.previous_gzip : undefined;
       const first = cached
         ? { result: { builds: previous.builds.slice(0, earlier.count), details: previous.details }, earlier: undefined }
-        : await inlineGroup(result._meta, ref, earlier).catch(() => undefined) ?? await restore(app, earlier);
+        : await inlineGroup(info.packed, ref, earlier).catch(() => undefined)
+          ?? (packed !== info.packed ? await inlineGroup(packed, ref, earlier).catch(() => undefined) : undefined)
+          ?? await restore(app, earlier);
       const builds = [...first.result.builds, ...next.builds];
       if (first.earlier || new Set(builds.map(b => b.trainee.id)).size !== builds.length)
         throw Error("Invalid linked roster.");

@@ -1,5 +1,5 @@
 import { gzipSync } from "node:zlib";
-import { viewWire, wireExtras } from "../types/view-wire.js";
+import { viewWire, wireExtras, withDisplaySources } from "../types/view-wire.js";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -24,10 +24,11 @@ import { loadGameImages } from "./game-images.js";
 import type { ImageRequest } from "../types/game-images.js";
 import { MCP_REPLY_BUDGET } from "./response-budget.js";
 
-const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.15.0.html";
+const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.15.1.html";
 // Existing ChatGPT connections may retain a previous tool descriptor. Keep
 // those resource addresses readable rather than breaking presentation.
 const BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.15.0.html",
   "ui://uma-build-advisor/build-view-v0.14.2.html",
   "ui://uma-build-advisor/build-view-v0.14.1.html",
   "ui://uma-build-advisor/build-view-v0.14.0.html",
@@ -160,12 +161,20 @@ async function present(input: z.infer<typeof PresentationInput> | z.infer<typeof
     report.message,
     ...all.filter(b => b.evolution_review?.length).map(b => b.trainee.name + " · " + b.evolution_review![0]),
   ].join("\n\n") };
-  // Both group identities travel with the row even on structured-only replays.
-  // Keep the earlier data in widget-only metadata, out of the conversation.
-  if (prior && ref) first.trainee = { ...first.trainee,
-    lineup: { current: ref, earlier: prior.ref, report_id: report.ref.report_id } };
-  const earlier = prior && ref ? gzipSync(JSON.stringify({ current: ref, earlier: prior.ref,
-    builds: prior.builds, details: prior.details }), { level: 9 }).toString("base64") : undefined;
+  // Cached widgets read metadata and require explicit bibliography links.
+  // Hosts can also replay only structuredContent and block widget calls. In
+  // that channel the current widget understands the smaller, original rows.
+  let earlier: string | undefined;
+  if (prior && ref) {
+    const pack = (rows: BuildRecommendation[]) => gzipSync(JSON.stringify({
+      current: ref, earlier: prior.ref, builds: rows, details: prior.details,
+    }), { level: 9 }).toString("base64");
+    const compact = pack(prior.builds);
+    const compatible = prior.builds.map(withDisplaySources);
+    earlier = compatible.every((b, i) => b === prior.builds[i]) ? compact : pack(compatible);
+    first.trainee = { ...first.trainee,
+      lineup: { current: ref, earlier: prior.ref, report_id: report.ref.report_id, previous_gzip: compact } };
+  }
   const response = {
     content: [message, report.link, report.htmlLink] as (typeof message | typeof report.embedded | typeof report.link)[],
     structuredContent: grouped ? { builds: wire } : !others.length ? first : {
@@ -189,8 +198,14 @@ async function present(input: z.infer<typeof PresentationInput> | z.infer<typeof
   // Both original files always have their own private resource in content.
   const available = () => MCP_REPLY_BUDGET - Buffer.byteLength(JSON.stringify(response)) - 512;
   let budget = available();
+  // When only one copy fits, current clients can use the structured copy
+  // both with and without metadata. Older clients can still request replay.
   if (budget < 0 && response._meta.previous_gzip) {
     response._meta.previous_gzip = undefined;
+    budget = available();
+  }
+  if (budget < 0 && first.trainee.lineup?.previous_gzip) {
+    delete first.trainee.lineup.previous_gzip;
     budget = available();
   }
   if (budget < 0) return { isError: true, content: [{ type: "text" as const,
@@ -205,7 +220,9 @@ async function present(input: z.infer<typeof PresentationInput> | z.infer<typeof
       urls: [], checked_at: prior.evidence_checked_at,
     }).catch(() => undefined);
   }
-  const art = buildArt(all);
+  // A linked result opens on the first newly submitted deck. Load its
+  // supports first even when only a few previews fit alongside the roster.
+  const art = buildArt(prior ? [...builds, ...prior.builds] : builds);
   let artwork = budget > 2048 ? await loadGameImages(art, 0, budget) : undefined;
   if (artwork?.has_more && all.length > 1) {
     const compact = await loadGameImages(art, 0, budget, true);

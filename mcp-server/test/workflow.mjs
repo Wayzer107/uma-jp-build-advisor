@@ -459,11 +459,14 @@ test("JP linked groups render without a restore tool, including a 1+2 and a 5+5 
         assert.equal(r.reportRef.report_id, last._meta.report_ref.report_id);
       }
       const cached = await receive(bridge, first, null);
-      const damaged = { ...last, _meta: { ...last._meta, previous_gzip: "invalid" } };
+      const damaged = structuredClone(last);
+      damaged._meta.previous_gzip = "invalid";
+      delete damaged.structuredContent.builds[0].trainee.lineup.previous_gzip;
       assert.deepEqual((await receive(bridge, damaged, cached)).builds.map(b => b.trainee.id), ids);
       assert.equal(calls, 0);
       assert.equal(await receive(bridge, damaged, null), null);
-      assert.equal(await receive(bridge, { content: [], structuredContent: last.structuredContent }, null), null);
+      assert.deepEqual((await receive(bridge, { content: [], structuredContent: last.structuredContent }, null))
+        ?.builds.map(b => b.trainee.id), ids);
       const restore = await ok("build.restore_lineup", { server: "ja", id: first._meta.lineup_ref.id });
       globalThis.window.openai = { callTool: async () => restore };
       assert.deepEqual((await receive(bridge, damaged, null)).builds.map(b => b.trainee.id), ids);

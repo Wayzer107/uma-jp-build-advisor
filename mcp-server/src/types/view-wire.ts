@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { activationSources } from "./finish.js";
 import { BuildRecommendationSchema, ID, type BuildRecommendation } from "./recommendation.js";
 
 // Cached 0.14.0 views reject unknown top-level keys, including on restore.
@@ -18,8 +19,27 @@ function guidance(original: string[] | undefined, review: string[]) {
   return added.length ? [...(original ?? []), ...added] : original;
 }
 
+// The 0.14.x display schema only recognizes the original bibliography ID.
+// Send explicit links for newer editions, including on every alternate deck.
+// Keep the saved jobs, reports and snapshots in their original compact form.
+function planWire<T extends Pick<BuildRecommendation, "simulation">>(plan: T): T {
+  const sim = plan.simulation;
+  const model = sim?.activation_model;
+  if (!model?.source_set || model.source_set === "jp-v1") return plan;
+  const { source_set, ...fields } = model;
+  return { ...plan, simulation: { ...sim, activation_model: { ...fields, sources: activationSources(sim) } } };
+}
+
+export function withDisplaySources(build: BuildRecommendation): BuildRecommendation {
+  const row = planWire(build);
+  const plans = row.variants;
+  if (!plans) return row;
+  const variants = plans.map(planWire);
+  return variants.every((v, i) => v === plans[i]) ? row : { ...row, variants };
+}
+
 export function viewWire(build: BuildRecommendation): BuildRecommendation {
-  const { race_target, user_requested_style, evolution_review, ...row } = build;
+  const { race_target, user_requested_style, evolution_review, ...row } = withDisplaySources(build);
   if (evolution_review?.length) {
     row.evolutions = guidance(row.evolutions, evolution_review);
     if (row.variants) row.variants = row.variants.map(plan => ({
