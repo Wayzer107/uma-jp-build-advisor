@@ -15,7 +15,7 @@ export const Evaluation = z.object({
 export type Evaluation = z.infer<typeof Evaluation>;
 export type CardDetails = {
   rarity: string;
-  stats: { name: string; values: Record<string, number> }[];
+  stats: { name: string; values: Record<string, number | "?"> }[];
   unique: string[];
 };
 export const Metrics = z.object({

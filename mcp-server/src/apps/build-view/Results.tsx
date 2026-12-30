@@ -1,10 +1,44 @@
 import type { BuildRecommendation, Plan } from "../../types/recommendation.js";
-import { labels, metrics } from "../../types/finish.js";
-import { shortName } from "./primitives";
+import { activationSources, labels, metrics, scoreNotes, type Outcome } from "../../types/finish.js";
+import { Disclosure, Link, shortName } from "./primitives";
 
 function difference(a: number, b: number) {
   const change = Math.round((a - b) * 10) / 10;
   return (change > 0 ? "+" : "") + change;
+}
+
+const pointsFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+
+function PersonalPoints({ result }: { result: Outcome }) {
+  const score = result.team_trials_points;
+  if (!score) return null;
+  const sources = activationSources(result);
+  // Show team win once outside the personal subtotal and disclosure.
+  const notes = scoreNotes({ ...result, team_trials_points: { ...score, team_win_separate: undefined } });
+  const teamWin = score.omitted?.includes("team win") ? undefined : score.team_win_separate;
+  return (
+    <section className="personal-score" aria-label="Team Trials scoring">
+      <h3>Personal points per race</h3>
+      <dl>
+        {(["mean", "p10", "p50", "p90"] as const).map(key => (
+          <div key={key}>
+            <dt>{key === "mean" ? "Mean" : key.toUpperCase()}</dt>
+            <dd>{pointsFormat.format(score[key])}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="muted">
+        Personal subtotal. {teamWin == null ? "Team win excluded." :
+          "Add " + pointsFormat.format(teamWin) + " team win points once per team."}
+      </p>
+      {(notes.length > 0 || sources.length > 0) && (
+        <Disclosure label="Scoring details and assumptions">
+          {notes.map((text, i) => <p key={i}>{text}</p>)}
+          {sources.map((url, i) => <p key={"source-" + i}><Link href={url}>Source {i + 1} · {new URL(url).hostname}</Link></p>)}
+        </Disclosure>
+      )}
+    </section>
+  );
 }
 
 export function Results({ plan, base }: { plan: Plan; base: BuildRecommendation }) {
@@ -51,6 +85,7 @@ export function Results({ plan, base }: { plan: Plan; base: BuildRecommendation 
       </table>
       {result && <p className="muted">P50 is the median. P10 to P90 covers the middle 80% of modeled careers. SP is before purchases.
         {baseline && " Δ mean compares with Recommended. Small changes may be sampling noise."}</p>}
+      {result?.team_trials_points && <PersonalPoints result={result} />}
       {changes.length > 0 && <p><b>Changes</b> · {changes.join(" · ")}</p>}
     </section>
   );

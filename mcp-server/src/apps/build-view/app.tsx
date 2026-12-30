@@ -6,6 +6,7 @@ import { receive, viewKey, type Result } from "./replay";
 import type { BuildRecommendation } from "../../types/recommendation.js";
 import { Artwork, Avatar } from "./artwork";
 import { BuildRow, serverName } from "./BuildRow";
+import { ReportActions } from "./ReportActions";
 import { Icon, shortName } from "./primitives";
 import "./styles.css";
 
@@ -22,7 +23,7 @@ function traineeLabels(builds: BuildRecommendation[]) {
 
 function Lineup({ app, result }: { app: App; result: Result }) {
   const { builds, details, initial } = result;
-  const [active, setActive] = useState<number | null>(0);
+  const [active, setActive] = useState<number | null>(result.initialIndex ?? 0);
   const [plans, setPlans] = useState(() => builds.map(() => 0));
   const [open, setOpen] = useState(() => builds.map(() => false));
   const comparing = active === null;
@@ -49,9 +50,7 @@ function Lineup({ app, result }: { app: App; result: Result }) {
   }
   return (
     <Artwork app={app} builds={builds} initial={initial}>
-      {builds.length > 1 && (
-        <p className="roster-count">{builds.length} trainees · {comparing ? "Comparing all builds" : "Select a trainee to view their decks"}</p>
-      )}
+      <ReportActions app={app} result={result} />
       {builds.length > 1 && (
         <div className="trainees" role="group" aria-label="Switch trainee">
           {builds.map((build, i) => (
@@ -118,7 +117,7 @@ function AppView() {
   const current = useRef<Result | null>(null);
   const sequence = useRef(0);
   const { app, isConnected, error } = useApp({
-    appInfo: { name: "Umamusume Build Advisor", version: "0.13.0" },
+    appInfo: { name: "Umamusume Build Advisor", version: "0.14.0" },
     capabilities: {},
     onAppCreated: (bridge) => {
       bridge.ontoolresult = (result) => {

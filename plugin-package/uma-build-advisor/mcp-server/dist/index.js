@@ -12,8 +12,8 @@ var __commonJS = (cb, mod) => function __require() {
   }
 };
 var __export = (target2, all2) => {
-  for (var name in all2)
-    __defProp(target2, name, { get: all2[name], enumerable: true });
+  for (var name2 in all2)
+    __defProp(target2, name2, { get: all2[name2], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -194,9 +194,9 @@ var require_scope = __commonJS({
     exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = void 0;
     var code_1 = require_code();
     var ValueError = class extends Error {
-      constructor(name) {
-        super(`CodeGen: "code" for ${name} not defined`);
-        this.value = name.value;
+      constructor(name2) {
+        super(`CodeGen: "code" for ${name2} not defined`);
+        this.value = name2.value;
       }
     };
     var UsedValueState;
@@ -263,8 +263,8 @@ var require_scope = __commonJS({
         var _a3;
         if (value2.ref === void 0)
           throw new Error("CodeGen: ref must be passed in value");
-        const name = this.toName(nameOrPrefix);
-        const { prefix } = name;
+        const name2 = this.toName(nameOrPrefix);
+        const { prefix } = name2;
         const valueKey = (_a3 = value2.key) !== null && _a3 !== void 0 ? _a3 : value2.ref;
         let vs = this._values[prefix];
         if (vs) {
@@ -274,12 +274,12 @@ var require_scope = __commonJS({
         } else {
           vs = this._values[prefix] = /* @__PURE__ */ new Map();
         }
-        vs.set(valueKey, name);
+        vs.set(valueKey, name2);
         const s = this._scope[prefix] || (this._scope[prefix] = []);
         const itemIndex = s.length;
         s[itemIndex] = value2.ref;
-        name.setValue(value2, { property: prefix, itemIndex });
-        return name;
+        name2.setValue(value2, { property: prefix, itemIndex });
+        return name2;
       }
       getValue(prefix, keyOrRef) {
         const vs = this._values[prefix];
@@ -288,17 +288,17 @@ var require_scope = __commonJS({
         return vs.get(keyOrRef);
       }
       scopeRefs(scopeName, values = this._values) {
-        return this._reduceValues(values, (name) => {
-          if (name.scopePath === void 0)
-            throw new Error(`CodeGen: name "${name}" has no value`);
-          return (0, code_1._)`${scopeName}${name.scopePath}`;
+        return this._reduceValues(values, (name2) => {
+          if (name2.scopePath === void 0)
+            throw new Error(`CodeGen: name "${name2}" has no value`);
+          return (0, code_1._)`${scopeName}${name2.scopePath}`;
         });
       }
       scopeCode(values = this._values, usedValues, getCode) {
-        return this._reduceValues(values, (name) => {
-          if (name.value === void 0)
-            throw new Error(`CodeGen: name "${name}" has no value`);
-          return name.value.code;
+        return this._reduceValues(values, (name2) => {
+          if (name2.value === void 0)
+            throw new Error(`CodeGen: name "${name2}" has no value`);
+          return name2.value.code;
         }, usedValues, getCode);
       }
       _reduceValues(values, valueCode, usedValues = {}, getCode) {
@@ -308,20 +308,20 @@ var require_scope = __commonJS({
           if (!vs)
             continue;
           const nameSet = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
-          vs.forEach((name) => {
-            if (nameSet.has(name))
+          vs.forEach((name2) => {
+            if (nameSet.has(name2))
               return;
-            nameSet.set(name, UsedValueState.Started);
-            let c = valueCode(name);
+            nameSet.set(name2, UsedValueState.Started);
+            let c = valueCode(name2);
             if (c) {
               const def = this.opts.es5 ? exports.varKinds.var : exports.varKinds.const;
-              code = (0, code_1._)`${code}${def} ${name} = ${c};${this.opts._n}`;
-            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name)) {
+              code = (0, code_1._)`${code}${def} ${name2} = ${c};${this.opts._n}`;
+            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name2)) {
               code = (0, code_1._)`${code}${c}${this.opts._n}`;
             } else {
-              throw new ValueError(name);
+              throw new ValueError(name2);
             }
-            nameSet.set(name, UsedValueState.Completed);
+            nameSet.set(name2, UsedValueState.Completed);
           });
         }
         return code;
@@ -398,10 +398,10 @@ var require_codegen = __commonJS({
       }
     };
     var Def = class extends Node {
-      constructor(varKind, name, rhs) {
+      constructor(varKind, name2, rhs) {
         super();
         this.varKind = varKind;
-        this.name = name;
+        this.name = name2;
         this.rhs = rhs;
       }
       render({ es5, _n }) {
@@ -621,17 +621,17 @@ var require_codegen = __commonJS({
       }
     };
     var ForRange = class extends For {
-      constructor(varKind, name, from, to) {
+      constructor(varKind, name2, from, to) {
         super();
         this.varKind = varKind;
-        this.name = name;
+        this.name = name2;
         this.from = from;
         this.to = to;
       }
       render(opts) {
         const varKind = opts.es5 ? scope_1.varKinds.var : this.varKind;
-        const { name, from, to } = this;
-        return `for(${varKind} ${name}=${from}; ${name}<${to}; ${name}++)` + super.render(opts);
+        const { name: name2, from, to } = this;
+        return `for(${varKind} ${name2}=${from}; ${name2}<${to}; ${name2}++)` + super.render(opts);
       }
       get names() {
         const names = addExprNames(super.names, this.from);
@@ -639,11 +639,11 @@ var require_codegen = __commonJS({
       }
     };
     var ForIter = class extends For {
-      constructor(loop, varKind, name, iterable) {
+      constructor(loop, varKind, name2, iterable) {
         super();
         this.loop = loop;
         this.varKind = varKind;
-        this.name = name;
+        this.name = name2;
         this.iterable = iterable;
       }
       render(opts) {
@@ -660,9 +660,9 @@ var require_codegen = __commonJS({
       }
     };
     var Func = class extends BlockNode {
-      constructor(name, args, async) {
+      constructor(name2, args, async) {
         super();
-        this.name = name;
+        this.name = name2;
         this.args = args;
         this.async = async;
       }
@@ -749,10 +749,10 @@ var require_codegen = __commonJS({
       }
       // reserves unique name in the external scope and assigns value to it
       scopeValue(prefixOrName, value2) {
-        const name = this._extScope.value(prefixOrName, value2);
-        const vs = this._values[name.prefix] || (this._values[name.prefix] = /* @__PURE__ */ new Set());
-        vs.add(name);
-        return name;
+        const name2 = this._extScope.value(prefixOrName, value2);
+        const vs = this._values[name2.prefix] || (this._values[name2.prefix] = /* @__PURE__ */ new Set());
+        vs.add(name2);
+        return name2;
       }
       getScopeValue(prefix, keyOrRef) {
         return this._extScope.getValue(prefix, keyOrRef);
@@ -766,11 +766,11 @@ var require_codegen = __commonJS({
         return this._extScope.scopeCode(this._values);
       }
       _def(varKind, nameOrPrefix, rhs, constant) {
-        const name = this._scope.toName(nameOrPrefix);
+        const name2 = this._scope.toName(nameOrPrefix);
         if (rhs !== void 0 && constant)
-          this._constants[name.str] = rhs;
-        this._leafNode(new Def(varKind, name, rhs));
-        return name;
+          this._constants[name2.str] = rhs;
+        this._leafNode(new Def(varKind, name2, rhs));
+        return name2;
       }
       // `const` declaration (`var` in es5 mode)
       const(nameOrPrefix, rhs, _constant) {
@@ -851,20 +851,20 @@ var require_codegen = __commonJS({
       }
       // `for` statement for a range of values
       forRange(nameOrPrefix, from, to, forBody, varKind = this.opts.es5 ? scope_1.varKinds.var : scope_1.varKinds.let) {
-        const name = this._scope.toName(nameOrPrefix);
-        return this._for(new ForRange(varKind, name, from, to), () => forBody(name));
+        const name2 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForRange(varKind, name2, from, to), () => forBody(name2));
       }
       // `for-of` statement (in es5 mode replace with a normal for loop)
       forOf(nameOrPrefix, iterable, forBody, varKind = scope_1.varKinds.const) {
-        const name = this._scope.toName(nameOrPrefix);
+        const name2 = this._scope.toName(nameOrPrefix);
         if (this.opts.es5) {
           const arr = iterable instanceof code_1.Name ? iterable : this.var("_arr", iterable);
           return this.forRange("_i", 0, (0, code_1._)`${arr}.length`, (i) => {
-            this.var(name, (0, code_1._)`${arr}[${i}]`);
-            forBody(name);
+            this.var(name2, (0, code_1._)`${arr}[${i}]`);
+            forBody(name2);
           });
         }
-        return this._for(new ForIter("of", varKind, name, iterable), () => forBody(name));
+        return this._for(new ForIter("of", varKind, name2, iterable), () => forBody(name2));
       }
       // `for-in` statement.
       // With option `ownProperties` replaced with a `for-of` loop for object keys
@@ -872,8 +872,8 @@ var require_codegen = __commonJS({
         if (this.opts.ownProperties) {
           return this.forOf(nameOrPrefix, (0, code_1._)`Object.keys(${obj})`, forBody);
         }
-        const name = this._scope.toName(nameOrPrefix);
-        return this._for(new ForIter("in", varKind, name, obj), () => forBody(name));
+        const name2 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForIter("in", varKind, name2, obj), () => forBody(name2));
       }
       // end `for` loop
       endFor() {
@@ -938,8 +938,8 @@ var require_codegen = __commonJS({
         return this;
       }
       // `function` heading (or definition if funcBody is passed)
-      func(name, args = code_1.nil, async, funcBody) {
-        this._blockNode(new Func(name, args, async));
+      func(name2, args = code_1.nil, async, funcBody) {
+        this._blockNode(new Func(name2, args, async));
         if (funcBody)
           this.code(funcBody).endFunc();
         return this;
@@ -2793,11 +2793,11 @@ var require_validate = __commonJS({
         jsonPointer = $data;
         data = names_1.default.rootData;
       } else {
-        const matches = RELATIVE_JSON_POINTER.exec($data);
-        if (!matches)
+        const matches2 = RELATIVE_JSON_POINTER.exec($data);
+        if (!matches2)
           throw new Error(`Invalid JSON-pointer: ${$data}`);
-        const up = +matches[1];
-        jsonPointer = matches[2];
+        const up = +matches2[1];
+        jsonPointer = matches2[2];
         if (jsonPointer === "#") {
           if (up >= dataLevel)
             throw new Error(errorMsg("property/index", up));
@@ -3621,10 +3621,10 @@ var require_schemes = __commonJS({
         "urn:uuid"
       ]
     );
-    function isValidSchemeName(name) {
+    function isValidSchemeName(name2) {
       return supportedSchemeNames.indexOf(
         /** @type {*} */
-        name
+        name2
       ) !== -1;
     }
     function wsIsSecure(wsComponent) {
@@ -3684,11 +3684,11 @@ var require_schemes = __commonJS({
         urnComponent.error = "URN can not be parsed";
         return urnComponent;
       }
-      const matches = urnComponent.path.match(URN_REG);
-      if (matches && matches[0] === urnComponent.path) {
+      const matches2 = urnComponent.path.match(URN_REG);
+      if (matches2 && matches2[0] === urnComponent.path) {
         const scheme = options.scheme || urnComponent.scheme || "urn";
-        urnComponent.nid = matches[1].toLowerCase();
-        urnComponent.nss = matches[2];
+        urnComponent.nid = matches2[1].toLowerCase();
+        urnComponent.nss = matches2[2];
         const urnScheme = `${scheme}:${options.nid || urnComponent.nid}`;
         const schemeHandler = getSchemeHandler(urnScheme);
         urnComponent.path = void 0;
@@ -4002,8 +4002,8 @@ var require_fast_uri = __commonJS({
     var URI_PARSE = /^(?:([^#/:?]+):)?(?:\/\/((?:([^#/?@]*)@)?(\[[^#/?\]]+\]|[^#/:?]*)(?::(\d*))?))?([^#?]*)(?:\?([^#]*))?(?:#((?:.|[\n\r])*))?/u;
     var AUTHORITY_PREFIX = /^(?:[^#/:?]+:)?\/\/([^/?#]*)/;
     var AUTHORITY_INTRODUCER_REGION = /^(?:[^#/:?]+:)?([/\\\t\n\r]*)/;
-    function getParseError(parsed, matches) {
-      if (matches[2] !== void 0 && parsed.path && parsed.path[0] !== "/") {
+    function getParseError(parsed, matches2) {
+      if (matches2[2] !== void 0 && parsed.path && parsed.path[0] !== "/") {
         return 'URI path must start with "/" when authority is present.';
       }
       if (typeof parsed.port === "number" && (parsed.port < 0 || parsed.port > 65535)) {
@@ -4025,9 +4025,9 @@ var require_fast_uri = __commonJS({
     function isIPLiteral(host) {
       return host[0] === "[" && host[host.length - 1] === "]";
     }
-    function hasMalformedComponentPercentEncoding(matches) {
-      const host = matches[4];
-      return hasMalformedPercentEncoding(matches[3]) || host !== void 0 && !isIPLiteral(host) && hasMalformedPercentEncoding(host) || hasMalformedPercentEncoding(matches[6]) || hasMalformedPercentEncoding(matches[7]) || hasMalformedPercentEncoding(matches[8]);
+    function hasMalformedComponentPercentEncoding(matches2) {
+      const host = matches2[4];
+      return hasMalformedPercentEncoding(matches2[3]) || host !== void 0 && !isIPLiteral(host) && hasMalformedPercentEncoding(host) || hasMalformedPercentEncoding(matches2[6]) || hasMalformedPercentEncoding(matches2[7]) || hasMalformedPercentEncoding(matches2[8]);
     }
     function canonicalizeHost(parsed, options, schemeHandler, isIP) {
       if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && nonSimpleDomain(parsed.host)) {
@@ -4084,15 +4084,15 @@ var require_fast_uri = __commonJS({
           }
         }
       }
-      const matches = uri.match(URI_PARSE);
-      if (matches) {
-        parsed.scheme = matches[1];
-        parsed.userinfo = matches[3];
-        parsed.host = matches[4];
-        parsed.port = parseInt(matches[5], 10);
-        parsed.path = matches[6] || "";
-        parsed.query = matches[7];
-        parsed.fragment = matches[8];
+      const matches2 = uri.match(URI_PARSE);
+      if (matches2) {
+        parsed.scheme = matches2[1];
+        parsed.userinfo = matches2[3];
+        parsed.host = matches2[4];
+        parsed.port = parseInt(matches2[5], 10);
+        parsed.path = matches2[6] || "";
+        parsed.query = matches2[7];
+        parsed.fragment = matches2[8];
         if (parsed.scheme !== void 0) {
           const decodedScheme = unescape(parsed.scheme);
           if (VALID_SCHEME.test(decodedScheme)) {
@@ -4102,14 +4102,14 @@ var require_fast_uri = __commonJS({
             malformedScheme = true;
           }
         }
-        malformedPercentEncoding = hasMalformedComponentPercentEncoding(matches);
+        malformedPercentEncoding = hasMalformedComponentPercentEncoding(matches2);
         if (malformedPercentEncoding) {
           parsed.error = parsed.error || "URI contains malformed percent-encoding.";
         }
         if (isNaN(parsed.port)) {
-          parsed.port = matches[5];
+          parsed.port = matches2[5];
         }
-        const parseError = getParseError(parsed, matches);
+        const parseError = getParseError(parsed, matches2);
         if (parseError !== void 0) {
           parsed.error = parsed.error || parseError;
           malformedAuthorityOrPort = true;
@@ -4615,10 +4615,10 @@ var require_core = __commonJS({
         return this;
       }
       // Add format
-      addFormat(name, format) {
+      addFormat(name2, format) {
         if (typeof format == "string")
           format = new RegExp(format);
-        this.formats[name] = format;
+        this.formats[name2] = format;
         return this;
       }
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
@@ -4735,10 +4735,10 @@ var require_core = __commonJS({
           this.addSchema(optsSchemas[key], key);
     }
     function addInitialFormats() {
-      for (const name in this.opts.formats) {
-        const format = this.opts.formats[name];
+      for (const name2 in this.opts.formats) {
+        const format = this.opts.formats[name2];
         if (format)
-          this.addFormat(name, format);
+          this.addFormat(name2, format);
       }
     }
     function addInitialKeywords(defs) {
@@ -5717,7 +5717,7 @@ var require_contains = __commonJS({
           const count = gen.let("count", 0);
           validateItems(schValid, () => gen.if(schValid, () => checkLimits(count)));
         }
-        function validateItems(_valid, block) {
+        function validateItems(_valid, block2) {
           gen.forRange("i", 0, len, (i) => {
             cxt.subschema({
               keyword: "contains",
@@ -5725,7 +5725,7 @@ var require_contains = __commonJS({
               dataPropType: util_1.Type.Num,
               compositeRule: true
             }, _valid);
-            block();
+            block2();
           });
         }
         function checkLimits(count) {
@@ -6458,11 +6458,11 @@ var require_format = __commonJS({
           }
           function getFormat(fmtDef) {
             const code = fmtDef instanceof RegExp ? (0, codegen_1.regexpCode)(fmtDef) : opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(schema)}` : void 0;
-            const fmt = gen.scopeValue("formats", { key: schema, ref: fmtDef, code });
+            const fmt4 = gen.scopeValue("formats", { key: schema, ref: fmtDef, code });
             if (typeof fmtDef == "object" && !(fmtDef instanceof RegExp)) {
-              return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt}.validate`];
+              return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt4}.validate`];
             }
-            return ["string", fmtDef, fmt];
+            return ["string", fmtDef, fmt4];
           }
           function validCondition() {
             if (typeof formatDef == "object" && !(formatDef instanceof RegExp) && formatDef.async) {
@@ -6959,12 +6959,12 @@ var require_formats = __commonJS({
     var DATE = /^(\d\d\d\d)-(\d\d)-(\d\d)$/;
     var DAYS = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     function date5(str) {
-      const matches = DATE.exec(str);
-      if (!matches)
+      const matches2 = DATE.exec(str);
+      if (!matches2)
         return false;
-      const year = +matches[1];
-      const month = +matches[2];
-      const day2 = +matches[3];
+      const year = +matches2[1];
+      const month = +matches2[2];
+      const day2 = +matches2[3];
       return month >= 1 && month <= 12 && day2 >= 1 && day2 <= (month === 2 && isLeapYear(year) ? 29 : DAYS[month]);
     }
     function compareDate(d1, d2) {
@@ -6979,16 +6979,16 @@ var require_formats = __commonJS({
     var TIME = /^(\d\d):(\d\d):(\d\d(?:\.\d+)?)(z|([+-])(\d\d)(?::?(\d\d))?)?$/i;
     function getTime(strictTimeZone) {
       return function time3(str) {
-        const matches = TIME.exec(str);
-        if (!matches)
+        const matches2 = TIME.exec(str);
+        if (!matches2)
           return false;
-        const hr = +matches[1];
-        const min = +matches[2];
-        const sec = +matches[3];
-        const tz = matches[4];
-        const tzSign = matches[5] === "-" ? -1 : 1;
-        const tzH = +(matches[6] || 0);
-        const tzM = +(matches[7] || 0);
+        const hr = +matches2[1];
+        const min = +matches2[2];
+        const sec = +matches2[3];
+        const tz = matches2[4];
+        const tzSign = matches2[5] === "-" ? -1 : 1;
+        const tzH = +(matches2[6] || 0);
+        const tzM = +(matches2[7] || 0);
         if (tzH > 23 || tzM > 59 || strictTimeZone && !tz)
           return false;
         if (hr <= 23 && min <= 59 && sec < 60)
@@ -7124,8 +7124,8 @@ var require_limit = __commonJS({
             ref: self.formats,
             code: opts.code.formats
           });
-          const fmt = gen.const("fmt", (0, codegen_1._)`${fmts}[${fCxt.schemaCode}]`);
-          cxt.fail$data((0, codegen_1.or)((0, codegen_1._)`typeof ${fmt} != "object"`, (0, codegen_1._)`${fmt} instanceof RegExp`, (0, codegen_1._)`typeof ${fmt}.compare != "function"`, compareCode(fmt)));
+          const fmt4 = gen.const("fmt", (0, codegen_1._)`${fmts}[${fCxt.schemaCode}]`);
+          cxt.fail$data((0, codegen_1.or)((0, codegen_1._)`typeof ${fmt4} != "object"`, (0, codegen_1._)`${fmt4} instanceof RegExp`, (0, codegen_1._)`typeof ${fmt4}.compare != "function"`, compareCode(fmt4)));
         }
         function validateFormat() {
           const format = fCxt.schema;
@@ -7135,15 +7135,15 @@ var require_limit = __commonJS({
           if (typeof fmtDef != "object" || fmtDef instanceof RegExp || typeof fmtDef.compare != "function") {
             throw new Error(`"${keyword}": format "${format}" does not define "compare" function`);
           }
-          const fmt = gen.scopeValue("formats", {
+          const fmt4 = gen.scopeValue("formats", {
             key: format,
             ref: fmtDef,
             code: opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(format)}` : void 0
           });
-          cxt.fail$data(compareCode(fmt));
+          cxt.fail$data(compareCode(fmt4));
         }
-        function compareCode(fmt) {
-          return (0, codegen_1._)`${fmt}.compare(${data}, ${schemaCode}) ${KWDs[keyword].fail} 0`;
+        function compareCode(fmt4) {
+          return (0, codegen_1._)`${fmt4}.compare(${data}, ${schemaCode}) ${KWDs[keyword].fail} 0`;
         }
       },
       dependencies: ["format"]
@@ -7178,11 +7178,11 @@ var require_dist = __commonJS({
         (0, limit_1.default)(ajv);
       return ajv;
     };
-    formatsPlugin.get = (name, mode = "full") => {
+    formatsPlugin.get = (name2, mode = "full") => {
       const formats = mode === "fast" ? formats_1.fastFormats : formats_1.fullFormats;
-      const f = formats[name];
+      const f = formats[name2];
       if (!f)
-        throw new Error(`Unknown format "${name}"`);
+        throw new Error(`Unknown format "${name2}"`);
       return f;
     };
     function addFormats(ajv, list, fs, exportName) {
@@ -7627,18 +7627,18 @@ var ParseStatus = class _ParseStatus {
     if (this.value !== "aborted")
       this.value = "aborted";
   }
-  static mergeArray(status3, results) {
+  static mergeArray(status2, results) {
     const arrayValue = [];
     for (const s of results) {
       if (s.status === "aborted")
         return INVALID;
       if (s.status === "dirty")
-        status3.dirty();
+        status2.dirty();
       arrayValue.push(s.value);
     }
-    return { status: status3.value, value: arrayValue };
+    return { status: status2.value, value: arrayValue };
   }
-  static async mergeObjectAsync(status3, pairs) {
+  static async mergeObjectAsync(status2, pairs) {
     const syncPairs = [];
     for (const pair of pairs) {
       const key = await pair.key;
@@ -7648,9 +7648,9 @@ var ParseStatus = class _ParseStatus {
         value: value2
       });
     }
-    return _ParseStatus.mergeObjectSync(status3, syncPairs);
+    return _ParseStatus.mergeObjectSync(status2, syncPairs);
   }
-  static mergeObjectSync(status3, pairs) {
+  static mergeObjectSync(status2, pairs) {
     const finalObject = {};
     for (const pair of pairs) {
       const { key, value: value2 } = pair;
@@ -7659,14 +7659,14 @@ var ParseStatus = class _ParseStatus {
       if (value2.status === "aborted")
         return INVALID;
       if (key.status === "dirty")
-        status3.dirty();
+        status2.dirty();
       if (value2.status === "dirty")
-        status3.dirty();
+        status2.dirty();
       if (key.value !== "__proto__" && (typeof value2.value !== "undefined" || pair.alwaysSet)) {
         finalObject[key.value] = value2.value;
       }
     }
-    return { status: status3.value, value: finalObject };
+    return { status: status2.value, value: finalObject };
   }
 };
 var INVALID = Object.freeze({
@@ -8126,7 +8126,7 @@ var ZodString = class _ZodString2 extends ZodType {
       });
       return INVALID;
     }
-    const status3 = new ParseStatus();
+    const status2 = new ParseStatus();
     let ctx = void 0;
     for (const check2 of this._def.checks) {
       if (check2.kind === "min") {
@@ -8140,7 +8140,7 @@ var ZodString = class _ZodString2 extends ZodType {
             exact: false,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "max") {
         if (input2.data.length > check2.value) {
@@ -8153,7 +8153,7 @@ var ZodString = class _ZodString2 extends ZodType {
             exact: false,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "length") {
         const tooBig = input2.data.length > check2.value;
@@ -8179,7 +8179,7 @@ var ZodString = class _ZodString2 extends ZodType {
               message: check2.message
             });
           }
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "email") {
         if (!emailRegex.test(input2.data)) {
@@ -8189,7 +8189,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "emoji") {
         if (!emojiRegex) {
@@ -8202,7 +8202,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "uuid") {
         if (!uuidRegex.test(input2.data)) {
@@ -8212,7 +8212,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "nanoid") {
         if (!nanoidRegex.test(input2.data)) {
@@ -8222,7 +8222,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "cuid") {
         if (!cuidRegex.test(input2.data)) {
@@ -8232,7 +8232,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "cuid2") {
         if (!cuid2Regex.test(input2.data)) {
@@ -8242,7 +8242,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "ulid") {
         if (!ulidRegex.test(input2.data)) {
@@ -8252,7 +8252,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "url") {
         try {
@@ -8264,7 +8264,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "regex") {
         check2.regex.lastIndex = 0;
@@ -8276,7 +8276,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "trim") {
         input2.data = input2.data.trim();
@@ -8288,7 +8288,7 @@ var ZodString = class _ZodString2 extends ZodType {
             validation: { includes: check2.value, position: check2.position },
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "toLowerCase") {
         input2.data = input2.data.toLowerCase();
@@ -8302,7 +8302,7 @@ var ZodString = class _ZodString2 extends ZodType {
             validation: { startsWith: check2.value },
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "endsWith") {
         if (!input2.data.endsWith(check2.value)) {
@@ -8312,7 +8312,7 @@ var ZodString = class _ZodString2 extends ZodType {
             validation: { endsWith: check2.value },
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "datetime") {
         const regex = datetimeRegex(check2);
@@ -8323,7 +8323,7 @@ var ZodString = class _ZodString2 extends ZodType {
             validation: "datetime",
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "date") {
         const regex = dateRegex;
@@ -8334,7 +8334,7 @@ var ZodString = class _ZodString2 extends ZodType {
             validation: "date",
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "time") {
         const regex = timeRegex(check2);
@@ -8345,7 +8345,7 @@ var ZodString = class _ZodString2 extends ZodType {
             validation: "time",
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "duration") {
         if (!durationRegex.test(input2.data)) {
@@ -8355,7 +8355,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "ip") {
         if (!isValidIP(input2.data, check2.version)) {
@@ -8365,7 +8365,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "jwt") {
         if (!isValidJWT(input2.data, check2.alg)) {
@@ -8375,7 +8375,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "cidr") {
         if (!isValidCidr(input2.data, check2.version)) {
@@ -8385,7 +8385,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "base64") {
         if (!base64Regex.test(input2.data)) {
@@ -8395,7 +8395,7 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "base64url") {
         if (!base64urlRegex.test(input2.data)) {
@@ -8405,13 +8405,13 @@ var ZodString = class _ZodString2 extends ZodType {
             code: ZodIssueCode.invalid_string,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else {
         util.assertNever(check2);
       }
     }
-    return { status: status3.value, value: input2.data };
+    return { status: status2.value, value: input2.data };
   }
   _regex(regex, validation, message) {
     return this.refinement((data) => regex.test(data), {
@@ -8687,7 +8687,7 @@ var ZodNumber = class _ZodNumber extends ZodType {
       return INVALID;
     }
     let ctx = void 0;
-    const status3 = new ParseStatus();
+    const status2 = new ParseStatus();
     for (const check2 of this._def.checks) {
       if (check2.kind === "int") {
         if (!util.isInteger(input2.data)) {
@@ -8698,7 +8698,7 @@ var ZodNumber = class _ZodNumber extends ZodType {
             received: "float",
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "min") {
         const tooSmall = check2.inclusive ? input2.data < check2.value : input2.data <= check2.value;
@@ -8712,7 +8712,7 @@ var ZodNumber = class _ZodNumber extends ZodType {
             exact: false,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "max") {
         const tooBig = check2.inclusive ? input2.data > check2.value : input2.data >= check2.value;
@@ -8726,7 +8726,7 @@ var ZodNumber = class _ZodNumber extends ZodType {
             exact: false,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "multipleOf") {
         if (floatSafeRemainder(input2.data, check2.value) !== 0) {
@@ -8736,7 +8736,7 @@ var ZodNumber = class _ZodNumber extends ZodType {
             multipleOf: check2.value,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "finite") {
         if (!Number.isFinite(input2.data)) {
@@ -8745,13 +8745,13 @@ var ZodNumber = class _ZodNumber extends ZodType {
             code: ZodIssueCode.not_finite,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else {
         util.assertNever(check2);
       }
     }
-    return { status: status3.value, value: input2.data };
+    return { status: status2.value, value: input2.data };
   }
   gte(value2, message) {
     return this.setLimit("min", value2, true, errorUtil.toString(message));
@@ -8916,7 +8916,7 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
       return this._getInvalidInput(input2);
     }
     let ctx = void 0;
-    const status3 = new ParseStatus();
+    const status2 = new ParseStatus();
     for (const check2 of this._def.checks) {
       if (check2.kind === "min") {
         const tooSmall = check2.inclusive ? input2.data < check2.value : input2.data <= check2.value;
@@ -8929,7 +8929,7 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
             inclusive: check2.inclusive,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "max") {
         const tooBig = check2.inclusive ? input2.data > check2.value : input2.data >= check2.value;
@@ -8942,7 +8942,7 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
             inclusive: check2.inclusive,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "multipleOf") {
         if (input2.data % check2.value !== BigInt(0)) {
@@ -8952,13 +8952,13 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
             multipleOf: check2.value,
             message: check2.message
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else {
         util.assertNever(check2);
       }
     }
-    return { status: status3.value, value: input2.data };
+    return { status: status2.value, value: input2.data };
   }
   _getInvalidInput(input2) {
     const ctx = this._getOrReturnCtx(input2);
@@ -9116,7 +9116,7 @@ var ZodDate = class _ZodDate extends ZodType {
       });
       return INVALID;
     }
-    const status3 = new ParseStatus();
+    const status2 = new ParseStatus();
     let ctx = void 0;
     for (const check2 of this._def.checks) {
       if (check2.kind === "min") {
@@ -9130,7 +9130,7 @@ var ZodDate = class _ZodDate extends ZodType {
             minimum: check2.value,
             type: "date"
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (check2.kind === "max") {
         if (input2.data.getTime() > check2.value) {
@@ -9143,14 +9143,14 @@ var ZodDate = class _ZodDate extends ZodType {
             maximum: check2.value,
             type: "date"
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else {
         util.assertNever(check2);
       }
     }
     return {
-      status: status3.value,
+      status: status2.value,
       value: new Date(input2.data.getTime())
     };
   }
@@ -9336,7 +9336,7 @@ ZodVoid.create = (params) => {
 };
 var ZodArray = class _ZodArray extends ZodType {
   _parse(input2) {
-    const { ctx, status: status3 } = this._processInputParams(input2);
+    const { ctx, status: status2 } = this._processInputParams(input2);
     const def = this._def;
     if (ctx.parsedType !== ZodParsedType.array) {
       addIssueToContext(ctx, {
@@ -9359,7 +9359,7 @@ var ZodArray = class _ZodArray extends ZodType {
           exact: true,
           message: def.exactLength.message
         });
-        status3.dirty();
+        status2.dirty();
       }
     }
     if (def.minLength !== null) {
@@ -9372,7 +9372,7 @@ var ZodArray = class _ZodArray extends ZodType {
           exact: false,
           message: def.minLength.message
         });
-        status3.dirty();
+        status2.dirty();
       }
     }
     if (def.maxLength !== null) {
@@ -9385,20 +9385,20 @@ var ZodArray = class _ZodArray extends ZodType {
           exact: false,
           message: def.maxLength.message
         });
-        status3.dirty();
+        status2.dirty();
       }
     }
     if (ctx.common.async) {
       return Promise.all([...ctx.data].map((item, i) => {
         return def.type._parseAsync(new ParseInputLazyPath(ctx, item, ctx.path, i));
       })).then((result3) => {
-        return ParseStatus.mergeArray(status3, result3);
+        return ParseStatus.mergeArray(status2, result3);
       });
     }
     const result2 = [...ctx.data].map((item, i) => {
       return def.type._parseSync(new ParseInputLazyPath(ctx, item, ctx.path, i));
     });
-    return ParseStatus.mergeArray(status3, result2);
+    return ParseStatus.mergeArray(status2, result2);
   }
   get element() {
     return this._def.type;
@@ -9487,7 +9487,7 @@ var ZodObject = class _ZodObject extends ZodType {
       });
       return INVALID;
     }
-    const { status: status3, ctx } = this._processInputParams(input2);
+    const { status: status2, ctx } = this._processInputParams(input2);
     const { shape, keys: shapeKeys } = this._getCached();
     const extraKeys = [];
     if (!(this._def.catchall instanceof ZodNever && this._def.unknownKeys === "strip")) {
@@ -9522,7 +9522,7 @@ var ZodObject = class _ZodObject extends ZodType {
             code: ZodIssueCode.unrecognized_keys,
             keys: extraKeys
           });
-          status3.dirty();
+          status2.dirty();
         }
       } else if (unknownKeys === "strip") {
       } else {
@@ -9556,10 +9556,10 @@ var ZodObject = class _ZodObject extends ZodType {
         }
         return syncPairs;
       }).then((syncPairs) => {
-        return ParseStatus.mergeObjectSync(status3, syncPairs);
+        return ParseStatus.mergeObjectSync(status2, syncPairs);
       });
     } else {
-      return ParseStatus.mergeObjectSync(status3, pairs);
+      return ParseStatus.mergeObjectSync(status2, pairs);
     }
   }
   get shape() {
@@ -10041,7 +10041,7 @@ function mergeValues(a, b) {
 }
 var ZodIntersection = class extends ZodType {
   _parse(input2) {
-    const { status: status3, ctx } = this._processInputParams(input2);
+    const { status: status2, ctx } = this._processInputParams(input2);
     const handleParsed = (parsedLeft, parsedRight) => {
       if (isAborted(parsedLeft) || isAborted(parsedRight)) {
         return INVALID;
@@ -10054,9 +10054,9 @@ var ZodIntersection = class extends ZodType {
         return INVALID;
       }
       if (isDirty(parsedLeft) || isDirty(parsedRight)) {
-        status3.dirty();
+        status2.dirty();
       }
-      return { status: status3.value, value: merged.data };
+      return { status: status2.value, value: merged.data };
     };
     if (ctx.common.async) {
       return Promise.all([
@@ -10094,7 +10094,7 @@ ZodIntersection.create = (left, right, params) => {
 };
 var ZodTuple = class _ZodTuple extends ZodType {
   _parse(input2) {
-    const { status: status3, ctx } = this._processInputParams(input2);
+    const { status: status2, ctx } = this._processInputParams(input2);
     if (ctx.parsedType !== ZodParsedType.array) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
@@ -10122,7 +10122,7 @@ var ZodTuple = class _ZodTuple extends ZodType {
         exact: false,
         type: "array"
       });
-      status3.dirty();
+      status2.dirty();
     }
     const items = [...ctx.data].map((item, itemIndex) => {
       const schema = this._def.items[itemIndex] || this._def.rest;
@@ -10132,10 +10132,10 @@ var ZodTuple = class _ZodTuple extends ZodType {
     }).filter((x) => !!x);
     if (ctx.common.async) {
       return Promise.all(items).then((results) => {
-        return ParseStatus.mergeArray(status3, results);
+        return ParseStatus.mergeArray(status2, results);
       });
     } else {
-      return ParseStatus.mergeArray(status3, items);
+      return ParseStatus.mergeArray(status2, items);
     }
   }
   get items() {
@@ -10167,7 +10167,7 @@ var ZodRecord = class _ZodRecord extends ZodType {
     return this._def.valueType;
   }
   _parse(input2) {
-    const { status: status3, ctx } = this._processInputParams(input2);
+    const { status: status2, ctx } = this._processInputParams(input2);
     if (ctx.parsedType !== ZodParsedType.object) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
@@ -10187,9 +10187,9 @@ var ZodRecord = class _ZodRecord extends ZodType {
       });
     }
     if (ctx.common.async) {
-      return ParseStatus.mergeObjectAsync(status3, pairs);
+      return ParseStatus.mergeObjectAsync(status2, pairs);
     } else {
-      return ParseStatus.mergeObjectSync(status3, pairs);
+      return ParseStatus.mergeObjectSync(status2, pairs);
     }
   }
   get element() {
@@ -10220,7 +10220,7 @@ var ZodMap = class extends ZodType {
     return this._def.valueType;
   }
   _parse(input2) {
-    const { status: status3, ctx } = this._processInputParams(input2);
+    const { status: status2, ctx } = this._processInputParams(input2);
     if (ctx.parsedType !== ZodParsedType.map) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
@@ -10247,11 +10247,11 @@ var ZodMap = class extends ZodType {
             return INVALID;
           }
           if (key.status === "dirty" || value2.status === "dirty") {
-            status3.dirty();
+            status2.dirty();
           }
           finalMap.set(key.value, value2.value);
         }
-        return { status: status3.value, value: finalMap };
+        return { status: status2.value, value: finalMap };
       });
     } else {
       const finalMap = /* @__PURE__ */ new Map();
@@ -10262,11 +10262,11 @@ var ZodMap = class extends ZodType {
           return INVALID;
         }
         if (key.status === "dirty" || value2.status === "dirty") {
-          status3.dirty();
+          status2.dirty();
         }
         finalMap.set(key.value, value2.value);
       }
-      return { status: status3.value, value: finalMap };
+      return { status: status2.value, value: finalMap };
     }
   }
 };
@@ -10280,7 +10280,7 @@ ZodMap.create = (keyType, valueType, params) => {
 };
 var ZodSet = class _ZodSet extends ZodType {
   _parse(input2) {
-    const { status: status3, ctx } = this._processInputParams(input2);
+    const { status: status2, ctx } = this._processInputParams(input2);
     if (ctx.parsedType !== ZodParsedType.set) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
@@ -10300,7 +10300,7 @@ var ZodSet = class _ZodSet extends ZodType {
           exact: false,
           message: def.minSize.message
         });
-        status3.dirty();
+        status2.dirty();
       }
     }
     if (def.maxSize !== null) {
@@ -10313,7 +10313,7 @@ var ZodSet = class _ZodSet extends ZodType {
           exact: false,
           message: def.maxSize.message
         });
-        status3.dirty();
+        status2.dirty();
       }
     }
     const valueType = this._def.valueType;
@@ -10323,10 +10323,10 @@ var ZodSet = class _ZodSet extends ZodType {
         if (element.status === "aborted")
           return INVALID;
         if (element.status === "dirty")
-          status3.dirty();
+          status2.dirty();
         parsedSet.add(element.value);
       }
-      return { status: status3.value, value: parsedSet };
+      return { status: status2.value, value: parsedSet };
     }
     const elements = [...ctx.data.values()].map((item, i) => valueType._parse(new ParseInputLazyPath(ctx, item, ctx.path, i)));
     if (ctx.common.async) {
@@ -10657,15 +10657,15 @@ var ZodEffects = class extends ZodType {
     return this._def.schema._def.typeName === ZodFirstPartyTypeKind.ZodEffects ? this._def.schema.sourceType() : this._def.schema;
   }
   _parse(input2) {
-    const { status: status3, ctx } = this._processInputParams(input2);
+    const { status: status2, ctx } = this._processInputParams(input2);
     const effect = this._def.effect || null;
     const checkCtx = {
       addIssue: (arg) => {
         addIssueToContext(ctx, arg);
         if (arg.fatal) {
-          status3.abort();
+          status2.abort();
         } else {
-          status3.dirty();
+          status2.dirty();
         }
       },
       get path() {
@@ -10677,7 +10677,7 @@ var ZodEffects = class extends ZodType {
       const processed = effect.transform(ctx.data, checkCtx);
       if (ctx.common.async) {
         return Promise.resolve(processed).then(async (processed2) => {
-          if (status3.value === "aborted")
+          if (status2.value === "aborted")
             return INVALID;
           const result2 = await this._def.schema._parseAsync({
             data: processed2,
@@ -10688,12 +10688,12 @@ var ZodEffects = class extends ZodType {
             return INVALID;
           if (result2.status === "dirty")
             return DIRTY(result2.value);
-          if (status3.value === "dirty")
+          if (status2.value === "dirty")
             return DIRTY(result2.value);
           return result2;
         });
       } else {
-        if (status3.value === "aborted")
+        if (status2.value === "aborted")
           return INVALID;
         const result2 = this._def.schema._parseSync({
           data: processed,
@@ -10704,7 +10704,7 @@ var ZodEffects = class extends ZodType {
           return INVALID;
         if (result2.status === "dirty")
           return DIRTY(result2.value);
-        if (status3.value === "dirty")
+        if (status2.value === "dirty")
           return DIRTY(result2.value);
         return result2;
       }
@@ -10729,17 +10729,17 @@ var ZodEffects = class extends ZodType {
         if (inner.status === "aborted")
           return INVALID;
         if (inner.status === "dirty")
-          status3.dirty();
+          status2.dirty();
         executeRefinement(inner.value);
-        return { status: status3.value, value: inner.value };
+        return { status: status2.value, value: inner.value };
       } else {
         return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((inner) => {
           if (inner.status === "aborted")
             return INVALID;
           if (inner.status === "dirty")
-            status3.dirty();
+            status2.dirty();
           return executeRefinement(inner.value).then(() => {
-            return { status: status3.value, value: inner.value };
+            return { status: status2.value, value: inner.value };
           });
         });
       }
@@ -10757,13 +10757,13 @@ var ZodEffects = class extends ZodType {
         if (result2 instanceof Promise) {
           throw new Error(`Asynchronous transform encountered during synchronous parse operation. Use .parseAsync instead.`);
         }
-        return { status: status3.value, value: result2 };
+        return { status: status2.value, value: result2 };
       } else {
         return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((base) => {
           if (!isValid(base))
             return INVALID;
           return Promise.resolve(effect.transform(base.value, checkCtx)).then((result2) => ({
-            status: status3.value,
+            status: status2.value,
             value: result2
           }));
         });
@@ -10941,7 +10941,7 @@ var ZodBranded = class extends ZodType {
 };
 var ZodPipeline = class _ZodPipeline extends ZodType {
   _parse(input2) {
-    const { status: status3, ctx } = this._processInputParams(input2);
+    const { status: status2, ctx } = this._processInputParams(input2);
     if (ctx.common.async) {
       const handleAsync = async () => {
         const inResult = await this._def.in._parseAsync({
@@ -10952,7 +10952,7 @@ var ZodPipeline = class _ZodPipeline extends ZodType {
         if (inResult.status === "aborted")
           return INVALID;
         if (inResult.status === "dirty") {
-          status3.dirty();
+          status2.dirty();
           return DIRTY(inResult.value);
         } else {
           return this._def.out._parseAsync({
@@ -10972,7 +10972,7 @@ var ZodPipeline = class _ZodPipeline extends ZodType {
       if (inResult.status === "aborted")
         return INVALID;
       if (inResult.status === "dirty") {
-        status3.dirty();
+        status2.dirty();
         return {
           status: "dirty",
           value: inResult.value
@@ -11949,12 +11949,12 @@ function merge(a, b) {
   });
   return clone(a, def);
 }
-function partial(Class2, schema, mask, name = "partial") {
+function partial(Class2, schema, mask, name2 = "partial") {
   const currDef = schema._zod.def;
   const checks = currDef.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
-    throw new Error(`.${name}() cannot be used on object schemas containing refinements`);
+    throw new Error(`.${name2}() cannot be used on object schemas containing refinements`);
   }
   const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
   const newShape = {};
@@ -12152,9 +12152,9 @@ var Class = class {
   constructor(..._args) {
   }
 };
-function members(proto, table) {
-  for (const key in table) {
-    const desc = Object.getOwnPropertyDescriptor(table, key);
+function members(proto, table3) {
+  for (const key in table3) {
+    const desc = Object.getOwnPropertyDescriptor(table3, key);
     if (desc.get)
       Object.defineProperty(proto, key, { ...desc, enumerable: false });
     else
@@ -12169,10 +12169,10 @@ function hide(inst, key, value2) {
   return own(inst, key, value2, false);
 }
 // @__NO_SIDE_EFFECTS__
-function derived(computes, table) {
+function derived(computes, table3) {
   for (const key in computes) {
     const compute = computes[key];
-    Object.defineProperty(table, key, {
+    Object.defineProperty(table3, key, {
       configurable: true,
       enumerable: true,
       get() {
@@ -12183,7 +12183,7 @@ function derived(computes, table) {
       }
     });
   }
-  return table;
+  return table3;
 }
 function defineBound(proto, key, fn) {
   Object.defineProperty(proto, key, {
@@ -12294,7 +12294,7 @@ function newError(Definition) {
   return new Definition();
 }
 // @__NO_SIDE_EFFECTS__
-function $constructor(name, initializer3, proto, params) {
+function $constructor(name2, initializer3, proto, params) {
   const zodProto = {};
   function Internals(def) {
     this.def = def;
@@ -12312,10 +12312,10 @@ function $constructor(name, initializer3, proto, params) {
       } finally {
         _zodDesc.value = void 0;
       }
-    } else if (inst._zod.traits.has(name)) {
+    } else if (inst._zod.traits.has(name2)) {
       return;
     }
-    inst._zod.traits.add(name);
+    inst._zod.traits.add(name2);
     initializer3(inst, def);
     if (initialized) {
       const own2 = Object.getPrototypeOf(inst);
@@ -12341,7 +12341,7 @@ function $constructor(name, initializer3, proto, params) {
   const Parent = params?.Parent ?? Object;
   class Definition extends Parent {
   }
-  Object.defineProperty(Definition, "name", { value: name });
+  Object.defineProperty(Definition, "name", { value: name2 });
   function _(def) {
     const inst = params?.Parent ? newError(Definition) : this;
     init(inst, def);
@@ -12362,10 +12362,10 @@ function $constructor(name, initializer3, proto, params) {
     value: (inst) => {
       if (params?.Parent && inst instanceof params.Parent)
         return true;
-      return inst?._zod?.traits?.has(name);
+      return inst?._zod?.traits?.has(name2);
     }
   });
-  Object.defineProperty(_, "name", { value: name });
+  Object.defineProperty(_, "name", { value: name2 });
   return _;
 }
 var $brand = /* @__PURE__ */ Symbol("zod_brand");
@@ -12375,8 +12375,8 @@ var $ZodAsyncError = class extends Error {
   }
 };
 var $ZodEncodeError = class extends Error {
-  constructor(name) {
-    super(`Encountered unidirectional transform during encode: ${name}`);
+  constructor(name2) {
+    super(`Encountered unidirectional transform during encode: ${name2}`);
     this.name = "ZodEncodeError";
   }
 };
@@ -14631,16 +14631,16 @@ var $ZodUnion = /* @__PURE__ */ $constructor("$ZodUnion", (inst, def) => {
   };
 });
 function handleExclusiveUnionResults(results, final, inst, ctx) {
-  const matches = [];
+  const matches2 = [];
   for (let i = 0; i < results.length; i++) {
     if (results[i].issues.length === 0)
-      matches.push(i);
+      matches2.push(i);
   }
-  if (matches.length === 1) {
-    final.value = results[matches[0]].value;
+  if (matches2.length === 1) {
+    final.value = results[matches2[0]].value;
     return final;
   }
-  if (matches.length === 0) {
+  if (matches2.length === 0) {
     final.issues.push({
       code: "invalid_union",
       input: final.value,
@@ -14654,7 +14654,7 @@ function handleExclusiveUnionResults(results, final, inst, ctx) {
       inst,
       errors: [],
       inclusive: false,
-      matches
+      matches: matches2
     });
   }
   return final;
@@ -18660,13 +18660,13 @@ var error20 = () => {
           return `${sizing?.longLabel ?? "\u05D0\u05E8\u05D5\u05DA"} \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DB\u05D4 \u05DC\u05D4\u05DB\u05D9\u05DC ${issue2.maximum.toString()} ${sizing?.unit ?? ""} ${issue2.inclusive ? "\u05D0\u05D5 \u05E4\u05D7\u05D5\u05EA" : "\u05DC\u05DB\u05DC \u05D4\u05D9\u05D5\u05EA\u05E8"}`.trim();
         }
         if (issue2.origin === "number") {
-          const comparison = issue2.inclusive ? `\u05E7\u05D8\u05DF \u05D0\u05D5 \u05E9\u05D5\u05D5\u05D4 \u05DC-${issue2.maximum}` : `\u05E7\u05D8\u05DF \u05DE-${issue2.maximum}`;
-          return `\u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA ${comparison}`;
+          const comparison2 = issue2.inclusive ? `\u05E7\u05D8\u05DF \u05D0\u05D5 \u05E9\u05D5\u05D5\u05D4 \u05DC-${issue2.maximum}` : `\u05E7\u05D8\u05DF \u05DE-${issue2.maximum}`;
+          return `\u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA ${comparison2}`;
         }
         if (issue2.origin === "array" || issue2.origin === "set") {
           const verb = issue2.origin === "set" ? "\u05E6\u05E8\u05D9\u05DB\u05D4" : "\u05E6\u05E8\u05D9\u05DA";
-          const comparison = issue2.inclusive ? `${issue2.maximum} ${sizing?.unit ?? ""} \u05D0\u05D5 \u05E4\u05D7\u05D5\u05EA` : `\u05E4\u05D7\u05D5\u05EA \u05DE-${issue2.maximum} ${sizing?.unit ?? ""}`;
-          return `\u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9: ${subject} ${verb} \u05DC\u05D4\u05DB\u05D9\u05DC ${comparison}`.trim();
+          const comparison2 = issue2.inclusive ? `${issue2.maximum} ${sizing?.unit ?? ""} \u05D0\u05D5 \u05E4\u05D7\u05D5\u05EA` : `\u05E4\u05D7\u05D5\u05EA \u05DE-${issue2.maximum} ${sizing?.unit ?? ""}`;
+          return `\u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9: ${subject} ${verb} \u05DC\u05D4\u05DB\u05D9\u05DC ${comparison2}`.trim();
         }
         const adj = issue2.inclusive ? "<=" : "<";
         const be = verbFor(issue2.origin ?? "value");
@@ -18682,8 +18682,8 @@ var error20 = () => {
           return `${sizing?.shortLabel ?? "\u05E7\u05E6\u05E8"} \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DB\u05D4 \u05DC\u05D4\u05DB\u05D9\u05DC ${issue2.minimum.toString()} ${sizing?.unit ?? ""} ${issue2.inclusive ? "\u05D0\u05D5 \u05D9\u05D5\u05EA\u05E8" : "\u05DC\u05E4\u05D7\u05D5\u05EA"}`.trim();
         }
         if (issue2.origin === "number") {
-          const comparison = issue2.inclusive ? `\u05D2\u05D3\u05D5\u05DC \u05D0\u05D5 \u05E9\u05D5\u05D5\u05D4 \u05DC-${issue2.minimum}` : `\u05D2\u05D3\u05D5\u05DC \u05DE-${issue2.minimum}`;
-          return `\u05E7\u05D8\u05DF \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA ${comparison}`;
+          const comparison2 = issue2.inclusive ? `\u05D2\u05D3\u05D5\u05DC \u05D0\u05D5 \u05E9\u05D5\u05D5\u05D4 \u05DC-${issue2.minimum}` : `\u05D2\u05D3\u05D5\u05DC \u05DE-${issue2.minimum}`;
+          return `\u05E7\u05D8\u05DF \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA ${comparison2}`;
         }
         if (issue2.origin === "array" || issue2.origin === "set") {
           const verb = issue2.origin === "set" ? "\u05E6\u05E8\u05D9\u05DB\u05D4" : "\u05E6\u05E8\u05D9\u05DA";
@@ -18691,8 +18691,8 @@ var error20 = () => {
             const singularPhrase = issue2.origin === "set" ? "\u05DC\u05E4\u05D7\u05D5\u05EA \u05E4\u05E8\u05D9\u05D8 \u05D0\u05D7\u05D3" : "\u05DC\u05E4\u05D7\u05D5\u05EA \u05E4\u05E8\u05D9\u05D8 \u05D0\u05D7\u05D3";
             return `\u05E7\u05D8\u05DF \u05DE\u05D3\u05D9: ${subject} ${verb} \u05DC\u05D4\u05DB\u05D9\u05DC ${singularPhrase}`;
           }
-          const comparison = issue2.inclusive ? `${issue2.minimum} ${sizing?.unit ?? ""} \u05D0\u05D5 \u05D9\u05D5\u05EA\u05E8` : `\u05D9\u05D5\u05EA\u05E8 \u05DE-${issue2.minimum} ${sizing?.unit ?? ""}`;
-          return `\u05E7\u05D8\u05DF \u05DE\u05D3\u05D9: ${subject} ${verb} \u05DC\u05D4\u05DB\u05D9\u05DC ${comparison}`.trim();
+          const comparison2 = issue2.inclusive ? `${issue2.minimum} ${sizing?.unit ?? ""} \u05D0\u05D5 \u05D9\u05D5\u05EA\u05E8` : `\u05D9\u05D5\u05EA\u05E8 \u05DE-${issue2.minimum} ${sizing?.unit ?? ""}`;
+          return `\u05E7\u05D8\u05DF \u05DE\u05D3\u05D9: ${subject} ${verb} \u05DC\u05D4\u05DB\u05D9\u05DC ${comparison2}`.trim();
         }
         const adj = issue2.inclusive ? ">=" : ">";
         const be = verbFor(issue2.origin ?? "value");
@@ -20183,8 +20183,8 @@ function ko_default() {
 var capitalizeFirstCharacter = (text2) => {
   return text2.charAt(0).toUpperCase() + text2.slice(1);
 };
-function getUnitTypeFromNumber(number4) {
-  const abs = Math.abs(number4);
+function getUnitTypeFromNumber(number5) {
+  const abs = Math.abs(number5);
   const last = abs % 10;
   const last2 = abs % 100;
   if (last2 >= 11 && last2 <= 19 || last === 0)
@@ -20803,11 +20803,11 @@ var error37 = () => {
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
         const sizing = getSizing(issue2.origin);
-        const shortName = issue2.origin === "date" ? "vroeg" : issue2.origin === "string" ? "kort" : "klein";
+        const shortName2 = issue2.origin === "date" ? "vroeg" : issue2.origin === "string" ? "kort" : "klein";
         if (sizing) {
-          return `Te ${shortName}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing.unit} ${sizing.verb}`;
+          return `Te ${shortName2}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing.unit} ${sizing.verb}`;
         }
-        return `Te ${shortName}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} is`;
+        return `Te ${shortName2}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} is`;
       }
       case "invalid_format": {
         const _issue = issue2;
@@ -23903,13 +23903,13 @@ ${code}
   return fn;
 }
 function addConstant(ctx, value2) {
-  for (const [name2, v] of ctx.constants) {
+  for (const [name3, v] of ctx.constants) {
     if (v === value2)
-      return name2;
+      return name3;
   }
-  const name = `c${ctx.constantCounter++}`;
-  ctx.constants.set(name, value2);
-  return name;
+  const name2 = `c${ctx.constantCounter++}`;
+  ctx.constants.set(name2, value2);
+  return name2;
 }
 function addUserConstant(ctx, fn) {
   ctx.definite = false;
@@ -24234,45 +24234,45 @@ var PATTERN_IS_COMPLETE = /* @__PURE__ */ new Set([
   "xid"
 ]);
 function generateStringFormatCheck(doc, ctx, def, accessor, needsValue = true) {
-  const fmt = def.format;
-  if (fmt === "base64") {
+  const fmt4 = def.format;
+  if (fmt4 === "base64") {
     const validator = addConstant(ctx, isValidBase64);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "base64url") {
+  if (fmt4 === "base64url") {
     const validator = addConstant(ctx, isValidBase64URL);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "jwt") {
+  if (fmt4 === "jwt") {
     const validator = addConstant(ctx, isValidJWT2);
     const alg = addConstant(ctx, def.alg ?? null);
     doc.write(`if (!${validator}(${accessor}, ${alg})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "ipv6") {
+  if (fmt4 === "ipv6") {
     const validator = addConstant(ctx, isValidIPv6);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "cidrv6") {
+  if (fmt4 === "cidrv6") {
     const validator = addConstant(ctx, isValidCIDRv6);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "credit_card") {
+  if (fmt4 === "credit_card") {
     const validator = addConstant(ctx, isValidCreditCard);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "iban") {
+  if (fmt4 === "iban") {
     const validator = addConstant(ctx, isValidIBAN);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
   const formatDef = def;
-  if (fmt === "url" || fmt === "httpurl" || formatDef.normalize || formatDef.hostname !== void 0 || formatDef.protocol !== void 0) {
+  if (fmt4 === "url" || fmt4 === "httpurl" || formatDef.normalize || formatDef.hostname !== void 0 || formatDef.protocol !== void 0) {
     const parseConst = addConstant(ctx, validateURL);
     const defConst = addConstant(ctx, def);
     const trimVar = newVar(ctx);
@@ -24298,12 +24298,12 @@ function generateStringFormatCheck(doc, ctx, def, accessor, needsValue = true) {
   const customFn = def.fn;
   if (customFn) {
     if (isAsyncFunction(customFn))
-      throw new ZodCompileUnsupportedError(`async string format ${fmt}`);
+      throw new ZodCompileUnsupportedError(`async string format ${fmt4}`);
     const fnConst = addConstant(ctx, customFn);
     doc.write(`if (!${fnConst}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (PATTERN_IS_COMPLETE.has(fmt) && def.pattern) {
+  if (PATTERN_IS_COMPLETE.has(fmt4) && def.pattern) {
     const patternConst = addConstant(ctx, def.pattern);
     doc.write(`${patternConst}.lastIndex = 0;`);
     doc.write(`if (!${patternConst}.test(${accessor})) return INVALID;`);
@@ -30507,20 +30507,20 @@ function checkArrayGuards(arraySchema, guards) {
     if (guards.containsSchema) {
       const minContains = guards.minContains ?? 1;
       const ceiling = guards.maxContains !== void 0 ? guards.maxContains + 1 : Number.POSITIVE_INFINITY;
-      let matches = 0;
+      let matches2 = 0;
       for (const item of items) {
-        if (guards.containsSchema.safeParse(item).success && ++matches >= ceiling)
+        if (guards.containsSchema.safeParse(item).success && ++matches2 >= ceiling)
           break;
       }
-      if (matches < minContains) {
+      if (matches2 < minContains) {
         payload.issues.push({
           code: "custom",
-          message: `Array must contain at least ${minContains} matching ${plural(minContains)}; found ${matches}`,
+          message: `Array must contain at least ${minContains} matching ${plural(minContains)}; found ${matches2}`,
           input: items,
           continue: true
         });
       }
-      if (guards.maxContains !== void 0 && matches > guards.maxContains) {
+      if (guards.maxContains !== void 0 && matches2 > guards.maxContains) {
         payload.issues.push({
           code: "custom",
           message: `Array must contain at most ${guards.maxContains} matching ${plural(guards.maxContains)}`,
@@ -32410,17 +32410,17 @@ var CompleteRequestSchema = RequestSchema.extend({
   method: literal("completion/complete"),
   params: CompleteRequestParamsSchema
 });
-function assertCompleteRequestPrompt(request) {
-  if (request.params.ref.type !== "ref/prompt") {
-    throw new TypeError(`Expected CompleteRequestPrompt, but got ${request.params.ref.type}`);
+function assertCompleteRequestPrompt(request2) {
+  if (request2.params.ref.type !== "ref/prompt") {
+    throw new TypeError(`Expected CompleteRequestPrompt, but got ${request2.params.ref.type}`);
   }
-  void request;
+  void request2;
 }
-function assertCompleteRequestResourceTemplate(request) {
-  if (request.params.ref.type !== "ref/resource") {
-    throw new TypeError(`Expected CompleteRequestResourceTemplate, but got ${request.params.ref.type}`);
+function assertCompleteRequestResourceTemplate(request2) {
+  if (request2.params.ref.type !== "ref/resource") {
+    throw new TypeError(`Expected CompleteRequestResourceTemplate, but got ${request2.params.ref.type}`);
   }
-  void request;
+  void request2;
 }
 var CompleteResultSchema = ResultSchema.extend({
   completion: looseObject({
@@ -32568,8 +32568,8 @@ var UrlElicitationRequiredError = class extends McpError {
 };
 
 // node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
-function isTerminal(status3) {
-  return status3 === "completed" || status3 === "failed" || status3 === "cancelled";
+function isTerminal(status2) {
+  return status2 === "completed" || status2 === "failed" || status2 === "cancelled";
 }
 
 // node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/Options.js
@@ -32615,11 +32615,11 @@ var getRefs = (options) => {
     flags: { hasReferencedOpenAiAnyType: false },
     currentPath,
     propertyPath: void 0,
-    seen: new Map(Object.entries(_options.definitions).map(([name, def]) => [
+    seen: new Map(Object.entries(_options.definitions).map(([name2, def]) => [
       def._def,
       {
         def: def._def,
-        path: [..._options.basePath, _options.definitionPath, name],
+        path: [..._options.basePath, _options.definitionPath, name2],
         // Resolution of references will be forced even though seen, so it's ok that the schema is undefined here for now.
         jsonSchema: void 0
       }
@@ -33077,8 +33077,8 @@ function parseStringDef(def, refs) {
   }
   return res;
 }
-function escapeLiteralCheckValue(literal2, refs) {
-  return refs.patternStrategy === "escape" ? escapeNonAlphaNumeric(literal2) : literal2;
+function escapeLiteralCheckValue(literal3, refs) {
+  return refs.patternStrategy === "escape" ? escapeNonAlphaNumeric(literal3) : literal3;
 }
 var ALPHA_NUMERIC = new Set("ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvxyz0123456789");
 function escapeNonAlphaNumeric(source) {
@@ -33797,17 +33797,17 @@ var addMeta = (def, refs, jsonSchema) => {
 // node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
 var zodToJsonSchema = (schema, options) => {
   const refs = getRefs(options);
-  let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name2, schema2]) => ({
+  let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name3, schema2]) => ({
     ...acc,
-    [name2]: parseDef(schema2._def, {
+    [name3]: parseDef(schema2._def, {
       ...refs,
-      currentPath: [...refs.basePath, refs.definitionPath, name2]
+      currentPath: [...refs.basePath, refs.definitionPath, name3]
     }, true) ?? parseAnyDef(refs)
   }), {}) : void 0;
-  const name = typeof options === "string" ? options : options?.nameStrategy === "title" ? void 0 : options?.name;
-  const main = parseDef(schema._def, name === void 0 ? refs : {
+  const name2 = typeof options === "string" ? options : options?.nameStrategy === "title" ? void 0 : options?.name;
+  const main = parseDef(schema._def, name2 === void 0 ? refs : {
     ...refs,
-    currentPath: [...refs.basePath, refs.definitionPath, name]
+    currentPath: [...refs.basePath, refs.definitionPath, name2]
   }, false) ?? parseAnyDef(refs);
   const title = typeof options === "object" && options.name !== void 0 && options.nameStrategy === "title" ? options.name : void 0;
   if (title !== void 0) {
@@ -33831,18 +33831,18 @@ var zodToJsonSchema = (schema, options) => {
       };
     }
   }
-  const combined = name === void 0 ? definitions ? {
+  const combined = name2 === void 0 ? definitions ? {
     ...main,
     [refs.definitionPath]: definitions
   } : main : {
     $ref: [
       ...refs.$refStrategy === "relative" ? [] : refs.basePath,
       refs.definitionPath,
-      name
+      name2
     ].join("/"),
     [refs.definitionPath]: {
       ...definitions,
-      [name]: main
+      [name2]: main
     }
   };
   if (refs.target === "jsonSchema7") {
@@ -33927,8 +33927,8 @@ var Protocol = class {
     this._taskStore = _options?.taskStore;
     this._taskMessageQueue = _options?.taskMessageQueue;
     if (this._taskStore) {
-      this.setRequestHandler(GetTaskRequestSchema, async (request, extra) => {
-        const task = await this._taskStore.getTask(request.params.taskId, extra.sessionId);
+      this.setRequestHandler(GetTaskRequestSchema, async (request2, extra) => {
+        const task = await this._taskStore.getTask(request2.params.taskId, extra.sessionId);
         if (!task) {
           throw new McpError(ErrorCode.InvalidParams, "Failed to retrieve task: Task not found");
         }
@@ -33936,9 +33936,9 @@ var Protocol = class {
           ...task
         };
       });
-      this.setRequestHandler(GetTaskPayloadRequestSchema, async (request, extra) => {
+      this.setRequestHandler(GetTaskPayloadRequestSchema, async (request2, extra) => {
         const handleTaskResult = async () => {
-          const taskId = request.params.taskId;
+          const taskId = request2.params.taskId;
           if (!await this._taskStore.getTask(taskId, extra.sessionId)) {
             throw new McpError(ErrorCode.InvalidParams, `Task not found: ${taskId}`);
           }
@@ -33992,9 +33992,9 @@ var Protocol = class {
         };
         return await handleTaskResult();
       });
-      this.setRequestHandler(ListTasksRequestSchema, async (request, extra) => {
+      this.setRequestHandler(ListTasksRequestSchema, async (request2, extra) => {
         try {
-          const { tasks, nextCursor } = await this._taskStore.listTasks(request.params?.cursor, extra.sessionId);
+          const { tasks, nextCursor } = await this._taskStore.listTasks(request2.params?.cursor, extra.sessionId);
           return {
             tasks,
             nextCursor,
@@ -34004,20 +34004,20 @@ var Protocol = class {
           throw new McpError(ErrorCode.InvalidParams, `Failed to list tasks: ${error62 instanceof Error ? error62.message : String(error62)}`);
         }
       });
-      this.setRequestHandler(CancelTaskRequestSchema, async (request, extra) => {
+      this.setRequestHandler(CancelTaskRequestSchema, async (request2, extra) => {
         try {
-          const task = await this._taskStore.getTask(request.params.taskId, extra.sessionId);
+          const task = await this._taskStore.getTask(request2.params.taskId, extra.sessionId);
           if (!task) {
-            throw new McpError(ErrorCode.InvalidParams, `Task not found: ${request.params.taskId}`);
+            throw new McpError(ErrorCode.InvalidParams, `Task not found: ${request2.params.taskId}`);
           }
           if (isTerminal(task.status)) {
             throw new McpError(ErrorCode.InvalidParams, `Cannot cancel task in terminal status: ${task.status}`);
           }
-          await this._taskStore.updateTaskStatus(request.params.taskId, "cancelled", "Client cancelled task execution.", extra.sessionId);
-          this._clearTaskQueue(request.params.taskId, extra.sessionId);
-          const cancelledTask = await this._taskStore.getTask(request.params.taskId, extra.sessionId);
+          await this._taskStore.updateTaskStatus(request2.params.taskId, "cancelled", "Client cancelled task execution.", extra.sessionId);
+          this._clearTaskQueue(request2.params.taskId, extra.sessionId);
+          const cancelledTask = await this._taskStore.getTask(request2.params.taskId, extra.sessionId);
           if (!cancelledTask) {
-            throw new McpError(ErrorCode.InvalidParams, `Task not found after cancellation: ${request.params.taskId}`);
+            throw new McpError(ErrorCode.InvalidParams, `Task not found after cancellation: ${request2.params.taskId}`);
           }
           return {
             _meta: {},
@@ -34138,10 +34138,10 @@ var Protocol = class {
     }
     Promise.resolve().then(() => handler(notification)).catch((error62) => this._onerror(new Error(`Uncaught error in notification handler: ${error62}`)));
   }
-  _onrequest(request, extra) {
-    const handler = this._requestHandlers.get(request.method) ?? this.fallbackRequestHandler;
+  _onrequest(request2, extra) {
+    const handler = this._requestHandlers.get(request2.method) ?? this.fallbackRequestHandler;
     const capturedTransport = this._transport;
-    const relatedTaskId = request.params?._meta?.[RELATED_TASK_META_KEY]?.taskId;
+    const relatedTaskId = request2.params?._meta?.[RELATED_TASK_META_KEY]?.taskId;
     const sessionId = capturedTransport?.sessionId;
     const store = this._taskStore;
     let relatedTaskFound = true;
@@ -34158,7 +34158,7 @@ var Protocol = class {
     if (handler === void 0) {
       const errorResponse = {
         jsonrpc: "2.0",
-        id: request.id,
+        id: request2.id,
         error: {
           code: ErrorCode.MethodNotFound,
           message: "Method not found"
@@ -34179,17 +34179,17 @@ var Protocol = class {
       return;
     }
     const abortController = new AbortController();
-    this._requestHandlerAbortControllers.set(request.id, abortController);
-    const taskCreationParams = isTaskAugmentedRequestParams(request.params) ? request.params.task : void 0;
-    const taskStore = this._taskStore ? this.requestTaskStore(request, capturedTransport?.sessionId) : void 0;
+    this._requestHandlerAbortControllers.set(request2.id, abortController);
+    const taskCreationParams = isTaskAugmentedRequestParams(request2.params) ? request2.params.task : void 0;
+    const taskStore = this._taskStore ? this.requestTaskStore(request2, capturedTransport?.sessionId) : void 0;
     const fullExtra = {
       signal: abortController.signal,
       sessionId: capturedTransport?.sessionId,
-      _meta: request.params?._meta,
+      _meta: request2.params?._meta,
       sendNotification: async (notification) => {
         if (abortController.signal.aborted)
           return;
-        const notificationOptions = { relatedRequestId: request.id };
+        const notificationOptions = { relatedRequestId: request2.id };
         if (relatedTaskId) {
           notificationOptions.relatedTask = { taskId: relatedTaskId };
         }
@@ -34199,7 +34199,7 @@ var Protocol = class {
         if (abortController.signal.aborted) {
           throw new McpError(ErrorCode.ConnectionClosed, "Request was cancelled");
         }
-        const requestOptions = { ...options, relatedRequestId: request.id };
+        const requestOptions = { ...options, relatedRequestId: request2.id };
         if (relatedTaskId && !requestOptions.relatedTask) {
           requestOptions.relatedTask = { taskId: relatedTaskId };
         }
@@ -34210,7 +34210,7 @@ var Protocol = class {
         return await this.request(r, resultSchema, requestOptions);
       },
       authInfo: extra?.authInfo,
-      requestId: request.id,
+      requestId: request2.id,
       requestInfo: extra?.requestInfo,
       taskId: relatedTaskId,
       taskStore,
@@ -34223,16 +34223,16 @@ var Protocol = class {
         throw new McpError(ErrorCode.ConnectionClosed, "Request was cancelled");
       }
       if (taskCreationParams) {
-        this.assertTaskHandlerCapability(request.method);
+        this.assertTaskHandlerCapability(request2.method);
       }
-    }).then(() => handler(request, fullExtra)).then(async (result2) => {
+    }).then(() => handler(request2, fullExtra)).then(async (result2) => {
       if (abortController.signal.aborted) {
         return;
       }
       const response = {
         result: result2,
         jsonrpc: "2.0",
-        id: request.id
+        id: request2.id
       };
       if (relatedTaskId && this._taskMessageQueue) {
         await this._enqueueTaskMessage(relatedTaskId, {
@@ -34249,7 +34249,7 @@ var Protocol = class {
       }
       const errorResponse = {
         jsonrpc: "2.0",
-        id: request.id,
+        id: request2.id,
         error: {
           code: Number.isSafeInteger(error62["code"]) ? error62["code"] : ErrorCode.InternalError,
           message: error62.message ?? "Internal error",
@@ -34266,8 +34266,8 @@ var Protocol = class {
         await capturedTransport?.send(errorResponse);
       }
     }).catch((error62) => this._onerror(new Error(`Failed to send response: ${error62}`))).finally(() => {
-      if (this._requestHandlerAbortControllers.get(request.id) === abortController) {
-        this._requestHandlerAbortControllers.delete(request.id);
+      if (this._requestHandlerAbortControllers.get(request2.id) === abortController) {
+        this._requestHandlerAbortControllers.delete(request2.id);
       }
     });
   }
@@ -34371,11 +34371,11 @@ var Protocol = class {
    *
    * @experimental Use `client.experimental.tasks.requestStream()` to access this method.
    */
-  async *requestStream(request, resultSchema, options) {
+  async *requestStream(request2, resultSchema, options) {
     const { task } = options ?? {};
     if (!task) {
       try {
-        const result2 = await this.request(request, resultSchema, options);
+        const result2 = await this.request(request2, resultSchema, options);
         yield { type: "result", result: result2 };
       } catch (error62) {
         yield {
@@ -34387,7 +34387,7 @@ var Protocol = class {
     }
     let taskId;
     try {
-      const createResult = await this.request(request, CreateTaskResultSchema, options);
+      const createResult = await this.request(request2, CreateTaskResultSchema, options);
       if (createResult.task) {
         taskId = createResult.task.taskId;
         yield { type: "taskCreated", task: createResult.task };
@@ -34435,7 +34435,7 @@ var Protocol = class {
    *
    * Do not use this method to emit notifications! Use notification() instead.
    */
-  request(request, resultSchema, options) {
+  request(request2, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
     return new Promise((resolve2, reject) => {
       const earlyReject = (error62) => {
@@ -34447,9 +34447,9 @@ var Protocol = class {
       }
       if (this._options?.enforceStrictCapabilities === true) {
         try {
-          this.assertCapabilityForMethod(request.method);
+          this.assertCapabilityForMethod(request2.method);
           if (task) {
-            this.assertTaskCapability(request.method);
+            this.assertTaskCapability(request2.method);
           }
         } catch (e) {
           earlyReject(e);
@@ -34459,16 +34459,16 @@ var Protocol = class {
       options?.signal?.throwIfAborted();
       const messageId = this._requestMessageId++;
       const jsonrpcRequest = {
-        ...request,
+        ...request2,
         jsonrpc: "2.0",
         id: messageId
       };
       if (options?.onprogress) {
         this._progressHandlers.set(messageId, options.onprogress);
         jsonrpcRequest.params = {
-          ...request.params,
+          ...request2.params,
           _meta: {
-            ...request.params?._meta || {},
+            ...request2.params?._meta || {},
             progressToken: messageId
           }
         };
@@ -34672,8 +34672,8 @@ var Protocol = class {
   setRequestHandler(requestSchema, handler) {
     const method = getMethodLiteral(requestSchema);
     this.assertRequestHandlerCapability(method);
-    this._requestHandlers.set(method, (request, extra) => {
-      const parsed = parseWithCompat(requestSchema, request);
+    this._requestHandlers.set(method, (request2, extra) => {
+      const parsed = parseWithCompat(requestSchema, request2);
       return Promise.resolve(handler(parsed, extra));
     });
   }
@@ -34789,19 +34789,19 @@ var Protocol = class {
       }, { once: true });
     });
   }
-  requestTaskStore(request, sessionId) {
+  requestTaskStore(request2, sessionId) {
     const taskStore = this._taskStore;
     if (!taskStore) {
       throw new Error("No task store configured");
     }
     return {
       createTask: async (taskParams) => {
-        if (!request) {
+        if (!request2) {
           throw new Error("No request provided");
         }
-        return await taskStore.createTask(taskParams, request.id, {
-          method: request.method,
-          params: request.params
+        return await taskStore.createTask(taskParams, request2.id, {
+          method: request2.method,
+          params: request2.params
         }, sessionId);
       },
       getTask: async (taskId) => {
@@ -34811,8 +34811,8 @@ var Protocol = class {
         }
         return task;
       },
-      storeTaskResult: async (taskId, status3, result2) => {
-        await taskStore.storeTaskResult(taskId, status3, result2, sessionId);
+      storeTaskResult: async (taskId, status2, result2) => {
+        await taskStore.storeTaskResult(taskId, status2, result2, sessionId);
         const task = await taskStore.getTask(taskId, sessionId);
         if (task) {
           const notification = TaskStatusNotificationSchema.parse({
@@ -34828,15 +34828,15 @@ var Protocol = class {
       getTaskResult: (taskId) => {
         return taskStore.getTaskResult(taskId, sessionId);
       },
-      updateTaskStatus: async (taskId, status3, statusMessage) => {
+      updateTaskStatus: async (taskId, status2, statusMessage) => {
         const task = await taskStore.getTask(taskId, sessionId);
         if (!task) {
           throw new McpError(ErrorCode.InvalidParams, `Task "${taskId}" not found - it may have been cleaned up`);
         }
         if (isTerminal(task.status)) {
-          throw new McpError(ErrorCode.InvalidParams, `Cannot update task "${taskId}" from terminal status "${task.status}" to "${status3}". Terminal states (completed, failed, cancelled) cannot transition to other states.`);
+          throw new McpError(ErrorCode.InvalidParams, `Cannot update task "${taskId}" from terminal status "${task.status}" to "${status2}". Terminal states (completed, failed, cancelled) cannot transition to other states.`);
         }
-        await taskStore.updateTaskStatus(taskId, status3, statusMessage, sessionId);
+        await taskStore.updateTaskStatus(taskId, status2, statusMessage, sessionId);
         const updatedTask = await taskStore.getTask(taskId, sessionId);
         if (updatedTask) {
           const notification = TaskStatusNotificationSchema.parse({
@@ -34962,8 +34962,8 @@ var ExperimentalServerTasks = class {
    *
    * @experimental
    */
-  requestStream(request, resultSchema, options) {
-    return this._server.requestStream(request, resultSchema, options);
+  requestStream(request2, resultSchema, options) {
+    return this._server.requestStream(request2, resultSchema, options);
   }
   /**
    * Sends a sampling request and returns an AsyncGenerator that yields response messages.
@@ -35208,12 +35208,12 @@ var Server = class extends Protocol {
     this._capabilities = options?.capabilities ?? {};
     this._instructions = options?.instructions;
     this._jsonSchemaValidator = options?.jsonSchemaValidator ?? new AjvJsonSchemaValidator();
-    this.setRequestHandler(InitializeRequestSchema, (request) => this._oninitialize(request));
+    this.setRequestHandler(InitializeRequestSchema, (request2) => this._oninitialize(request2));
     this.setNotificationHandler(InitializedNotificationSchema, () => this.oninitialized?.());
     if (this._capabilities.logging) {
-      this.setRequestHandler(SetLevelRequestSchema, async (request, extra) => {
+      this.setRequestHandler(SetLevelRequestSchema, async (request2, extra) => {
         const transportSessionId = extra.sessionId || extra.requestInfo?.headers["mcp-session-id"] || void 0;
-        const { level: level2 } = request.params;
+        const { level: level2 } = request2.params;
         const parseResult = LoggingLevelSchema.safeParse(level2);
         if (parseResult.success) {
           this._loggingLevels.set(transportSessionId, parseResult.data);
@@ -35263,14 +35263,14 @@ var Server = class extends Protocol {
     }
     const method = methodValue;
     if (method === "tools/call") {
-      const wrappedHandler = async (request, extra) => {
-        const validatedRequest = safeParse2(CallToolRequestSchema, request);
+      const wrappedHandler = async (request2, extra) => {
+        const validatedRequest = safeParse2(CallToolRequestSchema, request2);
         if (!validatedRequest.success) {
           const errorMessage = validatedRequest.error instanceof Error ? validatedRequest.error.message : String(validatedRequest.error);
           throw new McpError(ErrorCode.InvalidParams, `Invalid tools/call request: ${errorMessage}`);
         }
         const { params } = validatedRequest.data;
-        const result2 = await Promise.resolve(handler(request, extra));
+        const result2 = await Promise.resolve(handler(request2, extra));
         if (params.task) {
           const taskValidationResult = safeParse2(CreateTaskResultSchema, result2);
           if (!taskValidationResult.success) {
@@ -35401,10 +35401,10 @@ var Server = class extends Protocol {
     }
     assertToolsCallTaskCapability(this._capabilities.tasks?.requests, method, "Server");
   }
-  async _oninitialize(request) {
-    const requestedVersion = request.params.protocolVersion;
-    this._clientCapabilities = request.params.capabilities;
-    this._clientVersion = request.params.clientInfo;
+  async _oninitialize(request2) {
+    const requestedVersion = request2.params.protocolVersion;
+    this._clientCapabilities = request2.params.capabilities;
+    this._clientVersion = request2.params.clientInfo;
     const protocolVersion = SUPPORTED_PROTOCOL_VERSIONS.includes(requestedVersion) ? requestedVersion : LATEST_PROTOCOL_VERSION;
     return {
       protocolVersion,
@@ -35576,36 +35576,258 @@ var McpZodTypeKind;
   McpZodTypeKind2["Completable"] = "McpCompletable";
 })(McpZodTypeKind || (McpZodTypeKind = {}));
 
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/uriTemplate.js
+var MAX_TEMPLATE_LENGTH = 1e6;
+var MAX_VARIABLE_LENGTH = 1e6;
+var MAX_TEMPLATE_EXPRESSIONS = 1e4;
+var MAX_REGEX_LENGTH = 1e6;
+var UriTemplate = class _UriTemplate {
+  /**
+   * Returns true if the given string contains any URI template expressions.
+   * A template expression is a sequence of characters enclosed in curly braces,
+   * like {foo} or {?bar}.
+   */
+  static isTemplate(str) {
+    return /\{[^}\s]+\}/.test(str);
+  }
+  static validateLength(str, max, context) {
+    if (str.length > max) {
+      throw new Error(`${context} exceeds maximum length of ${max} characters (got ${str.length})`);
+    }
+  }
+  get variableNames() {
+    return this.parts.flatMap((part) => typeof part === "string" ? [] : part.names);
+  }
+  constructor(template) {
+    _UriTemplate.validateLength(template, MAX_TEMPLATE_LENGTH, "Template");
+    this.template = template;
+    this.parts = this.parse(template);
+  }
+  toString() {
+    return this.template;
+  }
+  parse(template) {
+    const parts = [];
+    let currentText = "";
+    let i = 0;
+    let expressionCount = 0;
+    while (i < template.length) {
+      if (template[i] === "{") {
+        if (currentText) {
+          parts.push(currentText);
+          currentText = "";
+        }
+        const end = template.indexOf("}", i);
+        if (end === -1)
+          throw new Error("Unclosed template expression");
+        expressionCount++;
+        if (expressionCount > MAX_TEMPLATE_EXPRESSIONS) {
+          throw new Error(`Template contains too many expressions (max ${MAX_TEMPLATE_EXPRESSIONS})`);
+        }
+        const expr = template.slice(i + 1, end);
+        const operator = this.getOperator(expr);
+        const exploded = expr.includes("*");
+        const names = this.getNames(expr);
+        const name2 = names[0];
+        for (const name3 of names) {
+          _UriTemplate.validateLength(name3, MAX_VARIABLE_LENGTH, "Variable name");
+        }
+        parts.push({ name: name2, operator, names, exploded });
+        i = end + 1;
+      } else {
+        currentText += template[i];
+        i++;
+      }
+    }
+    if (currentText) {
+      parts.push(currentText);
+    }
+    return parts;
+  }
+  getOperator(expr) {
+    const operators = ["+", "#", ".", "/", "?", "&"];
+    return operators.find((op) => expr.startsWith(op)) || "";
+  }
+  getNames(expr) {
+    const operator = this.getOperator(expr);
+    return expr.slice(operator.length).split(",").map((name2) => name2.replace("*", "").trim()).filter((name2) => name2.length > 0);
+  }
+  encodeValue(value2, operator) {
+    _UriTemplate.validateLength(value2, MAX_VARIABLE_LENGTH, "Variable value");
+    if (operator === "+" || operator === "#") {
+      return encodeURI(value2);
+    }
+    return encodeURIComponent(value2);
+  }
+  expandPart(part, variables) {
+    if (part.operator === "?" || part.operator === "&") {
+      const pairs = part.names.map((name2) => {
+        const value3 = variables[name2];
+        if (value3 === void 0)
+          return "";
+        const encoded2 = Array.isArray(value3) ? value3.map((v) => this.encodeValue(v, part.operator)).join(",") : this.encodeValue(value3.toString(), part.operator);
+        return `${name2}=${encoded2}`;
+      }).filter((pair) => pair.length > 0);
+      if (pairs.length === 0)
+        return "";
+      const separator = part.operator === "?" ? "?" : "&";
+      return separator + pairs.join("&");
+    }
+    if (part.names.length > 1) {
+      const values2 = part.names.map((name2) => variables[name2]).filter((v) => v !== void 0);
+      if (values2.length === 0)
+        return "";
+      return values2.map((v) => Array.isArray(v) ? v[0] : v).join(",");
+    }
+    const value2 = variables[part.name];
+    if (value2 === void 0)
+      return "";
+    const values = Array.isArray(value2) ? value2 : [value2];
+    const encoded = values.map((v) => this.encodeValue(v, part.operator));
+    switch (part.operator) {
+      case "":
+        return encoded.join(",");
+      case "+":
+        return encoded.join(",");
+      case "#":
+        return "#" + encoded.join(",");
+      case ".":
+        return "." + encoded.join(".");
+      case "/":
+        return "/" + encoded.join("/");
+      default:
+        return encoded.join(",");
+    }
+  }
+  expand(variables) {
+    let result2 = "";
+    let hasQueryParam = false;
+    for (const part of this.parts) {
+      if (typeof part === "string") {
+        result2 += part;
+        continue;
+      }
+      const expanded = this.expandPart(part, variables);
+      if (!expanded)
+        continue;
+      if ((part.operator === "?" || part.operator === "&") && hasQueryParam) {
+        result2 += expanded.replace("?", "&");
+      } else {
+        result2 += expanded;
+      }
+      if (part.operator === "?" || part.operator === "&") {
+        hasQueryParam = true;
+      }
+    }
+    return result2;
+  }
+  escapeRegExp(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+  partToRegExp(part) {
+    const patterns = [];
+    for (const name3 of part.names) {
+      _UriTemplate.validateLength(name3, MAX_VARIABLE_LENGTH, "Variable name");
+    }
+    if (part.operator === "?" || part.operator === "&") {
+      for (let i = 0; i < part.names.length; i++) {
+        const name3 = part.names[i];
+        const prefix = i === 0 ? "\\" + part.operator : "&";
+        patterns.push({
+          pattern: prefix + this.escapeRegExp(name3) + "=([^&]+)",
+          name: name3
+        });
+      }
+      return patterns;
+    }
+    let pattern;
+    const name2 = part.name;
+    switch (part.operator) {
+      case "":
+        pattern = part.exploded ? "([^/,]+(?:,[^/,]+)*)" : "([^/,]+)";
+        break;
+      case "+":
+      case "#":
+        pattern = "(.+)";
+        break;
+      case ".":
+        pattern = "\\.([^/,]+)";
+        break;
+      case "/":
+        pattern = "/" + (part.exploded ? "([^/,]+(?:,[^/,]+)*)" : "([^/,]+)");
+        break;
+      default:
+        pattern = "([^/]+)";
+    }
+    patterns.push({ pattern, name: name2 });
+    return patterns;
+  }
+  match(uri) {
+    _UriTemplate.validateLength(uri, MAX_TEMPLATE_LENGTH, "URI");
+    let pattern = "^";
+    const names = [];
+    for (const part of this.parts) {
+      if (typeof part === "string") {
+        pattern += this.escapeRegExp(part);
+      } else {
+        const patterns = this.partToRegExp(part);
+        for (const { pattern: partPattern2, name: name2 } of patterns) {
+          pattern += partPattern2;
+          names.push({ name: name2, exploded: part.exploded });
+        }
+      }
+    }
+    pattern += "$";
+    _UriTemplate.validateLength(pattern, MAX_REGEX_LENGTH, "Generated regex pattern");
+    const regex = new RegExp(pattern);
+    const match = uri.match(regex);
+    if (!match)
+      return null;
+    const result2 = {};
+    for (let i = 0; i < names.length; i++) {
+      const { name: name2, exploded } = names[i];
+      const value2 = match[i + 1];
+      const cleanName = name2.replace("*", "");
+      if (exploded && value2.includes(",")) {
+        result2[cleanName] = value2.split(",");
+      } else {
+        result2[cleanName] = value2;
+      }
+    }
+    return result2;
+  }
+};
+
 // node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_@cfworker+json-schema@4.1.1_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
 var TOOL_NAME_REGEX = /^[A-Za-z0-9._-]{1,128}$/;
-function validateToolName(name) {
+function validateToolName(name2) {
   const warnings = [];
-  if (name.length === 0) {
+  if (name2.length === 0) {
     return {
       isValid: false,
       warnings: ["Tool name cannot be empty"]
     };
   }
-  if (name.length > 128) {
+  if (name2.length > 128) {
     return {
       isValid: false,
-      warnings: [`Tool name exceeds maximum length of 128 characters (current: ${name.length})`]
+      warnings: [`Tool name exceeds maximum length of 128 characters (current: ${name2.length})`]
     };
   }
-  if (name.includes(" ")) {
+  if (name2.includes(" ")) {
     warnings.push("Tool name contains spaces, which may cause parsing issues");
   }
-  if (name.includes(",")) {
+  if (name2.includes(",")) {
     warnings.push("Tool name contains commas, which may cause parsing issues");
   }
-  if (name.startsWith("-") || name.endsWith("-")) {
+  if (name2.startsWith("-") || name2.endsWith("-")) {
     warnings.push("Tool name starts or ends with a dash, which may cause parsing issues in some contexts");
   }
-  if (name.startsWith(".") || name.endsWith(".")) {
+  if (name2.startsWith(".") || name2.endsWith(".")) {
     warnings.push("Tool name starts or ends with a dot, which may cause parsing issues in some contexts");
   }
-  if (!TOOL_NAME_REGEX.test(name)) {
-    const invalidChars = name.split("").filter((char) => !/[A-Za-z0-9._-]/.test(char)).filter((char, index, arr) => arr.indexOf(char) === index);
+  if (!TOOL_NAME_REGEX.test(name2)) {
+    const invalidChars = name2.split("").filter((char) => !/[A-Za-z0-9._-]/.test(char)).filter((char, index, arr) => arr.indexOf(char) === index);
     warnings.push(`Tool name contains invalid characters: ${invalidChars.map((c) => `"${c}"`).join(", ")}`, "Allowed characters are: A-Z, a-z, 0-9, underscore (_), dash (-), and dot (.)");
     return {
       isValid: false,
@@ -35617,9 +35839,9 @@ function validateToolName(name) {
     warnings
   };
 }
-function issueToolNameWarning(name, warnings) {
+function issueToolNameWarning(name2, warnings) {
   if (warnings.length > 0) {
-    console.warn(`Tool name validation warning for "${name}":`);
+    console.warn(`Tool name validation warning for "${name2}":`);
     for (const warning of warnings) {
       console.warn(`  - ${warning}`);
     }
@@ -35628,9 +35850,9 @@ function issueToolNameWarning(name, warnings) {
     console.warn("See SEP: Specify Format for Tool Names (https://github.com/modelcontextprotocol/modelcontextprotocol/issues/986) for more details.");
   }
 }
-function validateAndWarnToolName(name) {
-  const result2 = validateToolName(name);
-  issueToolNameWarning(name, result2.warnings);
+function validateAndWarnToolName(name2) {
+  const result2 = validateToolName(name2);
+  issueToolNameWarning(name2, result2.warnings);
   return result2.isValid;
 }
 
@@ -35639,13 +35861,13 @@ var ExperimentalMcpServerTasks = class {
   constructor(_mcpServer) {
     this._mcpServer = _mcpServer;
   }
-  registerToolTask(name, config2, handler) {
+  registerToolTask(name2, config2, handler) {
     const execution = { taskSupport: "required", ...config2.execution };
     if (execution.taskSupport === "forbidden") {
-      throw new Error(`Cannot register task-based tool '${name}' with taskSupport 'forbidden'. Use registerTool() instead.`);
+      throw new Error(`Cannot register task-based tool '${name2}' with taskSupport 'forbidden'. Use registerTool() instead.`);
     }
     const mcpServerInternal = this._mcpServer;
-    return mcpServerInternal._createRegisteredTool(name, config2.title, config2.description, config2.inputSchema, config2.outputSchema, config2.annotations, execution, config2._meta, handler);
+    return mcpServerInternal._createRegisteredTool(name2, config2.title, config2.description, config2.inputSchema, config2.outputSchema, config2.annotations, execution, config2._meta, handler);
   }
 };
 
@@ -35749,9 +35971,9 @@ var McpServer = class {
       }
     });
     this.server.setRequestHandler(ListToolsRequestSchema, () => ({
-      tools: Object.entries(this._registeredTools).filter(([, tool]) => tool.enabled).map(([name, tool]) => {
+      tools: Object.entries(this._registeredTools).filter(([, tool]) => tool.enabled).map(([name2, tool]) => {
         const toolDefinition = {
-          name,
+          name: name2,
           title: tool.title,
           description: tool.description,
           inputSchema: (() => {
@@ -35777,33 +35999,33 @@ var McpServer = class {
         return toolDefinition;
       })
     }));
-    this.server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
+    this.server.setRequestHandler(CallToolRequestSchema, async (request2, extra) => {
       try {
-        const tool = this._registeredTools[request.params.name];
+        const tool = this._registeredTools[request2.params.name];
         if (!tool) {
-          throw new McpError(ErrorCode.InvalidParams, `Tool ${request.params.name} not found`);
+          throw new McpError(ErrorCode.InvalidParams, `Tool ${request2.params.name} not found`);
         }
         if (!tool.enabled) {
-          throw new McpError(ErrorCode.InvalidParams, `Tool ${request.params.name} disabled`);
+          throw new McpError(ErrorCode.InvalidParams, `Tool ${request2.params.name} disabled`);
         }
-        const isTaskRequest = !!request.params.task;
+        const isTaskRequest = !!request2.params.task;
         const taskSupport = tool.execution?.taskSupport;
         const isTaskHandler = "createTask" in tool.handler;
         if ((taskSupport === "required" || taskSupport === "optional") && !isTaskHandler) {
-          throw new McpError(ErrorCode.InternalError, `Tool ${request.params.name} has taskSupport '${taskSupport}' but was not registered with registerToolTask`);
+          throw new McpError(ErrorCode.InternalError, `Tool ${request2.params.name} has taskSupport '${taskSupport}' but was not registered with registerToolTask`);
         }
         if (taskSupport === "required" && !isTaskRequest) {
-          throw new McpError(ErrorCode.MethodNotFound, `Tool ${request.params.name} requires task augmentation (taskSupport: 'required')`);
+          throw new McpError(ErrorCode.MethodNotFound, `Tool ${request2.params.name} requires task augmentation (taskSupport: 'required')`);
         }
         if (taskSupport === "optional" && !isTaskRequest && isTaskHandler) {
-          return await this.handleAutomaticTaskPolling(tool, request, extra);
+          return await this.handleAutomaticTaskPolling(tool, request2, extra);
         }
-        const args = await this.validateToolInput(tool, request.params.arguments, request.params.name);
+        const args = await this.validateToolInput(tool, request2.params.arguments, request2.params.name);
         const result2 = await this.executeToolHandler(tool, args, extra);
         if (isTaskRequest) {
           return result2;
         }
-        await this.validateToolOutput(tool, result2, request.params.name);
+        await this.validateToolOutput(tool, result2, request2.params.name);
         return result2;
       } catch (error62) {
         if (error62 instanceof McpError) {
@@ -35907,11 +36129,11 @@ var McpServer = class {
   /**
    * Handles automatic task polling for tools with taskSupport 'optional'.
    */
-  async handleAutomaticTaskPolling(tool, request, extra) {
+  async handleAutomaticTaskPolling(tool, request2, extra) {
     if (!extra.taskStore) {
       throw new Error("No task store provided for task-capable tool.");
     }
-    const args = await this.validateToolInput(tool, request.params.arguments, request.params.name);
+    const args = await this.validateToolInput(tool, request2.params.arguments, request2.params.name);
     const handler = tool.handler;
     const taskExtra = { ...extra, taskStore: extra.taskStore };
     const createTaskResult = args ? await Promise.resolve(handler.createTask(args, taskExtra)) : (
@@ -35939,21 +36161,21 @@ var McpServer = class {
     this.server.registerCapabilities({
       completions: {}
     });
-    this.server.setRequestHandler(CompleteRequestSchema, async (request) => {
-      switch (request.params.ref.type) {
+    this.server.setRequestHandler(CompleteRequestSchema, async (request2) => {
+      switch (request2.params.ref.type) {
         case "ref/prompt":
-          assertCompleteRequestPrompt(request);
-          return this.handlePromptCompletion(request, request.params.ref);
+          assertCompleteRequestPrompt(request2);
+          return this.handlePromptCompletion(request2, request2.params.ref);
         case "ref/resource":
-          assertCompleteRequestResourceTemplate(request);
-          return this.handleResourceCompletion(request, request.params.ref);
+          assertCompleteRequestResourceTemplate(request2);
+          return this.handleResourceCompletion(request2, request2.params.ref);
         default:
-          throw new McpError(ErrorCode.InvalidParams, `Invalid completion reference: ${request.params.ref}`);
+          throw new McpError(ErrorCode.InvalidParams, `Invalid completion reference: ${request2.params.ref}`);
       }
     });
     this._completionHandlerInitialized = true;
   }
-  async handlePromptCompletion(request, ref) {
+  async handlePromptCompletion(request2, ref) {
     const prompt = this._registeredPrompts[ref.name];
     if (!prompt) {
       throw new McpError(ErrorCode.InvalidParams, `Prompt ${ref.name} not found`);
@@ -35965,7 +36187,7 @@ var McpServer = class {
       return EMPTY_COMPLETION_RESULT;
     }
     const promptShape = getObjectShape(prompt.argsSchema);
-    const field = promptShape?.[request.params.argument.name];
+    const field = promptShape?.[request2.params.argument.name];
     if (!isCompletable(field)) {
       return EMPTY_COMPLETION_RESULT;
     }
@@ -35973,22 +36195,22 @@ var McpServer = class {
     if (!completer) {
       return EMPTY_COMPLETION_RESULT;
     }
-    const suggestions = await completer(request.params.argument.value, request.params.context);
+    const suggestions = await completer(request2.params.argument.value, request2.params.context);
     return createCompletionResult(suggestions);
   }
-  async handleResourceCompletion(request, ref) {
+  async handleResourceCompletion(request2, ref) {
     const template = Object.values(this._registeredResourceTemplates).find((t) => t.resourceTemplate.uriTemplate.toString() === ref.uri);
     if (!template) {
       if (this._registeredResources[ref.uri]) {
         return EMPTY_COMPLETION_RESULT;
       }
-      throw new McpError(ErrorCode.InvalidParams, `Resource template ${request.params.ref.uri} not found`);
+      throw new McpError(ErrorCode.InvalidParams, `Resource template ${request2.params.ref.uri} not found`);
     }
-    const completer = template.resourceTemplate.completeCallback(request.params.argument.name);
+    const completer = template.resourceTemplate.completeCallback(request2.params.argument.name);
     if (!completer) {
       return EMPTY_COMPLETION_RESULT;
     }
-    const suggestions = await completer(request.params.argument.value, request.params.context);
+    const suggestions = await completer(request2.params.argument.value, request2.params.context);
     return createCompletionResult(suggestions);
   }
   setResourceRequestHandlers() {
@@ -36003,7 +36225,7 @@ var McpServer = class {
         listChanged: true
       }
     });
-    this.server.setRequestHandler(ListResourcesRequestSchema, async (request, extra) => {
+    this.server.setRequestHandler(ListResourcesRequestSchema, async (request2, extra) => {
       const resources = Object.entries(this._registeredResources).filter(([_, resource]) => resource.enabled).map(([uri, resource]) => ({
         uri,
         name: resource.name,
@@ -36026,15 +36248,15 @@ var McpServer = class {
       return { resources: [...resources, ...templateResources] };
     });
     this.server.setRequestHandler(ListResourceTemplatesRequestSchema, async () => {
-      const resourceTemplates = Object.entries(this._registeredResourceTemplates).map(([name, template]) => ({
-        name,
+      const resourceTemplates = Object.entries(this._registeredResourceTemplates).map(([name2, template]) => ({
+        name: name2,
         uriTemplate: template.resourceTemplate.uriTemplate.toString(),
         ...template.metadata
       }));
       return { resourceTemplates };
     });
-    this.server.setRequestHandler(ReadResourceRequestSchema, async (request, extra) => {
-      const uri = new URL(request.params.uri);
+    this.server.setRequestHandler(ReadResourceRequestSchema, async (request2, extra) => {
+      const uri = new URL(request2.params.uri);
       const resource = this._registeredResources[uri.toString()];
       if (resource) {
         if (!resource.enabled) {
@@ -36064,30 +36286,30 @@ var McpServer = class {
       }
     });
     this.server.setRequestHandler(ListPromptsRequestSchema, () => ({
-      prompts: Object.entries(this._registeredPrompts).filter(([, prompt]) => prompt.enabled).map(([name, prompt]) => {
+      prompts: Object.entries(this._registeredPrompts).filter(([, prompt]) => prompt.enabled).map(([name2, prompt]) => {
         return {
-          name,
+          name: name2,
           title: prompt.title,
           description: prompt.description,
           arguments: prompt.argsSchema ? promptArgumentsFromSchema(prompt.argsSchema) : void 0
         };
       })
     }));
-    this.server.setRequestHandler(GetPromptRequestSchema, async (request, extra) => {
-      const prompt = this._registeredPrompts[request.params.name];
+    this.server.setRequestHandler(GetPromptRequestSchema, async (request2, extra) => {
+      const prompt = this._registeredPrompts[request2.params.name];
       if (!prompt) {
-        throw new McpError(ErrorCode.InvalidParams, `Prompt ${request.params.name} not found`);
+        throw new McpError(ErrorCode.InvalidParams, `Prompt ${request2.params.name} not found`);
       }
       if (!prompt.enabled) {
-        throw new McpError(ErrorCode.InvalidParams, `Prompt ${request.params.name} disabled`);
+        throw new McpError(ErrorCode.InvalidParams, `Prompt ${request2.params.name} disabled`);
       }
       if (prompt.argsSchema) {
         const argsObj = normalizeObjectSchema(prompt.argsSchema);
-        const parseResult = await safeParseAsync2(argsObj, request.params.arguments ?? {});
+        const parseResult = await safeParseAsync2(argsObj, request2.params.arguments ?? {});
         if (!parseResult.success) {
           const error62 = "error" in parseResult ? parseResult.error : "Unknown error";
           const errorMessage = getParseErrorMessage(error62);
-          throw new McpError(ErrorCode.InvalidParams, `Invalid arguments for prompt ${request.params.name}: ${errorMessage}`);
+          throw new McpError(ErrorCode.InvalidParams, `Invalid arguments for prompt ${request2.params.name}: ${errorMessage}`);
         }
         const args = parseResult.data;
         const cb = prompt.callback;
@@ -36099,7 +36321,7 @@ var McpServer = class {
     });
     this._promptHandlersInitialized = true;
   }
-  resource(name, uriOrTemplate, ...rest) {
+  resource(name2, uriOrTemplate, ...rest) {
     let metadata2;
     if (typeof rest[0] === "object") {
       metadata2 = rest.shift();
@@ -36109,42 +36331,42 @@ var McpServer = class {
       if (this._registeredResources[uriOrTemplate]) {
         throw new Error(`Resource ${uriOrTemplate} is already registered`);
       }
-      const registeredResource = this._createRegisteredResource(name, void 0, uriOrTemplate, metadata2, readCallback);
+      const registeredResource = this._createRegisteredResource(name2, void 0, uriOrTemplate, metadata2, readCallback);
       this.setResourceRequestHandlers();
       this.sendResourceListChanged();
       return registeredResource;
     } else {
-      if (this._registeredResourceTemplates[name]) {
-        throw new Error(`Resource template ${name} is already registered`);
+      if (this._registeredResourceTemplates[name2]) {
+        throw new Error(`Resource template ${name2} is already registered`);
       }
-      const registeredResourceTemplate = this._createRegisteredResourceTemplate(name, void 0, uriOrTemplate, metadata2, readCallback);
+      const registeredResourceTemplate = this._createRegisteredResourceTemplate(name2, void 0, uriOrTemplate, metadata2, readCallback);
       this.setResourceRequestHandlers();
       this.sendResourceListChanged();
       return registeredResourceTemplate;
     }
   }
-  registerResource(name, uriOrTemplate, config2, readCallback) {
+  registerResource(name2, uriOrTemplate, config2, readCallback) {
     if (typeof uriOrTemplate === "string") {
       if (this._registeredResources[uriOrTemplate]) {
         throw new Error(`Resource ${uriOrTemplate} is already registered`);
       }
-      const registeredResource = this._createRegisteredResource(name, config2.title, uriOrTemplate, config2, readCallback);
+      const registeredResource = this._createRegisteredResource(name2, config2.title, uriOrTemplate, config2, readCallback);
       this.setResourceRequestHandlers();
       this.sendResourceListChanged();
       return registeredResource;
     } else {
-      if (this._registeredResourceTemplates[name]) {
-        throw new Error(`Resource template ${name} is already registered`);
+      if (this._registeredResourceTemplates[name2]) {
+        throw new Error(`Resource template ${name2} is already registered`);
       }
-      const registeredResourceTemplate = this._createRegisteredResourceTemplate(name, config2.title, uriOrTemplate, config2, readCallback);
+      const registeredResourceTemplate = this._createRegisteredResourceTemplate(name2, config2.title, uriOrTemplate, config2, readCallback);
       this.setResourceRequestHandlers();
       this.sendResourceListChanged();
       return registeredResourceTemplate;
     }
   }
-  _createRegisteredResource(name, title, uri, metadata2, readCallback) {
+  _createRegisteredResource(name2, title, uri, metadata2, readCallback) {
     const registeredResource = {
-      name,
+      name: name2,
       title,
       metadata: metadata2,
       readCallback,
@@ -36174,7 +36396,7 @@ var McpServer = class {
     this._registeredResources[uri] = registeredResource;
     return registeredResource;
   }
-  _createRegisteredResourceTemplate(name, title, template, metadata2, readCallback) {
+  _createRegisteredResourceTemplate(name2, title, template, metadata2, readCallback) {
     const registeredResourceTemplate = {
       resourceTemplate: template,
       title,
@@ -36185,8 +36407,8 @@ var McpServer = class {
       enable: () => registeredResourceTemplate.update({ enabled: true }),
       remove: () => registeredResourceTemplate.update({ name: null }),
       update: (updates) => {
-        if (typeof updates.name !== "undefined" && updates.name !== name) {
-          delete this._registeredResourceTemplates[name];
+        if (typeof updates.name !== "undefined" && updates.name !== name2) {
+          delete this._registeredResourceTemplates[name2];
           if (updates.name)
             this._registeredResourceTemplates[updates.name] = registeredResourceTemplate;
         }
@@ -36203,7 +36425,7 @@ var McpServer = class {
         this.sendResourceListChanged();
       }
     };
-    this._registeredResourceTemplates[name] = registeredResourceTemplate;
+    this._registeredResourceTemplates[name2] = registeredResourceTemplate;
     const variableNames = template.uriTemplate.variableNames;
     const hasCompleter = Array.isArray(variableNames) && variableNames.some((v) => !!template.completeCallback(v));
     if (hasCompleter) {
@@ -36211,7 +36433,7 @@ var McpServer = class {
     }
     return registeredResourceTemplate;
   }
-  _createRegisteredPrompt(name, title, description, argsSchema, callback) {
+  _createRegisteredPrompt(name2, title, description, argsSchema, callback) {
     const registeredPrompt = {
       title,
       description,
@@ -36222,8 +36444,8 @@ var McpServer = class {
       enable: () => registeredPrompt.update({ enabled: true }),
       remove: () => registeredPrompt.update({ name: null }),
       update: (updates) => {
-        if (typeof updates.name !== "undefined" && updates.name !== name) {
-          delete this._registeredPrompts[name];
+        if (typeof updates.name !== "undefined" && updates.name !== name2) {
+          delete this._registeredPrompts[name2];
           if (updates.name)
             this._registeredPrompts[updates.name] = registeredPrompt;
         }
@@ -36240,7 +36462,7 @@ var McpServer = class {
         this.sendPromptListChanged();
       }
     };
-    this._registeredPrompts[name] = registeredPrompt;
+    this._registeredPrompts[name2] = registeredPrompt;
     if (argsSchema) {
       const hasCompletable = Object.values(argsSchema).some((field) => {
         const inner = field instanceof ZodOptional2 ? field._def?.innerType : field;
@@ -36252,8 +36474,8 @@ var McpServer = class {
     }
     return registeredPrompt;
   }
-  _createRegisteredTool(name, title, description, inputSchema, outputSchema, annotations2, execution, _meta, handler) {
-    validateAndWarnToolName(name);
+  _createRegisteredTool(name2, title, description, inputSchema, outputSchema, annotations2, execution, _meta, handler) {
+    validateAndWarnToolName(name2);
     const registeredTool = {
       title,
       description,
@@ -36268,11 +36490,11 @@ var McpServer = class {
       enable: () => registeredTool.update({ enabled: true }),
       remove: () => registeredTool.update({ name: null }),
       update: (updates) => {
-        if (typeof updates.name !== "undefined" && updates.name !== name) {
+        if (typeof updates.name !== "undefined" && updates.name !== name2) {
           if (typeof updates.name === "string") {
             validateAndWarnToolName(updates.name);
           }
-          delete this._registeredTools[name];
+          delete this._registeredTools[name2];
           if (updates.name)
             this._registeredTools[updates.name] = registeredTool;
         }
@@ -36295,7 +36517,7 @@ var McpServer = class {
         this.sendToolListChanged();
       }
     };
-    this._registeredTools[name] = registeredTool;
+    this._registeredTools[name2] = registeredTool;
     this.setToolRequestHandlers();
     this.sendToolListChanged();
     return registeredTool;
@@ -36303,9 +36525,9 @@ var McpServer = class {
   /**
    * tool() implementation. Parses arguments passed to overrides defined above.
    */
-  tool(name, ...rest) {
-    if (this._registeredTools[name]) {
-      throw new Error(`Tool ${name} is already registered`);
+  tool(name2, ...rest) {
+    if (this._registeredTools[name2]) {
+      throw new Error(`Tool ${name2} is already registered`);
     }
     let description;
     let inputSchema;
@@ -36323,27 +36545,27 @@ var McpServer = class {
         }
       } else if (typeof firstArg === "object" && firstArg !== null) {
         if (Object.values(firstArg).some((v) => typeof v === "object" && v !== null)) {
-          throw new Error(`Tool ${name} expected a Zod schema or ToolAnnotations, but received an unrecognized object`);
+          throw new Error(`Tool ${name2} expected a Zod schema or ToolAnnotations, but received an unrecognized object`);
         }
         annotations2 = rest.shift();
       }
     }
     const callback = rest[0];
-    return this._createRegisteredTool(name, void 0, description, inputSchema, outputSchema, annotations2, { taskSupport: "forbidden" }, void 0, callback);
+    return this._createRegisteredTool(name2, void 0, description, inputSchema, outputSchema, annotations2, { taskSupport: "forbidden" }, void 0, callback);
   }
   /**
    * Registers a tool with a config object and callback.
    */
-  registerTool(name, config2, cb) {
-    if (this._registeredTools[name]) {
-      throw new Error(`Tool ${name} is already registered`);
+  registerTool(name2, config2, cb) {
+    if (this._registeredTools[name2]) {
+      throw new Error(`Tool ${name2} is already registered`);
     }
     const { title, description, inputSchema, outputSchema, annotations: annotations2, _meta } = config2;
-    return this._createRegisteredTool(name, title, description, inputSchema, outputSchema, annotations2, { taskSupport: "forbidden" }, _meta, cb);
+    return this._createRegisteredTool(name2, title, description, inputSchema, outputSchema, annotations2, { taskSupport: "forbidden" }, _meta, cb);
   }
-  prompt(name, ...rest) {
-    if (this._registeredPrompts[name]) {
-      throw new Error(`Prompt ${name} is already registered`);
+  prompt(name2, ...rest) {
+    if (this._registeredPrompts[name2]) {
+      throw new Error(`Prompt ${name2} is already registered`);
     }
     let description;
     if (typeof rest[0] === "string") {
@@ -36354,7 +36576,7 @@ var McpServer = class {
       argsSchema = rest.shift();
     }
     const cb = rest[0];
-    const registeredPrompt = this._createRegisteredPrompt(name, void 0, description, argsSchema, cb);
+    const registeredPrompt = this._createRegisteredPrompt(name2, void 0, description, argsSchema, cb);
     this.setPromptRequestHandlers();
     this.sendPromptListChanged();
     return registeredPrompt;
@@ -36362,12 +36584,12 @@ var McpServer = class {
   /**
    * Registers a prompt with a config object and callback.
    */
-  registerPrompt(name, config2, cb) {
-    if (this._registeredPrompts[name]) {
-      throw new Error(`Prompt ${name} is already registered`);
+  registerPrompt(name2, config2, cb) {
+    if (this._registeredPrompts[name2]) {
+      throw new Error(`Prompt ${name2} is already registered`);
     }
     const { title, description, argsSchema } = config2;
-    const registeredPrompt = this._createRegisteredPrompt(name, title, description, argsSchema, cb);
+    const registeredPrompt = this._createRegisteredPrompt(name2, title, description, argsSchema, cb);
     this.setPromptRequestHandlers();
     this.sendPromptListChanged();
     return registeredPrompt;
@@ -36414,6 +36636,30 @@ var McpServer = class {
     }
   }
 };
+var ResourceTemplate = class {
+  constructor(uriTemplate2, _callbacks) {
+    this._callbacks = _callbacks;
+    this._uriTemplate = typeof uriTemplate2 === "string" ? new UriTemplate(uriTemplate2) : uriTemplate2;
+  }
+  /**
+   * Gets the URI template pattern.
+   */
+  get uriTemplate() {
+    return this._uriTemplate;
+  }
+  /**
+   * Gets the list callback, if one was provided.
+   */
+  get listCallback() {
+    return this._callbacks.list;
+  }
+  /**
+   * Gets the callback for completing a specific URI template variable, if one was provided.
+   */
+  completeCallback(variable) {
+    return this._callbacks.complete?.[variable];
+  }
+};
 var EMPTY_OBJECT_JSON_SCHEMA = {
   type: "object",
   properties: {}
@@ -36452,11 +36698,11 @@ function promptArgumentsFromSchema(schema) {
   const shape = getObjectShape(schema);
   if (!shape)
     return [];
-  return Object.entries(shape).map(([name, field]) => {
+  return Object.entries(shape).map(([name2, field]) => {
     const description = getSchemaDescription(field);
     const isOptional = isSchemaOptional(field);
     return {
-      name,
+      name: name2,
       description,
       required: !isOptional
     };
@@ -36819,9 +37065,9 @@ function nameScores(index, text2, scores, penalty) {
   if (exact.length || text2.length < 2) return;
   const compact = text2.replaceAll(" ", "");
   const tokens = text2.split(" ");
-  for (const [name, ids] of Object.entries(index.by_name)) {
-    const joined = name.replaceAll(" ", "");
-    const score = joined === compact ? 1 : name.startsWith(text2) ? 2 : name.includes(text2) ? 3 : joined.includes(compact) ? 4 : tokens.length > 1 && tokens.every((token) => name.includes(token)) ? 5 : null;
+  for (const [name2, ids] of Object.entries(index.by_name)) {
+    const joined = name2.replaceAll(" ", "");
+    const score = joined === compact ? 1 : name2.startsWith(text2) ? 2 : name2.includes(text2) ? 3 : joined.includes(compact) ? 4 : tokens.length > 1 && tokens.every((token) => name2.includes(token)) ? 5 : null;
     if (score !== null) for (const id of ids) add(id, score);
   }
 }
@@ -36863,7 +37109,7 @@ async function matchingIds(config2, server3, kind, query2) {
   return { ids, numeric, mark: kind === "skill" ? query2.match(/[◎○◯×]/u)?.[0]?.replace("\u25EF", "\u25CB") : void 0 };
 }
 function matchesSkillMark(record2, mark) {
-  return !mark || [record2.name, record2.name_text?.ja, record2.name_text?.en].some((name) => typeof name === "string" && name.replaceAll("\u25EF", "\u25CB").includes(mark));
+  return !mark || [record2.name, record2.name_text?.ja, record2.name_text?.en].some((name2) => typeof name2 === "string" && name2.replaceAll("\u25EF", "\u25CB").includes(mark));
 }
 async function searchRecords(config2, server3, kind, query2, limit = 20, selectedManifest) {
   const manifest = selectedManifest ?? await readManifest(config2, server3);
@@ -36904,6 +37150,387 @@ function recordKinds() {
 // src/tools/lineup-replay.ts
 import { randomUUID as randomUUID2 } from "node:crypto";
 import { gzipSync, gunzipSync } from "node:zlib";
+
+// src/types/activation-sources.ts
+var sources = [
+  "https://umamusu.wiki/Game%3AMechanics",
+  "https://github.com/mee1080/umasim/blob/c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/race/src/commonMain/kotlin/io/github/mee1080/umasim/race/data2/SkillData.kt#L151-L313",
+  "https://owadablog.com/team-arena-trend/",
+  "https://owadablog.com/team-arena-trend-c6/",
+  "https://owadablog.com/team-arena-summary/",
+  "https://umamusumeschool.com/position_keep/",
+  "https://kamigame.jp/umamusume/page/235690043149153771.html"
+];
+
+// src/types/finish.ts
+var stats = ["speed", "stamina", "power", "guts", "wit"];
+var metrics = [...stats, "skill_points"];
+var labels = {
+  speed: "Speed",
+  stamina: "Stamina",
+  power: "Power",
+  guts: "Guts",
+  wit: "Wit",
+  skill_points: "Gross SP"
+};
+var value = external_exports.number().finite().nonnegative();
+var probability = value.max(1);
+var name = external_exports.string().trim().min(1).max(120);
+var distribution = external_exports.object({ mean: value, p10: value, p50: value, p90: value }).refine((d) => d.p10 <= d.p50 && d.p50 <= d.p90, "Expected P10 \u2264 P50 \u2264 P90.");
+var comparison = distribution.safeExtend({
+  delta: external_exports.number().finite().optional(),
+  delta_se: value.optional()
+}).refine((d) => d.delta_se == null || d.delta != null, "A sampling error needs its matching delta.");
+var Finish = external_exports.object({
+  speed: distribution,
+  stamina: distribution,
+  power: distribution,
+  guts: distribution,
+  wit: distribution,
+  skill_points: comparison
+}).strict();
+var points = comparison.safeExtend({
+  mean_sp_spent: value.optional(),
+  mean_event_golds_new: value.optional(),
+  mean_wit_roll: probability.optional(),
+  unique_basis: name.optional(),
+  unique_activation: probability.optional(),
+  unique_skill_id: external_exports.string().regex(/^\d+$/).optional(),
+  bonus_percent: value.optional(),
+  team_win_separate: value.optional(),
+  omitted: external_exports.array(name).max(16).optional()
+});
+var activation = external_exports.object({
+  version: name.optional(),
+  course_basis: name.optional(),
+  courses: value.int().optional(),
+  sample_races: value.int().optional(),
+  gap_count: value.int().optional(),
+  source_set: external_exports.literal("jp-v1").optional(),
+  sources: external_exports.array(external_exports.string().url().startsWith("https://").max(500)).max(12).optional()
+});
+var raceTarget = external_exports.object({
+  distance: external_exports.enum(["sprint", "mile", "medium", "long"]).optional(),
+  surface: external_exports.enum(["turf", "dirt"]).optional(),
+  style: external_exports.enum(["front", "pace", "late", "end"]).optional(),
+  course_id: external_exports.string().regex(/^\d+$/).optional(),
+  reserve_sp: value.int().optional()
+});
+var Summary = external_exports.object({
+  runs_per_deck: external_exports.number().int().positive(),
+  estimated_finish: Finish,
+  deck_label: name.optional(),
+  reference_label: name.optional().describe("First deck of the original batch for SP and score deltas."),
+  team_trials_points: points.optional().describe("Personal points per race from this exact deck. Keep team win separate."),
+  activation_model: activation.optional(),
+  race_target: raceTarget.optional(),
+  objective: name.optional(),
+  engine: name.optional(),
+  rarity: external_exports.number().int().min(1).max(5).optional(),
+  awakening: external_exports.number().int().min(1).max(5).optional(),
+  factors: external_exports.array(external_exports.object({ stat: external_exports.enum(stats), stars: external_exports.number().int().min(1).max(3) })).max(6).optional()
+}).strict();
+var SimulationInput = external_exports.union([
+  external_exports.object({ job_id: external_exports.string().uuid() }).strict(),
+  Summary
+]).describe("Prefer {job_id} for a completed career or confirmation. For direct results copy runs_per_deck, estimated_finish, any team_trials_points and the original reference_label. Supply each simulated variant separately.");
+var Simulation = Summary.extend({
+  job_id: external_exports.string().uuid().optional(),
+  setup_id: external_exports.string().optional(),
+  stage: external_exports.enum(["confirmation", "batch"]).optional()
+});
+function activationSources(simulation) {
+  const model = simulation?.activation_model;
+  return model?.sources ?? (model?.source_set === "jp-v1" ? [...sources] : []);
+}
+function scoreNotes(simulation) {
+  if (!simulation) return [];
+  const s = simulation, p2 = s.team_trials_points, m = s.activation_model, t = s.race_target;
+  const percent = (v) => +(v * 100).toFixed(2) + "%";
+  const delta2 = (d, unit) => d.delta == null ? "" : (d.delta > 0 ? "+" : "") + d.delta + " " + unit + (d.delta_se == null ? "" : " (SE " + d.delta_se + ")");
+  const changes = [p2 && delta2(p2, "points"), delta2(s.estimated_finish.skill_points, "SP")].filter(Boolean);
+  return [
+    [
+      s.deck_label,
+      t?.course_id && "Course #" + t.course_id,
+      t?.distance,
+      t?.surface,
+      t?.style,
+      t?.reserve_sp != null && t.reserve_sp + " SP reserved",
+      s.rarity && s.rarity + "\u2605",
+      s.awakening && "Awakening " + s.awakening,
+      s.factors && "Blue factors " + (s.factors.map((f) => labels[f.stat] + " " + f.stars + "\u2605").join(", ") || "none")
+    ].filter(Boolean).join(" \xB7 "),
+    changes.length ? "\u0394 vs " + (s.reference_label || "original reference (unnamed)") + " \xB7 " + changes.join(" \xB7 ") : "",
+    p2 && [
+      p2.mean_sp_spent != null && "Mean SP spent " + p2.mean_sp_spent,
+      p2.mean_event_golds_new != null && "New event golds " + p2.mean_event_golds_new,
+      p2.mean_wit_roll != null && "Wit roll " + percent(p2.mean_wit_roll) + " before trigger conditions",
+      p2.bonus_percent != null && "Personal bonus " + p2.bonus_percent + "%"
+    ].filter(Boolean).join(" \xB7 "),
+    p2 && [
+      p2.unique_skill_id && "Unique #" + p2.unique_skill_id,
+      p2.unique_basis && "Unique basis " + p2.unique_basis,
+      p2.unique_activation != null && "Unique activation " + percent(p2.unique_activation),
+      p2.team_win_separate != null && !p2.omitted?.includes("team win") && "Team win " + p2.team_win_separate + " separately, once per team"
+    ].filter(Boolean).join(" \xB7 "),
+    p2?.omitted?.length ? "Omitted \u2014 " + p2.omitted.join(", ") : "",
+    m && [
+      m.version,
+      m.course_basis,
+      m.courses != null && m.courses + " courses",
+      m.sample_races != null && m.sample_races + " races",
+      m.gap_count != null && m.gap_count + " activation gaps"
+    ].filter(Boolean).join(" \xB7 ")
+  ].filter((line) => !!line);
+}
+
+// src/types/card-details.ts
+var Evaluation = external_exports.object({
+  rarity: external_exports.string(),
+  level: external_exports.number().nullable(),
+  basis: external_exports.enum(["saved", "proposed", "assumed cap", "JP unlock stage", "unknown"]),
+  own_copy: external_exports.boolean().nullable(),
+  saved_lb: external_exports.number().nullable(),
+  bonuses: external_exports.record(external_exports.string(), external_exports.number().nullable()),
+  estimated: external_exports.array(external_exports.string()),
+  unique: external_exports.array(external_exports.string()),
+  hints: external_exports.array(external_exports.string()),
+  event_leads: external_exports.array(external_exports.string())
+});
+var Metrics = external_exports.object({
+  types: external_exports.record(external_exports.string(), external_exports.number()),
+  regular_sums: external_exports.record(external_exports.string(), external_exports.number().nullable()),
+  repeated_hints: external_exports.array(external_exports.string()),
+  assumptions: external_exports.string()
+});
+
+// src/types/recommendation.ts
+var text = external_exports.string().trim().min(1);
+var ID = external_exports.string().regex(/^\d{1,12}$/);
+var lb = external_exports.number().int().min(0).max(4);
+var level = external_exports.number().int().min(1).max(50);
+var link = external_exports.string().url().nullable();
+var strings = external_exports.array(external_exports.string());
+var Confidence = external_exports.object({ level: external_exports.enum(["high", "medium", "low"]), explanation: external_exports.string() });
+var Source = external_exports.object({
+  url: external_exports.string().url(),
+  title: external_exports.string(),
+  source_type: external_exports.enum(["game_data", "official", "community", "inference"]),
+  context: external_exports.string(),
+  retrieved_at: external_exports.string().datetime(),
+  confidence_note: external_exports.string()
+});
+var Priority = external_exports.array(
+  external_exports.object({ name: external_exports.string(), target: external_exports.string().nullable().optional(), reason: external_exports.string() })
+);
+var Legacy = external_exports.object({
+  id: external_exports.string().nullable(),
+  name: external_exports.string(),
+  gametora_url: link,
+  reason: external_exports.string(),
+  factors: strings,
+  skills: strings,
+  owned: external_exports.boolean().nullable()
+});
+var Guidance = external_exports.object({
+  stat_priorities: Priority,
+  skill_priorities: Priority,
+  legacy_candidates: external_exports.array(Legacy),
+  assumptions: strings,
+  confidence: Confidence,
+  sources: external_exports.array(Source).describe("Use [] for local evidence without links. For reused sources preserve original dates."),
+  training: strings.optional(),
+  evolutions: strings.optional(),
+  event_choices: strings.optional(),
+  alternatives: external_exports.array(external_exports.object({ label: text, changes: text, tradeoff: text })).optional().describe("Legacy narrative only. Use comparisons for exact swaps.")
+});
+var Constraints = external_exports.object({
+  fixed_ids: external_exports.array(ID).optional(),
+  excluded_ids: external_exports.array(ID).optional(),
+  rental_id: ID.optional(),
+  rental_count: external_exports.union([external_exports.literal(0), external_exports.literal(1)]).optional(),
+  exception_reason: text.optional().describe("Required for zero rentals. Only explicit user or mode exceptions."),
+  preferences: strings.optional()
+}).strict();
+var Card = external_exports.object({
+  support_id: ID,
+  name: external_exports.string(),
+  gametora_url: link,
+  owned: external_exports.boolean().nullable(),
+  limit_break: lb.nullable(),
+  effective_level: level.nullable(),
+  role: external_exports.string(),
+  reason: text,
+  effects: strings,
+  skills: strings,
+  borrowed_from: external_exports.string().nullable().optional()
+});
+var Proposal = external_exports.object({
+  support_id: ID,
+  borrowed: external_exports.boolean().optional(),
+  limit_break: lb.optional(),
+  effective_level: level.optional()
+}).strict();
+var Comparison = Proposal.extend({
+  verdict: external_exports.enum(["substitute", "conditional", "rejected"]),
+  reason: text.describe("Relative gains, losses and deck fit. Explain rejection or when to switch."),
+  when: text.optional(),
+  evidence: strings.optional(),
+  confidence: Confidence.optional()
+}).strict();
+var Resolved = Card.extend({ evaluation: Evaluation });
+var Slot = Resolved.extend({ comparisons: external_exports.array(Comparison.extend({ card: Resolved })).optional() });
+var Pick = Card.partial().required({ support_id: true, reason: true }).extend({
+  comparisons: external_exports.array(Comparison).max(8).optional().describe("Only evidence-backed comparisons. Empty is valid. Single swaps inherit rental status.")
+}).strict();
+var Trainee = external_exports.object({ id: ID, name: external_exports.string(), gametora_url: link.optional(), reason: text });
+var ReportTables = external_exports.array(external_exports.object({
+  title: text.max(180),
+  note: text.max(2e3).optional(),
+  placement: external_exports.enum(["overview", "trainee"]).optional(),
+  columns: external_exports.array(text.max(60)).min(1).max(12),
+  rows: external_exports.array(external_exports.array(external_exports.string().max(600)).max(12)).min(1).max(160)
+}).strict().refine((t) => t.rows.every((row) => row.length === t.columns.length), "Match every row to the columns.")).min(1).max(5).describe("Extra report tables such as the checked purchase sequence, price steps, shortlist and team comparison. Label assumptions in note.");
+var ReportJobs = external_exports.array(external_exports.string().uuid()).min(1).max(10).describe("Additional completed JP career batches for this outfit and identical setup in the HTML appendix. Displayed decks already include their full batches.");
+var Common = Guidance.extend({
+  report_jobs: ReportJobs.optional(),
+  report_tables: ReportTables.optional(),
+  server: external_exports.enum(["ja", "global"]),
+  scenario: text,
+  target: text,
+  constraints: Constraints.optional(),
+  evidence_checked_at: external_exports.string().datetime()
+});
+var Plan = Guidance.extend({
+  simulation: Simulation.optional(),
+  unsimulated_reason: text.optional(),
+  deck: external_exports.array(Slot).length(6),
+  metrics: Metrics,
+  alternatives: Guidance.shape.alternatives.unwrap()
+});
+var Variant = external_exports.object({ label: text, tradeoff: text });
+var BuildRecommendationSchema = Common.merge(Plan).extend({
+  generated_at: external_exports.string().datetime(),
+  trainee: Trainee,
+  variants: external_exports.array(Variant.merge(Plan)).optional()
+}).strict();
+var StatGoals = external_exports.array(external_exports.object({
+  name: text,
+  target: text.nullable(),
+  reason: text
+}).strict()).length(5).describe("Exactly Speed, Stamina, Power, Guts and Wit once each. Give a training target or null and a reason. Keep measured results in simulation.");
+var BuildInputSchema = Common.extend({
+  stat_priorities: StatGoals,
+  simulation: SimulationInput.optional(),
+  unsimulated_reason: text.optional().describe("Only for an entirely unsimulated build and its variants. Explain why no simulation applies. Otherwise supply simulation on each deck."),
+  generated_at: external_exports.string().datetime().optional(),
+  trainee: Trainee.partial().required({ id: true, reason: true }),
+  deck: external_exports.array(Pick).length(6).describe("IDs and reasons. Mark rental owned:false with proposed LB. Omit derived fields."),
+  variants: external_exports.array(
+    Variant.merge(Guidance.partial()).extend({
+      stat_priorities: StatGoals.optional().describe("Omit to share all five training goals or supply all five. Results never inherit."),
+      simulation: SimulationInput.optional(),
+      unsimulated_reason: text.optional().describe("For an explicitly untested alternative only. Never copy another deck\u2019s results."),
+      changes: external_exports.array(Proposal.extend({ replace_id: ID, reason: text }).strict()).min(1).max(6),
+      reviews: external_exports.array(
+        external_exports.object({
+          support_id: ID,
+          reason: text.optional(),
+          comparisons: external_exports.array(Comparison).max(8).optional()
+        }).strict()
+      ).max(6).optional()
+    }).strict()
+  ).max(6).optional().describe(
+    "Optional coordinated changes. Same ID allowed to move rental. Override changed guidance, use reviews for final slot reasons and comparisons. Comparisons never carry across plans."
+  )
+}).strict();
+var LineupRow = BuildInputSchema.omit({ server: true }).partial({
+  scenario: true,
+  evidence_checked_at: true
+});
+var AdditionalBuilds = external_exports.array(LineupRow).min(1).max(4);
+var appendTo = external_exports.string().uuid().optional().describe(
+  "To show two groups together, supply the first completed Build View UUID on the second call. Use distinct outfits on the same server. Do not combine with lineup drafts."
+);
+var LineupReference = external_exports.object({
+  server: external_exports.enum(["ja", "global"]),
+  id: external_exports.string().uuid(),
+  count: external_exports.number().int().min(1).max(5)
+});
+var LineupInput = Common.pick({ server: true, scenario: true, evidence_checked_at: true }).extend({
+  append_to: appendTo,
+  builds: external_exports.array(LineupRow).min(2).max(5).describe(
+    "One complete six-card plan per trainee in display order. Omit server on rows. Only scenario and evidence_checked_at default from the group."
+  )
+}).strict();
+var LineupResult = external_exports.object({
+  builds: external_exports.array(BuildRecommendationSchema).min(2).max(5)
+}).strict();
+function lineupInputs({ server: server3, scenario, evidence_checked_at, builds }) {
+  return builds.map((row) => {
+    if (row.constraints?.preferences?.some((p2) => p2.startsWith("additional_builds=") || p2.startsWith("lineup=")))
+      throw Error("Nested lineup instructions are not allowed.");
+    return {
+      ...row,
+      server: server3,
+      scenario: row.scenario ?? scenario,
+      evidence_checked_at: row.evidence_checked_at ?? evidence_checked_at
+    };
+  });
+}
+var Roster = external_exports.array(ID).min(2).max(5);
+var LineupStep = external_exports.union([Roster, external_exports.string().uuid()]);
+var PresentationInput = BuildInputSchema.extend({
+  append_to: appendTo,
+  lineup: LineupStep.optional().describe(
+    "For an explicit one-call-per-finalist request only. Start with all ordered outfit IDs, then pass the previous draft UUID on each subsequent call. Only the last call displays the lineup."
+  ),
+  additional_builds: AdditionalBuilds.optional().describe(
+    "For 2\u20135 trainees, put the first build at the top level and the remaining complete builds here in order. Same server. Only scenario and evidence_checked_at default to the first build. Variants change one trainee's deck."
+  )
+});
+var LegacySwitch = BuildRecommendationSchema.omit({ variants: true }).extend({
+  lineup_index: external_exports.number().int().min(1).max(4),
+  label: text,
+  tradeoff: text
+});
+var PresentationResult = BuildRecommendationSchema.extend({
+  variants: external_exports.array(external_exports.union([LegacySwitch, Variant.merge(Plan)])).optional(),
+  additional_builds: external_exports.array(BuildRecommendationSchema).min(1).max(4).optional()
+});
+function presentationInputs(input2) {
+  const { additional_builds, lineup: _lineup, append_to: _append, ...first } = input2;
+  const prefix = "additional_builds=";
+  const preferences = first.constraints?.preferences ?? [];
+  const encoded = preferences.filter((p2) => p2.startsWith(prefix));
+  let others = additional_builds;
+  if (encoded.length) {
+    if (additional_builds || encoded.length !== 1)
+      throw Error("Supply additional_builds once, as a field or one encoded preference.");
+    const json2 = encoded[0].slice(prefix.length);
+    if (json2.length > 25e4) throw Error("Shorten additional_builds.");
+    let parsed;
+    try {
+      parsed = JSON.parse(json2);
+    } catch {
+      throw Error("additional_builds must encode a JSON array of 1\u20134 complete builds.");
+    }
+    const result2 = AdditionalBuilds.safeParse(parsed);
+    if (!result2.success) {
+      const issue2 = result2.error.issues[0];
+      throw Error("additional_builds." + issue2.path.join(".") + " \u2014 " + issue2.message);
+    }
+    others = result2.data;
+    first.constraints = { ...first.constraints, preferences: preferences.filter((p2) => !p2.startsWith(prefix)) };
+  }
+  return [first, ...lineupInputs({
+    server: first.server,
+    scenario: first.scenario,
+    evidence_checked_at: first.evidence_checked_at,
+    builds: others ?? []
+  })];
+}
 
 // src/tools/jp-events.ts
 import path4 from "node:path";
@@ -37073,388 +37700,8 @@ import { homedir as homedir2 } from "node:os";
 import { join, resolve } from "node:path";
 import { mkdirSync, statSync } from "node:fs";
 
-// src/types/finish.ts
-var stats = ["speed", "stamina", "power", "guts", "wit"];
-var metrics = [...stats, "skill_points"];
-var labels = {
-  speed: "Speed",
-  stamina: "Stamina",
-  power: "Power",
-  guts: "Guts",
-  wit: "Wit",
-  skill_points: "Gross SP"
-};
-var value = external_exports.number().finite().nonnegative();
-var distribution = external_exports.object({ mean: value, p10: value, p50: value, p90: value }).refine((d) => d.p10 <= d.p50 && d.p50 <= d.p90, "Expected P10 \u2264 P50 \u2264 P90.");
-var Finish = external_exports.object({
-  speed: distribution,
-  stamina: distribution,
-  power: distribution,
-  guts: distribution,
-  wit: distribution,
-  skill_points: distribution
-}).strict();
-var Summary = external_exports.object({
-  runs_per_deck: external_exports.number().int().positive(),
-  estimated_finish: Finish
-}).strict();
-var SimulationInput = external_exports.union([
-  external_exports.object({ job_id: external_exports.string().uuid() }).strict(),
-  Summary
-]).describe("Use {job_id} for a completed career or confirmation, or copy runs_per_deck and the exact deck's estimated_finish. Required separately for every simulated variant.");
-var Simulation = Summary.extend({
-  job_id: external_exports.string().uuid().optional(),
-  objective: external_exports.string().optional(),
-  engine: external_exports.string().optional(),
-  stage: external_exports.enum(["confirmation", "batch"]).optional()
-});
-function finishText(simulation, unavailable3) {
-  const title = simulation ? [
-    "Simulated finish",
-    simulation.runs_per_deck + " careers",
-    simulation.objective,
-    simulation.engine,
-    simulation.stage,
-    simulation.job_id
-  ].filter(Boolean).join(" \xB7 ") : "Simulation unavailable \u2014 " + (unavailable3 ?? "No results supplied");
-  return [title, "Metric | Mean | P10 | P50 | P90", ...metrics.map((key) => {
-    const d = simulation?.estimated_finish[key];
-    return [labels[key], d?.mean ?? "\u2014", d?.p10 ?? "\u2014", d?.p50 ?? "\u2014", d?.p90 ?? "\u2014"].join(" | ");
-  })];
-}
-
-// src/types/card-details.ts
-var Evaluation = external_exports.object({
-  rarity: external_exports.string(),
-  level: external_exports.number().nullable(),
-  basis: external_exports.enum(["saved", "proposed", "assumed cap", "JP unlock stage", "unknown"]),
-  own_copy: external_exports.boolean().nullable(),
-  saved_lb: external_exports.number().nullable(),
-  bonuses: external_exports.record(external_exports.string(), external_exports.number().nullable()),
-  estimated: external_exports.array(external_exports.string()),
-  unique: external_exports.array(external_exports.string()),
-  hints: external_exports.array(external_exports.string()),
-  event_leads: external_exports.array(external_exports.string())
-});
-var Metrics = external_exports.object({
-  types: external_exports.record(external_exports.string(), external_exports.number()),
-  regular_sums: external_exports.record(external_exports.string(), external_exports.number().nullable()),
-  repeated_hints: external_exports.array(external_exports.string()),
-  assumptions: external_exports.string()
-});
-
-// src/types/recommendation.ts
-var text = external_exports.string().trim().min(1);
-var ID = external_exports.string().regex(/^\d{1,12}$/);
-var lb = external_exports.number().int().min(0).max(4);
-var level = external_exports.number().int().min(1).max(50);
-var link = external_exports.string().url().nullable();
-var strings = external_exports.array(external_exports.string());
-var Confidence = external_exports.object({ level: external_exports.enum(["high", "medium", "low"]), explanation: external_exports.string() });
-var Source = external_exports.object({
-  url: external_exports.string().url(),
-  title: external_exports.string(),
-  source_type: external_exports.enum(["game_data", "official", "community", "inference"]),
-  context: external_exports.string(),
-  retrieved_at: external_exports.string().datetime(),
-  confidence_note: external_exports.string()
-});
-var Priority = external_exports.array(
-  external_exports.object({ name: external_exports.string(), target: external_exports.string().nullable().optional(), reason: external_exports.string() })
-);
-var Legacy = external_exports.object({
-  id: external_exports.string().nullable(),
-  name: external_exports.string(),
-  gametora_url: link,
-  reason: external_exports.string(),
-  factors: strings,
-  skills: strings,
-  owned: external_exports.boolean().nullable()
-});
-var Guidance = external_exports.object({
-  stat_priorities: Priority,
-  skill_priorities: Priority,
-  legacy_candidates: external_exports.array(Legacy),
-  assumptions: strings,
-  confidence: Confidence,
-  sources: external_exports.array(Source).describe("Use [] for local evidence without links. For reused sources preserve original dates."),
-  training: strings.optional(),
-  evolutions: strings.optional(),
-  event_choices: strings.optional(),
-  alternatives: external_exports.array(external_exports.object({ label: text, changes: text, tradeoff: text })).optional().describe("Legacy narrative only. Use comparisons for exact swaps.")
-});
-var Constraints = external_exports.object({
-  fixed_ids: external_exports.array(ID).optional(),
-  excluded_ids: external_exports.array(ID).optional(),
-  rental_id: ID.optional(),
-  rental_count: external_exports.union([external_exports.literal(0), external_exports.literal(1)]).optional(),
-  exception_reason: text.optional().describe("Required for zero rentals. Only explicit user or mode exceptions."),
-  preferences: strings.optional()
-}).strict();
-var Card = external_exports.object({
-  support_id: ID,
-  name: external_exports.string(),
-  gametora_url: link,
-  owned: external_exports.boolean().nullable(),
-  limit_break: lb.nullable(),
-  effective_level: level.nullable(),
-  role: external_exports.string(),
-  reason: text,
-  effects: strings,
-  skills: strings,
-  borrowed_from: external_exports.string().nullable().optional()
-});
-var Proposal = external_exports.object({
-  support_id: ID,
-  borrowed: external_exports.boolean().optional(),
-  limit_break: lb.optional(),
-  effective_level: level.optional()
-}).strict();
-var Comparison = Proposal.extend({
-  verdict: external_exports.enum(["substitute", "conditional", "rejected"]),
-  reason: text.describe("Relative gains, losses and deck fit. Explain rejection or when to switch."),
-  when: text.optional(),
-  evidence: strings.optional(),
-  confidence: Confidence.optional()
-}).strict();
-var Resolved = Card.extend({ evaluation: Evaluation });
-var Slot = Resolved.extend({ comparisons: external_exports.array(Comparison.extend({ card: Resolved })).optional() });
-var Pick = Card.partial().required({ support_id: true, reason: true }).extend({
-  comparisons: external_exports.array(Comparison).max(8).optional().describe("Only evidence-backed comparisons. Empty is valid. Single swaps inherit rental status.")
-}).strict();
-var Trainee = external_exports.object({ id: ID, name: external_exports.string(), gametora_url: link.optional(), reason: text });
-var Common = Guidance.extend({
-  server: external_exports.enum(["ja", "global"]),
-  scenario: text,
-  target: text,
-  constraints: Constraints.optional(),
-  evidence_checked_at: external_exports.string().datetime()
-});
-var Plan = Guidance.extend({
-  simulation: Simulation.optional(),
-  unsimulated_reason: text.optional(),
-  deck: external_exports.array(Slot).length(6),
-  metrics: Metrics,
-  alternatives: Guidance.shape.alternatives.unwrap()
-});
-var Variant = external_exports.object({ label: text, tradeoff: text });
-var BuildRecommendationSchema = Common.merge(Plan).extend({
-  generated_at: external_exports.string().datetime(),
-  trainee: Trainee,
-  variants: external_exports.array(Variant.merge(Plan)).optional()
-}).strict();
-var StatGoals = external_exports.array(external_exports.object({
-  name: text,
-  target: text.nullable(),
-  reason: text
-}).strict()).length(5).describe("Exactly Speed, Stamina, Power, Guts and Wit once each. Give a training target or null and a reason. Keep measured results in simulation.");
-var BuildInputSchema = Common.extend({
-  stat_priorities: StatGoals,
-  simulation: SimulationInput.optional(),
-  unsimulated_reason: text.optional().describe("Only for an entirely unsimulated build and its variants. Explain why no simulation applies. Otherwise supply simulation on each deck."),
-  generated_at: external_exports.string().datetime().optional(),
-  trainee: Trainee.partial().required({ id: true, reason: true }),
-  deck: external_exports.array(Pick).length(6).describe("IDs and reasons. Mark rental owned:false with proposed LB. Omit derived fields."),
-  variants: external_exports.array(
-    Variant.merge(Guidance.partial()).extend({
-      stat_priorities: StatGoals.optional().describe("Omit to share all five training goals or supply all five. Results never inherit."),
-      simulation: SimulationInput.optional(),
-      unsimulated_reason: text.optional().describe("For an explicitly untested alternative only. Never copy another deck\u2019s results."),
-      changes: external_exports.array(Proposal.extend({ replace_id: ID, reason: text }).strict()).min(1).max(6),
-      reviews: external_exports.array(
-        external_exports.object({
-          support_id: ID,
-          reason: text.optional(),
-          comparisons: external_exports.array(Comparison).max(8).optional()
-        }).strict()
-      ).max(6).optional()
-    }).strict()
-  ).max(6).optional().describe(
-    "Optional coordinated changes. Same ID allowed to move rental. Override changed guidance, use reviews for final slot reasons and comparisons. Comparisons never carry across plans."
-  )
-}).strict();
-var LineupRow = BuildInputSchema.omit({ server: true }).partial({
-  scenario: true,
-  evidence_checked_at: true
-});
-var AdditionalBuilds = external_exports.array(LineupRow).min(1).max(4);
-var LineupInput = Common.pick({ server: true, scenario: true, evidence_checked_at: true }).extend({
-  builds: external_exports.array(LineupRow).min(2).max(5).describe(
-    "One complete six-card plan per trainee in display order. Omit server on rows. Only scenario and evidence_checked_at default from the group."
-  )
-}).strict();
-var LineupResult = external_exports.object({
-  builds: external_exports.array(BuildRecommendationSchema).min(2).max(5)
-}).strict();
-function lineupInputs({ server: server3, scenario, evidence_checked_at, builds }) {
-  return builds.map((row) => {
-    if (row.constraints?.preferences?.some((p2) => p2.startsWith("additional_builds=") || p2.startsWith("lineup=")))
-      throw Error("Nested lineup instructions are not allowed.");
-    return {
-      ...row,
-      server: server3,
-      scenario: row.scenario ?? scenario,
-      evidence_checked_at: row.evidence_checked_at ?? evidence_checked_at
-    };
-  });
-}
-var Roster = external_exports.array(ID).min(2).max(5);
-var LineupStep = external_exports.union([Roster, external_exports.string().uuid()]);
-var PresentationInput = BuildInputSchema.extend({
-  lineup: LineupStep.optional().describe(
-    "For an explicit one-call-per-finalist request only. Start with all ordered outfit IDs, then pass the previous draft UUID on each subsequent call. Only the last call displays the lineup."
-  ),
-  additional_builds: AdditionalBuilds.optional().describe(
-    "For 2\u20135 trainees, put the first build at the top level and the remaining complete builds here in order. Same server. Only scenario and evidence_checked_at default to the first build. Variants change one trainee's deck."
-  )
-});
-var LegacySwitch = BuildRecommendationSchema.omit({ variants: true }).extend({
-  lineup_index: external_exports.number().int().min(1).max(4),
-  label: text,
-  tradeoff: text
-});
-var PresentationResult = BuildRecommendationSchema.extend({
-  variants: external_exports.array(external_exports.union([LegacySwitch, Variant.merge(Plan)])).optional(),
-  additional_builds: external_exports.array(BuildRecommendationSchema).min(1).max(4).optional()
-});
-function presentationInputs(input2) {
-  const { additional_builds, lineup: _lineup, ...first } = input2;
-  const prefix = "additional_builds=";
-  const preferences = first.constraints?.preferences ?? [];
-  const encoded = preferences.filter((p2) => p2.startsWith(prefix));
-  let others = additional_builds;
-  if (encoded.length) {
-    if (additional_builds || encoded.length !== 1)
-      throw Error("Supply additional_builds once, as a field or one encoded preference.");
-    const json2 = encoded[0].slice(prefix.length);
-    if (json2.length > 25e4) throw Error("Shorten additional_builds.");
-    let parsed;
-    try {
-      parsed = JSON.parse(json2);
-    } catch {
-      throw Error("additional_builds must encode a JSON array of 1\u20134 complete builds.");
-    }
-    const result2 = AdditionalBuilds.safeParse(parsed);
-    if (!result2.success) {
-      const issue2 = result2.error.issues[0];
-      throw Error("additional_builds." + issue2.path.join(".") + " \u2014 " + issue2.message);
-    }
-    others = result2.data;
-    first.constraints = { ...first.constraints, preferences: preferences.filter((p2) => !p2.startsWith(prefix)) };
-  }
-  return [first, ...lineupInputs({
-    server: first.server,
-    scenario: first.scenario,
-    evidence_checked_at: first.evidence_checked_at,
-    builds: others ?? []
-  })];
-}
-var status = (owned) => owned === null ? "unknown" : owned ? "owned" : "not owned";
-function describe3(s) {
-  const e = s.evaluation;
-  return [
-    s.name + " #" + s.support_id + " \xB7 " + e.rarity + " " + s.role,
-    (s.owned === false ? "Rental" + (s.borrowed_from ? " from " + s.borrowed_from : "") + " (own copy " + status(e.own_copy) + ", LB" + (e.saved_lb ?? "?") + ")" : status(e.own_copy)) + " LB" + (s.limit_break ?? "?") + (e.basis === "JP unlock stage" || e.basis === "unknown" && e.level === null ? "" : " Lv " + (e.level ?? "?")) + " (" + e.basis + ")",
-    s.reason,
-    s.effects.join(", "),
-    ...e.unique,
-    ...s.skills,
-    s.gametora_url
-  ].filter(Boolean).join(" \xB7 ");
-}
-function recommendationText(value2, seen = /* @__PURE__ */ new Set()) {
-  function describeOnce(card) {
-    const key = JSON.stringify([card.support_id, card.owned, card.limit_break, card.effective_level, card.borrowed_from]);
-    if (seen.has(key)) return [
-      card.name,
-      "#" + card.support_id,
-      card.owned === false ? "Rental" : status(card.owned),
-      "LB" + (card.limit_break ?? "?"),
-      card.effective_level == null ? "" : "Lv " + card.effective_level,
-      card.reason
-    ].filter(Boolean).join(" \xB7 ");
-    seen.add(key);
-    return describe3(card);
-  }
-  const lines = [
-    [value2.server, value2.scenario, value2.target].join(" \xB7 "),
-    value2.trainee.name + " #" + value2.trainee.id + " \u2014 " + value2.trainee.reason + " " + (value2.trainee.gametora_url ?? ""),
-    "Generated " + value2.generated_at + " \xB7 Evidence checked " + value2.evidence_checked_at,
-    value2.constraints && "Constraints " + JSON.stringify(value2.constraints),
-    "~ indicates interpolated regular values. Event leads are unverified and may conflict."
-  ];
-  function render(plan, primary) {
-    lines.push(...finishText(plan.simulation, plan.unsimulated_reason));
-    for (const [i, s] of plan.deck.entries()) {
-      lines.push(i + 1 + ". " + describeOnce(s));
-      for (const c of s.comparisons ?? [])
-        lines.push(
-          "  " + c.verdict + " \u2014 " + describeOnce(c.card),
-          c.when,
-          ...c.evidence ?? [],
-          c.confidence && c.confidence.level + " \u2014 " + c.confidence.explanation
-        );
-    }
-    lines.push("Deck " + JSON.stringify(plan.metrics));
-    for (const key of [
-      "stat_priorities",
-      "skill_priorities",
-      "legacy_candidates",
-      "training",
-      "evolutions",
-      "event_choices",
-      "alternatives",
-      "assumptions",
-      "confidence",
-      "sources"
-    ]) {
-      if (key !== "stat_priorities" && primary && JSON.stringify(primary[key]) === JSON.stringify(plan[key])) continue;
-      const items = plan[key];
-      if (!items || Array.isArray(items) && !items.length) {
-        if (primary?.[key]) lines.push(key + " \u2014 none");
-        continue;
-      }
-      lines.push(key.replaceAll("_", " "));
-      if (!Array.isArray(items)) lines.push(items.level + " \u2014 " + items.explanation);
-      else
-        for (const item of items) {
-          if (typeof item === "string") lines.push(item);
-          else if ("url" in item)
-            lines.push(
-              [item.title, item.url, item.source_type, item.context, item.confidence_note, item.retrieved_at].join(
-                " \xB7 "
-              )
-            );
-          else if ("factors" in item)
-            lines.push(
-              [
-                item.name,
-                item.id,
-                status(item.owned),
-                item.reason,
-                ...item.factors,
-                ...item.skills,
-                item.gametora_url
-              ].filter(Boolean).join(" \xB7 ")
-            );
-          else if ("changes" in item) lines.push([item.label, item.changes, item.tradeoff].join(" \u2014 "));
-          else lines.push([item.name, item.target, item.reason].filter(Boolean).join(" \xB7 "));
-        }
-    }
-  }
-  render(value2);
-  for (const v of value2.variants ?? []) {
-    lines.push(
-      "Build option \xB7 " + v.label + " \u2014 " + v.tradeoff,
-      "Unlisted guidance is unchanged from the primary plan."
-    );
-    render(v, value2);
-  }
-  return lines.filter(Boolean).join("\n");
-}
-
 // src/tools/presentation-guidance.ts
-var PRESENT_BUILD = "Before answering a build request, open the interactive Build View once in this reply, even for a saved or unchanged deck. For one trainee call build.present_recommendation with six supports and put alternate decks in variants. For 2\u20135 trainees use one build.present_lineup or a single build.present_recommendation with additional_builds (cached schema: one constraints.preferences entry additional_builds= plus JSON of all remaining rows). If explicitly asked to call build.present_recommendation once per finalist, link calls in order. Start with one constraints.preferences string lineup= followed by a JSON array of all ordered outfit ID strings. On each next call use the returned lineup=UUID instead. Never submit unlinked singles. Check final Widget roster count and IDs. On a lineup revision keep every trainee in order unless the user changes the roster. A selected trainee identifies the edit target. Each trainee needs five stat_priorities (Speed, Stamina, Power, Guts, Wit) with target (string or null) and a reason on each. Omit unchanged variant goals or repeat all five. Supply simulation for each deck including variants, using {job_id} or {runs_per_deck, estimated_finish} with mean and p10/p50/p90 for every stat and skill_points. Use unsimulated_reason for a static plan or explicitly untested variant. Cached tools can pass simulations= followed by a JSON array of those objects in deck order (primary first), or a JSON object with unsimulated_reason, as one constraints.preferences entry per trainee. Explain each card, key skills, opportunity costs and when to switch. Use the widget's game artwork. Skip presentation for explanation-only or text-only requests.";
+var PRESENT_BUILD = "Before answering a build request, open the interactive Build View in this reply, even for a saved or unchanged deck. For one trainee call build.present_recommendation with six supports and put alternate decks in variants. For 2\u20135 trainees use one build.present_lineup or a single build.present_recommendation with additional_builds (cached schema: one constraints.preferences entry additional_builds= plus JSON of all remaining rows). For 6\u201310 same-server trainees or any requested split, present TWO complete groups of 1\u20135 sequentially. On call two set append_to to the first Build View UUID (cached: append_to=UUID as a preference on its first row). Verify Combined roster. Never combine unrelated results. Deliver one offline illustrated HTML report for the full selection, including both groups. Use Save HTML in the final view or attach the complete file from build.get_report when supported. Markdown is also available. If explicitly asked to call build.present_recommendation once per finalist for 2\u20135 runners, link calls in order. Start with one constraints.preferences string lineup= followed by a JSON array of all ordered outfit ID strings. On each next call use the returned lineup=UUID instead. Never submit unlinked singles. Check final Widget roster count and IDs. On a lineup revision keep every trainee in order unless the user changes the roster. A selected trainee identifies the edit target. Each trainee needs five stat_priorities (Speed, Stamina, Power, Guts, Wit) with target (string or null) and a reason on each. Omit unchanged variant goals or repeat all five. Supply simulation for each deck including variants, using {job_id} or {runs_per_deck, estimated_finish} with mean and p10/p50/p90 for every stat and skill_points. Use unsimulated_reason for a static plan or explicitly untested variant. Cached tools can pass simulations= followed by a JSON array of those objects in deck order (primary first), or a JSON object with unsimulated_reason, as one constraints.preferences entry per trainee. Use report_jobs for additional matching batches and report_tables for priced steps, shortlist and team decisions. Cached tools can use report_jobs= and report_tables= plus JSON arrays in preferences. Explain each choice, uncertainty, opportunity costs and when to switch. Use the widget's game artwork. Skip presentation for explanation-only or text-only requests.";
 
 // src/tools/reuse.ts
 var dir = join(homedir2(), ".local", "state", "uma-build-advisor", "jobs-v1");
@@ -37618,7 +37865,7 @@ async function experiment(config2, plan, settings) {
   const kind = settings.session ? "training" : study ? "refinement" : "careers";
   const objective = input2.objective ?? "default";
   const cards = decks.map(
-    (deck, i) => deck.map((card, j2) => [card.id, card.lb, !!input2.decks[i].cards[j2].borrowed])
+    (deck2, i) => deck2.map((card, j2) => [card.id, card.lb, !!input2.decks[i].cards[j2].borrowed])
   );
   const details = {
     race_target: input2.race_target,
@@ -37795,17 +38042,63 @@ var Replay = external_exports.object({
   server: external_exports.enum(["ja", "global"]),
   id: external_exports.string().uuid()
 }).strict();
-async function saveLineup(config2, builds, details) {
+var ReportReference = external_exports.object({ server: Replay.shape.server, report_id: external_exports.string().uuid() });
+var snapshot = external_exports.object({
+  builds: external_exports.array(BuildRecommendationSchema).min(1).max(5),
+  details: external_exports.record(external_exports.string(), external_exports.object({
+    rarity: external_exports.string(),
+    unique: external_exports.array(external_exports.string()),
+    stats: external_exports.array(external_exports.object({ name: external_exports.string(), values: external_exports.record(external_exports.string(), external_exports.union([external_exports.number(), external_exports.literal("?")])) }))
+  })),
+  previous_lineup: LineupReference.optional(),
+  report_ref: ReportReference.optional()
+});
+function viewReceipt(ref, earlier = false) {
+  return (earlier ? "Earlier " : "") + "Build View " + ref.server + "/" + ref.id + "/" + ref.count;
+}
+async function loadView(config2, { id, server: server3 }) {
+  const row = snapshot.safeParse(await readSnapshot(ownerKey(config2, server3), id));
+  if (!row.success || row.data.builds.some((b) => b.server !== server3) || row.data.report_ref && row.data.report_ref.server !== server3 || new Set(row.data.builds.map((b) => b.trainee.id)).size !== row.data.builds.length || row.data.previous_lineup && (row.data.previous_lineup.server !== server3 || row.data.previous_lineup.id === id))
+    throw Error("The requested Build View is incomplete.");
+  return { ...row.data, ref: { id, server: server3, count: row.data.builds.length } };
+}
+async function previousLineup(config2, rows, appendTo2, step) {
+  const first = rows[0], prefix = "append_to=";
+  if (rows.slice(1).some((row) => row.constraints?.preferences?.some((p2) => p2.startsWith(prefix))))
+    throw Error("Supply append_to only on the first trainee.");
+  const preferences = first.constraints?.preferences ?? [];
+  const encoded = preferences.filter((p2) => p2.startsWith(prefix));
+  if (!encoded.length && appendTo2 == null) return;
+  if (encoded.length + Number(appendTo2 != null) !== 1)
+    throw Error("Supply append_to once, as a field or one encoded preference.");
+  if (step != null || preferences.some((p2) => p2.startsWith("lineup=")))
+    throw Error("Cannot combine append_to with a lineup draft.");
+  const id = Replay.shape.id.safeParse(appendTo2 ?? encoded[0].slice(prefix.length).trim());
+  if (!id.success) throw Error("Use the earlier completed Build View UUID for append_to.");
+  const { builds, details, ref, previous_lineup } = await loadView(config2, { server: first.server, id: id.data });
+  if (previous_lineup) throw Error("Only two independent groups can be linked. Use the first Build View UUID.");
+  const all2 = [...builds, ...rows];
+  if (rows.length > 5 || all2.some((row) => row.server !== first.server) || new Set(all2.map((row) => row.trainee.id)).size !== all2.length)
+    throw Error("Use two groups of 1\u20135 distinct outfits on the same server.");
+  if (encoded.length)
+    first.constraints = { ...first.constraints, preferences: preferences.filter((p2) => !p2.startsWith(prefix)) };
+  return { builds, details, ref };
+}
+async function saveLineup(config2, builds, details, previous, report2) {
   const server3 = builds[0].server;
-  const id = await writeSnapshot(ownerKey(config2, server3), { builds, details }, 864e5);
+  const id = await writeSnapshot(
+    ownerKey(config2, server3),
+    { builds, details, previous_lineup: previous, report_ref: report2 },
+    864e5
+  );
   return { id, server: server3, count: builds.length };
 }
-async function writeSnapshot(owner, value2, ttl2) {
+async function writeSnapshot(owner, value2, ttl2, limit = MCP_REPLY_BUDGET) {
   const d = await connect();
   const id = randomUUID2();
   const now = Date.now();
   const json2 = JSON.stringify(value2);
-  if (Buffer.byteLength(json2) > MCP_REPLY_BUDGET) throw Error("Shorten the lineup explanations.");
+  if (Buffer.byteLength(json2) > limit) throw Error("Shorten the lineup explanations.");
   const data = gzipSync(json2, { level: 1 });
   transaction(d, () => {
     d.prepare("DELETE FROM lineup_views WHERE expires <= ?").run(now);
@@ -37814,18 +38107,23 @@ async function writeSnapshot(owner, value2, ttl2) {
   });
   return id;
 }
-async function readSnapshot(owner, id) {
+async function readSnapshot(owner, id, limit = MCP_REPLY_BUDGET) {
   const db2 = await connect();
   const row = db2.prepare("SELECT data FROM lineup_views WHERE id=? AND owner=? AND expires>?").get(id, owner, Date.now());
   if (!(row?.data instanceof Uint8Array)) throw Error("Lineup unavailable or expired.");
-  return JSON.parse(gunzipSync(row.data, { maxOutputLength: MCP_REPLY_BUDGET }).toString());
+  return JSON.parse(gunzipSync(row.data, { maxOutputLength: limit }).toString());
 }
 async function restoreLineup(config2, { id, server: server3 }) {
-  const { builds, details } = await readSnapshot(ownerKey(config2, server3), id);
+  const { builds, details, ref, previous_lineup, report_ref } = await loadView(config2, { id, server: server3 });
   return {
-    content: [{ type: "text", text: "Restored this presentation." }],
+    content: [{ type: "text", text: [
+      "Restored this presentation.",
+      viewReceipt(ref),
+      previous_lineup && viewReceipt(previous_lineup, true),
+      report_ref && "Build report server=" + server3 + " report_id=" + report_ref.report_id
+    ].filter(Boolean).join("\n") }],
     structuredContent: { builds },
-    _meta: { lineup_ids: builds.map((b) => b.trainee.id), card_details: details }
+    _meta: { lineup_ids: builds.map((b) => b.trainee.id), card_details: details, lineup_ref: ref, previous_lineup, report_ref }
   };
 }
 
@@ -37862,6 +38160,9 @@ async function collectRows(config2, rows, step) {
     };
   } };
 }
+
+// src/tools/presentation-results.ts
+import { createHash as createHash3 } from "node:crypto";
 
 // src/tools/activation.ts
 import { readFile as readFile3 } from "node:fs/promises";
@@ -37983,7 +38284,7 @@ async function course(config2, x) {
     x,
     track
   );
-  const skills2 = await Promise.all(
+  const skills3 = await Promise.all(
     x.skill_ids.map(async (id) => {
       const skill = await getRecord(config2, x.server, "skill", id);
       if (!skill) throw Error("Unknown skill #" + id + " on " + x.server);
@@ -38039,7 +38340,7 @@ async function course(config2, x) {
     geometry: track ? "Matched pinned JP course" : "No geometry. Corner, slope and straight checks unresolved.",
     assumptions: "One-metre bins at midpoints. Candidate windows, not activation probabilities. Random gates show possible regions only. Unresolved terms are allowed, preconditions use earliest possible prior position. No field, cooldown, skill chaining or race physics. Overlap counts eligible starting metres under the specified acceleration assumption, using duration only with supplied speed.",
     source: "https://github.com/mee1080/umasim/tree/c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/race",
-    skills: skills2
+    skills: skills3
   };
 }
 
@@ -38136,15 +38437,6 @@ var weights = [
 ];
 
 // src/tools/activation.ts
-var sources = [
-  "https://umamusu.wiki/Game%3AMechanics",
-  "https://github.com/mee1080/umasim/blob/c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956/race/src/commonMain/kotlin/io/github/mee1080/umasim/race/data2/SkillData.kt#L151-L313",
-  "https://owadablog.com/team-arena-trend/",
-  "https://owadablog.com/team-arena-trend-c6/",
-  "https://owadablog.com/team-arena-summary/",
-  "https://umamusumeschool.com/position_keep/",
-  "https://kamigame.jp/umamusume/page/235690043149153771.html"
-];
 var category = external_exports.number().int().min(1).max(4).optional();
 var RaceConditions = external_exports.object({
   mood: external_exports.enum(["awful", "bad", "normal", "good", "great"]).optional(),
@@ -38210,17 +38502,17 @@ function traffic([key, op, b], win, style, random, rank) {
   const seconds = random ? 1 : Math.max(1, Math.round(win.length / 20));
   const take = (a, k, n = 1) => streak(a, k, seconds, n);
   const need = op === ">=" ? b : op === ">" ? b + 1 : 0;
-  const yes = op === "==" && b === 1;
+  const yes2 = op === "==" && b === 1;
   const pass = [0, 0.05, 0.15, 0.2, 0.2][style], keep = [0, 0.5, 0.55, 0.6, 0.6][style];
   if (key === "change_order_onetime") {
     const chance = [0.2, 0.6, 0.2].reduce((s, p2, i) => s + (compare(i - 1, op, b) ? p2 : 0), 0);
     return take(chance, 0);
   }
-  if (key === "is_overtake" && yes) return rank === 1 ? 0 : take(pass, keep);
+  if (key === "is_overtake" && yes2) return rank === 1 ? 0 : take(pass, keep);
   if (key === "overtake_target_time" && need)
     return rank === 12 ? 0 : style <= 2 ? take(0.3, 0.7, need) : take(0.15, 0.5, need);
   if (key === "overtake_target_no_order_up_time" && need) return take(0.8, 0.6, need);
-  if (key === "blocked_front" && yes) return take(0.07, 0.5);
+  if (key === "blocked_front" && yes2) return take(0.07, 0.5);
   if (key === "behind_near_lane_time_set1" && need) return take(0.2, 0.6, need);
   if (key === "near_infront_count" && need === 1) return take(0.05, 0);
   if (key === "temptation_opponent_count_behind" && need === 1) return take(0.07, 0.2);
@@ -38241,8 +38533,8 @@ function traffic([key, op, b], win, style, random, rank) {
     for (let k = 0; k < need; k++) tail -= binomial(trials2, middle ? 0.05 : 0.15, k);
     return clamp(tail);
   }
-  if (key === "is_move_lane" && yes) return take(0.1, 0.1);
-  if (key === "is_surrounded" && yes) return take(0.05, 0.4);
+  if (key === "is_move_lane" && yes2) return take(0.1, 0.1);
+  if (key === "is_surrounded" && yes2) return take(0.05, 0.4);
   if (key === "blocked_front_continuetime" && need) return take(0.07, 0.5, need);
   if (key === "blocked_side_continuetime" && need)
     return take([0.1, 0.08, 0.07][phase], [0.85, 0.75, 0.5][phase], need);
@@ -38259,7 +38551,7 @@ function traffic([key, op, b], win, style, random, rank) {
     ][phase];
     return take(clamp(rates.reduce((s, p2, i) => s + (compare(i, op, b) ? p2 : 0), 0)), 0);
   }
-  if (key === "running_style_equal_popularity_one" && yes) return 0.25;
+  if (key === "running_style_equal_popularity_one" && yes2) return 0.25;
   if (/^running_style_count_(nige|senko|sashi|oikomi)_otherself$/.test(key))
     return Array.from({ length: 12 }, (_, k) => compare(k, op, b) ? binomial(11, 0.25, k) : 0).reduce(
       (a, b2) => a + b2,
@@ -38516,11 +38808,11 @@ function regularAt(values, level2) {
     estimated: values[a] !== values[b]
   };
 }
-function evaluate(server3, card, caps, copy, complete2, rental) {
-  const lb2 = rental ? rental.lb : copy?.limit_break;
+function evaluate(server3, card, caps, copy2, complete2, rental) {
+  const lb2 = rental ? rental.lb : copy2?.limit_break;
   const cap = lb2 == null ? null : caps?.[lb2];
   const jp = server3 === "ja";
-  const actual = jp ? null : rental ? rental.level : copy?.level;
+  const actual = jp ? null : rental ? rental.level : copy2?.level;
   const level2 = actual ?? cap ?? null;
   if (level2 != null && (!Number.isInteger(level2) || level2 < 1 || level2 > (cap ?? caps?.[4] ?? 50)))
     throw Error(
@@ -38529,17 +38821,17 @@ function evaluate(server3, card, caps, copy, complete2, rental) {
   const bonuses = {};
   const estimated = [];
   for (const effect of card.effects ?? []) {
-    const name = effectName(effect);
+    const name2 = effectName(effect);
     const result2 = regularAt(effect.values_by_level ?? {}, level2);
-    bonuses[name] = result2.value;
-    if (result2.estimated) estimated.push(name);
+    bonuses[name2] = result2.value;
+    if (result2.estimated) estimated.push(name2);
   }
   return {
     rarity: card.rarity_label,
     level: jp ? null : level2,
     basis: jp && cap != null ? "JP unlock stage" : actual != null ? rental ? "proposed" : "saved" : level2 != null ? "assumed cap" : "unknown",
-    own_copy: copy?.owned ?? (complete2 ? false : null),
-    saved_lb: copy?.limit_break ?? null,
+    own_copy: copy2?.owned ?? (complete2 ? false : null),
+    saved_lb: copy2?.limit_break ?? null,
     bonuses,
     estimated,
     unique: (card.unique_effect_rows ?? []).map((row) => {
@@ -38553,22 +38845,22 @@ function evaluate(server3, card, caps, copy, complete2, rental) {
     event_leads: skills(events(card))
   };
 }
-function deckMetrics(deck) {
+function deckMetrics(deck2) {
   const types = {};
-  const counts2 = /* @__PURE__ */ new Map();
+  const counts3 = /* @__PURE__ */ new Map();
   const regular_sums = {};
-  for (const { role, evaluation } of deck) {
+  for (const { role, evaluation } of deck2) {
     types[role] = (types[role] ?? 0) + 1;
-    for (const hint of evaluation.hints) counts2.set(hint, (counts2.get(hint) ?? 0) + 1);
-    for (const [name, n] of Object.entries(evaluation.bonuses)) {
-      if (/^(Race Bonus|Fan (Count )?Bonus|Initial (Speed|Stamina|Power|Guts|Wit|Skill Pt)( Boost)?)$/.test(name))
-        regular_sums[name] = n == null || regular_sums[name] === null ? null : (regular_sums[name] ?? 0) + n;
+    for (const hint of evaluation.hints) counts3.set(hint, (counts3.get(hint) ?? 0) + 1);
+    for (const [name2, n] of Object.entries(evaluation.bonuses)) {
+      if (/^(Race Bonus|Fan (Count )?Bonus|Initial (Speed|Stamina|Power|Guts|Wit|Skill Pt)( Boost)?)$/.test(name2))
+        regular_sums[name2] = n == null || regular_sums[name2] === null ? null : (regular_sums[name2] ?? 0) + n;
     }
   }
   return {
     types,
     regular_sums,
-    repeated_hints: [...counts2].filter(([, n]) => n > 1).map(([name]) => name),
+    repeated_hints: [...counts3].filter(([, n]) => n > 1).map(([name2]) => name2),
     assumptions: "Regular race, fan and starting bonuses only. Excludes uniques. Null means incomplete. Interpolation may apply. Only Global uses assumed level caps. No run simulation."
   };
 }
@@ -38637,34 +38929,34 @@ async function trials(config2, x) {
       if (!model && !s.probabilities) throw Error("Supply probabilities or a JP activation_target.");
       if (s.probabilities?.some((v, i, a) => i > 0 && v > a[i - 1]))
         throw Error("Successive activation probabilities must not increase.");
-      const points = score(8, r.rarity, s.unique_level);
+      const points2 = score(8, r.rarity, s.unique_level);
       const estimate = model?.estimate(r, s.probabilities?.[0]);
       if (estimate?.source === "impossible" && s.probabilities?.[0])
         throw Error("Incompatible skill #" + s.id + " for this target.");
-      return { s, r, points, estimate, group: r.group_id || Number(s.id) };
+      return { s, r, points: points2, estimate, group: r.group_id || Number(s.id) };
     })
   );
   const others = ledger.flatMap(({ estimate, group }) => estimate ? [{ ...estimate, group }] : []);
-  const skills2 = ledger.map(({ s, r, points, estimate, group }) => {
+  const skills3 = ledger.map(({ s, r, points: points2, estimate, group }) => {
     const triggers = s.probabilities?.reduce((n, a) => n + a, 0) ?? activationRate(estimate, roll, others, group);
     return {
       id: s.id,
       name: r.name,
-      per_activation: points,
+      per_activation: points2,
       expected_triggers: triggers,
       basis: estimate?.source ?? "skill override",
       wit_check: estimate?.lot,
       dynamic_conditions: estimate?.dynamic,
       gaps: estimate?.gaps,
-      expected: points * triggers,
-      points_per_sp: s.spent ? points * triggers / s.spent : void 0
+      expected: points2 * triggers,
+      points_per_sp: s.spent ? points2 * triggers / s.spent : void 0
     };
   });
   const place = x.place_probabilities;
   if (place && Math.abs(place.reduce((a, b) => a + b, 0) - 1) > 1e-5)
     throw Error("Place probabilities must sum to 1.");
   const parts = {
-    skills: skills2.reduce((n, s) => n + s.expected, 0),
+    skills: skills3.reduce((n, s) => n + s.expected, 0),
     finish: place?.reduce((n, v, i) => n + v * score(3, i + 1), 0) ?? 0,
     start_dash: score(7, 1) * (x.start_dash ?? 0),
     mid_position: score(9, 1) * (x.mid_position ?? 0),
@@ -38678,7 +38970,7 @@ async function trials(config2, x) {
   return {
     server: x.server,
     activation_model: model ? { ...model.report, wit_roll: roll } : void 0,
-    skills: skills2,
+    skills: skills3,
     components: parts,
     personal_bonus_percent: bonus,
     expected_personal: personal,
@@ -38689,13 +38981,13 @@ async function trials(config2, x) {
 }
 
 // src/tools/event-skills.ts
-var probability = external_exports.number().min(0).max(1);
+var probability2 = external_exports.number().min(0).max(1);
 var TrialAssumptions = Trials.omit({ server: true, skills: true, activation_target: true }).extend({
   conditions: RaceConditions.optional(),
-  gold_activation_probability: probability.optional(),
-  normal_activation_probability: probability.optional(),
-  skill_probabilities: external_exports.array(external_exports.object({ id: ID, probability }).strict()).max(100).optional(),
-  unique: external_exports.object({ level: external_exports.number().int().min(1).max(10), probability: probability.optional() }).strict().optional(),
+  gold_activation_probability: probability2.optional(),
+  normal_activation_probability: probability2.optional(),
+  skill_probabilities: external_exports.array(external_exports.object({ id: ID, probability: probability2 }).strict()).max(100).optional(),
+  unique: external_exports.object({ level: external_exports.number().int().min(1).max(10), probability: probability2.optional() }).strict().optional(),
   additional_skill_ids: external_exports.array(ID).max(40).optional().describe(
     "Other known purchasable JP skill IDs available to this trainee, e.g. inherited access. Charged at full cost before earned discounts."
   )
@@ -38711,7 +39003,7 @@ var any2 = (a) => a.includes("eligible") ? "eligible" : a.includes("unknown") ? 
 var all = (a) => a.includes("blocked") ? "blocked" : a.includes("unknown") ? "unknown" : "eligible";
 function fit(skill, c) {
   const raw = skill.raw_game_row;
-  const matches = (expr) => any2(
+  const matches2 = (expr) => any2(
     expr.split("@").map(
       (group) => all(
         group.split("&").map((term) => {
@@ -38731,7 +39023,7 @@ function fit(skill, c) {
     const pre = raw?.["precondition_" + n] ?? "", cond = raw?.["condition_" + n] ?? "";
     if (!cond && !pre) continue;
     if (n > 1 && (pre + cond).includes("is_activate_other_skill_detail")) continue;
-    paths.push(all([matches(pre), matches(cond)]));
+    paths.push(all([matches2(pre), matches2(cond)]));
   }
   return paths.length ? any2(paths) : "unknown";
 }
@@ -38827,10 +39119,10 @@ async function planSkills(config2, input2, base, witCap = 2e3) {
     });
   }
   const offers = [];
-  const skills2 = {};
+  const skills3 = {};
   for (const s of records) {
-    const id = Number(s.id), name = s.name_text.ja;
-    if (!name || skills2[name] && skills2[name].id !== id) throw Error("Ambiguous JP skill #" + id);
+    const id = Number(s.id), name2 = s.name_text.ja;
+    if (!name2 || skills3[name2] && skills3[name2].id !== id) throw Error("Ambiguous JP skill #" + id);
     const v = {
       id,
       group: Number(s.group_id) || id,
@@ -38850,7 +39142,7 @@ async function planSkills(config2, input2, base, witCap = 2e3) {
       if (e.source === "impossible") v.fit = "blocked";
       else if (v.fit === "unknown" && e.chance > 0) v.fit = "eligible";
     }
-    skills2[name] = v;
+    skills3[name2] = v;
     const rank = s.raw_game_row.group_rate;
     if (![1, 2].includes(s.rarity) || !(rank >= 1 && rank <= 3) || !(idx.costs[id] > 0)) continue;
     const related = await Promise.all(
@@ -38865,7 +39157,7 @@ async function planSkills(config2, input2, base, witCap = 2e3) {
     if (steps.length === rank - 1) v.steps = [...steps, { id, base: idx.costs[id] }];
   }
   const trials2 = input2.objective === "team_trials";
-  for (const s of Object.values(skills2)) {
+  for (const s of Object.values(skills3)) {
     if (!scoring || s.fit !== "eligible" || !s.steps) continue;
     const e = estimates[s.id];
     offers.push({
@@ -38892,14 +39184,14 @@ async function planSkills(config2, input2, base, witCap = 2e3) {
     estimates,
     uniqueEstimate,
     activationReport: model ? { ...model.report, gaps } : void 0,
-    payload: { ...base.payload, skills: skills2, trials: trials2, budget }
+    payload: { ...base.payload, skills: skills3, trials: trials2, budget }
   };
 }
 function goldSummary(rows, plan, input2) {
-  const skillById = new Map(Object.entries(plan.payload.skills).map(([name, s]) => [s.id, { ...s, name }]));
+  const skillById = new Map(Object.entries(plan.payload.skills).map(([name2, s]) => [s.id, { ...s, name: name2 }]));
   const reserve = input2.race_target?.reserve_sp ?? 0;
   const seen = /* @__PURE__ */ new Map(), forced = /* @__PURE__ */ new Map();
-  const counts2 = [], access = [];
+  const counts3 = [], access = [];
   for (const r of rows) {
     const levels = new Map(r.events.levels);
     const price = /* @__PURE__ */ new Map(), groups = /* @__PURE__ */ new Set();
@@ -38925,15 +39217,15 @@ function goldSummary(rows, plan, input2) {
       sp -= cost;
       n++;
     }
-    counts2.push(n);
+    counts3.push(n);
     access.push(groups.size);
   }
   const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
   return {
-    counts: counts2,
+    counts: counts3,
     detail: {
       eligible_groups_mean: avg(access),
-      affordable_at_least_two_fraction: counts2.filter((n) => n >= 2).length / rows.length,
+      affordable_at_least_two_fraction: counts3.filter((n) => n >= 2).length / rows.length,
       reserved_sp: reserve,
       forced_incompatible_option_counts: Object.fromEntries(forced),
       received: [...seen].sort(([a], [b]) => a - b).map(([id, careers]) => {
@@ -38955,13 +39247,13 @@ function trialsSummary(rows, plan) {
   const base = plan.fixed;
   if (!base) return void 0;
   const offers = new Map(plan.payload.budget.offers.map((o) => [o.id, o]));
-  const index = new Map(Object.entries(plan.payload.skills).map(([name, s]) => [s.id, { ...s, name }]));
+  const index = new Map(Object.entries(plan.payload.skills).map(([name2, s]) => [s.id, { ...s, name: name2 }]));
   const skillCounts = /* @__PURE__ */ new Map();
   const values = [];
   const totals = /* @__PURE__ */ new Map();
   const budget = plan.payload.budget;
   let uniqueTriggers = 0, uniquePoints = 0, rolls = 0;
-  let golds = 0, normals = 0, spent = 0, points = 0, events2 = 0;
+  let golds = 0, normals = 0, spent = 0, points2 = 0, events2 = 0;
   const multiplier = 1 + base.personal_bonus_percent / 100;
   for (const row of rows) {
     const b = row.events.purchase;
@@ -38997,7 +39289,7 @@ function trialsSummary(rows, plan) {
     }
     if (Math.abs(expected - b.points) > 1e-5 || b.spent > Math.max(0, row.final[5] - plan.payload.budget.reserve))
       throw Error("Invalid budget or Team Trials subtotal.");
-    points += b.points;
+    points2 += b.points;
     spent += b.spent;
     values.push(base.expected_personal + (b.points + unique) * multiplier);
   }
@@ -39029,7 +39321,7 @@ function trialsSummary(rows, plan) {
       mean_golds: avg(golds),
       mean_event_golds_new: avg(events2),
       mean_normals: avg(normals),
-      components_before_bonus: { ...base.components, skills: avg(points), unique: avg(uniquePoints) },
+      components_before_bonus: { ...base.components, skills: avg(points2), unique: avg(uniquePoints) },
       bonus_percent: base.personal_bonus_percent,
       team_win_separate: base.expected_team_win_component,
       mean_wit_roll: Number((rolls / rows.length).toFixed(6)),
@@ -39138,12 +39430,12 @@ function validateOwnedSupports(value2, result2) {
       errors.push(`Support ${slot.support_id}: saved ownership is unknown; use owned: null.`);
       continue;
     }
-    const matches = supports.filter((item) => item && typeof item === "object" && String(item.support_id) === slot.support_id);
-    if (matches.length !== 1 || matches[0].owned !== true) {
+    const matches2 = supports.filter((item) => item && typeof item === "object" && String(item.support_id) === slot.support_id);
+    if (matches2.length !== 1 || matches2[0].owned !== true) {
       errors.push(`Support ${slot.support_id}: no unique owned copy exists in the selected server's saved profile. Query this exact ID and revise the deck.`);
       continue;
     }
-    const stored = matches[0].limit_break;
+    const stored = matches2[0].limit_break;
     if (slot.limit_break !== null && (typeof stored !== "number" || stored !== slot.limit_break)) {
       errors.push(`Support ${slot.support_id}: claimed limit break ${slot.limit_break}, saved limit break ${typeof stored === "number" ? stored : "unknown"}. Use the saved value (or null when unknown), or explicitly select a rental.`);
     }
@@ -39152,15 +39444,15 @@ function validateOwnedSupports(value2, result2) {
 }
 
 // src/tools/assemble-build.ts
-async function resolver(config2, request, ids) {
-  const { server: server3, constraints: rules } = request;
+async function resolver(config2, request2, ids) {
+  const { server: server3, constraints: rules } = request2;
   const [profile, trainee, manifest] = await Promise.all([
     readProfile(config2, server3),
-    getRecord(config2, server3, "trainee_outfit", request.trainee.id),
+    getRecord(config2, server3, "trainee_outfit", request2.trainee.id),
     readManifest(config2, server3)
   ]);
   if (manifest.coverage_status === "source_unavailable" || !trainee)
-    throw Error("Unavailable " + server3 + " catalog or trainee outfit " + request.trainee.id);
+    throw Error("Unavailable " + server3 + " catalog or trainee outfit " + request2.trainee.id);
   const index = await readEvidence(config2, manifest);
   const records = /* @__PURE__ */ new Map();
   const unique = [...new Set(ids)];
@@ -39177,22 +39469,22 @@ async function resolver(config2, request, ids) {
   const copies = new Map((saved?.supports ?? []).map((c) => [String(c.support_id), c]));
   const details = {};
   function resolve2(pick2) {
-    const id = pick2.support_id, card = records.get(id), copy = copies.get(id);
+    const id = pick2.support_id, card = records.get(id), copy2 = copies.get(id);
     const rental = pick2.owned === false;
-    const requiresCopy = copy?.owned != null || complete2 || pick2.owned === true;
+    const requiresCopy = copy2?.owned != null || complete2 || pick2.owned === true;
     const owned = rental ? false : requiresCopy ? true : null;
-    const lb2 = rental ? pick2.limit_break ?? 4 : copy?.limit_break ?? null;
+    const lb2 = rental ? pick2.limit_break ?? 4 : copy2?.limit_break ?? null;
     if (!rental && pick2.limit_break != null && pick2.limit_break !== lb2)
       throw Error("Support " + id + ": saved LB is " + (lb2 ?? "unknown") + ". Omit owned limit_break.");
     if (server3 === "ja" && pick2.effective_level != null)
       throw Error("JP uses unlock stages. Omit effective_level and use limit_break for rentals.");
-    if (!rental && pick2.effective_level != null && copy?.level != null && pick2.effective_level !== copy.level)
-      throw Error("Support " + id + ": use saved level " + copy.level + ".");
+    if (!rental && pick2.effective_level != null && copy2?.level != null && pick2.effective_level !== copy2.level)
+      throw Error("Support " + id + ": use saved level " + copy2.level + ".");
     const evaluation = evaluate(
       server3,
       card,
       index?.caps[card.rarity],
-      copy,
+      copy2,
       complete2,
       rental ? { lb: lb2, level: pick2.effective_level } : void 0
     );
@@ -39218,10 +39510,10 @@ async function resolver(config2, request, ids) {
       reason: pick2.reason,
       owned,
       limit_break: lb2,
-      effective_level: server3 === "ja" ? null : rental ? pick2.effective_level ?? null : copy?.level ?? null,
+      effective_level: server3 === "ja" ? null : rental ? pick2.effective_level ?? null : copy2?.level ?? null,
       evaluation,
       effects: Object.entries(evaluation.bonuses).map(
-        ([name, n]) => name + " " + (evaluation.estimated.includes(name) ? "~" : "") + (n ?? "?")
+        ([name2, n]) => name2 + " " + (evaluation.estimated.includes(name2) ? "~" : "") + (n ?? "?")
       ),
       skills: [
         evaluation.hints.length && "Hints: " + evaluation.hints.join(", "),
@@ -39229,11 +39521,11 @@ async function resolver(config2, request, ids) {
       ].filter(Boolean)
     };
   }
-  function validate2(deck, context) {
-    const errors = validateOwnedSupports({ deck }, profile);
-    const ids2 = new Set(deck.map((s) => s.support_id));
+  function validate2(deck2, context) {
+    const errors = validateOwnedSupports({ deck: deck2 }, profile);
+    const ids2 = new Set(deck2.map((s) => s.support_id));
     if (ids2.size !== 6) errors.push("Supply six distinct support IDs.");
-    const rentals = deck.filter((s) => s.owned === false);
+    const rentals = deck2.filter((s) => s.owned === false);
     if (rules?.rental_count === 0 && !rules.exception_reason)
       errors.push("Zero rentals requires an explicit exception_reason.");
     if (rentals.length !== (rules?.rental_count ?? 1))
@@ -39274,6 +39566,8 @@ function asPick(change, reason, original) {
 async function assembleBuild(config2, input2) {
   const {
     simulation: _simulation,
+    report_jobs,
+    report_tables,
     deck: picks,
     variants = [],
     trainee,
@@ -39294,30 +39588,30 @@ async function assembleBuild(config2, input2) {
     ...variants.flatMap((v) => [...v.changes.flatMap(ids), ...(v.reviews ?? []).flatMap(ids)])
   ]);
   const signatures = /* @__PURE__ */ new Set();
-  function plan(label2, list, guidance) {
-    const deck = list.map(api.resolve);
-    api.validate(deck, label2);
-    const key = deck.map((s) => [s.support_id, s.owned === false, s.limit_break, s.effective_level].join("/")).sort().join(",");
+  function plan(label2, list, guidance2) {
+    const deck2 = list.map(api.resolve);
+    api.validate(deck2, label2);
+    const key = deck2.map((s) => [s.support_id, s.owned === false, s.limit_break, s.effective_level].join("/")).sort().join(",");
     if (signatures.has(key)) throw Error(label2 + " repeats a deck. Omit duplicate variants.");
     signatures.add(key);
     for (const [i, p2] of list.entries()) {
       if (!p2.comparisons?.length) continue;
-      deck[i].comparisons = p2.comparisons.map((c) => {
+      deck2[i].comparisons = p2.comparisons.map((c) => {
         const card = api.resolve(asPick(c, c.reason, p2));
         if (c.verdict === "rejected" && card.owned === true && card.evaluation.own_copy !== true)
           card.owned = null;
         if (c.verdict !== "rejected") {
-          if (c.support_id === p2.support_id && card.limit_break === deck[i].limit_break && card.effective_level === deck[i].effective_level)
+          if (c.support_id === p2.support_id && card.limit_break === deck2[i].limit_break && card.effective_level === deck2[i].effective_level)
             throw Error("Unchanged substitution #" + c.support_id);
           api.validate(
-            deck.map((s, j2) => i === j2 ? card : s),
+            deck2.map((s, j2) => i === j2 ? card : s),
             label2 + " swap #" + p2.support_id + " to #" + c.support_id
           );
         }
         return { ...c, card };
       });
     }
-    return { ...guidance, alternatives: guidance.alternatives ?? [], deck, metrics: deckMetrics(deck) };
+    return { ...guidance2, alternatives: guidance2.alternatives ?? [], deck: deck2, metrics: deckMetrics(deck2) };
   }
   const main = plan("Primary", picks, guide);
   const recommendation = {
@@ -39328,6 +39622,8 @@ async function assembleBuild(config2, input2) {
     evidence_checked_at,
     generated_at: generated_at ?? (/* @__PURE__ */ new Date()).toISOString(),
     trainee: { ...trainee, name: api.trainee.name, gametora_url: api.trainee.gametora?.url ?? null },
+    ...report_jobs ? { report_jobs } : {},
+    ...report_tables ? { report_tables } : {},
     ...main,
     variants: variants.map(({ label: label2, tradeoff, changes, simulation: _simulation2, reviews = [], ...overrides }) => {
       const edits = new Map(changes.map((c) => [c.replace_id, c]));
@@ -39522,9 +39818,9 @@ function eventSummary(rows) {
   for (const r of events2) {
     for (let i = 0; i < r.picked.length; i += 2) {
       const id = r.picked[i], opt = r.picked[i + 1];
-      const counts2 = picks.get(id) ?? {};
-      counts2[opt] = (counts2[opt] ?? 0) + 1;
-      picks.set(id, counts2);
+      const counts3 = picks.get(id) ?? {};
+      counts3[opt] = (counts3[opt] ?? 0) + 1;
+      picks.set(id, counts3);
     }
     for (const id of r.skipped) skips.set(id, (skips.get(id) ?? 0) + 1);
     for (const id of r.hints) hints2.set(id, (hints2.get(id) ?? 0) + 1);
@@ -39547,10 +39843,10 @@ function summarize(rows, base, caps) {
   const display = (x, i) => i === 5 ? x : Math.min(caps[i], x <= 1200 ? x : 1200 + Math.floor((x - 1200) / 2));
   return {
     estimated_finish: Object.fromEntries(
-      metrics.map((name, i) => {
+      metrics.map((name2, i) => {
         const project = (row) => display(row.final[i], i);
         return [
-          name,
+          name2,
           {
             ...distribution2(rows.map(project), base?.map(project)),
             raw_mean: avg((r) => r.final[i]),
@@ -39808,9 +40104,9 @@ async function design(config2, x) {
   for (let i = 0; i < substitutions.length; i++)
     for (let j2 = 0; j2 < i; j2++) {
       if (substitutions[i].replace_id === substitutions[j2].replace_id) continue;
-      const deck = make([j2, i]);
-      parents.set(deck.label, [j2 + 1, i + 1]);
-      decks.push(deck);
+      const deck2 = make([j2, i]);
+      parents.set(deck2.label, [j2 + 1, i + 1]);
+      decks.push(deck2);
     }
   const plan = await prepare(config2, { ...context, decks }, first);
   if (metric === "team_trials_points" && !plan.eventPlan?.fixed)
@@ -39869,9 +40165,9 @@ async function submit(config2, plan, total) {
     record2(key);
     return { id: key, reused: false };
   });
-  return { ...await status2(id), reused };
+  return { ...await status(id), reused };
 }
-async function status2(id) {
+async function status(id) {
   const d = await connect();
   const fields = "id AS job_id,state,done AS completed_careers,total AS requested_careers,datetime(created/1000,'unixepoch') AS created_utc,datetime(changed/1000,'unixepoch') AS updated_utc";
   const owner = ownerKey((await loadConfig()).config, "ja");
@@ -39905,9 +40201,9 @@ function finish(d, id, state, result2) {
 }
 async function cancel(id) {
   const d = await connect();
-  await status2(id);
+  await status(id);
   finish(d, id, "cancelled");
-  return status2(id);
+  return status(id);
 }
 
 // src/tools/presentation-results.ts
@@ -39919,8 +40215,17 @@ var reportSchema = external_exports.object({
   scenario_id: external_exports.literal("15"),
   runs_per_deck: external_exports.number(),
   objective: external_exports.string().optional(),
-  event_model: external_exports.object({ engine: external_exports.string().optional() }).optional(),
+  rarity: Summary.shape.rarity,
+  awakening: Summary.shape.awakening,
+  factors: Summary.shape.factors,
+  event_model: external_exports.object({
+    engine: external_exports.string().optional(),
+    race_target: raceTarget.extend({ team_trials: external_exports.record(external_exports.string(), external_exports.unknown()).optional() }).optional()
+  }).optional(),
+  activation_model: Summary.shape.activation_model.unwrap().extend({ gaps: external_exports.array(external_exports.unknown()).optional() }).optional(),
   decks: external_exports.array(external_exports.object({
+    label: Summary.shape.deck_label,
+    team_trials_points: Summary.shape.team_trials_points,
     cards: external_exports.array(external_exports.object({
       support_id: external_exports.string(),
       limit_break: external_exports.number().int(),
@@ -39929,14 +40234,76 @@ var reportSchema = external_exports.object({
     estimated_finish: external_exports.unknown()
   }))
 });
+function compactModel(model) {
+  if (!model) return;
+  const { gaps, ...compact } = model;
+  if (gaps) compact.gap_count = gaps.length;
+  if (compact.sources?.length === sources.length && compact.sources.every((s, i) => s === sources[i])) {
+    compact.source_set = "jp-v1";
+    delete compact.sources;
+  }
+  return compact;
+}
+function jobContext(job, deck2) {
+  const target2 = job.event_model?.race_target;
+  const points2 = deck2.team_trials_points;
+  if (points2 && target2) {
+    const trial = target2.team_trials ?? {};
+    const fields = {
+      unique: "unique",
+      place_probabilities: "finish",
+      start_dash: "start",
+      mid_position: "mid position",
+      late_position: "late position",
+      ace: "ace",
+      other_personal_bonus_percent: "other bonus",
+      team_win: "team win"
+    };
+    points2.omitted = Object.entries(fields).filter(
+      ([key]) => trial[key] == null && !(key === "unique" && (points2.unique_skill_id || points2.unique_basis))
+    ).map(([, label2]) => label2);
+  }
+  return {
+    deck_label: deck2.label,
+    reference_label: job.decks[0].label ?? "first deck",
+    race_target: target2 && raceTarget.parse(target2),
+    rarity: job.rarity,
+    awakening: job.awakening,
+    factors: job.factors,
+    activation_model: compactModel(job.activation_model),
+    team_trials_points: points2
+  };
+}
 async function completed(id) {
-  const job = await status2(id);
+  const job = await status(id);
   if (!("result" in job) || !("state" in job) || job.state !== "completed" || !job.result)
     throw Error("Use a completed career job.");
   const confirmation = job.result.confirmation;
-  const report2 = reportSchema.safeParse(confirmation ?? job.result);
+  const raw = confirmation ?? job.result;
+  const report2 = reportSchema.safeParse(raw);
   if (!report2.success) throw Error("The job has no supported JP scenario 15 career report.");
-  return { ...report2.data, stage: confirmation ? "confirmation" : "batch" };
+  const setup = [
+    raw.server,
+    raw.trainee_id,
+    raw.scenario_id,
+    raw.rarity,
+    raw.awakening,
+    raw.factors,
+    raw.objective,
+    raw.policy_multipliers,
+    raw.source,
+    raw.model,
+    raw.base_caps,
+    raw.event_model?.engine,
+    raw.event_model?.version,
+    raw.event_model?.revision,
+    raw.event_model?.race_target,
+    raw.activation_model?.version,
+    raw.activation_model?.course_basis
+  ];
+  const canonical = JSON.stringify(setup, (_, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v);
+  const setup_id = createHash3("sha256").update(canonical).digest("base64url").slice(0, 22);
+  return { ...report2.data, setup_id, stage: confirmation ? "confirmation" : "batch" };
 }
 function checkGoals(label2, goals) {
   const normalized = goals.map((g) => g.name.trim().toLowerCase());
@@ -39948,7 +40315,21 @@ function checkGoals(label2, goals) {
 function prepareResults(row) {
   const plans = [row, ...row.variants ?? []];
   const prefix = "simulations=";
-  const preferences = row.constraints?.preferences ?? [];
+  let preferences = row.constraints?.preferences ?? [];
+  for (const key of ["report_jobs", "report_tables"]) {
+    const encoded2 = preferences.filter((p2) => p2.startsWith(key + "="));
+    if (!encoded2.length) continue;
+    if (encoded2.length !== 1 || row[key]) throw Error("Supply " + key + " once.");
+    try {
+      const value2 = JSON.parse(encoded2[0].slice(key.length + 1));
+      if (key === "report_jobs") row.report_jobs = ReportJobs.parse(value2);
+      else row.report_tables = ReportTables.parse(value2);
+    } catch {
+      throw Error("Invalid " + key + " JSON. Supply one array matching the presentation schema.");
+    }
+    preferences = preferences.filter((p2) => !p2.startsWith(key + "="));
+    row.constraints = { ...row.constraints, preferences };
+  }
   const encoded = preferences.filter((p2) => p2.startsWith(prefix));
   if (encoded.length) {
     if (encoded.length !== 1 || row.unsimulated_reason || plans.some((p2) => p2.simulation || p2.unsimulated_reason))
@@ -39984,27 +40365,35 @@ function prepareResults(row) {
 function resultResolver() {
   const jobs = /* @__PURE__ */ new Map();
   async function resolve2(input2, build, plan) {
-    if (!("job_id" in input2)) return input2;
+    if (!("job_id" in input2)) return { ...input2, activation_model: compactModel(input2.activation_model) };
     const job = jobs.get(input2.job_id) ?? await completed(input2.job_id);
     jobs.set(input2.job_id, job);
     if (build.server !== job.server || build.trainee.id !== job.trainee_id)
       throw Error("Career job belongs to a different server or trainee.");
-    const matches = job.decks.filter((d) => plan.deck.every((slot) => d.cards.some(
+    const matches2 = job.decks.filter((d) => plan.deck.every((slot) => d.cards.some(
       (c) => c.support_id === slot.support_id && c.limit_break === slot.limit_break && c.borrowed === (slot.owned === false)
     )));
-    if (matches.length !== 1)
+    if (matches2.length !== 1)
       throw Error("Expected one exact match for all six support IDs, LB stages and rental in the completed job or its confirmation. Screening means alone lack percentiles.");
-    const summary = Summary.safeParse({ runs_per_deck: job.runs_per_deck, estimated_finish: matches[0].estimated_finish });
+    const summary = Summary.safeParse({ runs_per_deck: job.runs_per_deck, estimated_finish: matches2[0].estimated_finish });
     if (!summary.success) throw Error("Incomplete finish results. Check all five stats, gross SP and ordered P10/P50/P90.");
-    return { ...summary.data, job_id: input2.job_id, objective: job.objective, engine: job.event_model?.engine, stage: job.stage };
+    return {
+      ...summary.data,
+      ...jobContext(job, matches2[0]),
+      job_id: input2.job_id,
+      setup_id: job.setup_id,
+      objective: job.objective,
+      engine: job.event_model?.engine,
+      stage: job.stage
+    };
   }
   return async (input2, build) => {
     const requests = [input2, ...input2.variants ?? []];
     for (const [i, p2] of [build, ...build.variants ?? []].entries()) {
-      const request = requests[i].simulation;
-      if (!request) continue;
+      const request2 = requests[i].simulation;
+      if (!request2) continue;
       try {
-        p2.simulation = await resolve2(request, build, p2);
+        p2.simulation = await resolve2(request2, build, p2);
       } catch (error62) {
         throw Error((i ? "Variant " + i : "Primary") + " \u2014 " + String(error62));
       }
@@ -40012,39 +40401,8 @@ function resultResolver() {
   };
 }
 
-// src/types/build-art.ts
-function trainingIcon(role) {
-  const match = role.match(/speed|stamina|power|guts|wit|wisdom|intelligence/i);
-  if (!match) return;
-  return { speed: "101", stamina: "102", power: "103", guts: "105" }[match[0].toLowerCase()] ?? "106";
-}
-function imageKey({ server: server3, kind, catalog_id, variant }) {
-  return [server3, kind, catalog_id, variant].join(":");
-}
-function buildArt(builds) {
-  const requests = /* @__PURE__ */ new Map();
-  const server3 = builds[0].server;
-  function add(kind, catalog_id, variant) {
-    const request = { server: server3, kind, catalog_id, variant };
-    requests.set(imageKey(request), request);
-  }
-  const size = builds.length > 1 ? "preview" : "portrait";
-  const primary = builds.flatMap((b) => b.deck);
-  const variants = builds.flatMap((b) => b.variants?.flatMap((v) => v.deck) ?? []);
-  for (const b of builds) add("trainee", b.trainee.id, size);
-  for (const card of primary) add("support_card", card.support_id, size);
-  for (const card of [...primary, ...variants]) {
-    const icon = trainingIcon(card.role);
-    if (icon) add("training_type", icon, "icon");
-  }
-  for (const card of variants) add("support_card", card.support_id, size);
-  for (const card of [...primary, ...variants])
-    for (const other of card.comparisons ?? []) add("support_card", other.support_id, size);
-  return [...requests.values()];
-}
-
 // src/tools/game-images.ts
-import { createHash as createHash3 } from "node:crypto";
+import { createHash as createHash4 } from "node:crypto";
 import { readFile as readFile4, realpath, stat as stat2 } from "node:fs/promises";
 import path7 from "node:path";
 
@@ -40063,8 +40421,8 @@ async function withSharedLinks(config2, record2) {
   const jp = await japanCounterpart(config2, record2);
   if (!jp) return record2;
   const sameChain = record2.training_event_ids?.length > 0 && JSON.stringify(record2.training_event_ids) === JSON.stringify(jp.training_event_ids);
-  const skills2 = sameChain ? await readIndex(config2, "global", "skill").catch(() => null) : null;
-  const candidates = (jp.event_skill_ids_gametora ?? []).filter((id) => skills2 && Object.hasOwn(skills2.by_id, id));
+  const skills3 = sameChain ? await readIndex(config2, "global", "skill").catch(() => null) : null;
+  const candidates = (jp.event_skill_ids_gametora ?? []).filter((id) => skills3 && Object.hasOwn(skills3.by_id, id));
   return {
     ...record2,
     jp_supplement: {
@@ -40080,8 +40438,8 @@ var ImageRequestSchema = external_exports.object({
   kind: external_exports.enum(["support_card", "trainee", "training_type"]),
   catalog_id: external_exports.string().regex(/^\d{1,12}$/),
   variant: external_exports.enum(["thumbnail", "card", "icon", "portrait", "preview"])
-}).strict().superRefine((request, context) => {
-  const variantMatches = request.kind === "support_card" ? request.variant === "preview" || request.variant === "thumbnail" || request.variant === "card" || request.variant === "portrait" : request.kind === "training_type" ? request.variant === "icon" : request.variant === "icon" || request.variant === "portrait" || request.variant === "preview";
+}).strict().superRefine((request2, context) => {
+  const variantMatches = request2.kind === "support_card" ? request2.variant === "preview" || request2.variant === "thumbnail" || request2.variant === "card" || request2.variant === "portrait" : request2.kind === "training_type" ? request2.variant === "icon" : request2.variant === "icon" || request2.variant === "portrait" || request2.variant === "preview";
   if (!variantMatches)
     context.addIssue({
       code: "custom",
@@ -40097,11 +40455,11 @@ var GetImagesSchema = external_exports.object({
   requests: external_exports.array(ImageRequestSchema).min(1).max(MAX_REQUESTS),
   offset: external_exports.number().int().min(0).max(MAX_REQUESTS).default(0)
 }).strict();
-function keyFor(request) {
-  return `${request.server}:${request.kind}:${request.catalog_id}:${request.variant}`;
+function keyFor(request2) {
+  return `${request2.server}:${request2.kind}:${request2.catalog_id}:${request2.variant}`;
 }
-function unavailable2(request, reason) {
-  return { key: keyFor(request), status: "unavailable", reason };
+function unavailable2(request2, reason) {
+  return { key: keyFor(request2), status: "unavailable", reason };
 }
 function webpDimensions(bytes) {
   if (bytes.length < 30 || bytes.toString("ascii", 0, 4) !== "RIFF" || bytes.toString("ascii", 8, 12) !== "WEBP") return null;
@@ -40157,16 +40515,16 @@ async function readManifest2(assetRoot) {
   }
   return manifest;
 }
-async function resolveImage(request, assetRoot, manifest) {
-  const key = keyFor(request);
+async function resolveImage(request2, assetRoot, manifest) {
+  const key = keyFor(request2);
   const entry = manifest.assets[key];
   if (!entry) return { key, status: "unavailable", reason: "No reviewed Japanese artwork is indexed for this exact catalog ID." };
-  if (entry.key !== key || entry.server !== request.server || entry.kind !== request.kind || String(entry.catalog_id) !== request.catalog_id || entry.variant !== request.variant) {
+  if (entry.key !== key || entry.server !== request2.server || entry.kind !== request2.kind || String(entry.catalog_id) !== request2.catalog_id || entry.variant !== request2.variant) {
     return { key, status: "unresolved", reason: "The artwork manifest identity does not match the requested catalog record." };
   }
   if (entry.status !== "available") {
-    const status3 = entry.status === "missing" || entry.status === "unresolved" ? entry.status : "unavailable";
-    return { key, status: status3, reason: typeof entry.reason === "string" ? entry.reason : "No verified derivative is available." };
+    const status2 = entry.status === "missing" || entry.status === "unresolved" ? entry.status : "unavailable";
+    return { key, status: status2, reason: typeof entry.reason === "string" ? entry.reason : "No verified derivative is available." };
   }
   if (entry.mime_type !== "image/webp" || typeof entry.relative_path !== "string" || !Number.isInteger(entry.width) || !Number.isInteger(entry.height) || !Number.isInteger(entry.bytes) || typeof entry.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(entry.sha256)) {
     return { key, status: "unresolved", reason: "The artwork manifest entry is incomplete or uses an unsupported image format." };
@@ -40186,7 +40544,7 @@ async function resolveImage(request, assetRoot, manifest) {
   const info = await stat2(fileReal);
   if (!info.isFile() || info.size !== entry.bytes) return { key, status: "unresolved", reason: "The image file size does not match its manifest." };
   const bytes = await readFile4(fileReal);
-  if (createHash3("sha256").update(bytes).digest("hex") !== entry.sha256) return { key, status: "unresolved", reason: "The image checksum does not match its manifest." };
+  if (createHash4("sha256").update(bytes).digest("hex") !== entry.sha256) return { key, status: "unresolved", reason: "The image checksum does not match its manifest." };
   const actualDimensions = webpDimensions(bytes);
   if (!actualDimensions || actualDimensions.width !== entry.width || actualDimensions.height !== entry.height || actualDimensions.width > MAX_IMAGE_DIMENSION || actualDimensions.height > MAX_IMAGE_DIMENSION) {
     return { key, status: "unresolved", reason: "The image header dimensions do not match its manifest or exceed the supported limit." };
@@ -40204,7 +40562,7 @@ async function resolveImage(request, assetRoot, manifest) {
 }
 function result(payload) {
   const summary = {
-    assets: payload.assets.map(({ key, status: status3, width, height, reason }) => ({ key, status: status3, width, height, reason })),
+    assets: payload.assets.map(({ key, status: status2, width, height, reason }) => ({ key, status: status2, width, height, reason })),
     next_offset: payload.next_offset,
     has_more: payload.has_more,
     requested: payload.requested
@@ -40222,31 +40580,31 @@ async function loadGameImages(requests, offset = 0, budget = MCP_REPLY_BUDGET) {
   const output2 = [];
   let nextOffset = Math.min(offset, requests.length);
   const manifest = await readManifest2(config2.config.assetRoot).catch(() => null);
-  const resolve2 = async (request) => {
-    if (!manifest) return unavailable2(request, "Japanese artwork is missing or unreadable.");
-    if (request.server === "global") {
-      if (request.kind === "training_type") {
-        if (!["101", "102", "103", "105", "106"].includes(request.catalog_id)) return unavailable2(request, "Unknown training type.");
+  const resolve2 = async (request2) => {
+    if (!manifest) return unavailable2(request2, "Japanese artwork is missing or unreadable.");
+    if (request2.server === "global") {
+      if (request2.kind === "training_type") {
+        if (!["101", "102", "103", "105", "106"].includes(request2.catalog_id)) return unavailable2(request2, "Unknown training type.");
       } else {
-        const kind = request.kind === "trainee" ? "trainee_outfit" : "support_card";
-        const global = await getRecord(config2.config, "global", kind, request.catalog_id);
-        if (!global || !await japanCounterpart(config2.config, global)) return unavailable2(request, "No matching Global and JP records.");
+        const kind = request2.kind === "trainee" ? "trainee_outfit" : "support_card";
+        const global = await getRecord(config2.config, "global", kind, request2.catalog_id);
+        if (!global || !await japanCounterpart(config2.config, global)) return unavailable2(request2, "No matching Global and JP records.");
       }
     }
-    const local = { ...request, server: "ja" };
+    const local = { ...request2, server: "ja" };
     if (local.variant === "preview" && !manifest.assets?.[keyFor(local)]) local.variant = "portrait";
     const asset = await resolveImage(local, config2.config.assetRoot, manifest);
-    return { ...asset, key: keyFor(request) };
+    return { ...asset, key: keyFor(request2) };
   };
   async function* batches() {
     for (let i = nextOffset; i < requests.length; i += MAX_REQUESTS) {
-      yield* await Promise.all(requests.slice(i, i + MAX_REQUESTS).map((request) => resolve2(request).catch(() => unavailable2(request, "The verified artwork could not be read on this MCP host."))));
+      yield* await Promise.all(requests.slice(i, i + MAX_REQUESTS).map((request2) => resolve2(request2).catch(() => unavailable2(request2, "The verified artwork could not be read on this MCP host."))));
     }
   }
   let encodedBytes = 0;
   const metadata2 = [];
   for await (const resolved of batches()) {
-    const request = requests[nextOffset];
+    const request2 = requests[nextOffset];
     encodedBytes += resolved.data_base64?.length ?? 0;
     metadata2.push(resolved.data_base64 ? { ...resolved, data_base64: "" } : resolved);
     const candidateOffset = nextOffset + 1;
@@ -40258,7 +40616,7 @@ async function loadGameImages(requests, offset = 0, budget = MCP_REPLY_BUDGET) {
     };
     if (encodedBytes + replyBytes2(candidate) > budget) {
       if (output2.length === 0) {
-        output2.push(unavailable2(request, "This image could not fit the safe MCP transfer budget."));
+        output2.push(unavailable2(request2, "This image could not fit the safe MCP transfer budget."));
         nextOffset += 1;
       }
       break;
@@ -40285,9 +40643,844 @@ function registerGameImageTools(server3) {
   );
 }
 
+// src/tools/report-evidence.ts
+var numbers = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+var fmt = (n) => n == null ? "\u2014" : numbers.format(n);
+var pct = (n) => n == null ? "\u2014" : fmt(100 * n) + "%";
+var shortName = (name2) => name2.replace(/^\[[^\]]+\]\s*/u, "") || name2;
+var yes = (b) => b == null ? "\u2014" : b ? "Yes" : "No";
+var esc2 = (x) => String(x ?? "\u2014").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+var note = (s) => '<p class="muted">' + esc2(s) + "</p>";
+var fold = (title, html) => "<details><summary>" + esc2(title) + "</summary>" + html + "</details>";
+var counts2 = (xs) => xs == null ? "unavailable" : Object.entries(xs).map(([id, n]) => id + " \xD7 " + fmt(n)).join(", ") || "none";
+function table(headers, rows, style = "numeric") {
+  const cells = (row, tag) => "<tr>" + row.map((x) => "<" + tag + ">" + esc2(x) + "</" + tag + ">").join("") + "</tr>";
+  return '<div class="scroll"><table class="' + style + '"><thead>' + cells(headers, "th") + "</thead><tbody>" + rows.map((row) => cells(row, "td")).join("") + "</tbody></table></div>";
+}
+function skills2(deck2) {
+  const p2 = deck2.team_trials_points, g = deck2.event_golds;
+  const buys = new Map(p2?.purchased.map((s) => [s.id, s]));
+  let html = "";
+  if (g) {
+    html += note("Mean eligible groups " + fmt(g.eligible_groups_mean) + " \xB7 At least two affordable " + pct(g.affordable_at_least_two_fraction) + " \xB7 Reserved SP " + fmt(g.reserved_sp) + ". Affordability prices eligible groups cheapest first, before competing purchases.");
+    html += fold(
+      "Event golds \xB7 " + g.received.length + " distinct hints",
+      note("Earned counts careers gaining this hint. The purchase column includes all access routes.") + table(
+        ["Skill", "ID", "Earned", "Fit", "Priced", "Prior access", "Bought", "Activation"],
+        g.received.map((s) => [
+          s.name,
+          s.id,
+          fmt(s.careers),
+          s.fit,
+          yes(s.priced),
+          yes(s.already_available),
+          p2 ? fmt(buys.get(s.id)?.careers ?? 0) : "\u2014",
+          pct(buys.get(s.id)?.activation)
+        ])
+      )
+    );
+  }
+  if (p2) {
+    html += note("Mean spend " + fmt(p2.mean_sp_spent) + " SP \xB7 Gold " + fmt(p2.mean_golds) + " \xB7 Normal " + fmt(p2.mean_normals) + " \xB7 New event golds " + fmt(p2.mean_event_golds_new) + " \xB7 Mean Wit roll " + pct(p2.mean_wit_roll) + " \xB7 " + (p2.unique_basis ? "Unique #" + p2.unique_skill_id + " \xB7 " + p2.unique_basis + " \xB7 " + pct(p2.unique_activation) : "Intrinsic unique basis unavailable") + " \xB7 Personal bonus " + fmt(p2.bonus_percent) + "% \xB7 Team win " + fmt(p2.team_win_separate) + " separately, once per team.");
+    html += fold(
+      "Purchased skills \xB7 " + p2.purchased.length + " distinct final tiers",
+      note("Activation includes the Wit check where applicable and depends on meeting the trigger. Mean points average over all careers, including those without the purchase.") + table(
+        ["Skill", "ID", "Tier", "Bought", "Wit check", "Dynamic gate", "Activation", "Mean points", "Basis"],
+        p2.purchased.map((s) => [
+          s.name,
+          s.id,
+          s.gold ? "Gold" : "Normal",
+          fmt(s.careers),
+          yes(s.wit_check),
+          s.count_gate ? s.count_gate.phase + " \u2265 " + s.count_gate.minimum : yes(s.dynamic_conditions),
+          pct(s.activation),
+          fmt(s.mean_points),
+          s.basis
+        ])
+      )
+    );
+  }
+  return html;
+}
+function deckDetails(deck2, role, names) {
+  const e = deck2.events, g = deck2.event_golds, p2 = deck2.team_trials_points;
+  const spread = (label2, v, atCap) => [
+    label2,
+    fmt(v.mean),
+    fmt(v.p10),
+    fmt(v.p50),
+    fmt(v.p90),
+    fmt(v.delta),
+    fmt(v.delta_se),
+    fmt(atCap)
+  ];
+  const rows = metrics.map((key) => {
+    const v = deck2.estimated_finish[key];
+    return spread(labels[key], v, "at_base_cap" in v ? v.at_base_cap : void 0);
+  });
+  if (p2) rows.unshift(spread("Personal points per race", p2));
+  if (g) rows.push(spread("Affordable event golds", g));
+  let html = table(["Result", "Mean", "P10", "P50", "P90", "\u0394", "SE of \u0394", "At cap"], rows);
+  html += table(
+    ["Support", "ID", "Stage", "Copy", "Sessions", "Friendship", "Chain IDs", "Mean steps", "Complete"],
+    deck2.cards.map((c, i) => {
+      const h = c.chain;
+      return [
+        i + 1 + " \xB7 " + (names.get(c.support_id) ?? "Support"),
+        c.support_id,
+        "LB" + c.limit_break,
+        c.borrowed ? "Rental" : "Owned",
+        fmt(c.mean_sessions?.training),
+        fmt(c.mean_sessions?.friendship),
+        h?.event_ids.join(" / "),
+        h && fmt(h.mean_applied) + " / " + h.event_ids.length,
+        fmt(h?.complete_careers)
+      ];
+    })
+  );
+  if (e) {
+    html += note("Events per career \xB7 Applied " + fmt(e.applied_mean) + " \xB7 Conservative " + fmt(e.conservative_mean) + " \xB7 Skipped " + fmt(e.skipped_mean) + ". Skipped IDs \xB7 " + counts2(e.skipped_counts) + ". Forced incompatible options \xB7 " + counts2(g?.forced_incompatible_option_counts) + ".");
+    html += fold(
+      "Event choices and earned hints",
+      table(["Event ID", "Option \xD7 count"], Object.entries(e.option_counts).map(([id, choices]) => [id, counts2(choices)]), "words") + table(["Skill ID", "Careers with a hint gain"], Object.entries(e.careers_gaining_hint_by_skill_id).map(([id, n]) => [id, fmt(n)]))
+    );
+  }
+  return fold([deck2.label, role, p2 && fmt(p2.mean) + " pts", fmt(deck2.estimated_finish.skill_points.mean) + " SP"].filter(Boolean).join(" \xB7 "), html + skills2(deck2));
+}
+function matches(plan, deck2, runs) {
+  const sim = plan.simulation;
+  return sim.runs_per_deck === runs && (!sim.deck_label || sim.deck_label === deck2.label) && deck2.cards.length === 6 && plan.deck.length === 6 && new Set(plan.deck.map((s) => s.support_id)).size === 6 && plan.deck.every((s) => deck2.cards.some((c) => c.support_id === s.support_id && c.limit_break === s.limit_break && c.borrowed === (s.owned === false))) && metrics.every((key) => ["mean", "p10", "p50", "p90"].every((k) => deck2.estimated_finish[key][k] === sim.estimated_finish[key][k]));
+}
+async function batchDetails(id, build, plans, names, rows, totals) {
+  const saved = await status(JobId.parse({ job_id: id }).job_id);
+  if (!("result" in saved) || !("state" in saved) || saved.state !== "completed" || !("job_id" in saved) || saved.job_id !== id || !("updated_utc" in saved)) return "";
+  const raw = saved.result;
+  const batch = raw?.confirmation ?? raw;
+  if (batch?.server !== build.server || batch.trainee_id !== build.trainee.id || batch.scenario_id !== "15") return "";
+  const roles3 = /* @__PURE__ */ new Map();
+  for (const plan of plans) {
+    const matched = batch.decks.filter((d) => matches(plan, d, batch.runs_per_deck));
+    if (matched.length !== 1) return "";
+    roles3.set(matched[0], plan === build ? "Recommended" : "Presented alternative");
+  }
+  const missing = new Set(batch.decks.flatMap((d) => d.cards.map((c) => c.support_id)).filter((k) => !names.has(k)));
+  if (missing.size) {
+    const { config: config2 } = await loadConfig();
+    await Promise.all([...missing].map(async (k) => {
+      const row = await getRecord(config2, batch.server, "support_card", k).catch(() => null);
+      if (row?.name) names.set(k, shortName(row.name));
+    }));
+  }
+  const model = batch.activation_model, target2 = batch.event_model?.race_target;
+  const setup = [
+    batch.objective,
+    batch.event_model?.engine,
+    target2?.distance,
+    target2?.surface,
+    target2?.style,
+    target2?.course_id && "Course #" + target2.course_id,
+    model?.course_basis
+  ].filter(Boolean).join(" \xB7 ");
+  let html = "<h3>" + (raw.confirmation ? "Confirmation" : "Batch") + " \xB7 " + esc2(fmt(batch.runs_per_deck)) + " careers per deck</h3>" + note("Job " + id + " \xB7 " + saved.updated_utc + " UTC \xB7 " + setup) + note("Differences and sampling errors use " + batch.decks[0].label + " as the reference for this batch. Chain and hint counts are modeled. Additional comparisons belong to the same batch.");
+  if (model?.gaps?.length) html += fold(
+    "Activation gaps \xB7 " + model.gaps.length,
+    table(["Skill ID", "Coverage", "Unsupported conditions"], model.gaps.map((g) => [g.id, g.partial ? "Partial" : "Unresolved", g.unsupported?.join(", ")]), "words")
+  );
+  const records = batch.decks.map((d) => {
+    const strip = d.cards.map((c) => {
+      if (!/^\d+$/.test(c.support_id)) return "";
+      totals.cards.add(c.support_id);
+      return '<span class="art support_card-' + c.support_id + (c.borrowed ? " loan" : "") + '" title="' + esc2(names.get(c.support_id)) + " \xB7 #" + c.support_id + '"></span>';
+    }).join("");
+    return deckDetails(d, roles3.get(d) ?? "Additional comparison", names).replace("</summary>", '</summary><div class="strip">' + strip + "</div>");
+  }).join("");
+  totals.batches++;
+  totals.decks += batch.decks.length;
+  totals.careers += batch.decks.length * batch.runs_per_deck;
+  for (const d of batch.decks) {
+    const p2 = d.team_trials_points, sp = d.estimated_finish.skill_points;
+    rows.push([
+      d.label,
+      roles3.get(d) ?? "Additional comparison",
+      batch.decks[0].label,
+      fmt(p2?.mean),
+      fmt(p2?.p10),
+      fmt(p2?.p50),
+      fmt(p2?.p90),
+      fmt(p2?.delta),
+      fmt(p2?.delta_se),
+      fmt(sp.mean),
+      fmt(sp.p10),
+      fmt(p2?.mean_sp_spent)
+    ]);
+  }
+  return html + records;
+}
+async function reportEvidence(builds, extras = {}) {
+  const totals = { careers: 0, batches: 0, decks: 0, cards: /* @__PURE__ */ new Set() };
+  for (const [trainee, ids] of Object.entries(extras)) {
+    if (!builds.some((b) => b.trainee.id === trainee && b.server === "ja"))
+      throw Error("Extra jobs must refer to a JP trainee in this report.");
+    if (!Array.isArray(ids) || ids.length > 10 || ids.some((id) => !JobId.safeParse({ job_id: id }).success))
+      throw Error("Supply up to ten additional job UUIDs per trainee.");
+  }
+  const names = /* @__PURE__ */ new Map();
+  for (const b of builds) for (const p2 of [b, ...b.variants ?? []]) for (const c of p2.deck)
+    if (b.server === "ja") names.set(c.support_id, shortName(c.name));
+  let html = "";
+  for (const b of builds) {
+    if (b.server !== "ja") continue;
+    const plans = [b, ...b.variants ?? []];
+    const ids = new Set(plans.map((p2) => p2.simulation?.job_id).filter((id) => !!id));
+    const extra = [...new Set(extras[b.trainee.id] ?? [])].filter((id) => !ids.has(id));
+    const primary = b.simulation?.job_id;
+    if (extra.length && !primary) throw Error("An extra batch requires a completed primary job for this trainee.");
+    if (!ids.size) continue;
+    const rows = [];
+    html += '<section id="evidence-' + b.trainee.id + '"><div class="kicker">Career evidence</div><h2>' + esc2(b.trainee.name) + " \xB7 #" + esc2(b.trainee.id) + "</h2>";
+    const end = html.length;
+    for (const id of ids) {
+      const refs = plans.filter((p2) => p2.simulation?.job_id === id);
+      const detail = await batchDetails(id, b, refs, names, rows, totals).catch(() => "");
+      if (!detail && extra.length && id === primary) throw Error("Unable to verify the primary deck for extra comparisons.");
+      html += detail || note("A referenced batch could not be verified. Only the displayed summaries are available.");
+    }
+    if (extra.length && primary) {
+      const base = await completed(primary);
+      for (const id of extra) {
+        const job = await completed(id);
+        if (job.server !== b.server || job.trainee_id !== b.trainee.id || job.setup_id !== base.setup_id)
+          throw Error("Additional jobs must match the primary trainee, training setup, model and race target.");
+        const detail = await batchDetails(id, b, [], names, rows, totals);
+        if (!detail) throw Error("Unable to verify an additional career batch.");
+        html += detail;
+      }
+    }
+    html = html.slice(0, end) + table(["Deck", "Role", "Reference", "Mean pts", "P10", "P50", "P90", "\u0394 pts", "SE", "Mean SP", "P10 SP", "Spent SP"], rows) + html.slice(end) + '<a class="top" href="#runner-' + b.trainee.id + '">\u2191 Back to the recommended plan</a></section>';
+  }
+  return { html, ...totals };
+}
+
+// src/types/build-art.ts
+function trainingIcon(role) {
+  const match = role.match(/speed|stamina|power|guts|wit|wisdom|intelligence/i);
+  if (!match) return;
+  return { speed: "101", stamina: "102", power: "103", guts: "105" }[match[0].toLowerCase()] ?? "106";
+}
+function imageKey({ server: server3, kind, catalog_id, variant }) {
+  return [server3, kind, catalog_id, variant].join(":");
+}
+function buildArt(builds) {
+  const requests = /* @__PURE__ */ new Map();
+  const server3 = builds[0].server;
+  function add(kind, catalog_id, variant) {
+    const request2 = { server: server3, kind, catalog_id, variant };
+    requests.set(imageKey(request2), request2);
+  }
+  const size = builds.length > 1 ? "preview" : "portrait";
+  const primary = builds.flatMap((b) => b.deck);
+  const variants = builds.flatMap((b) => b.variants?.flatMap((v) => v.deck) ?? []);
+  for (const b of builds) add("trainee", b.trainee.id, size);
+  for (const card of primary) add("support_card", card.support_id, size);
+  for (const card of [...primary, ...variants]) {
+    const icon = trainingIcon(card.role);
+    if (icon) add("training_type", icon, "icon");
+  }
+  for (const card of variants) add("support_card", card.support_id, size);
+  for (const card of [...primary, ...variants])
+    for (const other of card.comparisons ?? []) add("support_card", other.support_id, size);
+  return [...requests.values()];
+}
+
+// src/types/build-markdown.ts
+var serverName = (b) => b.server === "ja" ? "JP" : "Global";
+var number4 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+var fmt2 = (n) => n == null ? "\u2014" : number4.format(n);
+var delta = (n) => (n > 0 ? "+" : "") + fmt2(n);
+var ownership = (v) => v == null ? "Ownership unknown" : v ? "Owned" : "Not owned";
+function literal2(value2) {
+  return value2.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/[\\`*_[\]|~]/g, "\\$&").replace(/^([#+=-]+|\d+\.)(?=\s|$)/, "\\$1");
+}
+function link2(name2, url3) {
+  const title = literal2(name2);
+  if (!url3) return title;
+  try {
+    const u = new URL(url3);
+    if (!["http:", "https:"].includes(u.protocol) || u.username || u.password) return title;
+    return "[" + title + "](<" + u.href.replaceAll("|", "%7C") + ">)";
+  } catch {
+    return title;
+  }
+}
+function table2(columns, rows) {
+  const row = (cells) => "| " + cells.join(" | ") + " |";
+  return [row(columns), row(columns.map(() => "---")), ...rows.map(row)].join("\n");
+}
+function copy(card, global) {
+  const e = card.evaluation;
+  return [
+    card.owned === false ? "Rental" + (card.borrowed_from ? " from " + literal2(card.borrowed_from) : "") : ownership(card.owned ?? (e.own_copy === false ? false : null)),
+    "LB" + (card.limit_break ?? "?"),
+    global && "Lv " + (e.level ?? "?") + " (" + literal2(e.basis) + ")",
+    card.owned === false && (e.own_copy ? "saved LB" + (e.saved_lb ?? "?") : e.own_copy == null ? "saved copy unknown" : "no owned copy")
+  ].filter(Boolean).join(" \xB7 ");
+}
+function short(card) {
+  return "[" + literal2(card.name.replace(/^\[[^\]]+\]\s*/u, "") || card.name) + " #" + card.support_id + "](#card-" + card.support_id + ")";
+}
+var sameCopy = (a, b) => a.support_id === b.support_id && a.owned === b.owned && a.limit_break === b.limit_break && a.effective_level === b.effective_level && a.borrowed_from === b.borrowed_from;
+function conditionsMatch(a, b) {
+  if (a.setup_id && b.setup_id) return a.setup_id === b.setup_id;
+  if (a.setup_id || b.setup_id) return false;
+  return a.objective === b.objective && a.engine === b.engine && a.rarity === b.rarity && a.awakening === b.awakening && JSON.stringify(a.factors) === JSON.stringify(b.factors) && JSON.stringify(a.race_target) === JSON.stringify(b.race_target) && a.activation_model?.version === b.activation_model?.version && a.activation_model?.course_basis === b.activation_model?.course_basis;
+}
+function vsRecommended(s, primary) {
+  if (!primary) return "";
+  if (!conditionsMatch(s, primary)) return "The recorded setups differ. Compare the absolute results separately.";
+  const a = s.team_trials_points, b = primary.team_trials_points;
+  const sp = s.estimated_finish.skill_points, ref = primary.estimated_finish.skill_points;
+  const parts = [a && b && "personal points " + delta(a.mean - b.mean) + " on average and " + delta(a.p10 - b.p10) + " at P10", "gross SP " + delta(sp.mean - ref.mean) + " on average and " + delta(sp.p10 - ref.p10) + " at P10"].filter(Boolean);
+  return "**Compared with Recommended** \xB7 " + parts.join(" \xB7 ") + (s.job_id && primary.job_id && s.job_id !== primary.job_id ? ". These are different batches. Their individual baseline errors do not measure this difference." : ".");
+}
+function outcomes(plan, primary) {
+  const s = plan.simulation;
+  if (!s) return ["**No simulation** \xB7 " + literal2(plan.unsimulated_reason ?? "No finish distribution supplied.")];
+  const sp = s.estimated_finish.skill_points;
+  const baseline = primary?.simulation;
+  const ref = baseline && conditionsMatch(s, baseline) ? baseline : void 0;
+  const pts = s.team_trials_points;
+  const source = [
+    fmt2(s.runs_per_deck) + " careers",
+    s.objective?.replaceAll("_", " "),
+    s.engine,
+    s.stage,
+    s.deck_label,
+    s.job_id ? "Job " + s.job_id : "Supplied summary"
+  ].filter(Boolean).join(" \xB7 ");
+  const summary = [];
+  if (pts) summary.push(["Personal points / race", fmt2(pts.mean), fmt2(pts.p10), fmt2(pts.p50), fmt2(pts.p90)]);
+  for (const key of metrics) {
+    const d = s.estimated_finish[key];
+    summary.push([labels[key], fmt2(d.mean), fmt2(d.p10), fmt2(d.p50), fmt2(d.p90)]);
+  }
+  const lines = [literal2(source)];
+  const columns = ["Metric", "Mean", "P10", "P50", "P90"];
+  if (ref) {
+    columns.push("\u0394 mean vs pick");
+    const changes = metrics.map((key) => delta(s.estimated_finish[key].mean - ref.estimated_finish[key].mean));
+    if (pts) changes.unshift(ref.team_trials_points ? delta(pts.mean - ref.team_trials_points.mean) : "\u2014");
+    summary.forEach((row, i) => row.push(changes[i]));
+  }
+  lines.push(table2(columns, summary));
+  if (pts) {
+    lines.push("The middle 80% of modeled careers scored about **" + fmt2(pts.p10) + "\u2013" + fmt2(pts.p90) + "** personal points per race. A lower-tail career at P10 gives " + fmt2(pts.p50 - pts.p10) + " fewer points than the median. The P90 upside over the median is " + fmt2(pts.p90 - pts.p50) + ".");
+  } else if (s.objective === "team_trials") {
+    lines.push("No Team Trials point distribution was supplied. Gross SP measures the purchase budget only.");
+  }
+  lines.push("Plan essential purchases around **" + fmt2(sp.p10) + " SP**. The median gives another " + fmt2(sp.p50 - sp.p10) + " SP. Reprice the remaining skills after checking actual hints and prerequisites.");
+  const compare3 = vsRecommended(s, primary?.simulation);
+  if (compare3) lines.push(compare3);
+  lines.push(...scoreNotes(s).map(literal2));
+  const precision = [pts, sp].flatMap((d, i) => {
+    if (d?.delta_se == null || d.delta == null) return [];
+    const what = i ? "SP" : "points";
+    return [what + (d.delta === 0 || Math.abs(d.delta) <= 2 * d.delta_se ? " remain within two SE of the batch reference" : " differ by more than two SE from the batch reference")];
+  });
+  if (precision.length) lines.push("**Sampling check** \xB7 " + precision.join(". ") + ".");
+  return lines;
+}
+function guidance(p2, primary) {
+  const lines = [];
+  const changed = (key) => !primary || JSON.stringify(p2[key]) !== JSON.stringify(primary[key]);
+  function section(key, title, body) {
+    if (!changed(key)) return;
+    if (body || primary && primary[key]?.length)
+      lines.push("#### " + title, body || "None for this deck.");
+  }
+  for (const key of ["stat_priorities", "skill_priorities"]) {
+    section(
+      key,
+      key === "stat_priorities" ? "Training targets" : "Skill priorities",
+      p2[key].length ? table2(
+        [key === "stat_priorities" ? "Stat" : "Skill", "Target", "Why"],
+        p2[key].map((x) => [literal2(x.name), literal2(x.target ?? "\u2014"), literal2(x.reason)])
+      ) : ""
+    );
+  }
+  for (const [key, title] of [
+    ["training", "Training plan"],
+    ["event_choices", "Event choices"],
+    ["evolutions", "Evolutions"]
+  ])
+    section(key, title, (p2[key] ?? []).map((x) => "- " + literal2(x)).join("\n"));
+  section("legacy_candidates", "Inheritance", p2.legacy_candidates.map((parent) => [
+    "- **" + link2(parent.name, parent.gametora_url) + "**" + (parent.id ? " #" + literal2(parent.id) : ""),
+    ownership(parent.owned),
+    literal2(parent.reason),
+    parent.factors.length && "Factors \xB7 " + parent.factors.map(literal2).join(", "),
+    parent.skills.length && "Skills \xB7 " + parent.skills.map(literal2).join(", ")
+  ].filter(Boolean).join(" \xB7 ")).join("\n"));
+  section("alternatives", "Other options", p2.alternatives.map((a) => "- **" + literal2(a.label) + "** \xB7 " + literal2(a.changes) + " \xB7 " + literal2(a.tradeoff)).join("\n"));
+  if (changed("confidence")) lines.push("**Confidence \xB7 " + p2.confidence.level + "** \u2014 " + literal2(p2.confidence.explanation));
+  section("assumptions", "Assumptions", p2.assumptions.map((a) => "- " + literal2(a)).join("\n"));
+  section("sources", "Sources", p2.sources.map((s) => "- " + [
+    link2(s.title, s.url),
+    s.source_type.replaceAll("_", " "),
+    literal2(s.retrieved_at),
+    literal2(s.context),
+    literal2(s.confidence_note)
+  ].join(" \xB7 ")).join("\n"));
+  return lines;
+}
+function appendix(cards, details, global) {
+  const lines = [
+    "## Support reference",
+    "Each card is listed once with its evaluated copies. ~ marks an interpolated value. Event leads can be conditional or mutually exclusive. A hint does not guarantee a purchase or activation."
+  ];
+  for (const [id, copies] of cards) {
+    const c = copies[0], e = c.evaluation;
+    lines.push("### Card " + id, "**" + link2(c.name, c.gametora_url) + "** \xB7 " + literal2(e.rarity + " " + c.role));
+    for (const card of copies) {
+      lines.push("**" + copy(card, global) + "** \xB7 " + (card.effects.map(literal2).join(", ") || "No verified regular bonuses."));
+    }
+    const items = [["Unique effects", e.unique], ["Hints", e.hints], ["Event leads", e.event_leads]];
+    for (const [title, list] of items) if (list.length) lines.push("**" + title + "** \xB7 " + list.map(literal2).join(" \xB7 "));
+    const stats2 = details[id]?.stats;
+    if (stats2?.length) {
+      const points2 = [...new Set(stats2.flatMap((x) => Object.keys(x.values)))].sort((a, b) => Number(a) - Number(b));
+      const rows = stats2.map((x) => [literal2(x.name), ...points2.map((k) => literal2(String(x.values[k] ?? "\u2014")))]);
+      lines.push(table2(["Regular bonus", ...points2.map((k) => (global ? "Lv " : "LB") + literal2(k))], rows));
+    }
+  }
+  return lines;
+}
+function reportFilename(builds) {
+  const first = builds[0];
+  return "umamusume-" + serverName(first).toLowerCase() + "-" + builds.map((b) => b.trainee.id).join("-") + "-" + first.generated_at.slice(0, 10) + ".md";
+}
+function buildMarkdown(builds, details = {}) {
+  const global = builds[0].server === "global";
+  const cards = /* @__PURE__ */ new Map(), sources2 = /* @__PURE__ */ new Set();
+  const register = (c) => {
+    const copies = cards.get(c.support_id) ?? [];
+    if (!copies.some((x) => sameCopy(x, c))) copies.push(c);
+    cards.set(c.support_id, copies);
+  };
+  const plans = builds.flatMap((b) => [b, ...b.variants ?? []]);
+  const measured = plans.filter((p2) => p2.simulation);
+  const scored = measured.some((p2) => p2.simulation?.team_trials_points);
+  const lines = [
+    "# Umamusume Build Advisor \xB7 " + serverName(builds[0]),
+    builds.length + (builds.length === 1 ? " trainee" : " trainees") + " \xB7 " + plans.length + (plans.length === 1 ? " deck" : " decks") + " \xB7 " + measured.length + " simulated",
+    table2(
+      ["Outfit", "Target", "Rental", ...scored ? ["Mean points", "P10 points"] : [], "Mean SP", "P10 SP"],
+      builds.map((b) => {
+        const c = b.deck.find((c2) => c2.owned === false), s = b.simulation;
+        return [
+          literal2(b.trainee.name) + " #" + b.trainee.id,
+          literal2(b.target),
+          c ? short(c) : "None",
+          ...scored ? [fmt2(s?.team_trials_points?.mean), fmt2(s?.team_trials_points?.p10)] : [],
+          fmt2(s?.estimated_finish.skill_points.mean),
+          fmt2(s?.estimated_finish.skill_points.p10)
+        ];
+      })
+    )
+  ];
+  if (measured.length) lines.push("**Reading the results** \xB7 P10 is the lower tenth, P50 the median and P90 the upper tenth. These describe variation across trained careers. The standard error (SE) measures sampling uncertainty in a comparison. Each stat has its own distribution. The percentiles need not come from the same career. Gross SP is before purchases. Two SE is a rough sampling check and leaves model error out. Regular bonus totals exclude unique effects. A dash means unavailable.");
+  if (scored) lines.push("Team Trials points are personal estimates per race. A successful Wit roll still requires the skill\u2019s trigger conditions. Keep team win separate and count it at most once for the team. Never add alternative decks together.");
+  function extras(b, overview) {
+    for (const t of b.report_tables ?? []) {
+      if (t.placement === "overview" !== overview) continue;
+      lines.push("#### " + literal2(t.title));
+      if (t.note) lines.push(literal2(t.note));
+      lines.push(table2(t.columns.map(literal2), t.rows.map((row) => row.map(literal2))));
+    }
+  }
+  for (const b of builds) extras(b, true);
+  for (const [index, build] of builds.entries()) {
+    const { trainee, constraints: rules } = build;
+    lines.push(
+      "## " + (index + 1) + ". " + literal2(trainee.name) + " \xB7 #" + trainee.id,
+      "**" + literal2(build.scenario) + "** \xB7 " + literal2(build.target) + (trainee.gametora_url ? " \xB7 " + link2("Outfit details", trainee.gametora_url) : ""),
+      literal2(trainee.reason),
+      "Evidence checked " + build.evidence_checked_at + " \xB7 Generated " + build.generated_at
+    );
+    if (rules) {
+      const restrictions = [
+        rules.fixed_ids?.length && "Keep #" + rules.fixed_ids.join(", #"),
+        rules.excluded_ids?.length && "Exclude #" + rules.excluded_ids.join(", #"),
+        rules.rental_id && "Required rental #" + rules.rental_id,
+        rules.rental_count === 0 && "No rental",
+        rules.exception_reason,
+        ...(rules.preferences ?? []).filter((x) => !/^(?:simulations|lineup|additional_builds|append_to|report_jobs|report_tables|race_target)=/.test(x))
+      ].filter(Boolean);
+      if (restrictions.length) lines.push("**Constraints** \xB7 " + literal2(restrictions.join(" \xB7 ")));
+    }
+    const variants = build.variants ?? [];
+    if (variants.length) lines.push("The alternatives below use the recommended plan\u2019s guidance unless a section changes. Each deck has its own results and card comparisons.");
+    if (variants.length && build.simulation) {
+      const options = [build, ...variants];
+      const hasScores = options.some((p2) => p2.simulation?.team_trials_points);
+      lines.push(table2(
+        ["Deck", ...hasScores ? ["Mean points", "P10", "P50", "P90"] : [], "Mean SP", "P10 SP"],
+        options.map((p2) => {
+          const s = p2.simulation, pts = s?.team_trials_points, sp = s?.estimated_finish.skill_points;
+          const name2 = "label" in p2 ? p2.label : "Recommended";
+          return [
+            literal2(name2) + (s ? "" : " (untested)"),
+            ...hasScores ? [fmt2(pts?.mean), fmt2(pts?.p10), fmt2(pts?.p50), fmt2(pts?.p90)] : [],
+            fmt2(sp?.mean),
+            fmt2(sp?.p10)
+          ];
+        })
+      ));
+      const comparable = options.filter((p2) => p2.simulation?.team_trials_points && conditionsMatch(build.simulation, p2.simulation));
+      if (build.simulation.team_trials_points && comparable.length > 1) {
+        const best = (key) => {
+          const value2 = (p2) => p2.simulation.team_trials_points[key];
+          const max = Math.max(...comparable.map(value2));
+          return comparable.filter((p2) => value2(p2) === max).map((p2) => literal2("label" in p2 ? p2.label : "Recommended")).join(" / ");
+        };
+        lines.push("**Point leaders for this setup** \xB7 Highest mean \u2014 " + best("mean") + ". Highest P10 \u2014 " + best("p10") + ". Check sampling error and skill access before switching.");
+      }
+    }
+    for (const p2 of [build, ...variants]) {
+      const primary = "label" in p2 ? build : void 0;
+      if ("label" in p2) {
+        lines.push("### " + literal2(p2.label), literal2(p2.tradeoff));
+        const changes = p2.deck.flatMap((c, i) => {
+          const old = build.deck[i];
+          return sameCopy(old, c) ? [] : ["- Slot " + (i + 1) + " \xB7 " + short(old) + " (" + copy(old, global) + ") \u2192 " + short(c) + " (" + copy(c, global) + ")"];
+        });
+        if (changes.length) lines.push(changes.join("\n"));
+      } else lines.push("### Recommended");
+      lines.push(
+        ...outcomes(p2, primary),
+        "#### Support deck",
+        table2(["Slot", "Card", "Type", "Copy", "Why this slot"], p2.deck.map((c, i) => [i + 1, short(c), literal2(c.evaluation.rarity + " " + c.role), copy(c, global), literal2(c.reason)]))
+      );
+      const comparisons = [];
+      for (const [i, c] of p2.deck.entries()) {
+        register(c);
+        for (const other of c.comparisons ?? []) {
+          register(other.card);
+          comparisons.push([
+            "- Slot " + (i + 1) + " \xB7 **" + other.verdict + "**",
+            short(other.card),
+            copy(other.card, global),
+            literal2(other.reason),
+            other.when && literal2(other.when),
+            ...(other.evidence ?? []).map(literal2),
+            other.confidence && other.confidence.level + " confidence \xB7 " + literal2(other.confidence.explanation)
+          ].filter(Boolean).join(" \xB7 "));
+        }
+      }
+      if (comparisons.length) lines.push("#### Slot comparisons", comparisons.join("\n"));
+      const sums = Object.entries(p2.metrics.regular_sums).map(([k, v]) => literal2(k) + " " + fmt2(v));
+      if (sums.length) lines.push("**Regular bonuses** \xB7 " + sums.join(" \xB7 "));
+      if (p2.metrics.repeated_hints.length) lines.push("**Repeated hints** \xB7 " + p2.metrics.repeated_hints.map(literal2).join(", "));
+      lines.push(...guidance(p2, primary));
+      if (!primary) extras(build, false);
+      for (const url3 of activationSources(p2.simulation)) sources2.add(url3);
+    }
+  }
+  if (sources2.size) lines.push("## Activation model sources", [...sources2].map((url3) => "- " + link2(url3, url3)).join("\n"));
+  lines.push(...appendix(cards, details, global));
+  return lines.join("\n\n") + "\n";
+}
+
+// src/types/report-style.ts
+var reportStyle = `
+:root{--ink:#172944;--quiet:#52617c;--paper:#fff;--line:#dce4ef;--sea:#006d65;--mint:#78f3cd;--violet:#5143bd;--honey:#ffdb73}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#eff3f9;font:15px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{width:min(1140px,100%);margin:auto;padding:20px}
+a{color:var(--violet);text-decoration-thickness:1px;text-underline-offset:3px}
+h1,h2,h3,h4,p{margin:0 0 .6em}h1,h2,h3{line-height:1.13;letter-spacing:-.03em}
+h1{font-size:clamp(30px,5.3vw,54px);max-width:23ch;margin:.2em 0}
+h2{font-size:clamp(24px,3vw,32px)}h3{font-size:21px;margin-top:22px}h4{font-size:16px;margin-top:18px}
+p{max-width:95ch}ul{padding-left:20px}li{margin:5px 0}
+header,section{border:1px solid var(--line);border-radius:20px;background:white;padding:clamp(16px,3vw,32px);margin-bottom:18px;scroll-margin-top:12px}
+header{background:linear-gradient(112deg,#152641 10%,#29346d 66%,#5746b3);border:0;color:white;position:relative;overflow:hidden;padding-bottom:24px}
+header:before{content:"";position:absolute;inset:-390px -250px auto auto;transform:rotate(-27deg);height:570px;width:810px;border-radius:48%;box-shadow:0 0 0 2px #ffffff25,0 0 0 21px #1f26562b,0 0 0 23px #ffffff30,0 0 0 42px #1f26562b,0 0 0 44px #ffffff30,0 0 0 63px #1f26562b,0 0 0 65px #ffffff30}
+header>*{position:relative}header p{color:#e0e6ff;margin:0}
+.kicker{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--sea)}
+header .kicker{color:var(--mint)}header .kicker:before{content:"";background:repeating-linear-gradient(90deg,var(--mint) 0 4px,transparent 4px 7px);display:inline-block;width:19px;height:11px;margin-right:10px;transform:skew(-27deg);vertical-align:-1px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}nav a{display:flex;gap:7px;align-items:center;color:white;text-decoration:none;background:#10173970;border:1px solid #d5deff50;border-radius:36px;padding:4px 13px 4px 4px;font-size:13px;font-weight:650}
+nav a:hover,nav a:focus-visible{background:#5651ad}
+.art{flex-shrink:0;display:block;background-position:center;background-repeat:no-repeat;background-size:cover;background-color:#e4e6f4;border-radius:10px;position:relative;overflow:hidden}
+.face{border-radius:50%;width:74px;aspect-ratio:1;border:2px solid white;box-shadow:0 0 0 1px #cfdaea}
+nav .face{width:36px;border:0;box-shadow:none}.missing{background:#dce4ef;color:#53617e;display:grid;place-items:center;font-size:11px;font-weight:700}
+.runner{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+.runner h2{margin:3px 0}.runner small,.muted,small{font-size:13px;color:var(--quiet)}
+.scroll{overflow-x:auto;margin:8px 0 18px;max-width:100%;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-spacing:0;border-collapse:collapse;font-size:13px;line-height:1.45}
+th,td{padding:10px 12px;text-align:left;vertical-align:top}th{background:#edf1f8;font-size:12px;color:#425372;white-space:nowrap}td{border-top:1px solid #e6ecf4}
+tbody tr:nth-child(even){background:#f8fafd}tr:hover td{background:#f1f8fb}
+.numeric td,.numeric th{white-space:nowrap;text-align:right}.numeric td:first-child,.numeric th:first-child{text-align:left}
+.words{min-width:500px}.words td:last-child{min-width:220px}
+.track{height:7px;border-radius:6px;min-width:120px;background:#dce3f2;position:relative;margin:7px 0}
+.track i,.track b{position:absolute;height:100%;background:#53bca7;border-radius:4px}
+.track b{height:15px;top:-4px;width:3px;background:#19294d}
+.runners td{vertical-align:middle}.runners a{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none}.runners .face{width:43px}.runners small{display:block;font-weight:400}.runners td:nth-child(2){font-size:17px;font-weight:750;color:var(--sea)}
+.deck{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:17px 0 22px}
+.deck a{text-decoration:none;min-width:0;color:var(--ink);font-size:13px;font-weight:700;line-height:1.28}
+.deck .art{aspect-ratio:4/5;margin-bottom:8px;border:1px solid #0001;background-position:center 25%}
+.deck small{display:block;margin:4px 0;font-size:12px}.rental .art{outline:3px solid #efa723;outline-offset:-2px}
+.rental .art:after{content:"\u2605 RENTAL";position:absolute;bottom:0;left:0;padding:4px 8px;font-size:10px;background:var(--honey);color:#553300;border-top-right-radius:9px}
+details{border:1px solid var(--line);border-radius:12px;padding:0 15px;margin-top:12px;background:white}
+summary{cursor:pointer;color:var(--violet);font-weight:700;padding:14px 0;overflow-wrap:anywhere}
+details[open]{padding-bottom:12px}details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:15px}
+details:target,section:target{border-color:#8981da}
+.callout{border-left:4px solid #53bca7;padding:12px 16px;background:#edf9f6;max-width:100%;border-radius:0 9px 9px 0;margin:13px 0}
+.top{display:inline-block;margin-top:20px;font-size:13px;font-weight:600}
+.refart{width:80px;aspect-ratio:4/5;float:right;margin:0 0 10px 14px}
+@media(max-width:700px){main{padding:8px}header,section{border-radius:14px;margin-bottom:10px;padding:15px}header{padding:19px 16px}nav{gap:7px}nav a{font-size:12px}nav .face{width:30px}
+.deck{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 7px}.deck a{font-size:12px}.runner{gap:11px}.face{width:56px}details{padding:0 10px}
+th,td{padding:8px 9px}.scroll{border-radius:7px}.numeric th:first-child,.numeric td:first-child{position:sticky;left:0;z-index:1;max-width:145px;white-space:normal;box-shadow:1px 0 0 var(--line)}
+.numeric td:first-child{background:white}.runners .face{width:33px}.runners a{gap:6px}.runners small{font-size:11px}}
+header .hero{position:absolute;width:270px;right:4%;bottom:0;height:100%;background-color:transparent;background-position:center 20%;background-size:cover;filter:drop-shadow(0 5px 10px #121e5770);border-radius:0}
+header .hero.missing{display:none}header h1,header p{max-width:70%}header nav a{background:#122048df}header .coverage{color:var(--mint);font-weight:650;font-size:14px;margin-top:3px}
+.strip{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:570px;margin-bottom:12px}
+.strip .art{aspect-ratio:4/5}.strip .loan{outline:3px solid #efa723;outline-offset:-2px}
+.evidence{display:inline-block;margin-bottom:13px;font-weight:650;font-size:13px}
+@media(max-width:850px){header .hero{display:none}header h1,header p{max-width:100%}}
+@media(max-width:700px){
+.numeric:not(.runners) :is(td,th):first-child{min-width:112px;max-width:135px;white-space:normal;overflow-wrap:break-word}
+.runners{border-collapse:separate}.runners thead{display:none}
+.runners,.runners tbody{display:block;width:100%}
+.runners tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;padding:11px 12px;gap:4px 5px}
+.runners tr+tr{border-top:1px solid var(--line)}
+.runners tr td,.runners tr td:first-child{position:static;max-width:none;min-width:0;box-shadow:none;background:transparent;border:0;padding:0;white-space:normal;text-align:center;grid-column:span 2}
+.runners tr td:nth-child(1){grid-column:span 4;text-align:left}.runners tr td:nth-child(2){text-align:right;font-size:16px}.runners tr td:nth-child(3){grid-column:1/-1}
+.runners tr td:nth-child(7),.runners tr td:nth-child(8){grid-column:span 3;font-size:12px;color:var(--quiet);margin-top:5px}
+.runners td:before{display:block;color:var(--quiet);font-size:10px;font-weight:600;letter-spacing:.03em}
+.runners td:nth-child(2):before{content:"MEAN"}.runners td:nth-child(4):before{content:"P10"}.runners td:nth-child(5):before{content:"P50"}.runners td:nth-child(6):before{content:"P90"}
+.runners td:nth-child(7):before{content:"P10 SP"}.runners td:nth-child(8):before{content:"RENTAL"}.runners .face{width:42px}
+}
+@media print{body{background:white;font-size:10pt}main{padding:0}section{break-before:page;border:0;padding:0}header+section{break-before:auto}nav,.top{display:none}.scroll{overflow:visible}.words{min-width:0}table{font-size:8pt}td,th{padding:4px}tr,.deck,.runner{break-inside:avoid}details::details-content{display:block;content-visibility:visible}}
+`;
+
+// src/types/build-html.ts
+var escape2 = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+var plain = (s) => escape2(s.replace(/\\([\\`*_[\]|~#+.-])/g, "$1").replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&"));
+var short2 = (s) => escape2(s.replace(/^\[[^\]]+\]\s*/u, "") || s);
+var nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+var fmt3 = (n) => n == null ? "\u2014" : nf.format(n);
+function inline(s) {
+  const pattern = /(?<!\\)\[((?:\\.|[^\]\\])*)\]\((#card-\d+|<https?:\/\/[^<>\\\s]+>)\)|(?<!\\)\*\*((?:\\.|[^*\\])*)\*\*/g;
+  let html = "", cursor = 0;
+  for (const match of s.matchAll(pattern)) {
+    html += plain(s.slice(cursor, match.index));
+    cursor = match.index + match[0].length;
+    if (match[3] != null) html += "<strong>" + inline(match[3]) + "</strong>";
+    else {
+      const url3 = match[2].replace(/^<|>$/g, "");
+      html += `<a rel="noreferrer" href="${escape2(url3)}">${plain(match[1])}</a>`;
+    }
+  }
+  return html + plain(s.slice(cursor));
+}
+function block(s) {
+  if (s.startsWith("#### ")) return "<h4>" + inline(s.slice(5)) + "</h4>";
+  if (s.startsWith("- ")) return "<ul>" + s.split("\n").map((x) => "<li>" + inline(x.slice(2)) + "</li>").join("") + "</ul>";
+  if (s.startsWith("| ")) {
+    const [heads, , ...body] = s.split("\n");
+    const numeric = /Mean|P10|Regular bonus|Purchase step|Skill ID/.test(heads);
+    const row = (line, tag) => "<tr>" + line.slice(2, -2).split(" | ").map((x) => "<" + tag + ">" + inline(x) + "</" + tag + ">").join("") + "</tr>";
+    return `<div class="scroll"><table class="${numeric ? "numeric" : "words"}"><thead>${row(heads, "th")}</thead><tbody>${body.map((x) => row(x, "td")).join("")}</tbody></table></div>`;
+  }
+  return `<p${s.startsWith("**Point leaders") || s.startsWith("**Compared") ? ' class="callout"' : ""}>${inline(s)}</p>`;
+}
+function scoreboard(builds, art) {
+  const score = builds.some((b) => b.simulation?.team_trials_points);
+  const measure = (b) => score ? b.simulation?.team_trials_points : b.simulation?.estimated_finish.skill_points;
+  const values = builds.flatMap((b) => {
+    const d = measure(b);
+    return d ? [d.p10, d.p90] : [];
+  });
+  const min = Math.min(...values), span = Math.max(...values) - min || 1;
+  const percent = (n) => ((n - min) * 100 / span).toFixed(2) + "%";
+  const heads = ["Runner", "Mean", "P10 to P90", "P10", "P50", "P90", "P10 SP", "Rental"];
+  const rows = builds.map((b) => {
+    const c = b.deck.find((x) => x.owned === false), d = measure(b);
+    return `<tr><td><a href="#runner-${b.trainee.id}">${art("trainee", b.trainee.id, "face")}<span>${short2(b.trainee.name)}<small>${escape2(b.simulation?.deck_label ?? "#" + b.trainee.id)} \xB7 ${escape2(b.simulation?.race_target?.style ?? b.target)}</small></span></a></td>
+<td>${fmt3(d?.mean)}</td><td>${d ? `<div class="track"><i style="left:${percent(d.p10)};width:${((d.p90 - d.p10) * 100 / span).toFixed(2)}%"></i><b style="left:${percent(d.p50)}"></b></div>` : "\u2014"}</td>
+<td>${fmt3(d?.p10)}</td><td>${fmt3(d?.p50)}</td><td>${fmt3(d?.p90)}</td><td>${fmt3(b.simulation?.estimated_finish.skill_points.p10)}</td><td>${c ? short2(c.name) : "None"}</td></tr>`;
+  });
+  return `<section><div class="kicker">Recommended decks</div><h2>${score ? "Personal points per race" : values.length ? "Gross skill points" : "Training plans"}</h2>
+${values.length ? '<p class="muted">Each bar spans P10 to P90. The dark marker is the median. Compare runners with the same goal and race conditions.</p>' : ""}
+<div class="scroll"><table class="runners numeric"><thead><tr>${heads.map((x) => "<th>" + x + "</th>").join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+}
+function deck(p2, art) {
+  return '<div class="deck">' + p2.deck.map(
+    (c) => `<a href="#card-${c.support_id}" class="${c.owned === false ? "rental" : ""}">${art("support_card", c.support_id)}
+${short2(c.name)}<small>${escape2(c.role)} \xB7 LB${c.limit_break ?? "?"}${c.effective_level ? " \xB7 Lv " + c.effective_level : ""}</small></a>`
+  ).join("") + "</div>";
+}
+function buildHtml(builds, details, images, evidence) {
+  const styles2 = /* @__PURE__ */ new Map();
+  const art = (kind, id, cls = "") => {
+    const data = images[kind + ":" + id], key = kind + "-" + id;
+    if (!data || !/^[A-Za-z0-9+/]+=*$/.test(data))
+      return `<span class="art missing ${cls}">#${id}</span>`;
+    styles2.set(key, "." + key + "{background-image:url(data:image/webp;base64," + data + ")}");
+    return `<span aria-hidden="true" class="art ${key} ${cls}"></span>`;
+  };
+  for (const id of evidence?.cards ?? []) art("support_card", id);
+  const b = builds[0];
+  const server3 = b.server === "ja" ? "JP" : "Global";
+  const goals = builds.map((x) => x.target.split(/\s*·\s*/));
+  const shared = goals[0].filter((word, i) => goals.every((g) => g[i] === word)).join(" \xB7 ");
+  const title = shared || (builds.length > 1 ? "Team builds" : b.trainee.name);
+  const blocks = buildMarkdown(builds, details).trim().split("\n\n");
+  const parts = [
+    `<header id="top">${art("trainee", b.trainee.id, "hero")}<div class="kicker">Umamusume &nbsp; / &nbsp; ${server3} &nbsp; / &nbsp; ${escape2(b.generated_at.slice(0, 10))}</div>
+<h1>${escape2(title)}</h1><p>${builds.every((r) => r.scenario === b.scenario) ? escape2(b.scenario) + " \xB7 " : ""}${plain(blocks[1])}</p>
+${evidence?.decks ? `<p class="coverage">${fmt3(evidence.careers)} saved careers \xB7 ${evidence.decks} deck results \xB7 ${evidence.batches} ${evidence.batches === 1 ? "job" : "jobs"}</p>` : ""}
+<nav>${builds.map((x) => `<a href="#runner-${x.trainee.id}">${art("trainee", x.trainee.id, "face")}${short2(x.trainee.name)}</a>`).join("")}</nav></header>`,
+    scoreboard(builds, art)
+  ];
+  let runner = -1, variant = 0, opened = false;
+  function close() {
+    if (opened) parts.push("</details>");
+    opened = false;
+    parts.push('<a class="top" href="#top">\u2191 Back to overview</a></section>');
+  }
+  for (const line of blocks.slice(3)) {
+    if (line.startsWith("## ")) {
+      close();
+      if (/^## \d+\. /.test(line)) {
+        const row = builds[++runner];
+        variant = 0;
+        parts.push(`<section id="runner-${row.trainee.id}"><div class="runner">${art("trainee", row.trainee.id, "face")}<div><div class="kicker">Runner ${runner + 1} &nbsp; / &nbsp; #${row.trainee.id}</div><h2>${short2(row.trainee.name)}</h2><small>${escape2(row.trainee.name.match(/^\[([^\]]+)\]/)?.[1] ?? "")}</small></div></div>`);
+        if (evidence?.html.includes('id="evidence-' + row.trainee.id + '"'))
+          parts.push('<a class="evidence" href="#evidence-' + row.trainee.id + '">All tested decks, purchases and event choices \u2193</a>');
+      } else {
+        runner = builds.length;
+        parts.push("<section><h2>" + inline(line.slice(3)) + "</h2>");
+      }
+    } else if (line.startsWith("### ")) {
+      if (opened) parts.push("</details>");
+      const title2 = inline(line.slice(4));
+      if (runner === builds.length) {
+        const id = line.slice(9);
+        parts.push(`<details id="card-${id}" open><summary>${title2}</summary>${art("support_card", id, "refart")}`);
+        opened = true;
+      } else {
+        const row = builds[runner];
+        if (!variant) parts.push("<h3>" + title2 + "</h3>", deck(row, art));
+        else {
+          const alt = row.variants[variant - 1];
+          const points2 = alt.simulation?.team_trials_points;
+          parts.push(`<details><summary>${title2}${points2 ? " \xB7 " + fmt3(points2.mean) + " pts" : alt.simulation ? "" : " \xB7 Untested"}</summary>`, deck(alt, art));
+          opened = true;
+        }
+        variant++;
+      }
+    } else parts.push(block(line));
+  }
+  close();
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>${server3} \xB7 ${escape2(title)} \xB7 Umamusume Build Advisor</title>
+<style>${reportStyle}${[...styles2.values()].join("\n")}</style></head><body><main>${parts.join("\n")}${evidence?.html ?? ""}</main></body></html>`;
+}
+
+// src/tools/build-report.ts
+var mimeType = "text/markdown";
+var uriTemplate = "uma-report://build/{server}/{report_id}/{filename}";
+var request = external_exports.object({ server: external_exports.enum(["ja", "global"]), report_id: external_exports.string().uuid() }).strict();
+var fileLimit = 12 * 1024 * 1024;
+var scope2 = (config2, server3) => "report:" + ownerKey(config2, server3);
+async function portraits(builds, cards) {
+  const images = {};
+  const requests = buildArt(builds).filter((r) => r.kind !== "training_type").map((r) => ({ ...r, variant: "portrait" }));
+  const included = new Set(requests.filter((r) => r.kind === "support_card").map((r) => r.catalog_id));
+  for (const catalog_id of cards) if (!included.has(catalog_id))
+    requests.push({ server: builds[0].server, catalog_id, kind: "support_card", variant: "portrait" });
+  for (let offset = 0; offset < requests.length; ) {
+    const page = await loadGameImages(requests, offset);
+    for (const asset of page.assets) {
+      const row = requests[offset++];
+      if (asset.status === "available" && asset.data_base64)
+        images[row.kind + ":" + row.catalog_id] = asset.data_base64;
+    }
+    if (!page.assets.length) break;
+  }
+  return { images, missing: requests.length - Object.keys(images).length };
+}
+async function publishReport(config2, builds, details) {
+  const server3 = builds[0].server, filename = reportFilename(builds);
+  const text2 = buildMarkdown(builds, details);
+  const extra = Object.fromEntries(builds.flatMap((b) => b.report_jobs ? [[b.trainee.id, b.report_jobs]] : []));
+  const appendix2 = await reportEvidence(builds, extra);
+  const { images, missing } = await portraits(builds, appendix2.cards);
+  const html = buildHtml(builds, details, images, appendix2);
+  const data = { filename, text: text2, html, missing };
+  const id = await writeSnapshot(scope2(config2, server3), data, 864e5, fileLimit).catch(() => void 0);
+  const uri = id ? "uma-report://build/" + server3 + "/" + id + "/" + filename : "file:///" + filename;
+  const htmlName = filename.replace(/\.md$/, ".html");
+  return {
+    text: text2,
+    ref: id ? { server: server3, report_id: id } : void 0,
+    message: "Build reports \xB7 " + htmlName + " and " + filename + (id ? "\nRetrieve via build.get_report with server=" + server3 + " report_id=" + id + " format=html or markdown (up to 24h). For HTML continue at each next_offset until has_more=false." : "\nPrivate report storage unavailable. Use the local Build View export for displayed plans.") + "\nAttach the full illustrated HTML if supported. Otherwise point to Save HTML or Download .md in Build View." + (missing ? "\nVerified artwork missing for " + missing + " entries. IDs shown instead." : ""),
+    embedded: { type: "resource", resource: { uri, mimeType, text: text2 } },
+    link: id ? { type: "resource_link", uri, name: filename, mimeType, size: Buffer.byteLength(text2) } : void 0
+  };
+}
+async function retrieve({ server: server3, report_id }) {
+  const { config: config2 } = await loadConfig();
+  return await readSnapshot(scope2(config2, server3), report_id, fileLimit);
+}
+var getFile = request.extend({
+  format: external_exports.enum(["html", "markdown"]).default("html"),
+  offset: external_exports.number().int().min(0).default(0)
+});
+function registerBuildReports(server3) {
+  const unavailable3 = "Build report unavailable or expired. Present the complete build again to generate a new file.";
+  server3.registerResource("Build report", new ResourceTemplate(uriTemplate, { list: void 0 }), {
+    mimeType,
+    description: "Private Markdown for a completed Build View, including all trainees and alternatives."
+  }, async (uri, variables) => {
+    const { filename, ...args } = variables;
+    const file2 = await retrieve(request.parse(args)).catch(() => void 0);
+    if (!file2 || filename !== file2.filename) throw Error(unavailable3);
+    return { contents: [{ uri: uri.href, mimeType, text: file2.text }] };
+  });
+  server3.registerTool("build.get_report", {
+    title: "Read a complete build report",
+    description: "Return the exact offline illustrated HTML or Markdown for a final presentation on the same server. Start at offset 0. Concatenate content[0].text verbatim in order, following structuredContent.next_offset until has_more is false. Check total_chars before attaching. No new careers.",
+    inputSchema: getFile,
+    _meta: { ui: { visibility: ["model", "app"] } },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false }
+  }, async (input2) => {
+    const file2 = await retrieve(input2).catch(() => void 0);
+    const { offset, format } = input2;
+    const text2 = format === "html" ? file2?.html : file2?.text;
+    if (!file2 || !text2 || offset >= text2.length || /[\uDC00-\uDFFF]/.test(text2[offset]))
+      return { isError: true, content: [{ type: "text", text: file2 ? "Invalid report offset." : unavailable3 }] };
+    let end = Math.min(offset + MCP_REPLY_BUDGET - 2048, text2.length);
+    while (Buffer.byteLength(JSON.stringify(text2.slice(offset, end))) > MCP_REPLY_BUDGET - 2048)
+      end = offset + Math.floor((end - offset) * 0.8);
+    if (end < text2.length && /[\uDC00-\uDFFF]/.test(text2[end])) --end;
+    const meta3 = {
+      filename: format === "html" ? file2.filename.replace(/\.md$/, ".html") : file2.filename,
+      mimeType: format === "html" ? "text/html" : mimeType,
+      total_chars: text2.length,
+      next_offset: end,
+      has_more: end < text2.length,
+      missing_art: file2.missing
+    };
+    return { content: [{ type: "text", text: text2.slice(offset, end) }], _meta: meta3, structuredContent: meta3 };
+  });
+}
+
 // src/tools/build-view.ts
-var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.13.0.html";
+var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v0.14.0.html";
 var BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.13.0.html",
   "ui://uma-build-advisor/build-view-v0.12.1.html",
   "ui://uma-build-advisor/build-view-v0.12.0.html",
   "ui://uma-build-advisor/build-view-v0.11.0.html",
@@ -40315,7 +41508,7 @@ var SupportCardArtworkSchema = external_exports.object({
 }).strict();
 function supportDisplayName(record2, id) {
   if (!record2) return `Support card ${id}`;
-  const englishSearchName = Array.isArray(record2.search_names) ? record2.search_names.find((name) => typeof name === "string" && /[a-z]/i.test(name)) : null;
+  const englishSearchName = Array.isArray(record2.search_names) ? record2.search_names.find((name2) => typeof name2 === "string" && /[a-z]/i.test(name2)) : null;
   return record2.name_text?.en || englishSearchName || record2.name_text?.ja || `Support card ${id}`;
 }
 function legacySwitches(others) {
@@ -40345,13 +41538,13 @@ async function present(input2) {
   const legacy = !grouped && input2.constraints?.preferences?.some((p2) => p2.startsWith("additional_builds=") || p2.startsWith("lineup="));
   const assembled = [];
   let context = "";
+  let prior;
   try {
     const attachResults = resultResolver();
-    const { rows, stage } = await collectRows(
-      config2,
-      grouped ? lineupInputs(input2) : presentationInputs(input2),
-      grouped ? void 0 : input2.lineup
-    );
+    const submitted = grouped ? lineupInputs(input2) : presentationInputs(input2);
+    const step = grouped ? void 0 : input2.lineup;
+    prior = await previousLineup(config2, submitted, input2.append_to, step);
+    const { rows, stage } = await collectRows(config2, submitted, step);
     if (new Set(rows.map((b) => b.trainee.id)).size !== rows.length)
       throw Error("Use one row per trainee outfit. Place alternate decks under its variants.");
     for (const [i, row] of rows.entries()) {
@@ -40378,14 +41571,34 @@ async function present(input2) {
   const builds = assembled.map((row) => row.recommendation);
   const [first, ...others] = builds;
   const receipt = builds.map((b) => b.trainee.name + " #" + b.trainee.id).join(" | ");
-  const seen = /* @__PURE__ */ new Set();
-  const response = {
-    content: [{ type: "text", text: [
+  const details = Object.assign({}, ...assembled.map((row) => row.details));
+  const all2 = [...prior?.builds ?? [], ...builds];
+  let report2;
+  try {
+    report2 = await publishReport(config2, all2, { ...prior?.details, ...details });
+  } catch (error62) {
+    return { isError: true, content: [{ type: "text", text: "Build report unavailable. " + String(error62) }] };
+  }
+  const ref = await saveLineup(config2, builds, details, prior?.ref, report2.ref).catch(() => void 0);
+  if (prior && !ref) return { isError: true, content: [{
+    type: "text",
+    text: "Cannot save the second group for replay. Shorten repeated guidance and retry the same split."
+  }] };
+  const message = { type: "text", text: [
+    [
       `Widget roster (${builds.length}): ${receipt}`,
-      ...others.length ? [] : ["Only one trainee is in this widget. If recommending a team, replace this incomplete result with one grouped call for every trainee."],
-      ...builds.map((build, i) => (others.length ? `Build ${i + 1} of ${builds.length}
-` : "") + recommendationText(build, seen))
-    ].join("\n\n") }],
+      ...ref ? [viewReceipt(ref)] : [],
+      ...prior ? [
+        viewReceipt(prior.ref, true),
+        "Combined roster (" + all2.length + "): " + all2.map((b) => b.trainee.name + " #" + b.trainee.id).join(" | ")
+      ] : []
+    ].join("\n"),
+    ...!others.length && !prior ? ["Only one trainee is in this widget. If recommending a team, include every trainee in a grouped call."] : [],
+    ...ref && !prior ? ["To add a second group in this reply use append_to=" + ref.id + " on its first row."] : [],
+    report2.message
+  ].join("\n\n") };
+  const response = {
+    content: [message, report2.embedded],
     structuredContent: grouped ? { builds } : !others.length ? first : {
       ...first,
       additional_builds: others,
@@ -40393,31 +41606,38 @@ async function present(input2) {
     },
     _meta: {
       lineup_ids: builds.map((b) => b.trainee.id),
-      card_details: Object.assign({}, ...assembled.map((row) => row.details))
+      card_details: details,
+      lineup_ref: ref,
+      previous_lineup: prior?.ref,
+      report_ref: report2.ref
     }
   };
-  const budget = MCP_REPLY_BUDGET - Buffer.byteLength(JSON.stringify(response)) - 512;
+  const available = () => MCP_REPLY_BUDGET - Buffer.byteLength(JSON.stringify(response)) - 512;
+  let budget = available();
+  if (budget < 0 && report2.link) {
+    response.content[1] = report2.link;
+    budget = available();
+  }
+  const fallback = "\n\n" + report2.text;
+  const bytes = Buffer.byteLength(JSON.stringify(fallback)) - 2;
+  if (budget >= bytes) {
+    message.text += fallback;
+    budget -= bytes;
+  }
   if (budget < 0) return { isError: true, content: [{
     type: "text",
     text: "Builds exceed the reply limit. Keep all trainees, use job references, trim repeated wording and omit optional card comparisons. Keep all five stats, SP, percentiles and requested decks."
   }] };
-  if (others.length) {
-    const ref = await saveLineup(config2, builds, response._meta.card_details).catch(() => void 0);
-    if (ref) {
-      Object.assign(response._meta, { lineup_ref: ref });
-      response.content[0].text = response.content[0].text.replace("\n\n", "\nBuild View " + ref.server + "/" + ref.id + "/" + ref.count + "\n\n");
-    }
-  }
-  for (const prior of builds) {
+  for (const prior2 of builds) {
     await saveEvidence(config2, {
       kind: "proposal",
-      server: prior.server,
-      trainee_id: prior.trainee.id,
-      topic: (prior.scenario + " / " + prior.target).slice(0, 140),
-      summary: prior.deck.map((s) => s.support_id + (s.owned === false ? " rental" : "") + " \u2014 " + s.reason.slice(0, 150)).join("\n"),
+      server: prior2.server,
+      trainee_id: prior2.trainee.id,
+      topic: (prior2.scenario + " / " + prior2.target).slice(0, 140),
+      summary: prior2.deck.map((s) => s.support_id + (s.owned === false ? " rental" : "") + " \u2014 " + s.reason.slice(0, 150)).join("\n"),
       basis: "Previous proposal only. Recheck target, event, constraints, evidence and rental before use.",
       urls: [],
-      checked_at: prior.evidence_checked_at
+      checked_at: prior2.evidence_checked_at
     }).catch(() => void 0);
   }
   if (budget < 2048) return response;
@@ -40425,6 +41645,7 @@ async function present(input2) {
   return { ...response, _meta: { ...response._meta, artwork } };
 }
 function registerBuildView(server3) {
+  registerBuildReports(server3);
   j(server3, "build.restore_lineup", {
     title: "Restore the displayed lineup",
     description: "App-only recovery of this exact private Build View after an incomplete host replay.",
@@ -40444,7 +41665,7 @@ function registerBuildView(server3) {
         text: await readFile5(fileURLToPath(new URL("./ui/index.html", import.meta.url)), "utf8"),
         _meta: {
           ui: { csp: { resourceDomains: ["blob:"] } },
-          "openai/widgetDescription": "Compare all five stats, gross SP, percentiles and reasons for each pick. Select a trainee to switch full builds in place. Each trainee has independent deck options, training, skills, legacy and evidence. Choose All builds to compare decks. The tool also returns the complete text recommendation; a brief chat summary can accompany this view."
+          "openai/widgetDescription": "Compare all five stats, gross SP, percentiles and reasons for each pick. Select a trainee to switch full builds in place. Each trainee has independent deck options, training, skills, legacy and evidence. Choose All builds to compare decks. Save HTML downloads an illustrated report for the whole roster, including both linked groups. Markdown and Copy are also available."
         }
       }]
     })
@@ -40455,7 +41676,7 @@ function registerBuildView(server3) {
     {
       ...presentationOptions,
       title: "Show a team of 2\u20135 Umamusume trainees",
-      description: "Use for every multi-trainee build, team, or selection of runners, including reserves and trainees you suggest. One call with the entire ordered builds array. Each entry has a trainee, role, six supports, its own rental, guidance and optional deck variants. Check Widget roster against the names in your answer. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. Proposal leads and multi-trainee replay data are cached privately for up to one day.",
+      description: "Use for every multi-trainee build, team, or selection of runners, including reserves and trainees you suggest. One call with the entire ordered builds array. Each entry has a trainee, role, six supports, its own rental, guidance and optional deck variants. Check Widget roster against the names in your answer. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. For a split lineup or 6\u201310 trainees make two calls using append_to with the first Build View UUID on the second. Verify Combined roster. Attach the full illustrated HTML report if supported, otherwise point to Save HTML or Download .md in Build View. Reports, proposal leads and replay data are cached privately for up to one day.",
       inputSchema: LineupInput,
       outputSchema: LineupResult
     },
@@ -40467,7 +41688,7 @@ function registerBuildView(server3) {
     {
       ...presentationOptions,
       title: "Open the interactive Umamusume Build View",
-      description: "Call before answering for one trainee, including revised or saved builds and requests to show the deck again. Displays the six game cards, skills and deck variants. Give each support_id a reason. Set owned:false for one rental with proposed LB. For multiple trainees use build.present_lineup or additional_builds. If one call per finalist is required, start lineup with the ordered outfit IDs, then use each returned draft UUID on the next call. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. Proposal leads and multi-trainee replay data are cached privately for up to one day.",
+      description: "Call before answering for one trainee, including revised or saved builds and requests to show the deck again. Displays the six game cards, skills and deck variants. Give each support_id a reason. Set owned:false for one rental with proposed LB. For multiple trainees use build.present_lineup or additional_builds. If one call per finalist is required, start lineup with the ordered outfit IDs, then use each returned draft UUID on the next call. Supply five stat goals and a simulation per deck (job_id or full finish summary), or unsimulated_reason for a static plan. For a split lineup or 6\u201310 trainees make two calls using append_to with the first Build View UUID on the second. Verify Combined roster. Attach the full illustrated HTML report if supported, otherwise point to Save HTML or Download .md in Build View. Reports, proposal leads and replay data are cached privately for up to one day.",
       inputSchema: PresentationInput,
       outputSchema: PresentationResult
     },
@@ -40574,18 +41795,18 @@ async function queryInventory(config2, server3, options) {
   const ids = options.ids ? new Set(options.ids) : null;
   const query2 = options.query ? normalize2(options.query) : null;
   const kind = options.section === "supports" ? "support_card" : "trainee_outfit";
-  const [matches, index] = await Promise.all([
+  const [matches2, index] = await Promise.all([
     query2 && section ? matchingIds(config2, server3, kind, query2).catch(() => null) : null,
     options.section === "supports" && section ? readIndex(config2, server3, kind).catch(() => null) : null
   ]);
-  const ranks = new Map(matches?.ids.map((id, rank) => [id, rank]));
+  const ranks = new Map(matches2?.ids.map((id, rank) => [id, rank]));
   const catalogId = (item) => String(kind === "support_card" ? item.support_id : item.trainee_outfit_id);
   const idField = { supports: "support_id", trainees: "trainee_outfit_id", veterans: "veteran_id" }[options.section];
   const matching = section?.filter((value2) => {
     const item = value2;
     if (ids && !ids.has(String(item[idField]))) return false;
     if (query2 && !ranks.has(catalogId(item))) {
-      if (matches && index && Object.hasOwn(index.by_id, catalogId(item))) return false;
+      if (matches2 && index && Object.hasOwn(index.by_id, catalogId(item))) return false;
       if (!normalize2(String(item.catalog_match?.name ?? "")).includes(query2)) return false;
     }
     if (options.minimum_limit_break !== void 0 && (typeof item.limit_break !== "number" || item.limit_break < options.minimum_limit_break)) return false;
@@ -40594,7 +41815,7 @@ async function queryInventory(config2, server3, options) {
     if (options.factor_id && !hasFactor(item.factors, options.factor_id)) return false;
     return true;
   }) ?? null;
-  if (query2 && matches) matching?.sort((a, b) => (ranks.get(catalogId(a)) ?? Infinity) - (ranks.get(catalogId(b)) ?? Infinity));
+  if (query2 && matches2) matching?.sort((a, b) => (ranks.get(catalogId(a)) ?? Infinity) - (ranks.get(catalogId(b)) ?? Infinity));
   const selected = matching?.slice(offset, offset + limit).map((value2) => {
     const card = index?.support_filters?.[catalogId(value2)];
     if (card) return { ...value2, support_type: card.type, rarity_label: card.rarity, character_id: card.character_id };
@@ -41081,8 +42302,8 @@ async function enrich(config2, manifest, record2) {
     const d = await readEvents(config2, manifest);
     if (d) {
       if (record2.kind === "training_event") {
-        const outcomes = eventRecord(d, r.id, r.story_id);
-        return outcomes ? { ...r, outcomes } : r;
+        const outcomes2 = eventRecord(d, r.id, r.story_id);
+        return outcomes2 ? { ...r, outcomes: outcomes2 } : r;
       }
       const schedule = record2.kind === "support_card" ? d.supports[r.id] : d.trainees[r.id];
       if (schedule) r.jp_event_ids = schedule;
@@ -41116,7 +42337,7 @@ function registerReferenceTools(server3) {
         const events2 = await readEvents(config2, manifest);
         return reply3({
           server: selectedServer,
-          runtime_version: "0.13.0",
+          runtime_version: "0.14.0",
           manifest: compactManifest(manifest),
           ...selectedServer === "ja" ? { event_supplement: events2 ? { coverage: events2.coverage, feeds: events2.feeds, fallback_source: events2.source, scope: "Separate JP community supplement. Check the source on each record. Coverage counts parsed choices, including fields the simulator omits." } : null } : {},
           setup_warnings: warnings
@@ -41262,9 +42483,9 @@ var Session = Career.omit({
   }).strict()
 });
 async function session(config2, input2) {
-  const { deck, session: s, ...base } = input2;
-  const plan = await prepare(config2, { ...base, factors: [], decks: [deck] }, Infinity, true);
-  const ids = deck.cards.map((c) => c.support_id);
+  const { deck: deck2, session: s, ...base } = input2;
+  const plan = await prepare(config2, { ...base, factors: [], decks: [deck2] }, Infinity, true);
+  const ids = deck2.cards.map((c) => c.support_id);
   for (const list of [s.attending, s.passion ?? []])
     if (new Set(list).size !== list.length || list.some((id) => !ids.includes(id)))
       throw Error("Supply distinct IDs from this deck.");
@@ -41414,7 +42635,7 @@ async function skillFacts(config2, server3, id, index) {
   if (!skill) return { id, status: "not_found" };
   const raw = skill.raw_game_row ?? {};
   const sources2 = {};
-  for (const link2 of skill.acquisition_sources ?? []) (sources2[link2.kind] ??= []).push(link2.id);
+  for (const link3 of skill.acquisition_sources ?? []) (sources2[link3.kind] ??= []).push(link3.id);
   return {
     id,
     name: skill.name,
@@ -41478,14 +42699,14 @@ async function readBuildContext(config2, input2) {
     per_type
   } = input2;
   const [manifest, saved] = await Promise.all([readManifest(config2, server3), readProfile(config2, server3)]);
-  const status3 = {
+  const status2 = {
     server: server3,
     catalog_status: manifest.coverage_status,
     catalog_generated_at_utc: manifest.generated_at_utc,
     unavailable_fields: manifest.unavailable_fields,
     inventory: inventorySummary(saved)
   };
-  if (manifest.coverage_status === "source_unavailable") return status3;
+  if (manifest.coverage_status === "source_unavailable") return status2;
   const profile = saved.status === "available" ? saved.profile : null;
   const known = (key) => profile?.[key] != null && !profile.partial_sections.includes(key);
   const copies = new Map((profile?.supports ?? []).map((c) => [String(c.support_id), c]));
@@ -41508,7 +42729,7 @@ async function readBuildContext(config2, input2) {
     })
   );
   const filters2 = index.support_filters ?? {};
-  const skills2 = await Promise.all(
+  const skills3 = await Promise.all(
     [...new Set(skill_ids)].map(async (id) => {
       const row = await skillFacts(config2, server3, id, extra);
       const hinted = new Set(row.sources?.support_card_hint?.map(String));
@@ -41644,7 +42865,7 @@ async function readBuildContext(config2, input2) {
     true
   ).catch(() => ({ unavailable: true }));
   const result2 = boundedPage(cards, (rows) => ({
-    ...status3,
+    ...status2,
     presentation: PRESENT_BUILD,
     prior_evidence: prior,
     evidence_index: extra ? "matched" : "missing or mismatched",
@@ -41665,7 +42886,7 @@ async function readBuildContext(config2, input2) {
     } : { status: "not_found" } : void 0,
     scenarios: scenario_id ? void 0 : extra?.scenarios,
     matches: lookups,
-    requested_skills: skills2,
+    requested_skills: skills3,
     cards: rows,
     effect_codes: legend,
     matrix_columns: matrix ? [
@@ -41727,7 +42948,7 @@ async function compare2(config2, input2) {
     });
     const links = slots.flatMap((s) => [...s.evaluation.hints, ...s.evaluation.event_leads]);
     const overlap = (ids) => [
-      ...new Set(links.filter((name) => ids.has(Number(name.split("#").at(-1)))))
+      ...new Set(links.filter((name2) => ids.has(Number(name2.split("#").at(-1)))))
     ];
     return {
       label: d.label,
@@ -41873,7 +43094,7 @@ function registerBuildContext(mcp) {
       annotations,
       inputSchema: JobId.partial()
     },
-    (input2) => reply4(() => status2(input2.job_id))
+    (input2) => reply4(() => status(input2.job_id))
   );
   mcp.registerTool(
     "build.cancel_careers",
@@ -41923,7 +43144,7 @@ function registerBuildContext(mcp) {
 var server2 = new McpServer(
   {
     name: "uma-build-advisor",
-    version: "0.13.0"
+    version: "0.14.0"
   },
   {
     instructions: [

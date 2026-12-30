@@ -1,6 +1,6 @@
 ---
 name: uma-build-advisor
-description: Use for Umamusume, Uma Musume Pretty Derby or ウマ娘 on JP or Global, even without a plugin mention. Open the interactive Build View for new, revised or saved builds, Team Trials decks and lineups. Continue for follow-ups like show it again, my cards, support swaps, borrows, skills, race plans, banners and pulls, Champions Meeting, League of Heroes, inheritance, veterans, GameTora and collection updates.
+description: Use for Umamusume, Uma Musume Pretty Derby or ウマ娘 on JP or Global, even without a plugin mention. Open Build View and deliver an illustrated HTML report for new, revised or saved builds, Team Trials decks and lineups. Continue for follow-ups like show it again, my cards, support swaps, borrows, skills, race plans, banners and pulls, Champions Meeting, League of Heroes, inheritance, veterans, GameTora and collection updates.
 ---
 
 # Umamusume Build Advisor
@@ -15,13 +15,29 @@ Use the connected presentation tool directly. It supplies the card artwork, owne
 
 Skip presentation for explicit text-only requests, standalone facts, progress checks or an explanation that leaves the displayed build in place. If the user asks to see the build, present it even when the selection is unchanged.
 
+## Deliver a complete report by default
+
+Every completed presentation produces an illustrated, offline HTML file plus Markdown. Give the user the **final** combined report for every new, revised or saved build. Prefer HTML with verified runner and support artwork. Keep Markdown available. Respect an explicit format choice. Draft receipts are incomplete.
+
+Where file tools can return attachments, retrieve the final build.get_report using its server and report_id with format html or markdown. Start at offset 0. Concatenate content[0].text verbatim in order, following structuredContent.next_offset until has_more is false. Verify total_chars in UTF-16 units, filename and roster. Attach the complete file. If the host cannot attach it or the tool is missing, point directly to **Save HTML** or **Download .md** in the final Build View. Never paste base64, guess a download URL, give a private MCP URI as a public link or claim a file was attached without checking.
+
+Put the evidence in presentation arguments. Include why each runner was selected, all six slot reasons, alternatives, conditions for switching, skill access, SP costs, events, inheritance, confidence, original sources and omissions. For Team Trials explain mean and P10 tradeoffs, P50, P90, the correct batch reference and sampling error. Keep team win separate. Saved job IDs include all decks in the referenced completed batches in HTML. Pass report_jobs with any other completed comparison job UUIDs for that exact outfit and setup, up to 10 per trainee. Never count replays twice. For direct results include team_trials_points, deck_label, reference_label, race_target and activation_model when available.
+
+Use report_tables for priced purchase steps in order, including prerequisites, learned steps, hints and discounted SP. For teams include the shortlist, team choices and any budget comparison once on the first trainee. Each table has title, optional note for assumptions, placement ("overview" or "trainee"), columns (strings) and rows (arrays of equally many strings). For cached schemas use separate report_tables= and report_jobs= preferences followed by the corresponding JSON arrays.
+
 ## Keep trainee builds together
 
 For a team, shortlist, or multiple trainee recommendations, decide the ordered roster BEFORE presenting anything. Include every runner you recommend, including reserves and runners you select yourself. Give each a complete six-card plan unless the user explicitly wants only names or facts. Match the names in your chat answer to the widget. Use **build.present_lineup** once for 2–5 trainees. Use **build.present_recommendation** for a single trainee. If only the latter is available, use the compatibility format below. Never send a lead-only widget with the remaining recommended runners in prose. An unrelated example or rejected runner is not a selection.
 
-### When the request explicitly says one call per finalist
+### Two groups in one conversation
 
-Use linked **build.present_recommendation** calls in roster order, including for a pasted template. Never call it independently for each runner. Start the first complete row with one constraints.preferences entry `lineup=["105302","102802","109301"]` using the actual 2–5 ordered outfit ID strings. On each subsequent complete row replace that entry with the exact `lineup=<UUID>` returned by the immediately preceding call. Keep simulations and other preferences separate. Do not mix this format with additional_builds. A draft receipt only confirms progress. Continue until the last call returns **Widget roster** with every outfit ID in order. Use this same linked format for large rosters that cannot fit in one tool input. For unrelated single builds omit lineup entirely.
+For 6–10 trainees on the same server, any explicitly requested split or an oversized set, make **two sequential presentations** of 1–5 distinct outfits each. Prefer balanced splits such as 3 + 3 for six. Call build.present_lineup for a group or the compatibility format below. A singleton uses build.present_recommendation. On the second call pass append_to with the **first completed Build View UUID**, distinct from a report, simulation or draft UUID. A cached host can send one constraints.preferences entry `append_to=<UUID>` on the second group's first row alongside additional_builds if needed. No nested links or duplicate outfits. Never attach an unrelated conversation.
+
+Verify **Combined roster** on the second result against the complete ordered list. It opens the second group with both groups switchable and one report covering every trainee, even when only the last widget appears. Preserve all runners on revisions. Rebuild both groups with a fresh link when revising a split. Do not mix append_to with a lineup draft.
+
+### When the request explicitly says one call per finalist for 2–5 trainees
+
+Use linked **build.present_recommendation** calls in roster order, including for a pasted template. Never call it independently for each runner. Start the first complete row with one constraints.preferences entry `lineup=["105302","102802","109301"]` using the actual 2–5 ordered outfit ID strings. On each subsequent complete row replace that entry with the exact `lineup=<UUID>` returned by the immediately preceding call. Keep simulations and other preferences separate. Do not mix this format with additional_builds. A draft receipt only confirms progress. Continue until the last call returns **Widget roster** with every outfit ID in order. For a larger team use the two-group procedure above. For unrelated single builds omit lineup entirely.
 
 ## Establish the decision
 
@@ -74,11 +90,11 @@ Consider multiple feasible decks, coordinated changes and alternate rental alloc
 
 ## Present only authored choices
 
-For build.present_lineup, send server, scenario, evidence_checked_at and builds, an ordered array of 2–5 complete rows. Each row has trainee {id, reason}, target, deck, stat_priorities, skill_priorities, legacy_candidates, assumptions, confidence and sources. Only scenario and evidence_checked_at can default from the group. Repeat applicable constraints on each row. Omit server inside the array. Group larger sets by server and split into groups of at most five. Variants are alternate decks for one trainee only.
+For build.present_lineup, send server, scenario, evidence_checked_at and builds, an ordered array of 2–5 complete rows. Each row has trainee {id, reason}, target, deck, stat_priorities, skill_priorities, legacy_candidates, assumptions, confidence and sources. Only scenario and evidence_checked_at can default from the group. Repeat applicable constraints on each row. Omit server inside the array. Keep servers separate. Link split groups with append_to. Variants are alternate decks for one trainee only.
 
-If build.present_lineup is missing, use ONE build.present_recommendation call. Put the first complete plan at the top level and the remaining complete rows in additional_builds. If that field is absent from discovery, supply one string in the first plan's constraints.preferences containing additional_builds= immediately followed by the JSON array of the remaining rows. Keep other preferences intact. Use only one encoding. This works even when the tool advertises only six slots.
+If build.present_lineup is missing, use one build.present_recommendation call per group. Put the first complete plan at the top level and the remaining complete rows in additional_builds. If that field is absent from discovery, supply one string in the first plan's constraints.preferences containing additional_builds= immediately followed by the JSON array of the remaining rows. Keep other preferences intact. Use only one encoding. This works even when the tool advertises only six slots.
 
-Read the Widget roster line at the beginning of the tool result. Check count, order and outfit IDs against the intended roster before answering. A one-trainee result for a team is incomplete even if the tool returned success. Correct an incomplete result in a single grouped call. If too large, shorten explanations or omit optional comparisons while keeping all runners. On follow-ups honor the selected trainee, target and deck. When revising a lineup, keep every trainee in the original order in one widget. Apply the requested change to the selected trainee and preserve the other builds unless the user explicitly changes the roster. Use build.present_lineup or its complete compatibility form. For a question about one card, leave the displayed lineup intact. Never follow a grouped presentation with an unsolicited single-trainee presentation.
+Read the Widget roster line at the beginning of the tool result. Check count, order and outfit IDs against the intended roster before answering. A one-trainee result for a team is incomplete even if the tool returned success. Correct an incomplete result with a full group or two linked groups. If too large, shorten explanations or omit optional comparisons while keeping all runners. On follow-ups honor the selected trainee, target and deck. When revising a lineup, keep every trainee in the original order in one widget. Apply the requested change to the selected trainee and preserve the other builds unless the user explicitly changes the roster. Use build.present_lineup or its complete compatibility form. For a question about one card, leave the displayed lineup intact. Never follow a grouped presentation with an unsolicited single-trainee presentation.
 
 ### Complete results on every deck
 

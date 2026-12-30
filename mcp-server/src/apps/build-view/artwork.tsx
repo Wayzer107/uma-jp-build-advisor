@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { App } from "@modelcontextprotocol/ext-apps";
 import type { ImagePayload as ArtworkPayload, ImageRequest } from "../../types/game-images.js";
 import type { BuildRecommendation, DeckSlot } from "../../types/recommendation.js";
@@ -101,6 +101,48 @@ function base64ToBytes(value: string): Uint8Array {
 
 type Images = Record<string, string>;
 const Context = createContext<Images>({});
+const Originals = createContext<{ current: Images }>({ current: {} });
+
+// Keep the verified bytes behind visible Blob URLs. Export reads the same
+// cache, then fills missing portraits only when the user requests HTML.
+export function useReportArtwork() {
+  const original = useContext(Originals);
+  return async (app: AppBridge, builds: BuildRecommendation[], signal: AbortSignal,
+    progress: (message: string) => void) => {
+    const cache = original.current;
+    const wanted = buildArt(builds).filter(r => r.kind !== "training_type");
+    const find = (r: ImageRequest, variant: "portrait" | "preview") => cache[imageKey({ ...r, variant })];
+    for (const variant of ["portrait", "preview"] as const) {
+      const pending = wanted
+        .filter(r => !find(r, "portrait") && (variant === "portrait" || !find(r, "preview")))
+        .map(r => ({ ...r, variant }));
+      const label = variant === "portrait" ? "Loading portraits" : "Checking previews";
+      for (let offset = 0; offset < pending.length;) {
+        signal.throwIfAborted();
+        progress(label + " · " + (wanted.length - pending.length + offset) + " of " + wanted.length);
+        const batch = pending.slice(offset, offset + 12);
+        try {
+          const payload = await callArtworkTool(app, batch, signal);
+          signal.throwIfAborted();
+          for (const asset of payload.assets) {
+            if (asset.status === "available" && asset.data_base64) cache[asset.key] = asset.data_base64;
+          }
+          offset += payload.next_offset;
+        } catch {
+          signal.throwIfAborted();
+          // A failed batch must not discard the rest of the report.
+          offset += batch.length;
+        }
+      }
+    }
+    const images: Images = {};
+    for (const r of wanted) {
+      const data = find(r, "portrait") || find(r, "preview");
+      if (data) images[r.kind + ":" + r.catalog_id] = data;
+    }
+    return { images, missing: wanted.length - Object.keys(images).length };
+  };
+}
 
 export function Artwork({
   app,
@@ -115,8 +157,11 @@ export function Artwork({
 }) {
   const [images, setImages] = useState<Images>({});
   const [missing, setMissing] = useState(false);
+  const original = useRef<Images>({});
   useEffect(() => {
     const controller = new AbortController();
+    const cache: Images = {};
+    original.current = cache;
     const requests = buildArt(builds);
     const wanted = new Set(requests.map(imageKey));
     const resolved = new Set<string>();
@@ -130,6 +175,7 @@ export function Artwork({
               type: "image/webp",
             });
             urls[asset.key] = URL.createObjectURL(blob);
+            cache[asset.key] = asset.data_base64;
           } catch {
             continue;
           }
@@ -164,7 +210,7 @@ export function Artwork({
   }, [app, builds, initial]);
   return (
     <Context.Provider value={images}>
-      {children}
+      <Originals.Provider value={original}>{children}</Originals.Provider>
       {missing && (
         <p className="muted" role="status">
           Some artwork is unavailable. Select a card for its name and details.

@@ -54,8 +54,33 @@ a svg { color: var(--accent); width: .86em; height: .86em; vertical-align: -.03e
 .toggle-all:hover, .action:hover, .actions button:not([aria-pressed=true]):hover, .refine-cta:hover,
 .fold:hover, .inspect-head button:hover, summary:hover, .tabs button:hover { background: var(--quiet); color: var(--accent) }
 
+/* Report actions apply to the entire lineup and every deck option. */
+.report-bar, .report-actions, .report button { display: flex; align-items: center; gap: 6px }
+.report-bar { margin-bottom: 5px; flex-wrap: wrap }
+.report-actions { flex-wrap: wrap }
+.roster-count { margin-right: auto; font-size: 14px; color: var(--secondary); font-weight: 650 }
+.report button { justify-content: center; padding: 8px; min-height: 40px; min-width: 40px; color: var(--accent) }
+.report .report-save { background: var(--accent); color: var(--paper); font-weight: 750; padding-inline: 12px }
+.report button:hover { background: var(--tint) }
+.report .report-save:hover { color: var(--accent) }
+.report-notice { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-bottom: 8px; color: var(--secondary) }
+.report-notice [role=status] { margin: 4px 0 }
+.report-notice textarea { margin: 6px 0 0; grid-column: 1/-1; font-family: monospace; user-select: text; -webkit-user-select: text }
+.report-option { justify-self: start; margin-top: 6px }
+@media (max-width: 540px) {
+  .report-actions { width: 100%; justify-content: space-between }
+}
+@media (max-width: 420px) {
+  .report-bar, .report-actions { gap: 3px }
+  .report button, .roster-count { font-size: 13px }
+  .report button { padding-inline: 6px; gap: 4px }
+  .report .report-save { padding-inline: 8px }
+}
+@media (max-width: 370px) {
+  .report-actions button span { display: none }
+}
+
 /* Keep every trainee one tap away, including on narrow embedded surfaces. */
-.roster-count { margin: 0 0 6px; font-size: 14px; color: var(--secondary); font-weight: 650 }
 .trainees {
   display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 12px;
   border-bottom: 1px solid var(--rule); --avatar: 34px;
@@ -138,6 +163,12 @@ textarea { display: block; width: 100%; resize: vertical; background: var(--pape
 .outcomes td:nth-child(2) { color: var(--accent); font-weight: 800 }
 .outcomes tbody tr:last-child { background: var(--quiet); font-weight: 700 }
 .outcomes .muted { font-size: 13px }
+.personal-score { margin-top: 15px }
+.personal-score dl { display: grid; grid-template-columns: repeat(4, 1fr); margin: 8px 0 5px; background: var(--quiet); border-radius: 6px }
+.personal-score dl > div, .personal-score dl > div:first-child { display: block; text-align: center; padding: 6px 1px; border: 0 }
+.personal-score dt { font-size: 12px }
+.personal-score dd { font-weight: 750; font-size: clamp(13px, 2.6vw, 18px) }
+.personal-score dl > div:first-child dd, .personal-score a { color: var(--accent) }
 .reasoning h2 { margin-bottom: 7px }
 .reasoning dl { margin-top: 8px }
 .reasoning dl > div { grid-template-columns: minmax(88px,24%) 1fr; padding: 8px 0 }

@@ -151,6 +151,7 @@ export function asPick(change: Proposal, reason: string, original?: PickInput): 
 export async function assembleBuild(config: AdvisorConfig, input: BuildInput) {
   const {
     simulation: _simulation,
+    report_jobs, report_tables,
     deck: picks,
     variants = [],
     trainee,
@@ -212,6 +213,8 @@ export async function assembleBuild(config: AdvisorConfig, input: BuildInput) {
     evidence_checked_at,
     generated_at: generated_at ?? new Date().toISOString(),
     trainee: { ...trainee, name: api.trainee.name, gametora_url: api.trainee.gametora?.url ?? null },
+    ...(report_jobs ? { report_jobs } : {}),
+    ...(report_tables ? { report_tables } : {}),
     ...main,
     variants: variants.map(({ label, tradeoff, changes, simulation: _simulation, reviews = [], ...overrides }) => {
       const edits = new Map(changes.map((c) => [c.replace_id, c]));

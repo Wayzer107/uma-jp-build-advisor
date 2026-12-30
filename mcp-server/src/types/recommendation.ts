@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Simulation, SimulationInput, finishText } from "./finish.js";
+import { Simulation, SimulationInput } from "./finish.js";
 import { Evaluation, Metrics } from "./card-details.js";
 
 const text = z.string().trim().min(1);
@@ -98,7 +98,18 @@ const Pick = Card.partial()
   })
   .strict();
 const Trainee = z.object({ id: ID, name: z.string(), gametora_url: link.optional(), reason: text });
+export const ReportTables = z.array(z.object({
+  title: text.max(180), note: text.max(2000).optional(),
+  placement: z.enum(["overview", "trainee"]).optional(),
+  columns: z.array(text.max(60)).min(1).max(12),
+  rows: z.array(z.array(z.string().max(600)).max(12)).min(1).max(160),
+}).strict().refine(t => t.rows.every(row => row.length === t.columns.length), "Match every row to the columns."))
+  .min(1).max(5).describe("Extra report tables such as the checked purchase sequence, price steps, shortlist and team comparison. Label assumptions in note.");
+export const ReportJobs = z.array(z.string().uuid()).min(1).max(10)
+  .describe("Additional completed JP career batches for this outfit and identical setup in the HTML appendix. Displayed decks already include their full batches.");
 const Common = Guidance.extend({
+  report_jobs: ReportJobs.optional(),
+  report_tables: ReportTables.optional(),
   server: z.enum(["ja", "global"]),
   scenario: text,
   target: text,
@@ -172,10 +183,17 @@ const LineupRow = BuildInputSchema.omit({ server: true }).partial({
   scenario: true, evidence_checked_at: true,
 });
 const AdditionalBuilds = z.array(LineupRow).min(1).max(4);
+const appendTo = z.string().uuid().optional().describe(
+  "To show two groups together, supply the first completed Build View UUID on the second call. Use distinct outfits on the same server. Do not combine with lineup drafts.",
+);
+export const LineupReference = z.object({
+  server: z.enum(["ja", "global"]), id: z.string().uuid(), count: z.number().int().min(1).max(5),
+});
 // A lineup has no privileged "first" trainee. The ordered roster is the whole
 // render request. Keeping a separate tool also gives it a new descriptor and UI.
 export const LineupInput = Common.pick({ server: true, scenario: true, evidence_checked_at: true })
   .extend({
+    append_to: appendTo,
     builds: z.array(LineupRow).min(2).max(5).describe(
       "One complete six-card plan per trainee in display order. Omit server on rows. Only scenario and evidence_checked_at default from the group.",
     ),
@@ -195,6 +213,7 @@ export function lineupInputs({ server, scenario, evidence_checked_at, builds }: 
 export const Roster = z.array(ID).min(2).max(5);
 export const LineupStep = z.union([Roster, z.string().uuid()]);
 export const PresentationInput = BuildInputSchema.extend({
+  append_to: appendTo,
   lineup: LineupStep.optional().describe(
     "For an explicit one-call-per-finalist request only. Start with all ordered outfit IDs, then pass the previous draft UUID on each subsequent call. Only the last call displays the lineup.",
   ),
@@ -216,7 +235,7 @@ export const PresentationResult = BuildRecommendationSchema.extend({
 });
 
 export function presentationInputs(input: z.infer<typeof PresentationInput>): BuildInput[] {
-  const { additional_builds, lineup: _lineup, ...first } = input;
+  const { additional_builds, lineup: _lineup, append_to: _append, ...first } = input;
   // Cached tool descriptors can carry the exact same array in one preference.
   // Strip it before validation, logging, caching or constructing follow-ups.
   const prefix = "additional_builds=";
@@ -249,132 +268,3 @@ export type DeckSlot = z.infer<typeof Slot>;
 export type Plan = z.infer<typeof Plan>;
 export type PickInput = z.infer<typeof Pick>;
 export type Proposal = z.infer<typeof Proposal>;
-
-export const status = (owned: boolean | null) => (owned === null ? "unknown" : owned ? "owned" : "not owned");
-
-function describe(s: z.infer<typeof Resolved>) {
-  const e = s.evaluation;
-  return [
-    s.name + " #" + s.support_id + " · " + e.rarity + " " + s.role,
-    (s.owned === false
-      ? "Rental" +
-        (s.borrowed_from ? " from " + s.borrowed_from : "") +
-        " (own copy " +
-        status(e.own_copy) +
-        ", LB" +
-        (e.saved_lb ?? "?") +
-        ")"
-      : status(e.own_copy)) +
-      " LB" +
-      (s.limit_break ?? "?") +
-      (e.basis === "JP unlock stage" || (e.basis === "unknown" && e.level === null)
-        ? ""
-        : " Lv " + (e.level ?? "?")) +
-      " (" +
-      e.basis +
-      ")",
-    s.reason,
-    s.effects.join(", "),
-    ...e.unique,
-    ...s.skills,
-    s.gametora_url,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
-
-export function recommendationText(value: BuildRecommendation, seen = new Set<string>()): string {
-  // A full lineup can repeat the same card hundreds of times. Print its
-  // catalog facts once per copy, retaining every slot verdict and rationale.
-  function describeOnce(card: z.infer<typeof Resolved>) {
-    const key = JSON.stringify([card.support_id, card.owned, card.limit_break, card.effective_level, card.borrowed_from]);
-    if (seen.has(key)) return [card.name, "#" + card.support_id,
-      card.owned === false ? "Rental" : status(card.owned), "LB" + (card.limit_break ?? "?"),
-      card.effective_level == null ? "" : "Lv " + card.effective_level, card.reason].filter(Boolean).join(" · ");
-    seen.add(key);
-    return describe(card);
-  }
-  const lines = [
-    [value.server, value.scenario, value.target].join(" · "),
-    value.trainee.name +
-      " #" +
-      value.trainee.id +
-      " — " +
-      value.trainee.reason +
-      " " +
-      (value.trainee.gametora_url ?? ""),
-    "Generated " + value.generated_at + " · Evidence checked " + value.evidence_checked_at,
-    value.constraints && "Constraints " + JSON.stringify(value.constraints),
-    "~ indicates interpolated regular values. Event leads are unverified and may conflict.",
-  ];
-  function render(plan: Plan, primary?: Plan) {
-    lines.push(...finishText(plan.simulation, plan.unsimulated_reason));
-    for (const [i, s] of plan.deck.entries()) {
-      lines.push(i + 1 + ". " + describeOnce(s));
-      for (const c of s.comparisons ?? [])
-        lines.push(
-          "  " + c.verdict + " — " + describeOnce(c.card),
-          c.when,
-          ...(c.evidence ?? []),
-          c.confidence && c.confidence.level + " — " + c.confidence.explanation,
-        );
-    }
-    lines.push("Deck " + JSON.stringify(plan.metrics));
-    for (const key of [
-      "stat_priorities",
-      "skill_priorities",
-      "legacy_candidates",
-      "training",
-      "evolutions",
-      "event_choices",
-      "alternatives",
-      "assumptions",
-      "confidence",
-      "sources",
-    ] as const) {
-      if (key !== "stat_priorities" && primary && JSON.stringify(primary[key]) === JSON.stringify(plan[key])) continue;
-      const items = plan[key];
-      if (!items || (Array.isArray(items) && !items.length)) {
-        if (primary?.[key]) lines.push(key + " — none");
-        continue;
-      }
-      lines.push(key.replaceAll("_", " "));
-      if (!Array.isArray(items)) lines.push(items.level + " — " + items.explanation);
-      else
-        for (const item of items) {
-          if (typeof item === "string") lines.push(item);
-          else if ("url" in item)
-            lines.push(
-              [item.title, item.url, item.source_type, item.context, item.confidence_note, item.retrieved_at].join(
-                " · ",
-              ),
-            );
-          else if ("factors" in item)
-            lines.push(
-              [
-                item.name,
-                item.id,
-                status(item.owned),
-                item.reason,
-                ...item.factors,
-                ...item.skills,
-                item.gametora_url,
-              ]
-                .filter(Boolean)
-                .join(" · "),
-            );
-          else if ("changes" in item) lines.push([item.label, item.changes, item.tradeoff].join(" — "));
-          else lines.push([item.name, item.target, item.reason].filter(Boolean).join(" · "));
-        }
-    }
-  }
-  render(value);
-  for (const v of value.variants ?? []) {
-    lines.push(
-      "Build option · " + v.label + " — " + v.tradeoff,
-      "Unlisted guidance is unchanged from the primary plan.",
-    );
-    render(v, value);
-  }
-  return lines.filter(Boolean).join("\n");
-}

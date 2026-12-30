@@ -1,6 +1,8 @@
+import { createHash } from "node:crypto";
 import { z } from "zod";
-import type { BuildInput, BuildRecommendation, Plan } from "../types/recommendation.js";
-import { labels, stats, SimulationInput, Summary, type Outcome, type SimulationRequest } from "../types/finish.js";
+import { ReportJobs, ReportTables, type BuildInput, type BuildRecommendation, type Plan } from "../types/recommendation.js";
+import { labels, stats, raceTarget, SimulationInput, Summary, type Outcome, type SimulationRequest } from "../types/finish.js";
+import { sources } from "../types/activation-sources.js";
 import { status } from "./career-jobs.js";
 
 const staticRequest = z.object({ unsimulated_reason: z.string().trim().min(1) }).strict();
@@ -8,8 +10,15 @@ const compatibility = z.union([staticRequest, z.array(z.union([SimulationInput, 
 const reportSchema = z.object({
   server: z.literal("ja"), trainee_id: z.string(), scenario_id: z.literal("15"),
   runs_per_deck: z.number(), objective: z.string().optional(),
-  event_model: z.object({ engine: z.string().optional() }).optional(),
+  rarity: Summary.shape.rarity, awakening: Summary.shape.awakening, factors: Summary.shape.factors,
+  event_model: z.object({
+    engine: z.string().optional(),
+    race_target: raceTarget.extend({ team_trials: z.record(z.string(), z.unknown()).optional() }).optional(),
+  }).optional(),
+  activation_model: Summary.shape.activation_model.unwrap().extend({ gaps: z.array(z.unknown()).optional() }).optional(),
   decks: z.array(z.object({
+    label: Summary.shape.deck_label,
+    team_trials_points: Summary.shape.team_trials_points,
     cards: z.array(z.object({
       support_id: z.string(), limit_break: z.number().int(), borrowed: z.boolean(),
     })).length(6),
@@ -17,14 +26,62 @@ const reportSchema = z.object({
   })),
 });
 
-async function completed(id: string) {
+// Keep the report's shared bibliography out of every deck. A different or
+// older bibliography is never silently replaced by the current one.
+function compactModel(model: z.infer<typeof reportSchema>["activation_model"]) {
+  if (!model) return;
+  const { gaps, ...compact } = model;
+  if (gaps) compact.gap_count = gaps.length;
+  if (compact.sources?.length === sources.length && compact.sources.every((s, i) => s === sources[i])) {
+    compact.source_set = "jp-v1";
+    delete compact.sources;
+  }
+  return compact;
+}
+
+function jobContext(job: z.infer<typeof reportSchema>, deck: z.infer<typeof reportSchema>["decks"][number]) {
+  const target = job.event_model?.race_target;
+  const points = deck.team_trials_points;
+  if (points && target) {
+    // Explicit zeroes are valid inputs. Never infer absence from a zero score.
+    const trial = target.team_trials ?? {};
+    const fields = {
+      unique: "unique", place_probabilities: "finish", start_dash: "start",
+      mid_position: "mid position", late_position: "late position", ace: "ace",
+      other_personal_bonus_percent: "other bonus", team_win: "team win",
+    };
+    points.omitted = Object.entries(fields).filter(([key]) =>
+      trial[key] == null && !(key === "unique" && (points.unique_skill_id || points.unique_basis))
+    ).map(([, label]) => label);
+  }
+  return {
+    deck_label: deck.label,
+    reference_label: job.decks[0].label ?? "first deck",
+    race_target: target && raceTarget.parse(target),
+    rarity: job.rarity, awakening: job.awakening, factors: job.factors,
+    activation_model: compactModel(job.activation_model),
+    team_trials_points: points,
+  };
+}
+
+export async function completed(id: string) {
   const job = await status(id);
   if (!("result" in job) || !("state" in job) || job.state !== "completed" || !job.result)
     throw Error("Use a completed career job.");
   const confirmation = job.result.confirmation;
-  const report = reportSchema.safeParse(confirmation ?? job.result);
+  const raw = confirmation ?? job.result;
+  const report = reportSchema.safeParse(raw);
   if (!report.success) throw Error("The job has no supported JP scenario 15 career report.");
-  return { ...report.data, stage: confirmation ? "confirmation" as const : "batch" as const };
+  // Compare full conditions (including overrides) across jobs, without
+  // copying long skill lists into the view. Gaps vary with the support pool.
+  const setup = [raw.server, raw.trainee_id, raw.scenario_id, raw.rarity, raw.awakening,
+    raw.factors, raw.objective, raw.policy_multipliers, raw.source, raw.model, raw.base_caps,
+    raw.event_model?.engine, raw.event_model?.version, raw.event_model?.revision,
+    raw.event_model?.race_target, raw.activation_model?.version, raw.activation_model?.course_basis];
+  const canonical = JSON.stringify(setup, (_, v) => v && typeof v === "object" && !Array.isArray(v)
+    ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v);
+  const setup_id = createHash("sha256").update(canonical).digest("base64url").slice(0, 22);
+  return { ...report.data, setup_id, stage: confirmation ? "confirmation" as const : "batch" as const };
 }
 
 function checkGoals(label: string, goals: BuildInput["stat_priorities"]) {
@@ -40,7 +97,19 @@ function checkGoals(label: string, goals: BuildInput["stat_priorities"]) {
 export function prepareResults(row: BuildInput) {
   const plans = [row, ...(row.variants ?? [])];
   const prefix = "simulations=";
-  const preferences = row.constraints?.preferences ?? [];
+  let preferences = row.constraints?.preferences ?? [];
+  for (const key of ["report_jobs", "report_tables"] as const) {
+    const encoded = preferences.filter(p => p.startsWith(key + "="));
+    if (!encoded.length) continue;
+    if (encoded.length !== 1 || row[key]) throw Error("Supply " + key + " once.");
+    try {
+      const value = JSON.parse(encoded[0].slice(key.length + 1));
+      if (key === "report_jobs") row.report_jobs = ReportJobs.parse(value);
+      else row.report_tables = ReportTables.parse(value);
+    } catch { throw Error("Invalid " + key + " JSON. Supply one array matching the presentation schema."); }
+    preferences = preferences.filter(p => !p.startsWith(key + "="));
+    row.constraints = { ...row.constraints, preferences };
+  }
   const encoded = preferences.filter(p => p.startsWith(prefix));
   if (encoded.length) {
     if (encoded.length !== 1 || row.unsimulated_reason || plans.some(p => p.simulation || p.unsimulated_reason))
@@ -74,7 +143,7 @@ export function prepareResults(row: BuildInput) {
 export function resultResolver() {
   const jobs = new Map<string, Awaited<ReturnType<typeof completed>>>();
   async function resolve(input: SimulationRequest, build: BuildRecommendation, plan: Plan): Promise<Outcome> {
-    if (!("job_id" in input)) return input;
+    if (!("job_id" in input)) return { ...input, activation_model: compactModel(input.activation_model) };
     const job = jobs.get(input.job_id) ?? await completed(input.job_id);
     jobs.set(input.job_id, job);
     if (build.server !== job.server || build.trainee.id !== job.trainee_id)
@@ -86,7 +155,8 @@ export function resultResolver() {
       throw Error("Expected one exact match for all six support IDs, LB stages and rental in the completed job or its confirmation. Screening means alone lack percentiles.");
     const summary = Summary.safeParse({ runs_per_deck: job.runs_per_deck, estimated_finish: matches[0].estimated_finish });
     if (!summary.success) throw Error("Incomplete finish results. Check all five stats, gross SP and ordered P10/P50/P90.");
-    return { ...summary.data, job_id: input.job_id, objective: job.objective, engine: job.event_model?.engine, stage: job.stage };
+    return { ...summary.data, ...jobContext(job, matches[0]), job_id: input.job_id, setup_id: job.setup_id,
+      objective: job.objective, engine: job.event_model?.engine, stage: job.stage };
   }
   return async (input: BuildInput, build: BuildRecommendation) => {
     const requests = [input, ...(input.variants ?? [])];

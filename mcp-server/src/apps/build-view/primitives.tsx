@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
 const paths = {
+  download: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
+  copy: "M9 9h11v12H9zM15 5V3H4v12h1",
   down: "m5 9 7 7 7-7",
   double: "m5 5 7 6 7-6M5 13l7 6 7-6",
   list: "M4 5h.01M4 12h.01M4 19h.01M9 5h11M9 12h11M9 19h11",

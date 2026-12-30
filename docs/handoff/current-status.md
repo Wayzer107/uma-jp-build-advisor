@@ -1,6 +1,6 @@
 # Current handoff status
 
-Updated 2026-12-29
+Updated 2026-12-30
 
 This is the canonical project progress record. Other handoff files should link here rather than maintain competing status or task lists. Private deployment identifiers belong only in the private repository's deployment reference.
 
@@ -9,6 +9,14 @@ This is the canonical project progress record. Other handoff files should link h
 Run Umamusume Build Advisor on the Raspberry Pi through the existing private OpenAI Secure MCP Tunnel. Verify tools and the Build View separately in ordinary ChatGPT web conversations and the target native mobile client. Preserve the existing plugin, tunnel, and separate public catalogs/private profiles. Do not deploy the optional Actions API or public ingress for this workflow.
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
+
+## Release 0.14.0 · Illustrated reports and two linked groups
+
+Every complete Build View now offers [HTML and Markdown reports](../inventory-profile.md#build-reports). The offline HTML includes verified artwork, checked job details, score and SP distributions, comparisons, purchase and event evidence. The two-group workflow uses an explicit earlier presentation UUID in the second call. The final switcher and reports retain both groups even when the host only presents the second result. The host still determines how many frames appear. Single replies and the earlier per-finalist draft workflow remain supported.
+
+Deployed the Pi bundle and updated the existing private plugin in place. Both sets of nine workflow checks passed. Verified direct summaries, a static Global build, five linked draft calls and a split six-trainee presentation. A live 3 + 3 run through cached discovery produced the combined receipt, six trainees and 24 displayed plans. The saved study supplied 54 deck records from 18 jobs with no new careers. Both exported files matched the staged example apart from generation times. Chromium tests with a simulated host passed at 320, 390 and 1280 pixels, including native download requests, browser downloads, partial replay and clipboard denial. The offline HTML passed narrow and desktop layout checks. Both live catalog and profile reads, readiness, liveness and private plugin source readback passed. No catalog, inventory, simulation-policy or tunnel-binding changes.
+
+Automatic tool selection, automatic chat attachments and how many widgets ordinary ChatGPT web or native mobile clients display remain host-dependent and unverified. If a conversation has an older descriptor, the compatibility preferences are supported. Refresh existing discovery for the new tool fields and report lookup.
 
 ## Release 0.13.0 · One lineup for per-finalist requests
 

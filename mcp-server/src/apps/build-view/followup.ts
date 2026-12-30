@@ -32,7 +32,7 @@ export function promptFor(
     `Umamusume · ${server}. ${action} Keep this server and focus on ${base.trainee.name} (#${base.trainee.id}) for ${base.target}.`,
     "Reuse displayed evidence and build.recall_evidence across chats. Check my collection and calculators first. Only research a specific unresolved decision or an explicit research request.",
     (mode === "revise" || mode === "swap") && (roster.length > 1
-      ? "Revise only the selected trainee. Present the entire ordered roster together with build.present_lineup or its additional_builds fallback. Preserve the other builds unless I ask to change the team."
+      ? "Revise only the selected trainee. Present the entire ordered roster with build.present_lineup or additional_builds. For more than five, use two groups and link the second with append_to using the first new Build View UUID. Return the updated combined HTML. Preserve the other builds unless I ask to change the team."
       : "Present a completed revision once with build.present_recommendation, respecting rental constraints."),
     direction && "My preference: " + direction,
     JSON.stringify({
