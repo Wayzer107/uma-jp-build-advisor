@@ -1,3 +1,5 @@
+import { matchEvidence } from "./optimization.js";
+import { OptimizationEvidence } from "../types/optimization.js";
 import { search } from "./deck-search.js";
 import { fromLabel } from "./evolution-presentation.js";
 import { Screen, screen } from "./screen.js";
@@ -93,7 +95,8 @@ export async function resolver(config: AdvisorConfig, request: Request, ids: str
       reason: pick.reason,
       owned,
       limit_break: lb,
-      effective_level: server === "ja" ? null : rental ? (pick.effective_level ?? null) : (copy?.level ?? null),
+      effective_level:
+        server === "ja" ? null : rental ? (pick.effective_level ?? null) : (copy?.level ?? null),
       evaluation,
       effects: Object.entries(evaluation.bonuses).map(
         ([name, n]) => name + " " + (evaluation.estimated.includes(name) ? "~" : "") + (n ?? "?"),
@@ -173,10 +176,12 @@ export async function assembleBuild(config: AdvisorConfig, input: BuildInput) {
   } = input;
   // Legacy hosts can still replay a plan with partial context. Never certify it.
   const prior = _simulation && "job_id" in _simulation ? await completed(_simulation.job_id) : undefined;
+  const study = prior?.optimization ? prior.request : undefined;
   const experiment = prior ?? (_simulation && !("job_id" in _simulation) ? _simulation : undefined);
   const targetFields = {
     ...fromLabel(target),
-    ...(prior?.event_model?.race_target ??
+    ...(study?.race_target ??
+      prior?.event_model?.race_target ??
       (_simulation && "race_target" in _simulation ? _simulation.race_target : undefined)),
     ...race_target,
   };
@@ -185,7 +190,9 @@ export async function assembleBuild(config: AdvisorConfig, input: BuildInput) {
     : /rating|評価点/i.test(target)
       ? "rating"
       : "competitive";
-  const objective = Screen.shape.objective.parse(screening?.objective ?? experiment?.objective ?? inferred);
+  const objective = Screen.shape.objective.parse(
+    screening?.objective ?? study?.objective ?? experiment?.objective ?? inferred,
+  );
   const scenario_id =
     screening?.scenario_id ??
     prior?.scenario_id ??
@@ -204,12 +211,13 @@ export async function assembleBuild(config: AdvisorConfig, input: BuildInput) {
     race_target: targetFields as import("./screen.js").Setting["race_target"],
     rarity: screening?.rarity ?? experiment?.rarity,
     awakening: screening?.awakening ?? experiment?.awakening,
-    factors: screening?.factors ?? experiment?.factors ?? [],
+    factors: screening?.factors ?? study?.factors ?? experiment?.factors ?? [],
     constraints,
     rental_lb: picks.find((p) => p.owned === false)?.limit_break ?? 4,
     inspect_ids: [],
-    reserve_sp: screening?.reserve_sp ?? 0,
-    relevant_only: screening?.relevant_only ?? false,
+    unique_level: screening?.unique_level ?? study?.unique_level,
+    reserve_sp: screening?.reserve_sp ?? study?.reserve_sp ?? 0,
+    relevant_only: screening?.relevant_only ?? study?.relevant_only ?? false,
     simulation_budget: 0,
     runs_per_deck: 20,
   });
@@ -313,8 +321,28 @@ export async function assembleBuild(config: AdvisorConfig, input: BuildInput) {
     };
   }
   const main = plan("Primary", picks, guide);
+  if (prior?.optimization)
+    matchEvidence(
+      config,
+      prior.optimization,
+      scanned,
+      main.deck.map((c) => c.support_id + (c.owned === false ? "R" : "O") + "/" + c.limit_break),
+    );
+  const optimization =
+    prior?.optimization && _simulation && "job_id" in _simulation
+      ? OptimizationEvidence.parse({ ...prior.optimization, job_id: _simulation.job_id })
+      : undefined;
+  if (
+    optimization?.level !== "confirmed" &&
+    /statistically confirmed|confirmed (?:optimal|winner|best)/i.test(JSON.stringify(input))
+  )
+    throw Error("Confirmation claim requires current decisive finalist evidence.");
   const recommendation: BuildRecommendation = {
+    optimization,
     ssr_screening: {
+      level:
+        optimization?.level ??
+        (!complete ? "provisional" : analytics?.checked.size ? "analytical" : "screened"),
       total_ssrs,
       owned_evaluated,
       rental_evaluated,

@@ -2,6 +2,10 @@
 
 This repository is the public, versioned source for static Umamusume game facts used by the private ChatGPT Build Advisor. The advisor keeps user inventory and training progress in a separate private repository.
 
+## Adaptive optimization · 0.23.0
+
+For JP scenario 15 use [build.optimize_deck](docs/ssr-screening.md#background-optimization) to compare support distributions, rental choices and optional saved lineages. The worker screens the complete SSR catalog, tests diverse challengers, and repeats finalist careers on fresh samples. Build View and both reports display matching evidence, uncertainty and setup limits.
+
 ## SSR screening · 0.16.0
 
 Before choosing supports, use [build.screen_ssrs](docs/ssr-screening.md) to evaluate every eligible SSR in both owned and rental configurations. Inspect specialist rankings, slot alternatives and controlled career comparisons. Coverage and search limits travel with the evidence.

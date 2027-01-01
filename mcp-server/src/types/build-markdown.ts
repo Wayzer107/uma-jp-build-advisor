@@ -1,3 +1,4 @@
+import { optimizationSections } from "./build-optimization.js";
 import type { BuildRecommendation, DeckSlot, Plan } from "./recommendation.js";
 import type { CardDetails } from "./card-details.js";
 import { activationSources, labels, metrics, scoreNotes, type Outcome } from "./finish.js";
@@ -236,6 +237,10 @@ export function buildMarkdown(builds: BuildRecommendation[], details: Details = 
     }
     if (build.evolution_review?.length)
       lines.push("#### Style and outfit evolutions", build.evolution_review.map(s => "- " + literal(s)).join("\n"));
+    for (const {title, notes, columns, rows} of optimizationSections(build)) {
+      lines.push("#### " + literal(title), ...notes.map(literal));
+      if (columns && rows) lines.push(table(columns.map(literal), rows.map(row => row.map(literal))));
+    }
     const variants = build.variants ?? [];
     if (variants.length) lines.push("The alternatives below use the recommended plan’s guidance unless a section changes. Each deck has its own results and card comparisons.");
     if (variants.length && build.simulation) {

@@ -1,3 +1,5 @@
+import {spawn} from "node:child_process";
+import {setTimeout as delay} from "node:timers/promises";
 import assert from "node:assert/strict";
 import { gunzipSync } from "node:zlib";
 import { build as bundle } from "esbuild";
@@ -166,7 +168,7 @@ test("discovery, current and cached resource aliases", async () => {
   const views = new Set(resources.map(r => r.uri).filter(uri => uri.startsWith(baseUri)));
   // Removing a registered address breaks a client with a cached descriptor.
   const aliases = ["0.4.1", "0.4.2", "0.4.3", "0.4.4", "0.4.5", "0.4.6", "0.5.0", "0.6.0", "0.7.0", "0.8.0",
-    "0.9.0", "0.10.0", "0.10.1", "0.11.0", "0.12.0", "0.12.1", "0.13.0", "0.14.0", "0.14.1", "0.14.2", "0.15.0", "0.15.1"];
+    "0.9.0", "0.10.0", "0.10.1", "0.11.0", "0.12.0", "0.12.1", "0.13.0", "0.14.0", "0.14.1", "0.14.2", "0.15.0", "0.15.1", "0.15.2", "0.16.0"];
   for (const uri of [active, baseUri + ".html", ...aliases.map(v => baseUri + "-v" + v + ".html")])
     assert.ok(views.has(uri), "Missing registered widget " + uri);
   const widget = (await client.readResource({ uri: active })).contents[0].text;
@@ -665,7 +667,7 @@ const samples=input.decks.map(deck=>{
   withCard:z,friend:z,failures:0,rainbows:0,rests:0,outings:0,races:0,hints:0
  }));
 });
-console.log(JSON.stringify({samples}));`,
+console.log(JSON.stringify({model:"jp-rust-target-v3",samples}));`,
       { mode: 0o700 },
     );
     // Separate minimal three-Speed fixture. No candidate IDs are supplied to search.
@@ -700,6 +702,35 @@ console.log(JSON.stringify({samples}));`,
       );
       assert.ok(swap.delta > 0 && swap.delta_se === 0);
     }
+    const worker=spawn(process.execPath,["dist/career-worker.js"],{env:{...process.env,HOME:root,UMABUILD_PRIVATE_REPO_ROOT:root,UMABUILD_PUBLIC_REPO_ROOT:resolve("..")},stdio:"inherit"});
+    try {
+      const request={server:"ja",trainee_id:"109401",scenario_id:"15",objective:"rating",race_target:{distance:"medium",style:"late",surface:"turf"},rarity:3,awakening:5,budget:"pilot"};
+      for(let i=0;i<80;i++){if((await ok("build.career_status",{})).structuredContent.worker_online)break;await delay(200)}
+      const job=(await ok("build.optimize_deck",request)).structuredContent;
+      const ref={job_id:job.job_id};
+      assert.equal((await ok("build.optimize_deck",request)).structuredContent.job_id,job.job_id);
+      let result;
+      for(let i=0;i<180;i++){
+        const info=(await ok("build.career_status",ref)).structuredContent;
+        assert.notEqual(info.state,"failed",JSON.stringify(info.result));
+        if(info.state==="completed"){result=info.result;break}
+        await delay(1000);
+      }
+      assert.equal(result.optimization.level,"simulated");
+      assert.deepEqual(result.optimization.stages.map(x=>x.runs),[10,20,40,60]);
+      assert.equal(result.confirmation.runs_per_deck,60);
+      assert.ok(result.checks.every(v=>v.slots.length===6));
+      const proposal={...base,unsimulated_reason:undefined,trainee:{id:"109401",reason:"Fixture"},target:"Medium Late turf rating",race_target:request.race_target,simulation:ref,
+        deck:result.confirmation.decks[0].cards.map(c=>({support_id:c.support_id,reason:"Fixture",...(c.borrowed?{owned:false,limit_break:c.limit_break}:{})}))};
+      const verified=(await ok(present,proposal)).structuredContent;
+      assert.equal(verified.optimization.job_id,ref.job_id);
+      assert.ok((await call(present,{...proposal,race_target:{...request.race_target,style:"pace"}})).isError);
+      const fresh=(await ok("build.optimize_deck",{...request,fresh:true})).structuredContent;
+      assert.equal((await ok("build.cancel_careers",{job_id:fresh.job_id})).structuredContent.state,"cancelled");
+      const file=join(dir,"current.json");
+      await writeFile(file,(await readFile(file,"utf8"))+" ");
+      assert.ok((await call(present,proposal)).isError);
+    } finally {worker.kill()}
   }
   await writeFile(
     join(dir, "current.json"),

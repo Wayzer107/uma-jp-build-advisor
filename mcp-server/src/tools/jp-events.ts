@@ -34,7 +34,35 @@ type Library = {
   events: Record<string, Row>;
   skills: Record<string, string>;
 };
-export const eventModel = "jp-rust-target-v1";
+export const eventModel = "jp-rust-target-v3";
+
+// JP supplement event IDs, in the estimated play order. Do not mix in other
+// scenarios' gauges. Azuma's unlock has only partial rows and stays scripted.
+type Outing = {
+  intro: number;
+  unlock?: number;
+  visits: number[];
+  training?: number;
+  new_year?: number;
+  finish?: number;
+  incomplete?: number;
+};
+const scripts: Record<string, Outing> = {
+  30021: { intro: 2387, unlock: 2389, visits: [2390,2391,2392,2393,2394], training: 2388, new_year: 3475, finish: 2395, incomplete: 1985 },
+  30036: { intro: 4121, unlock: 4123, visits: [4124,4125,4126,4127,4128], training: 4122, new_year: 4129, finish: 4119, incomplete: 4118 },
+  30052: { intro: 7499, unlock: 7501, visits: [7503,7504,7505,7506,7507], training: 7500, new_year: 7508, finish: 7497, incomplete: 7496 },
+  30067: { intro: 7740, unlock: 7741, visits: [7745,7746,7747,7748,7749], training: 7743, new_year: 7752, finish: 7750, incomplete: 7751 },
+  30137: { intro: 10447, unlock: 10448, visits: [10452,10453,10454,10455,10456], training: 10450, new_year: 10459, finish: 10457, incomplete: 10458 },
+  30160: { intro: 11565, unlock: 11567, visits: [11569,11570,11571,11572,11573], finish: 11563, incomplete: 11562 },
+  30180: { intro: 12274, unlock: 12275, visits: [12280,12281,12282,12283,12284], training: 12277, finish: 12285, incomplete: 12286 },
+  30188: { intro: 12562, unlock: 12564, visits: [12566,12567,12568,12569,12570], training: 12563, new_year: 12571 },
+  30207: { intro: 13433, unlock: 13435, visits: [13437,13438,13439,13440,13441], training: 13434, new_year: 13442, finish: 13431, incomplete: 13430 },
+  30241: { intro: 14564, unlock: 14565, visits: [14569,14570,14571,14572,14573], training: 14567, new_year: 14576, finish: 14575, incomplete: 14574 },
+  // #16754 has no reviewed rewards. Model the unlock timing alone.
+  30257: { intro: 16737, visits: [16738,16739,16740,16741,16742], training: 16747, new_year: 16743, finish: 16744 },
+  30323: { intro: 20695, visits: [20696,20697,20698,20699,20700], training: 20705, new_year: 20701, finish: 20702 },
+};
+export const nativeOuting = (id: string) => Object.hasOwn(scripts, id);
 export async function readEvents(
   config: AdvisorConfig,
   manifest: CatalogManifest,
@@ -139,8 +167,13 @@ export function planEvents(
       .sort((a, b) => a - b)
       .map((id) => [id, data.supports[id] ?? { chain: [], common: [] }]),
   );
+  const outings = Object.fromEntries(
+    Object.keys(supports).filter(nativeOuting).map((id) => [id, scripts[id]] as const),
+  );
+  const outingIds = Object.values(outings).flatMap((script) => Object.values(script).flat() as number[]);
   const outfit = stars >= 3 ? who.outfit : [];
   const ids = new Set([
+    ...outingIds,
     ...Object.values(who.fixed),
     ...who.regular,
     ...outfit,
@@ -194,6 +227,10 @@ export function planEvents(
       return [id, options];
     }),
   );
+  for (const id of outingIds) {
+    if (!events[id]?.length || !["friend", "group"].includes(data.events[id]?.feed ?? ""))
+      throw Error("Missing reviewed JP outing event #" + id);
+  }
   return {
     revision: eventRevision(data),
     source: [
@@ -210,6 +247,7 @@ export function planEvents(
       ),
     ],
     payload: {
+      outings,
       supports,
       fixed: who.fixed,
       trainee: [...who.regular, ...outfit],

@@ -1,3 +1,6 @@
+import { capGains } from "./inheritance.js";
+import { nativeOuting } from "./jp-events.js";
+import { prepareRace } from "./racing.js";
 import type { AdvisorConfig } from "../config.js";
 import { screen, type Setting } from "./screen.js";
 import { search, key, code, shape, rounded, compatible, type Deck } from "./deck-search.js";
@@ -9,14 +12,20 @@ export async function optimize(config: AdvisorConfig, x: Setting) {
     q = search(s);
   const { setup } = s;
   const supported = x.server === "ja" && x.scenario_id === "15";
-  const possible = (d: Deck) => d.every((c) => !["Pal", "Group"].includes(c.type) || c.id === "30323");
+  const race =
+    x.objective === "competitive" && x.race_target.course_id && supported && x.simulation_budget
+      ? await prepareRace(config, s, "competitive")
+      : undefined;
+  const possible = (d: Deck) => d.every((c) => !["Pal", "Group"].includes(c.type) || nativeOuting(c.id));
   const tried = new Set<string>(),
     failures: { ids: string[]; reason: string }[] = [];
   const sims: {
+    race?: { win_chance: number; expected_place: number; assumptions: string[] };
     estimated_finish: ReturnType<typeof summarize>["estimated_finish"];
     deck: Deck;
     mean: number;
     se: number;
+    unique?: number;
     stat: number;
     skill_value: number;
     spent: number;
@@ -46,22 +55,35 @@ export async function optimize(config: AdvisorConfig, x: Setting) {
       ],
     };
     try {
-      const plan = await prepare(config, input),
-        [rows] = await runChunk(plan, x.runs_per_deck);
+      const plan = await prepare(config, input);
+      const gains = capGains(input.factors);
+      plan.caps = plan.caps.map((v, i) => v + gains[i]);
+      if (plan.eventPlan?.payload.budget) {
+        plan.eventPlan.payload.budget.stat_caps = plan.caps;
+        plan.eventPlan.payload.budget.wit_cap = plan.caps[4];
+      }
+      const [rows] = await runChunk(plan, x.runs_per_deck);
       const rating = x.objective === "team_trials" ? [] : rows.map((row) => purchased(s, row, plan.caps));
       const trials = x.objective === "team_trials" ? trialsSummary(rows, plan.eventPlan!) : undefined;
       if (x.objective === "team_trials" && !trials) throw Error("Team Trials scoring unavailable");
-      const scores = trials?.values ?? rating.map((r) => r.score),
+      const races = race ? rows.map((row, i) => race(row, i + 1, plan.caps)) : undefined;
+      const scores = races?.map((a) => a.score) ?? trials?.values ?? rating.map((r) => r.score),
         mean = avg(scores);
       const se = Math.sqrt(
         scores.reduce((a, n) => a + (n - mean) ** 2, 0) / (scores.length * (scores.length - 1)),
       );
       sims.push({
+        race: races && {
+          win_chance: avg(races.map((a) => a.win_chance)),
+          expected_place: avg(races.map((a) => a.expected_place)),
+          assumptions: races[0].assumptions,
+        },
         estimated_finish: summarize(rows, undefined, plan.caps).estimated_finish,
         deck: d,
         mean,
         se,
         reason,
+        unique: x.objective === "rating" ? avg(rating.map((r) => r.unique)) : undefined,
         stat: trials ? 0 : avg(rating.map((r) => r.stat)),
         skill_value: trials ? 0 : avg(rating.map((r) => r.skills)),
         spent: trials?.detail.mean_sp_spent ?? avg(rating.map((r) => r.spent)),
@@ -223,12 +245,14 @@ export async function optimize(config: AdvisorConfig, x: Setting) {
     limitations: [
       "O owned, R rental. Ranked entries are [ID, heuristic score]. Pal means Friend. All legal copies return for slot comparisons. Analytical and simulated scores have different units.",
       "Catalog effects, saved stages and skill prices are inputs. Estimated bond uptime, training attendance, hint access, 82% chain continuation, average branches, opportunity cost, saturation and synergy are uncalibrated. Unknown effects remain gaps, not measured zeros.",
-      "Native targeted careers require JP scenario 15 and Azuma or no outing. Independent samples, selection bias and model uncertainty. Confirm close choices on fresh careers.",
+      "Native targeted careers require JP scenario 15 and a supported outing script or no outing. Independent samples, selection bias and model uncertainty. Confirm close choices on fresh careers.",
       x.objective === "rating"
-        ? "Estimated rating subtotal. Nonlinear community curve interpolated to 1600, extrapolated above. Known native and earned offers only. One branch per group, inferred prerequisites, aptitude estimate, 50% conditional evolution uplift, excludes unique level and unobserved skill access."
+        ? "Estimated rating subtotal. Community stat curve, known native and earned offers, aptitude estimates and conditional evolution checks. Unobserved skill access remains unknown."
         : x.objective === "team_trials"
           ? "JP simulated personal Team Trials points use existing activation and purchase model. Analytical rankings approximate access."
-          : "Distance-weighted capped stats and affordable compatible skill coverage proxy, not a race win probability.",
+          : race
+            ? "Estimated field beaten against synthetic opponents. See race assumptions."
+            : "Distance-weighted capped stats and affordable compatible skill coverage proxy, not a race win probability.",
     ],
   };
 }

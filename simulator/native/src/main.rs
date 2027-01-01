@@ -72,6 +72,7 @@ struct Sample {
 }
 #[derive(Serialize)]
 struct Report {
+    model: &'static str,
     samples: Vec<Vec<Sample>>,
 }
 fn run(db: &Db, req: Request, workers: usize) -> Result<Report, String> {
@@ -119,7 +120,10 @@ fn run(db: &Db, req: Request, workers: usize) -> Result<Report, String> {
                     .ok_or_else(|| format!("card:{}", p.id))
             })
             .collect::<Result<Vec<_>, _>>()?;
-        if cards.iter().any(|c| c.outing() && !c.azuma()) {
+        if cards
+            .iter()
+            .any(|c| c.outing() && !req.event_plan.as_ref().is_some_and(|p| p.has_outing(c.id)))
+        {
             return Err("unsupported_outing".into());
         }
         let plan = Plan::new(db, ch, goals, cards, factors, w, &req);
@@ -147,7 +151,10 @@ fn run(db: &Db, req: Request, workers: usize) -> Result<Report, String> {
         });
         samples.push(runs);
     }
-    Ok(Report { samples })
+    Ok(Report {
+        samples,
+        model: "jp-rust-target-v3",
+    })
 }
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let db = Db::load(std::env::var("UMA_DATA").unwrap_or_else(|_| "data".into()))?;
@@ -167,3 +174,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod mechanics_tests;

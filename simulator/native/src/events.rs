@@ -44,7 +44,19 @@ struct Skill {
     activation: Option<f64>,
 }
 #[derive(Deserialize)]
+struct Outing {
+    intro: i32,
+    unlock: Option<i32>,
+    visits: [i32; 5],
+    training: Option<i32>,
+    new_year: Option<i32>,
+    finish: Option<i32>,
+    incomplete: Option<i32>,
+}
+#[derive(Deserialize)]
 pub struct EventPlan {
+    #[serde(default)]
+    outings: HashMap<i32, Outing>,
     supports: HashMap<i32, Pool>,
     fixed: HashMap<usize, i32>,
     trainee: Vec<i32>,
@@ -54,6 +66,11 @@ pub struct EventPlan {
     #[serde(default)]
     trials: bool,
     budget: Option<trials::Budget>,
+}
+impl EventPlan {
+    pub fn has_outing(&self, id: i32) -> bool {
+        self.outings.contains_key(&id)
+    }
 }
 #[derive(Default, Serialize)]
 pub struct EventSummary {
@@ -266,14 +283,68 @@ impl Career<'_> {
             }
         }
     }
-    fn reward(
-        &mut self,
-        plan: &EventPlan,
+    fn values(&self, b: &Branch, index: Option<usize>) -> [i32; 10] {
+        let mut v = b.values;
+        if let Some(card) = index.map(|i| self.m[i].card).filter(|c| c.outing()) {
+            for stat in &mut v[..5] {
+                if *stat > 0 {
+                    *stat = (*stat as f64 * card.scale(20)) as i32;
+                }
+            }
+            if v[6] > 0 {
+                v[6] = (v[6] as f64 * card.scale(19)) as i32;
+            }
+        }
+        v
+    }
+    fn hint_value(&self, plan: &EventPlan, b: &Branch) -> f64 {
+        let mut points = 0.;
+        let mut groups = Vec::new();
+        for h in &b.hints {
+            let old = self.hints.get(&h.name).copied().unwrap_or(0);
+            let up = h.level.min(5 - old);
+            if up <= 0 {
+                continue;
+            }
+            if let Some(s) = plan.skills.get(&h.name) {
+                if s.fit != "eligible" || s.activation == Some(0.0) {
+                    continue;
+                }
+                let fresh = !s.native_gold
+                    && old == 0
+                    && !groups.contains(&s.group)
+                    && !self.hints.iter().any(|(name, val)| {
+                        *val > 0
+                            && plan
+                                .skills
+                                .get(name)
+                                .is_some_and(|x| x.group == s.group && x.gold)
+                    });
+                if s.gold && fresh {
+                    points += if plan.trials {
+                        400. * s.activation.unwrap_or(1.0)
+                    } else {
+                        225.
+                    };
+                    groups.push(s.group);
+                }
+                if s.priority && old == 0 {
+                    points += 175.;
+                }
+                points += up as f64 * self.p.weights[6] * if s.gold { 13. } else { 8. };
+            } else if plan.skills.is_empty() {
+                points += up as f64 * self.p.weights[6] * 6.;
+            }
+        }
+        points
+    }
+    fn select<'p>(
+        &self,
+        plan: &'p EventPlan,
         id: i32,
         index: Option<usize>,
         chain: bool,
-        fixed: bool,
-    ) -> bool {
+    ) -> Option<(i32, &'p Branch, bool)> {
         let rows = plan.events.get(&id).map(Vec::as_slice).unwrap_or_default();
         let bond = index.map_or(0, |i| self.m[i].bond);
         // Avoid any option that can grant an incompatible gold when a clean option exists.
@@ -299,7 +370,7 @@ impl Career<'_> {
             .iter()
             .any(|o| o.branches.iter().any(available) && !blocked(o));
         let score = |b: &Branch| {
-            let v = b.values;
+            let v = self.values(b, index);
             let hp = v[6].clamp(-self.hp, (self.max + v[8] - self.hp).max(0));
             let mood = (self.mood + v[7]).clamp(-2, 2) - self.mood;
             let rel = if index.is_some() {
@@ -307,9 +378,7 @@ impl Career<'_> {
             } else {
                 0
             };
-            let energy = if plan.skills.is_empty() {
-                hp as f64 * if self.hp < 50 { 2. } else { 1. }
-            } else {
+            let energy = {
                 let potential = |h: i32| {
                     h as f64 * 1.6 - (60 - h).max(0) as f64 * 2.7 - (30 - h).max(0) as f64 * 2.
                 };
@@ -320,51 +389,24 @@ impl Career<'_> {
                 + energy
                 + (mood * 15 + v[8] * 2) as f64
                 + rel as f64 * 1.5;
-            let mut groups = Vec::new();
-            for h in &b.hints {
-                let old = self.hints.get(&h.name).copied().unwrap_or(0);
-                let up = h.level.min(5 - old);
-                if up <= 0 {
-                    continue;
-                }
-                if let Some(s) = plan.skills.get(&h.name) {
-                    if s.fit != "eligible" || s.activation == Some(0.0) {
-                        continue;
-                    }
-                    let fresh = !s.native_gold
-                        && old == 0
-                        && !groups.contains(&s.group)
-                        && !self.hints.iter().any(|(name, val)| {
-                            *val > 0
-                                && plan
-                                    .skills
-                                    .get(name)
-                                    .is_some_and(|x| x.group == s.group && x.gold)
-                        });
-                    if s.gold && fresh {
-                        points += if plan.trials {
-                            400. * s.activation.unwrap_or(1.0)
-                        } else {
-                            225.
-                        };
-                        groups.push(s.group);
-                    }
-                    if s.priority && old == 0 {
-                        points += 175.;
-                    }
-                    points += up as f64 * self.p.weights[6] * if s.gold { 13. } else { 8. };
-                } else if plan.skills.is_empty() {
-                    points += up as f64 * self.p.weights[6] * 6.;
-                }
-            }
+            points += self.hint_value(plan, b);
             if chain && b.end {
-                points -= 1000.;
+                // A late continuation can run out of event slots.
+                let opportunities = (self.turn + 1..72)
+                    .filter(|&t| t % 2 == 0 && !self.p.camp[t] && !plan.fixed.contains_key(&t))
+                    .count();
+                points -= 1000. * (opportunities as f64 * 0.85 / 5.).min(1.);
             }
             points
         };
         let mut best = None;
         let mut max = f64::NEG_INFINITY;
         for o in rows {
+            if index.and_then(|i| self.script(i)).and_then(|s| s.unlock) == Some(id)
+                && o.branches.iter().any(|b| b.end)
+            {
+                continue;
+            }
             if clean && blocked(o) {
                 continue;
             }
@@ -381,11 +423,22 @@ impl Career<'_> {
                 }
             }
         }
-        let Some((opt, b)) = best else {
+        best.map(|(opt, b)| (opt, b, clean))
+    }
+    fn reward(
+        &mut self,
+        plan: &EventPlan,
+        id: i32,
+        index: Option<usize>,
+        chain: bool,
+        fixed: bool,
+    ) -> bool {
+        let Some((opt, b, clean)) = self.select(plan, id, index, chain) else {
             self.sample.events.skipped.push(id);
-            return false;
+            return true;
         };
-        let v = b.values;
+        let bond = index.map_or(0, |i| self.m[i].bond);
+        let v = self.values(b, index);
         let hp = self.hp;
         let mood = self.mood;
         let mut g = Gain::new(std::array::from_fn(|i| v[i]), v[6], v[7]);
@@ -462,6 +515,15 @@ impl Career<'_> {
             m.current = m.next;
             m.next = 0;
         }
+        if self.turn == 25 {
+            for i in 0..6 {
+                if self.m[i].step >= 2 {
+                    if let Some(id) = self.script(i).and_then(|s| s.new_year) {
+                        self.outing_reward(i, id);
+                    }
+                }
+            }
+        }
         let targets: Vec<_> = (0..6)
             .filter(|&i| {
                 self.m[i].step == 1
@@ -472,73 +534,109 @@ impl Career<'_> {
             self.visit(i);
         }
     }
-    fn friend_event(&mut self, i: usize, mut g: Gain, bond: i32, step: usize) {
-        let m = &mut self.m[i];
-        m.add_bond(bond + self.charm);
-        m.step = step.max(m.step);
-        for t in TYPES {
-            g.stats[t] = (g.stats[t] as f64 * m.card.scale(20)) as i32;
-        }
-        g.hp = (g.hp as f64 * m.card.scale(19)) as i32;
-        self.gain(g);
+    fn script(&self, i: usize) -> Option<&Outing> {
+        self.p.events?.outings.get(&self.m[i].card.id)
+    }
+    fn outing_reward(&mut self, i: usize, id: i32) -> bool {
+        !self.reward(self.p.events.unwrap(), id, Some(i), false, false)
     }
     pub fn after_training(&mut self, i: usize) {
-        if !self.m[i].card.azuma() {
-            return;
-        }
+        let Some(script) = self.script(i) else { return };
         if self.m[i].step == 0 {
-            let mut g = Gain::new([0, 5, 0, 5, 0, 5], 0, 1);
-            g.max = 4;
-            self.friend_event(i, g, 15, 1);
-        } else if self.rng.unit() < 0.4 {
-            self.friend_event(i, Gain::new([0, 0, 0, 4, 0, 4], 0, 0), 5, 0);
-        }
-    }
-    fn outing_hint(&mut self, name: &str, level: i32) {
-        if let Some(s) = self.p.events.and_then(|p| p.skills.get(name)) {
-            if self.hints.get(name).copied().unwrap_or(0) < 5
-                && !self.sample.events.hints.contains(&s.id)
-            {
-                self.sample.events.hints.push(s.id);
+            let id = script.intro;
+            if self.outing_reward(i, id) {
+                self.m[i].step = 1;
+            }
+        } else if let Some(id) = script.training {
+            if self.rng.unit() < 0.4 {
+                self.outing_reward(i, id);
             }
         }
-        self.hint(name, level);
+    }
+    fn visit_id(&self, i: usize) -> Option<i32> {
+        let script = self.script(i)?;
+        script.visits.get(self.m[i].step.checked_sub(2)?).copied()
+    }
+    pub fn visit_hint_value(&self, i: usize) -> f64 {
+        let Some(plan) = self.p.events else {
+            return 0.;
+        };
+        let Some(id) = self.visit_id(i) else {
+            return 0.;
+        };
+        self.select(plan, id, Some(i), false)
+            .map_or(0., |(_, b, _)| self.hint_value(plan, b))
+    }
+    pub fn visit_preview(&self, i: usize) -> Option<Gain> {
+        let id = self.visit_id(i)?;
+        let (_, b, _) = self.select(self.p.events?, id, Some(i), false)?;
+        let v = self.values(b, Some(i));
+        let mut g = Gain::new(std::array::from_fn(|j| v[j]), v[6], v[7]);
+        g.max = v[8];
+        Some(g)
     }
     pub fn visit(&mut self, i: usize) {
-        if !self.m[i].card.azuma() {
-            return;
-        }
-        let step = self.m[i].step;
-        let g = match step {
-            1 if self.max - self.hp >= 15 => Gain::new([0, 5, 0, 5, 0, 0], 25, 1),
-            1 => {
-                self.outing_hint("弧を描いて", 5);
-                Gain::new([0, 0, 0, 5, 5, 5], 0, 1)
+        if self.m[i].step == 1 {
+            if let Some(id) = self.script(i).and_then(|s| s.unlock) {
+                // Pick an unlock option whose every outcome enables outings.
+                if self.outing_reward(i, id) {
+                    self.m[i].step = 2;
+                    if self.m[i].card.kind == 6 {
+                        self.m[i].passion = 3;
+                    }
+                } else {
+                    self.m[i].step = 0;
+                }
+            } else if self.m[i].card.azuma() {
+                // Partial unlock in the supplement. Keep the upstream estimate.
+                let card = self.m[i].card;
+                let mut g = if self.max - self.hp >= 15 {
+                    Gain::new([0, 5, 0, 5, 0, 0], 25, 1)
+                } else {
+                    self.hint("弧を描いて", 5);
+                    if let Some(s) = self.p.events.and_then(|p| p.skills.get("弧を描いて")) {
+                        if !self.sample.events.hints.contains(&s.id) {
+                            self.sample.events.hints.push(s.id);
+                        }
+                    }
+                    Gain::new([0, 0, 0, 5, 5, 5], 0, 1)
+                };
+                for j in TYPES {
+                    g.stats[j] = (g.stats[j] as f64 * card.scale(20)) as i32;
+                }
+                g.hp = (g.hp as f64 * card.scale(19)) as i32;
+                self.gain(g);
+                self.m[i].add_bond(5 + self.charm);
+                self.m[i].step = 2;
+            } else if self.script(i).is_some() {
+                // #30257's unlock has no parsed reward.
+                self.m[i].step = 2;
             }
-            2 => Gain::new([10, 0, 0, 10, 0, 10], 35, 1),
-            3 => {
-                self.outing_hint("快速", 2);
-                Gain::new([0, 0, 0, 0, 10, 10], 30, 1)
+        } else if let Some(id) = self.visit_id(i) {
+            if self.outing_reward(i, id) {
+                self.m[i].step += 1;
+                if self.m[i].card.azuma() {
+                    self.scenario.level_up(self.scenario.lowest());
+                }
+                if self.m[i].card.kind == 6 {
+                    self.m[i].passion = self.m[i].passion.max(3);
+                }
             }
-            4 if self.max - self.hp >= 30 => Gain::energy(50, 1),
-            4 => Gain::new([0, 10, 0, 10, 10, 20], 0, 1),
-            5 => Gain::new([0, 5, 5, 0, 0, 5], 35, 1),
-            6 => {
-                self.outing_hint("神速", 3);
-                Gain::new([0, 0, 0, 10, 10, 20], 35, 1)
-            }
-            _ => return,
-        };
-        self.friend_event(i, g, 5, step + 1);
-        if step > 1 {
-            self.scenario.level_up(self.scenario.lowest());
         }
     }
     pub fn finish_visits(&mut self) {
         for i in 0..6 {
-            if self.m[i].card.azuma() && self.m[i].step >= 2 {
-                let points = if self.m[i].step >= 7 { 50 } else { 40 };
-                self.friend_event(i, Gain::new([15, 0, 0, 15, 15, points], 0, 0), 0, 0);
+            if self.m[i].step < 2 {
+                continue;
+            }
+            if let Some(id) = self.script(i).and_then(|s| {
+                if self.m[i].step >= 7 {
+                    s.finish
+                } else {
+                    s.incomplete
+                }
+            }) {
+                self.outing_reward(i, id);
             }
         }
     }

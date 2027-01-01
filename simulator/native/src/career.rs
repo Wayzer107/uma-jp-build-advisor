@@ -231,16 +231,11 @@ impl<'a> Career<'a> {
     pub fn practice(&self, t: usize) -> bool {
         self.turn >= 3 && (self.camp() || self.turn >= 73 || self.scenario.gauge[t] >= 5)
     }
-    pub fn choose(&mut self, scores: &[f64], swap: Option<(usize, usize)>) -> usize {
+    pub fn choose(&mut self, scores: &[f64]) -> usize {
         let mut choice = 0;
         for i in 1..scores.len() {
             if scores[i] > scores[choice] {
                 choice = i;
-            }
-        }
-        if let Some((from, to)) = swap {
-            if choice == from {
-                choice = to;
             }
         }
         if self.p.trace {
@@ -273,12 +268,7 @@ impl<'a> Career<'a> {
             self.place();
             let actions = self.predict();
             let scores: Vec<_> = actions.iter().map(|a| self.score(a)).collect();
-            let swap = actions.iter().position(|a| a.kind == Kind::Rest).zip(
-                actions
-                    .iter()
-                    .position(|a| matches!(a.kind, Kind::Visit(_))),
-            );
-            let selected = self.choose(&scores, swap);
+            let selected = self.choose(&scores);
             self.apply(&actions[selected]);
             self.after_action();
 

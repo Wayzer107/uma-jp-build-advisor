@@ -89,17 +89,17 @@ impl Career<'_> {
         let m = &self.m[i];
         let c = m.card;
         if c.kind == 5 {
-            return self.rng.pick(&[100, 100, 100, 100, 100, 100 - up]);
+            return self.rng.pick(&[100, 100, 100, 100, 100, (100 - up).max(0)]);
         }
         let mut rates = [10000; 6];
-        rates[5] = 50 * (100 - up);
+        rates[5] = 50 * (100 - up).max(0);
         if c.kind < 5 {
             let special = self.special(i, 19, 0, self.facilities[0], 0, false);
-            rates[c.kind] = (100 + c.regular[18])
-                .wrapping_mul(100 + c.unique[18])
-                .wrapping_mul(100 + special)
-                .wrapping_mul(100 + bonus)
-                / 10000;
+            rates[c.kind] = ((100 + c.regular[18]) as i64
+                * (100 + c.unique[18]) as i64
+                * (100 + special) as i64
+                * (100 + bonus) as i64
+                / 10000) as i32;
         }
         self.rng.pick(&rates)
     }
@@ -131,9 +131,9 @@ impl Career<'_> {
                     0
                 };
                 loop {
-                    let a = self.position(i, up, bonus);
+                    let a = self.position(i, if i < 6 { up } else { 0 }, bonus + extra);
                     let b = if double {
-                        self.position(i, up, bonus + extra)
+                        self.position(i, if i < 6 { up } else { 0 }, bonus + extra)
                     } else {
                         NONE
                     };
@@ -415,7 +415,9 @@ impl Career<'_> {
             ));
             for i in 0..6 {
                 if (2..=6).contains(&self.m[i].step) {
-                    a.push(self.other(Kind::Visit(i), vec![(Gain::default(), 1)], false));
+                    if let Some(gain) = self.visit_preview(i) {
+                        a.push(self.other(Kind::Visit(i), vec![(gain, 1)], false));
+                    }
                 }
             }
         }
@@ -442,7 +444,10 @@ impl Career<'_> {
                     .filter(|s| !self.hints.contains_key(*s))
                     .collect();
                 self.rng.shuffle(&mut pool);
-                for s in pool.into_iter().take((1 + a.hint_up()) as usize) {
+                for s in pool
+                    .into_iter()
+                    .take((1 + a.hint_up() + self.m[i].hint_up()) as usize)
+                {
                     additions.push((s, 1 + c.base[16]));
                 }
             }
@@ -528,7 +533,8 @@ impl Career<'_> {
                     }
                     let m = &mut self.m[i];
                     self.sample.with_card[i] += 1;
-                    self.sample.friend[i] += i32::from(m.friend(t));
+                    let own_friend = m.friend(t);
+                    self.sample.friend[i] += i32::from(own_friend);
                     let mut gain = if m.card.outing() { 4 } else { 7 };
                     gain += self.charm + bond;
                     if hints.contains(&i) {
@@ -542,8 +548,14 @@ impl Career<'_> {
                             m.passion += 1;
                         }
                     }
-                    m.friends += i32::from(a.friends);
-                    m.next += specialty;
+                    m.friends += i32::from(own_friend);
+                    m.next += specialty
+                        - m.card
+                            .special
+                            .iter()
+                            .filter(|x| x[0] == 122 && x[1] == 19)
+                            .map(|x| x[2])
+                            .sum::<i32>();
                 }
                 self.gain(g);
                 for &i in &a.members {

@@ -81,7 +81,7 @@ export async function completed(id: string) {
   const canonical = JSON.stringify(setup, (_, v) => v && typeof v === "object" && !Array.isArray(v)
     ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v);
   const setup_id = createHash("sha256").update(canonical).digest("base64url").slice(0, 22);
-  return { ...report.data, setup_id, stage: confirmation ? "confirmation" as const : "batch" as const };
+  return { ...report.data, optimization:job.result.optimization, request:job.result.request, setup_id, stage: confirmation ? "confirmation" as const : "batch" as const };
 }
 
 function checkGoals(label: string, goals: BuildInput["stat_priorities"]) {

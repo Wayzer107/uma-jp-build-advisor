@@ -1,4 +1,4 @@
-import { readEvents, eventRevision } from "./jp-events.js";
+import { readEvents, eventRevision, eventModel } from "./jp-events.js";
 import type { JobPlan } from "./refine.js";
 import { createHash, randomUUID } from "node:crypto";
 import { homedir } from "node:os";
@@ -205,8 +205,8 @@ export async function saveEvidence(config: AdvisorConfig, n: Note) {
 }
 // Change with simulator data, adapter, sampling or report semantics.
 const upstream = "umasim-c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956";
-const modelBase = upstream + "/adapter-0.9.5/jp-rust-target-v1";
-const trialsModel = upstream + "/adapter-0.15.0/jp-rust-target-v2";
+const modelBase = upstream + "/career/" + eventModel;
+const trialsModel = upstream + "/trials/" + eventModel;
 
 export async function experiment(
   config: AdvisorConfig,

@@ -2,7 +2,7 @@ import { useId, type ReactNode } from "react";
 import type { BuildRecommendation } from "../../types/recommendation.js";
 import { Link } from "./primitives";
 
-const tabs = ["Training", "Skills", "Legacy", "Evidence"];
+import { optimizationSections } from "../../types/build-optimization.js";
 const date = (value: string) =>
   new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
@@ -92,6 +92,17 @@ function Content({ build: b, tab }: { build: BuildRecommendation; tab: number })
           ))}
         </>
       );
+    case 4:
+      return optimizationSections(b).map(({title,notes,columns,rows})=>(
+        <div className="audit" key={title}>
+          <h3>{title}</h3>
+          {notes.map((line,i)=><p key={i}>{line}</p>)}
+          {columns && rows && <table>
+            <thead><tr>{columns.map(c=><th key={c} scope="col">{c}</th>)}</tr></thead>
+            <tbody>{rows.map((row,i)=><tr key={i}>{row.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody>
+          </table>}
+        </div>
+      ));
     default:
       return (
         <>
@@ -144,6 +155,9 @@ export function Guidance({
   children: ReactNode;
 }) {
   const id = useId();
+  const tabs = ["Training", "Skills", "Legacy", "Evidence"];
+  if (build.optimization || build.ssr_screening) tabs.push("Optimization");
+  if (tab >= tabs.length) tab = 0;
   return (
     <>
       <div className="tabs" role="tablist" aria-label="Build guidance">

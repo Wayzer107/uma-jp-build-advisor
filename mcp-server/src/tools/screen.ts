@@ -1,3 +1,4 @@
+import { aptitudeGrade, type Evolution } from "./rating.js";
 import { z } from "zod";
 import type { AdvisorConfig } from "../config.js";
 import { getRecord, readIndex, readManifest, type CatalogRecord } from "../repositories/catalog-reader.js";
@@ -10,7 +11,7 @@ import { fit } from "./skill-fit.js";
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import { catalogRoot } from "../repositories/catalog-reader.js";
-import { activationModel, resolveTarget, TargetFields, distances } from "./activation.js";
+import { RaceConditions, activationModel, resolveTarget, TargetFields, distances } from "./activation.js";
 import { createHash } from "node:crypto";
 
 export const Screen = z
@@ -18,7 +19,9 @@ export const Screen = z
     server: z.enum(["ja", "global"]),
     trainee_id: ID,
     scenario_id: ID,
-    race_target: TargetFields.required({ style: true, distance: true, surface: true }),
+    race_target: TargetFields.required({ style: true, distance: true, surface: true }).extend({
+      conditions: RaceConditions.optional(),
+    }),
     objective: z.enum([
       "rating",
       "team_trials",
@@ -30,6 +33,15 @@ export const Screen = z
       "long",
     ]),
     rarity: z.number().int().min(1).max(5).optional(),
+    unique_level: z
+      .number()
+      .int()
+      .min(1)
+      .max(6)
+      .optional()
+      .describe(
+        "JP rating final unique level. Defaults to the rarity tier starting level. No unobserved level-ups assumed.",
+      ),
     awakening: z.number().int().min(1).max(5).optional(),
     factors: z
       .array(
@@ -82,6 +94,7 @@ export type Offer = {
   activation: number | null;
   gold: boolean;
   evolution: number | null;
+  evolutions: Evolution[];
   native: boolean;
 };
 export type Card = Record<Axis, number> & {
@@ -105,7 +118,10 @@ export type Card = Record<Axis, number> & {
   diversity: number[][];
   composition: number;
 };
-type Scan = Awaited<ReturnType<typeof compute>> & { progression: { rarity: string; awakening: string } };
+type Scan = Awaited<ReturnType<typeof compute>> & {
+  revision: string;
+  progression: { rarity: string; awakening: string };
+};
 const cache = new Map<string, Scan>();
 // Cache public records independently of private, target-specific scores. A catalog
 // edit invalidates all derived rankings for the server even without a new manifest.
@@ -131,7 +147,9 @@ function snapshot(root: string, ids: string[], skills: string[], course?: string
   if (snapshots.get(root)?.revision !== revision) snapshots.set(root, { revision, records: new Map() });
   return snapshots.get(root)!;
 }
-export async function screen(config: AdvisorConfig, x: Setting) {
+type StartingInheritance = { red_stars: Record<number, number>; initial_hints: number[] };
+export async function screen(config: AdvisorConfig, x: Setting, inheritance?: StartingInheritance) {
+  if (inheritance && x.server !== "ja") throw Error("Starting inheritance is only modeled for JP.");
   const { server } = x;
   if (x.constraints?.rental_count === 0 && (!x.constraints.exception_reason || x.constraints.rental_id))
     throw Error("No rental requires exception_reason and no rental_id.");
@@ -172,6 +190,7 @@ export async function screen(config: AdvisorConfig, x: Setting) {
         manifest.source,
         manifest.generated_at_utc,
         index.support_filters,
+        inheritance,
         extra?.master_sha256,
         library && eventRevision(library),
         saved?.supports,
@@ -196,9 +215,28 @@ export async function screen(config: AdvisorConfig, x: Setting) {
     extra,
     library,
     source.records,
+    inheritance,
   );
   if (cache.size >= 12) cache.delete(cache.keys().next().value!);
-  const scan = { ...result, progression };
+  const scan = {
+    ...result,
+    progression,
+    revision: createHash("sha256")
+      .update(
+        JSON.stringify([
+          source.revision,
+          manifest.source,
+          extra?.master_sha256,
+          library && eventRevision(library),
+          saved?.supports,
+          saved?.partial_sections,
+          who,
+          scenario,
+          inheritance,
+        ]),
+      )
+      .digest("hex"),
+  };
   cache.set(key, scan);
   return scan;
 }
@@ -213,6 +251,7 @@ async function compute(
   extra: Awaited<ReturnType<typeof readEvidence>>,
   library: Awaited<ReturnType<typeof readEvents>>,
   sourcesCache: Map<string, Promise<CatalogRecord | null>>,
+  inheritance?: StartingInheritance,
 ) {
   function record(kind: "skill" | "support_card", id: string) {
     const key = kind + id;
@@ -237,18 +276,42 @@ async function compute(
       ? await activationModel(context, x.race_target.course_id, { career: true }).catch(() => null)
       : null;
   const tier = who.rarity_data?.find((t: any) => t.rarity === x.rarity);
-  const apt = tier?.aptitudes_raw;
+  const apt: Record<string, number> = { ...tier?.aptitudes_raw };
+  // JP initial red factors only. Later inheritance rolls can reach S.
+  // https://gamewith.jp/uma-musume/article/show/270279
+  for (const [prefix, start, names] of [
+    ["proper_ground_", 11, ["turf", "dirt"]],
+    ["proper_distance_", 21, ["short", "mile", "middle", "long"]],
+    ["proper_running_style_", 31, ["nige", "senko", "sashi", "oikomi"]],
+  ] as const) {
+    names.forEach((name, i) => {
+      const key = prefix + name;
+      const stars = inheritance?.red_stars[start + i] ?? 0;
+      if (stars > 0 && apt[key] && apt[key] < 7)
+        apt[key] = Math.min(7, apt[key] + Math.min(4, Math.ceil(stars / 3)));
+    });
+  }
+  const inherited = new Set(Object.values(extra?.unique_links ?? {}).flat());
   const innate = new Set<number>((tier?.skills ?? []).map((s: any) => s.skill_id));
   const native = new Set<number>(
     (who.available_skills ?? []).filter((s: any) => s.need_rank <= x.awakening).map((s: any) => s.skill_id),
   );
+  const initialLevel: number | undefined = tier?.skills?.find((s: any) => s.slot === 1)?.skill_level;
+  const uniqueLevel = x.unique_level ?? initialLevel;
+  if (x.unique_level && (x.unique_level < (initialLevel ?? 1) || x.unique_level > (x.rarity < 3 ? 5 : 6)))
+    throw Error("Unique level outside this rarity tier's range.");
   const replacements = new Map<number, number[]>();
+  const requirements = new Map<number, unknown>();
   function add(base: number, id: number) {
     replacements.set(base, [...(replacements.get(base) ?? []), id]);
   }
-  for (const s of scenario?.special_skill_upgrades ?? []) add(s.base_skill_id, s.replacement_skill_id);
+  for (const s of scenario?.special_skill_upgrades ?? []) {
+    add(s.base_skill_id, s.replacement_skill_id);
+    requirements.set(s.replacement_skill_id, extra?.scenario_conditions[s.replacement_skill_id]);
+  }
   for (const u of extra?.outfit_upgrades[x.trainee_id] ?? [])
     if (u.rank <= x.awakening) {
+      requirements.set(u.skill_id, u.conditions);
       const base = who.available_skills?.filter((s: any) => s.need_rank === u.rank);
       if (base?.length === 1) add(base[0].skill_id, u.skill_id);
     }
@@ -257,6 +320,7 @@ async function compute(
     if (!records.has(id)) records.set(id, record("skill", String(id)));
     return records.get(id)!;
   }
+  for (const id of innate) await load(id);
   const offers = new Map<number, Offer>();
   const attributes: Record<string, string[]> = {
     distance_type: ["short", "mile", "middle", "long"],
@@ -264,6 +328,7 @@ async function compute(
     ground_type: ["turf", "dirt"],
   };
   function grade(s: CatalogRecord) {
+    if (server === "ja") return aptitudeGrade(s, apt);
     let multiplier = Infinity;
     for (const [, key, n] of predicates(s).matchAll(/(distance_type|running_style|ground_type)==(\d+)/g)) {
       const level = apt?.["proper_" + key.replace("_type", "") + "_" + attributes[key][Number(n) - 1]];
@@ -290,20 +355,36 @@ async function compute(
       (extra?.skill_groups[group] ?? []).filter((k) => extra!.costs[k] > 0).map(load),
     );
     const steps: [number, number][] = [];
-    const rank = s.raw_game_row?.group_rate;
+    // A linked inherited unique is a standalone purchase, even where the
+    // raw rank is 2. Its original outfit unique is not an SP prerequisite.
+    const rank = inherited.has(id) && s.category_code === 5 ? 1 : s.raw_game_row?.group_rate;
     for (let i = 1; i < rank; i++) {
       const lower = related.filter((r) => r?.raw_game_row?.group_rate === i && r?.rarity === 1);
       if (lower.length !== 1) break;
       const k = Number(lower[0]!.id);
       steps.push([k, extra!.costs[k]]);
     }
-    if (steps.length === rank - 1 && extra && extra.costs[id] > 0) steps.push([id, extra.costs[id]]);
+    if (
+      [1, 2].includes(s.rarity) &&
+      rank >= 1 &&
+      rank <= 3 &&
+      steps.length === rank - 1 &&
+      extra &&
+      extra.costs[id] > 0
+    )
+      steps.push([id, extra.costs[id]]);
     else steps.length = 0;
+    const evolutions: Evolution[] = [];
     let evolution: number | null = null;
     for (const k of replacements.get(id) ?? []) {
       const e = await load(k);
-      if (e && fit(e, context, true) !== "blocked" && grade(e) != null)
-        evolution = Math.max(evolution ?? 0, grade(e)!);
+      if (!e) continue;
+      const value = grade(e);
+      if (value == null) continue;
+      const compatible = fit(e, context, true) !== "blocked";
+      if (compatible) evolution = Math.max(evolution ?? 0, value);
+      if (compatible || (x.objective === "rating" && !x.relevant_only))
+        evolutions.push({ id: k, value, conditions: requirements.get(k) });
     }
     const result = {
       id,
@@ -316,12 +397,14 @@ async function compute(
       style: /running_style/.test(raw),
       gold: s.rarity === 2,
       evolution,
+      evolutions,
       native: native.has(id),
     };
     offers.set(id, result);
     return result;
   }
   for (const id of native) await offer(id);
+  for (const id of inheritance?.initial_hints ?? []) await offer(id);
   const ids = Object.keys(index.by_id),
     gaps: string[] = [];
   if (!saved?.supports || saved.partial_sections.includes("supports")) gaps.push("Inventory incomplete");
@@ -591,6 +674,31 @@ async function compute(
       catalog.length > 0 &&
       rental_evaluated + exclusions.filter((e) => e.rental).length === catalog.length,
   };
-  return { cards, coverage, setup: x, offers, native, innate, weights, caps, context };
+  // Price both the prerequisite alone and its normal ◎ upgrade. The buyer
+  // checks sampled access, so loading a group never unlocks a gold skill.
+  for (const pending of records.values()) {
+    const s = await pending;
+    if (s?.rarity === 1 && s.raw_game_row?.group_rate > 0 && (extra?.costs[s.id] ?? 0) > 0)
+      await offer(Number(s.id));
+  }
+  const skillRecords = new Map<number, CatalogRecord>();
+  for (const [id, pending] of records) {
+    const record = await pending;
+    if (record) skillRecords.set(id, record);
+  }
+  return {
+    cards,
+    coverage,
+    setup: x,
+    offers,
+    native,
+    innate,
+    weights,
+    caps,
+    context,
+    skillRecords,
+    uniqueLevel,
+    aptitudes: apt,
+  };
 }
 export type Screening = Scan;

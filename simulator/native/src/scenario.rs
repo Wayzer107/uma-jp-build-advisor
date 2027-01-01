@@ -218,7 +218,7 @@ impl<'a> Career<'a> {
                     }
                 })
                 .collect();
-            let t = targets[self.choose(&scores, None)];
+            let t = targets[self.choose(&scores)];
             self.scenario.slots[t] = (new, self.scenario.slots[t].0);
         }
         self.assign(false);
@@ -242,7 +242,7 @@ impl<'a> Career<'a> {
                 .iter()
                 .map(|&t| if wanted[t] == slot.0 { 1. } else { 0. })
                 .collect();
-            let t = available.remove(self.choose(&scores, None));
+            let t = available.remove(self.choose(&scores));
             self.scenario.slots[t] = slot;
         }
     }

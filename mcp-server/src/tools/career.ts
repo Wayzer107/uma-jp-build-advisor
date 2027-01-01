@@ -358,7 +358,7 @@ export async function prepare(
   const eventPlan = basePlan ? await planSkills(config, input, basePlan, caps) : undefined;
   if (eventPlan?.legacy && input.race_target)
     throw Error(
-      "Target-aware events require Azuma or a deck without Pal/Group cards. Other outings use the original JVM without race_target.",
+      "One or more Pal/Group cards lack a native JP outing script. These decks require the original JVM without race_target.",
     );
   return { input: { ...input, decks: kept }, decks, caps, eventPlan };
 }
@@ -378,6 +378,8 @@ export function requestFor({ input, decks, eventPlan }: Prepared, runs: number) 
 }
 export async function runChunk(plan: Prepared, runs: number, background = false) {
   const decoded = await engine(requestFor(plan, runs), background);
+  if (!plan.eventPlan?.legacy && decoded?.model !== eventModel)
+    throw Error("Native career engine version mismatch. Install the matching simulator before running careers.");
   const result = z.array(z.array(sample).length(runs)).length(plan.decks.length).safeParse(decoded?.samples);
   if (!result.success) throw Error("Incomplete simulation batch. No estimates available.");
   return result.data;
@@ -415,6 +417,12 @@ export function report({ input, decks, caps, eventPlan }: Prepared, result: Samp
     event_model: {
       version: eventPlan.legacy ? "jp-gametora-v1-jvm" : eventModel,
       engine: eventPlan.legacy ? "JVM legacy outings" : "Rust",
+      outing_scripts: eventPlan.legacy ? undefined : Object.keys(eventPlan.payload.outings ?? {}),
+      outing_limits: eventPlan.legacy ? undefined : [
+        "First shared training starts the script. Unlock checks assume 5% below 60 bond and 50% thereafter. Repeat training events assume 40%. Group passion and visit order are approximate.",
+        ...(eventPlan.payload.outings?.["30257"] ? ["#30257 unlock #16754 has no reviewed reward. Timing only."] : []),
+        ...(eventPlan.payload.outings?.["30323"] ? ["#30323 unlock uses the upstream estimate. Partial ending omitted."] : []),
+      ],
       race_target: input.race_target,
       static_checks: eventPlan.legacy ? undefined : eventPlan.context,
       source: eventPlan.source,
@@ -425,7 +433,7 @@ export function report({ input, decks, caps, eventPlan }: Prepared, result: Samp
         ? "Legacy JVM outing scripts and event policy. No target-aware gold estimates."
         : "Prefer clean compatible gold choices and continuing chains. Value usable hints and energy headroom, especially at low energy. Unknown odds use the lowest-scoring listed outcome and lower bounds. Partial options and chance-only effects, cures and negative skill acquisitions excluded.",
       counts:
-        "Scheduled events and native Azuma outing hints. Per-event option counts use source order. Hint counts are careers with a level gain, not skill purchases. Scenario and outings remain upstream. Chain completions require rewards applied for every step and are not game probabilities.",
+        "Option counts follow source order. Hint counts are careers with a level gain. Chain completion requires every reward. Event timing, energy tradeoffs, Group passion, outing order and unlock rates are estimates. Scenario-specific side effects outside Shuntaisai, some post-training or ending events, and exact skill-count gates are omitted or approximated.",
     },
     model:
       "umasim ShuntaisaiActionSelector, independent random careers. Objective presets are experimental decision weights, not trained or calibrated scores.",

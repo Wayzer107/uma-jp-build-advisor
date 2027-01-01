@@ -282,3 +282,10 @@ td, th:not(:first-child) { text-align: right }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important }
 }
+
+.tabs:has(button:nth-child(5)) { flex-wrap: wrap; row-gap: 0 }
+.audit + .audit { margin-top: 20px }
+.audit table { width: 100%; margin-top: 10px; font-size: 13px; border-collapse: collapse }
+.audit td, .audit th { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--rule) }
+.audit th { background: var(--quiet) }
+.audit:first-child tbody tr:first-child { font-weight: 750; color: var(--accent) }

@@ -1,7 +1,7 @@
 // Cached tool lists can outlive a deployment. Include the same presentation
 // step in live lookup results, including the paths that reuse a saved run.
 export const PRESENT_BUILD =
-  "Before selecting any new or revised deck call build.screen_ssrs for the exact outfit, scenario, objective and target. Context pages and past results cannot define the pool. Inspect coverage, specialist rankings, all slot challengers, rental changes and simulated deltas. Pass screening and race_target when presenting. Incomplete scans are provisional. Never claim global optimization. " +
+  "Before selecting any new or revised deck call build.screen_ssrs for the exact outfit, scenario, objective and target. Context pages and past results cannot define the pool. Inspect coverage, specialist rankings, all slot challengers, rental changes and simulated deltas. For JP 15 use build.optimize_deck and build.career_status. Pass the winning job_id as primary simulation with screening and race_target. Only report confirmation when attached by the server. Incomplete scans are provisional. Never claim global optimization. " +
   "Rank styles by usable outfit evolution ranks before raw career points. Use build.get_context saved_progress, evolution_fit and replacement triggers. Base styles can reverse. Fund prerequisites, check unlock conditions and never stack a base with its evolution. " +
   "Before answering a build request, open the interactive Build View in this reply, even for a saved or unchanged deck. " +
   "For one trainee call build.present_recommendation with six supports and put alternate decks in variants. " +

@@ -1,3 +1,4 @@
+import { advanceOptimization } from "./optimization.js";
 import { search } from "./deck-search.js";
 import { screen, type Setting } from "./screen.js";
 import { design, advance, Refine, type JobPlan } from "./refine.js";
@@ -15,7 +16,7 @@ import { PRESENT_BUILD } from "./presentation-guidance.js";
 export const Queue = Career.extend({ runs_per_deck: z.number().int().min(10).max(5000) });
 export const JobId = z.object({ job_id: z.string().uuid() }).strict();
 const pid = join(dir, "worker.pid");
-function online() {
+export function online() {
   try {
     const n = Number(readFileSync(pid, "utf8"));
     if (!Number.isInteger(n) || n < 2) return false;
@@ -100,7 +101,9 @@ export async function status(id?: string) {
         .prepare("SELECT " + fields + " FROM jobs WHERE 1" + visible + " ORDER BY created DESC LIMIT 20")
         .all(owner, Date.now()),
     };
-  const row = d.prepare("SELECT " + fields + ",result FROM jobs WHERE id=?" + visible).get(id, owner, Date.now());
+  const row = d
+    .prepare("SELECT " + fields + ",result FROM jobs WHERE id=?" + visible)
+    .get(id, owner, Date.now());
   if (!row) throw Error("Unknown or expired job. Completed results last up to 30 days.");
   const { result, ...summary } = row;
   return {
@@ -134,7 +137,42 @@ async function step(d: DatabaseSync) {
   if (!row) return false;
   const id = String(row.id);
   try {
-    const plan = JSON.parse(String(row.plan)) as JobPlan;
+    const payload = JSON.parse(String(row.plan));
+    if (payload.adaptive) {
+      const { config } = await loadConfig();
+      const scope = d.prepare("SELECT owner FROM experiments WHERE id=?").get(id);
+      if (scope?.owner !== ownerKey(config, "ja")) throw Error("Stale optimizer owner");
+      const partial = d.prepare("SELECT samples FROM chunks WHERE job=?").get(id);
+      const out = await advanceOptimization(
+        config,
+        payload,
+        partial ? JSON.parse(String(partial.samples)) : [],
+      );
+      transaction(d, () => {
+        if (
+          !d
+            .prepare(
+              "UPDATE jobs SET state=?,done=done+?,changed=?,plan=?,result=? WHERE id=? AND done=? AND " +
+                active,
+            )
+            .run(
+              out.result ? "completed" : "running",
+              out.added,
+              Date.now(),
+              out.result ? null : JSON.stringify(payload),
+              out.result ? JSON.stringify(out.result) : null,
+              id,
+              row.done,
+            ).changes
+        )
+          return;
+        d.prepare("DELETE FROM chunks WHERE job=?").run(id);
+        if (out.partial.length)
+          d.prepare("INSERT INTO chunks VALUES(?,?,?)").run(id, 0, JSON.stringify(out.partial));
+      });
+      return true;
+    }
+    const plan = payload as JobPlan;
     if (plan.study) {
       if (!d.prepare("UPDATE jobs SET state='running' WHERE id=? AND " + active).run(id).changes) return true;
       const rows = d.prepare("SELECT samples FROM chunks WHERE job=? ORDER BY start").all(id);
@@ -189,9 +227,12 @@ async function step(d: DatabaseSync) {
       return true;
     }
     finish(d, id, "failed", {
-      error: /^(Unsupported JP|Missing career|Career batch|Local career)/.test(message)
-        ? message
-        : "Unable to complete all simulation chunks.",
+      error:
+        /^(Stale optimizer|Incomplete SSR|Competitive simulation|No matching JP|Unsupported JP|Missing career|Career batch|Local career)/.test(
+          message,
+        )
+          ? message
+          : "Unable to complete all simulation chunks.",
     });
   }
   return true;

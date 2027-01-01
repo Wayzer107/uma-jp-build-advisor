@@ -1060,10 +1060,10 @@ var require_util = __commonJS({
     var codegen_1 = require_codegen();
     var code_1 = require_code();
     function toHash(arr) {
-      const hash2 = {};
+      const hash3 = {};
       for (const item of arr)
-        hash2[item] = true;
-      return hash2;
+        hash3[item] = true;
+      return hash3;
     }
     exports.toHash = toHash;
     function alwaysValidSchema(it, schema) {
@@ -1443,15 +1443,15 @@ var require_rules = __commonJS({
     }
     exports.isJSONType = isJSONType;
     function getRules() {
-      const groups = {
+      const groups2 = {
         number: { type: "number", rules: [] },
         string: { type: "string", rules: [] },
         array: { type: "array", rules: [] },
         object: { type: "object", rules: [] }
       };
       return {
-        types: { ...groups, integer: true, boolean: true, null: true },
-        rules: [{ rules: [] }, groups.number, groups.string, groups.array, groups.object],
+        types: { ...groups2, integer: true, boolean: true, null: true },
+        rules: [{ rules: [] }, groups2.number, groups2.string, groups2.array, groups2.object],
         post: { rules: [] },
         all: {},
         keywords: {}
@@ -3395,9 +3395,9 @@ var require_utils = __commonJS({
           } else if (code2 < 55296 || code2 > 57343) {
             output2 += percentEncodeNonAscii(code2);
           } else if (code2 <= 56319 && i + 1 < input2.length) {
-            const low = input2.charCodeAt(i + 1);
-            if (low >= 56320 && low <= 57343) {
-              output2 += percentEncodeNonAscii(65536 + (code2 - 55296 << 10) + (low - 56320));
+            const low2 = input2.charCodeAt(i + 1);
+            if (low2 >= 56320 && low2 <= 57343) {
+              output2 += percentEncodeNonAscii(65536 + (code2 - 55296 << 10) + (low2 - 56320));
               i++;
             } else {
               output2 += percentEncodeNonAscii(65533);
@@ -3434,9 +3434,9 @@ var require_utils = __commonJS({
           } else if (code2 < 55296 || code2 > 57343) {
             output2 += percentEncodeNonAscii(code2);
           } else if (code2 <= 56319 && i + 1 < input2.length) {
-            const low = input2.charCodeAt(i + 1);
-            if (low >= 56320 && low <= 57343) {
-              output2 += percentEncodeNonAscii(65536 + (code2 - 55296 << 10) + (low - 56320));
+            const low2 = input2.charCodeAt(i + 1);
+            if (low2 >= 56320 && low2 <= 57343) {
+              output2 += percentEncodeNonAscii(65536 + (code2 - 55296 << 10) + (low2 - 56320));
               i++;
             } else {
               output2 += percentEncodeNonAscii(65533);
@@ -3469,9 +3469,9 @@ var require_utils = __commonJS({
           } else if (code2 < 55296 || code2 > 57343) {
             output2 += percentEncodeNonAscii(code2);
           } else if (code2 <= 56319 && i + 1 < input2.length) {
-            const low = input2.charCodeAt(i + 1);
-            if (low >= 56320 && low <= 57343) {
-              output2 += percentEncodeNonAscii(65536 + (code2 - 55296 << 10) + (low - 56320));
+            const low2 = input2.charCodeAt(i + 1);
+            if (low2 >= 56320 && low2 <= 57343) {
+              output2 += percentEncodeNonAscii(65536 + (code2 - 55296 << 10) + (low2 - 56320));
               i++;
             } else {
               output2 += percentEncodeNonAscii(65533);
@@ -3522,9 +3522,9 @@ var require_utils = __commonJS({
           } else if (code2 < 55296 || code2 > 57343) {
             output2 += percentEncodeNonAscii(code2);
           } else if (code2 <= 56319 && i + 1 < input2.length) {
-            const low = input2.charCodeAt(i + 1);
-            if (low >= 56320 && low <= 57343) {
-              output2 += percentEncodeNonAscii(65536 + (code2 - 55296 << 10) + (low - 56320));
+            const low2 = input2.charCodeAt(i + 1);
+            if (low2 >= 56320 && low2 <= 57343) {
+              output2 += percentEncodeNonAscii(65536 + (code2 - 55296 << 10) + (low2 - 56320));
               i++;
             } else {
               output2 += percentEncodeNonAscii(65533);
@@ -6458,11 +6458,11 @@ var require_format = __commonJS({
           }
           function getFormat(fmtDef) {
             const code2 = fmtDef instanceof RegExp ? (0, codegen_1.regexpCode)(fmtDef) : opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(schema)}` : void 0;
-            const fmt4 = gen.scopeValue("formats", { key: schema, ref: fmtDef, code: code2 });
+            const fmt5 = gen.scopeValue("formats", { key: schema, ref: fmtDef, code: code2 });
             if (typeof fmtDef == "object" && !(fmtDef instanceof RegExp)) {
-              return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt4}.validate`];
+              return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt5}.validate`];
             }
-            return ["string", fmtDef, fmt4];
+            return ["string", fmtDef, fmt5];
           }
           function validCondition() {
             if (typeof formatDef == "object" && !(formatDef instanceof RegExp) && formatDef.async) {
@@ -7124,8 +7124,8 @@ var require_limit = __commonJS({
             ref: self.formats,
             code: opts.code.formats
           });
-          const fmt4 = gen.const("fmt", (0, codegen_1._)`${fmts}[${fCxt.schemaCode}]`);
-          cxt.fail$data((0, codegen_1.or)((0, codegen_1._)`typeof ${fmt4} != "object"`, (0, codegen_1._)`${fmt4} instanceof RegExp`, (0, codegen_1._)`typeof ${fmt4}.compare != "function"`, compareCode(fmt4)));
+          const fmt5 = gen.const("fmt", (0, codegen_1._)`${fmts}[${fCxt.schemaCode}]`);
+          cxt.fail$data((0, codegen_1.or)((0, codegen_1._)`typeof ${fmt5} != "object"`, (0, codegen_1._)`${fmt5} instanceof RegExp`, (0, codegen_1._)`typeof ${fmt5}.compare != "function"`, compareCode(fmt5)));
         }
         function validateFormat() {
           const format = fCxt.schema;
@@ -7135,15 +7135,15 @@ var require_limit = __commonJS({
           if (typeof fmtDef != "object" || fmtDef instanceof RegExp || typeof fmtDef.compare != "function") {
             throw new Error(`"${keyword}": format "${format}" does not define "compare" function`);
           }
-          const fmt4 = gen.scopeValue("formats", {
+          const fmt5 = gen.scopeValue("formats", {
             key: format,
             ref: fmtDef,
             code: opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(format)}` : void 0
           });
-          cxt.fail$data(compareCode(fmt4));
+          cxt.fail$data(compareCode(fmt5));
         }
-        function compareCode(fmt4) {
-          return (0, codegen_1._)`${fmt4}.compare(${data}, ${schemaCode}) ${KWDs[keyword].fail} 0`;
+        function compareCode(fmt5) {
+          return (0, codegen_1._)`${fmt5}.compare(${data}, ${schemaCode}) ${KWDs[keyword].fail} 0`;
         }
       },
       dependencies: ["format"]
@@ -7172,8 +7172,8 @@ var require_dist = __commonJS({
         return ajv;
       }
       const [formats, exportName] = opts.mode === "fast" ? [formats_1.fastFormats, fastName] : [formats_1.fullFormats, fullName];
-      const list = opts.formats || formats_1.formatNames;
-      addFormats(ajv, list, formats, exportName);
+      const list2 = opts.formats || formats_1.formatNames;
+      addFormats(ajv, list2, formats, exportName);
       if (opts.keywords)
         (0, limit_1.default)(ajv);
       return ajv;
@@ -7185,11 +7185,11 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name2}"`);
       return f;
     };
-    function addFormats(ajv, list, fs, exportName) {
+    function addFormats(ajv, list2, fs, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
-      for (const f of list)
+      for (const f of list2)
         ajv.addFormat(f, fs[f]);
     }
     module.exports = exports = formatsPlugin;
@@ -7199,7 +7199,7 @@ var require_dist = __commonJS({
 });
 
 // src/version.ts
-var version = "0.16.0";
+var version = "0.23.0";
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/helpers/util.js
 var util;
@@ -16056,9 +16056,9 @@ var memo = {
     if (!bucket)
       return empty;
     handoff = void 0;
-    const entry = { value: empty, issues: null };
-    bucket.set(payload.value, entry);
-    open.push(entry);
+    const entry2 = { value: empty, issues: null };
+    bucket.set(payload.value, entry2);
+    open.push(entry2);
     return empty;
   },
   guard(inst) {
@@ -16132,16 +16132,16 @@ var memo = {
         const depth = open.length;
         const result2 = base2(payload, ctx);
         handoff = void 0;
-        const entry = open.length > depth ? open.pop() : void 0;
+        const entry2 = open.length > depth ? open.pop() : void 0;
         if (result2 instanceof Promise) {
           return result2.then((r) => {
-            if (entry)
-              entry.issues = r.issues.length ? cloneIssues(r.issues) : NO_ISSUES;
+            if (entry2)
+              entry2.issues = r.issues.length ? cloneIssues(r.issues) : NO_ISSUES;
             return r;
           });
         }
-        if (entry)
-          entry.issues = result2.issues.length ? cloneIssues(result2.issues) : NO_ISSUES;
+        if (entry2)
+          entry2.issues = result2.issues.length ? cloneIssues(result2.issues) : NO_ISSUES;
         return result2;
       };
       inst._zod.parse = wrapped;
@@ -20186,8 +20186,8 @@ function ko_default() {
 var capitalizeFirstCharacter = (text2) => {
   return text2.charAt(0).toUpperCase() + text2.slice(1);
 };
-function getUnitTypeFromNumber(number5) {
-  const abs = Math.abs(number5);
+function getUnitTypeFromNumber(number6) {
+  const abs = Math.abs(number6);
   const last = abs % 10;
   const last2 = abs % 100;
   if (last2 >= 11 && last2 <= 19 || last === 0)
@@ -24237,45 +24237,45 @@ var PATTERN_IS_COMPLETE = /* @__PURE__ */ new Set([
   "xid"
 ]);
 function generateStringFormatCheck(doc, ctx, def, accessor, needsValue = true) {
-  const fmt4 = def.format;
-  if (fmt4 === "base64") {
+  const fmt5 = def.format;
+  if (fmt5 === "base64") {
     const validator = addConstant(ctx, isValidBase64);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt4 === "base64url") {
+  if (fmt5 === "base64url") {
     const validator = addConstant(ctx, isValidBase64URL);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt4 === "jwt") {
+  if (fmt5 === "jwt") {
     const validator = addConstant(ctx, isValidJWT2);
     const alg = addConstant(ctx, def.alg ?? null);
     doc.write(`if (!${validator}(${accessor}, ${alg})) return INVALID;`);
     return accessor;
   }
-  if (fmt4 === "ipv6") {
+  if (fmt5 === "ipv6") {
     const validator = addConstant(ctx, isValidIPv6);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt4 === "cidrv6") {
+  if (fmt5 === "cidrv6") {
     const validator = addConstant(ctx, isValidCIDRv6);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt4 === "credit_card") {
+  if (fmt5 === "credit_card") {
     const validator = addConstant(ctx, isValidCreditCard);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt4 === "iban") {
+  if (fmt5 === "iban") {
     const validator = addConstant(ctx, isValidIBAN);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
   const formatDef = def;
-  if (fmt4 === "url" || fmt4 === "httpurl" || formatDef.normalize || formatDef.hostname !== void 0 || formatDef.protocol !== void 0) {
+  if (fmt5 === "url" || fmt5 === "httpurl" || formatDef.normalize || formatDef.hostname !== void 0 || formatDef.protocol !== void 0) {
     const parseConst = addConstant(ctx, validateURL);
     const defConst = addConstant(ctx, def);
     const trimVar = newVar(ctx);
@@ -24301,12 +24301,12 @@ function generateStringFormatCheck(doc, ctx, def, accessor, needsValue = true) {
   const customFn = def.fn;
   if (customFn) {
     if (isAsyncFunction(customFn))
-      throw new ZodCompileUnsupportedError(`async string format ${fmt4}`);
+      throw new ZodCompileUnsupportedError(`async string format ${fmt5}`);
     const fnConst = addConstant(ctx, customFn);
     doc.write(`if (!${fnConst}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (PATTERN_IS_COMPLETE.has(fmt4) && def.pattern) {
+  if (PATTERN_IS_COMPLETE.has(fmt5) && def.pattern) {
     const patternConst = addConstant(ctx, def.pattern);
     doc.write(`${patternConst}.lastIndex = 0;`);
     doc.write(`if (!${patternConst}.test(${accessor})) return INVALID;`);
@@ -26555,42 +26555,42 @@ function extractDefs(ctx, schema) {
   if (ctx.external && ctx.sharedDefsExtractedFor === ctx.external)
     return;
   const idToSchema = /* @__PURE__ */ new Map();
-  for (const entry of ctx.seen.entries()) {
-    const id = ctx.metadataRegistry.get(entry[0])?.id;
+  for (const entry2 of ctx.seen.entries()) {
+    const id = ctx.metadataRegistry.get(entry2[0])?.id;
     if (id) {
       const existing = idToSchema.get(id);
-      if (existing && existing !== entry[0]) {
+      if (existing && existing !== entry2[0]) {
         throw new Error(`Duplicate schema id "${id}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);
       }
-      idToSchema.set(id, entry[0]);
+      idToSchema.set(id, entry2[0]);
     }
   }
-  const makeURI = (entry) => {
+  const makeURI = (entry2) => {
     const defsSegment = ctx.target === "draft-2020-12" ? "$defs" : "definitions";
     if (ctx.external) {
-      const externalId = ctx.external.registry.get(entry[0])?.id;
+      const externalId = ctx.external.registry.get(entry2[0])?.id;
       const uriGenerator = ctx.external.uri ?? ((id2) => id2);
       if (externalId) {
         return { ref: uriGenerator(externalId) };
       }
-      const id = entry[1].defId ?? entry[1].schema.id ?? `schema${ctx.counter++}`;
-      entry[1].defId = id;
+      const id = entry2[1].defId ?? entry2[1].schema.id ?? `schema${ctx.counter++}`;
+      entry2[1].defId = id;
       return { defId: id, ref: `${uriGenerator("__shared")}#/${defsSegment}/${encodeJSONPointerSegment(id)}` };
     }
     const uriPrefix = `#`;
     const defUriPrefix = `${uriPrefix}/${defsSegment}/`;
-    if (entry[1] === root && !entry[1].schema.id) {
+    if (entry2[1] === root && !entry2[1].schema.id) {
       return { ref: uriPrefix };
     }
-    const defId = entry[1].schema.id ?? `__schema${ctx.counter++}`;
+    const defId = entry2[1].schema.id ?? `__schema${ctx.counter++}`;
     return { defId, ref: defUriPrefix + encodeJSONPointerSegment(defId) };
   };
-  const extractToDef = (entry) => {
-    if (entry[1].schema.$ref) {
+  const extractToDef = (entry2) => {
+    if (entry2[1].schema.$ref) {
       return;
     }
-    const seen = entry[1];
-    const { ref, defId } = makeURI(entry);
+    const seen = entry2[1];
+    const { ref, defId } = makeURI(entry2);
     seen.def = { ...seen.schema };
     if (defId)
       seen.defId = defId;
@@ -26601,8 +26601,8 @@ function extractDefs(ctx, schema) {
     schema2.$ref = ref;
   };
   if (ctx.cycles === "throw") {
-    for (const entry of ctx.seen.entries()) {
-      const seen = entry[1];
+    for (const entry2 of ctx.seen.entries()) {
+      const seen = entry2[1];
       if (seen.cycle) {
         throw new Error(`Cycle detected: #/${seen.cycle?.join("/")}/<root>
 
@@ -26610,31 +26610,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
     }
   }
-  for (const entry of ctx.seen.entries()) {
-    const seen = entry[1];
-    if (schema === entry[0]) {
-      extractToDef(entry);
+  for (const entry2 of ctx.seen.entries()) {
+    const seen = entry2[1];
+    if (schema === entry2[0]) {
+      extractToDef(entry2);
       continue;
     }
     if (ctx.external) {
-      const ext = ctx.external.registry.get(entry[0])?.id;
-      if (schema !== entry[0] && ext) {
-        extractToDef(entry);
+      const ext = ctx.external.registry.get(entry2[0])?.id;
+      if (schema !== entry2[0] && ext) {
+        extractToDef(entry2);
         continue;
       }
     }
-    const id = ctx.metadataRegistry.get(entry[0])?.id;
+    const id = ctx.metadataRegistry.get(entry2[0])?.id;
     if (id) {
-      extractToDef(entry);
+      extractToDef(entry2);
       continue;
     }
     if (seen.cycle) {
-      extractToDef(entry);
+      extractToDef(entry2);
       continue;
     }
     if (seen.count > 1) {
       if (ctx.reused === "ref") {
-        extractToDef(entry);
+        extractToDef(entry2);
       }
     }
   }
@@ -26816,12 +26816,12 @@ function finalize(ctx, schema) {
     });
   };
   if (!ctx.external || ctx.sharedEmitDoneFor !== ctx.external) {
-    for (const entry of [...ctx.seen.entries()].reverse()) {
-      flattenRef(entry[0]);
+    for (const entry2 of [...ctx.seen.entries()].reverse()) {
+      flattenRef(entry2[0]);
     }
     if (ctx.target !== "openapi-3.0") {
-      for (const entry of ctx.seen.entries()) {
-        compactTypeUnion(entry[1].def ?? entry[1].schema);
+      for (const entry2 of ctx.seen.entries()) {
+        compactTypeUnion(entry2[1].def ?? entry2[1].schema);
       }
     }
     for (const rewrite of ctx.deferred)
@@ -26868,8 +26868,8 @@ function finalize(ctx, schema) {
     delete result2.id;
   const defs = ctx.external?.defs ?? {};
   if (!ctx.external || ctx.sharedEmitDoneFor !== ctx.external) {
-    for (const entry of ctx.seen.entries()) {
-      const seen = entry[1];
+    for (const entry2 of ctx.seen.entries()) {
+      const seen = entry2[1];
       if (seen.def && seen.defId) {
         if (seen.def.id === seen.defId)
           delete seen.def.id;
@@ -27038,8 +27038,8 @@ var contributors = {
 function aggregateChecks(schema) {
   const agg = {};
   const def = schema._zod.def;
-  const list = schema._zod.traits.has("$ZodCheck") ? [schema, ...def.checks ?? []] : def.checks ?? [];
-  for (const ch of list)
+  const list2 = schema._zod.traits.has("$ZodCheck") ? [schema, ...def.checks ?? []] : def.checks ?? [];
+  for (const ch of list2)
     contributors[ch._zod.def.check]?.(agg, ch._zod.def);
   const bag = schema._zod.bag;
   if (bag.minimum !== void 0)
@@ -27481,13 +27481,13 @@ function stringifyKeyNames(bySchema, json2, visited) {
 var pendingRecords = /* @__PURE__ */ new WeakMap();
 function rewriteKeyNames(ctx) {
   const bySchema = /* @__PURE__ */ new Map();
-  for (const entry of ctx.seen.values()) {
-    if (entry.def && !bySchema.has(entry.schema))
-      bySchema.set(entry.schema, entry);
+  for (const entry2 of ctx.seen.values()) {
+    if (entry2.def && !bySchema.has(entry2.schema))
+      bySchema.set(entry2.schema, entry2);
   }
   const rewrites = /* @__PURE__ */ new Map();
-  for (const record3 of pendingRecords.get(ctx) ?? []) {
-    const seen = ctx.seen.get(record3);
+  for (const record4 of pendingRecords.get(ctx) ?? []) {
+    const seen = ctx.seen.get(record4);
     const names = (seen?.def ?? seen?.schema)?.propertyNames;
     if (!names || names === true || rewrites.has(names))
       continue;
@@ -27497,8 +27497,8 @@ function rewriteKeyNames(ctx) {
   }
   if (!rewrites.size)
     return;
-  for (const entry of ctx.seen.values()) {
-    for (const carrier of [entry.schema, entry.def]) {
+  for (const entry2 of ctx.seen.values()) {
+    for (const carrier of [entry2.schema, entry2.def]) {
       const rewritten = carrier && rewrites.get(carrier.propertyNames);
       if (rewritten)
         carrier.propertyNames = rewritten;
@@ -27692,8 +27692,8 @@ function toJSONSchema(input2, params) {
     const registry2 = input2;
     const ctx2 = initializeContext({ ...params, processors: allProcessors });
     const defs = {};
-    for (const entry of registry2._idmap.entries()) {
-      const [_, schema] = entry;
+    for (const entry2 of registry2._idmap.entries()) {
+      const [_, schema] = entry2;
       processSchema(schema, ctx2);
     }
     const schemas = {};
@@ -27703,8 +27703,8 @@ function toJSONSchema(input2, params) {
       defs
     };
     ctx2.external = external;
-    for (const entry of registry2._idmap.entries()) {
-      const [key2, schema] = entry;
+    for (const entry2 of registry2._idmap.entries()) {
+      const [key2, schema] = entry2;
       extractDefs(ctx2, schema);
       assignProp(schemas, key2, finalize(ctx2, schema));
     }
@@ -36992,6 +36992,39 @@ function scoreNotes(simulation) {
   ].filter((line) => !!line);
 }
 
+// src/types/optimization.ts
+var entry = external_exports.object({
+  cards: external_exports.array(external_exports.string()),
+  shape: external_exports.string(),
+  reason: external_exports.string(),
+  family: external_exports.number(),
+  estimate: external_exports.number(),
+  mean: external_exports.number(),
+  se: external_exports.number(),
+  n: external_exports.number(),
+  gross_sp: external_exports.number(),
+  spent: external_exports.number(),
+  details: external_exports.record(external_exports.string(), external_exports.number())
+});
+var OptimizationEvidence = external_exports.object({
+  job_id: external_exports.string().uuid(),
+  metric: external_exports.string(),
+  budget: external_exports.string(),
+  level: external_exports.enum(["confirmed", "simulated"]),
+  delta: external_exports.number(),
+  se: external_exports.number(),
+  expires: external_exports.number(),
+  winner: entry,
+  runner_up: entry,
+  stages: external_exports.array(external_exports.object({ decks: external_exports.number(), runs: external_exports.number() })),
+  analytical: external_exports.array(external_exports.number()),
+  calibration: external_exports.object({ rmse: external_exports.number(), held_out: external_exports.number(), training_decks: external_exports.number() }).optional(),
+  family: external_exports.record(external_exports.string(), external_exports.unknown()).optional(),
+  example: external_exports.record(external_exports.string(), external_exports.unknown()).optional(),
+  unsupported: external_exports.number(),
+  limitations: external_exports.array(external_exports.string())
+});
+
 // src/types/card-details.ts
 var Evaluation = external_exports.object({
   rarity: external_exports.string(),
@@ -37133,7 +37166,8 @@ var Variant = external_exports.object({ label: text, tradeoff: text });
 var BuildRecommendationSchema = Common.merge(Plan).extend({
   generated_at: external_exports.string().datetime(),
   evolution_review: strings.optional(),
-  ssr_screening: external_exports.object({ total_ssrs: external_exports.number(), owned_evaluated: external_exports.number(), rental_evaluated: external_exports.number(), excluded: external_exports.number(), complete: external_exports.boolean(), gaps: strings, objective: external_exports.string(), scenario_id: external_exports.string(), comprehensive_optimization: external_exports.literal(false) }).optional(),
+  optimization: OptimizationEvidence.optional(),
+  ssr_screening: external_exports.object({ level: external_exports.enum(["provisional", "screened", "analytical", "simulated", "confirmed"]).optional(), total_ssrs: external_exports.number(), owned_evaluated: external_exports.number(), rental_evaluated: external_exports.number(), excluded: external_exports.number(), complete: external_exports.boolean(), gaps: strings, objective: external_exports.string(), scenario_id: external_exports.string(), comprehensive_optimization: external_exports.literal(false) }).optional(),
   trainee: Trainee.extend({ lineup: Membership.optional() }),
   variants: external_exports.array(Variant.merge(Plan)).optional()
 }).strict();
@@ -37155,6 +37189,7 @@ var BuildInputSchema = Common.extend({
       "medium",
       "long"
     ]),
+    unique_level: external_exports.number().int().min(1).max(6).optional(),
     relevant_only: external_exports.boolean().optional(),
     reserve_sp: external_exports.number().int().min(0).optional(),
     rarity: external_exports.number().int().min(1).max(5).optional(),
@@ -37342,7 +37377,7 @@ function wireExtras(builds) {
 }
 
 // src/tools/build-view.ts
-import { readFile as readFile5 } from "node:fs/promises";
+import { readFile as readFile6 } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 // node_modules/.pnpm/@modelcontextprotocol+ext-apps@2.0.4_@modelcontextprotocol+client@2.3.1_@modelcontextpr_6f3bb4b01d2000973e21735ba5aa8489/node_modules/@modelcontextprotocol/ext-apps/dist/src/server/index.js
@@ -37522,16 +37557,16 @@ async function getRecord(config2, server3, kind, id) {
   const layout = ENTITY_LAYOUT[kind];
   const recordPath = assertPathWithin(root, path3.join(root, layout.folder, `${id}.json`));
   try {
-    const record3 = await readJsonCached(recordPath);
-    if (record3.kind !== kind || String(record3.id) !== id) return null;
-    if (kind === "skill" && record3.server === void 0 && record3.source?.table === "skill_data" && String(record3.source.row_id) === id && record3.kind_path === "skills") {
-      const localeMatches = server3 === "ja" ? !!record3.name_text?.ja : record3.name_text?.ja === null && record3.name_text?.en_source?.kind === "installed_master_text_data";
+    const record4 = await readJsonCached(recordPath);
+    if (record4.kind !== kind || String(record4.id) !== id) return null;
+    if (kind === "skill" && record4.server === void 0 && record4.source?.table === "skill_data" && String(record4.source.row_id) === id && record4.kind_path === "skills") {
+      const localeMatches = server3 === "ja" ? !!record4.name_text?.ja : record4.name_text?.ja === null && record4.name_text?.en_source?.kind === "installed_master_text_data";
       if (!localeMatches) return null;
       const [manifest, index] = await Promise.all([readManifest(config2, server3), readIndex(config2, server3, kind)]);
       if (manifest.coverage_status === "source_unavailable" || index.by_id[id] !== `skills/${id}.json`) return null;
-      return { ...record3, server: server3 };
+      return { ...record4, server: server3 };
     }
-    return record3.server === server3 ? record3 : null;
+    return record4.server === server3 ? record4 : null;
   } catch (error62) {
     if (error62.code === "ENOENT") return null;
     throw error62;
@@ -37606,8 +37641,8 @@ async function matchingIds(config2, server3, kind, query2) {
   }).sort((a, b) => scores.get(a) - scores.get(b) || (index.support_filters?.[a]?.character_id ?? 0) - (index.support_filters?.[b]?.character_id ?? 0) || a.localeCompare(b));
   return { ids, numeric, mark: kind === "skill" ? query2.match(/[◎○◯×]/u)?.[0]?.replace("\u25EF", "\u25CB") : void 0 };
 }
-function matchesSkillMark(record3, mark) {
-  return !mark || [record3.name, record3.name_text?.ja, record3.name_text?.en].some((name2) => typeof name2 === "string" && name2.replaceAll("\u25EF", "\u25CB").includes(mark));
+function matchesSkillMark(record4, mark) {
+  return !mark || [record4.name, record4.name_text?.ja, record4.name_text?.en].some((name2) => typeof name2 === "string" && name2.replaceAll("\u25EF", "\u25CB").includes(mark));
 }
 async function searchRecords(config2, server3, kind, query2, limit = 20, selectedManifest) {
   const manifest = selectedManifest ?? await readManifest(config2, server3);
@@ -37619,20 +37654,20 @@ async function searchRecords(config2, server3, kind, query2, limit = 20, selecte
   for (let start = 0; start < ids.length && summaries.length < cap; start += 8) {
     const group = ids.slice(start, start + 8);
     const records = await Promise.all(group.map((id) => getRecord(config2, server3, kind, id)));
-    for (const record3 of records) {
-      if (!record3 || !matchesSkillMark(record3, mark)) continue;
-      const id = String(record3.id);
+    for (const record4 of records) {
+      if (!record4 || !matchesSkillMark(record4, mark)) continue;
+      const id = String(record4.id);
       summaries.push({
         id,
         kind,
         server: server3,
-        name: typeof record3.name === "string" ? record3.name : null,
-        name_text: record3.name_text,
-        title_text: record3.title_text,
-        gametora: record3.gametora,
-        support_type: record3.support_type,
-        rarity_label: record3.rarity_label,
-        character_id: record3.character_id ?? record3.chara_id,
+        name: typeof record4.name === "string" ? record4.name : null,
+        name_text: record4.name_text,
+        title_text: record4.title_text,
+        gametora: record4.gametora,
+        support_type: record4.support_type,
+        rarity_label: record4.rarity_label,
+        character_id: record4.character_id ?? record4.chara_id,
         record_path: `${ENTITY_LAYOUT[kind].folder}/${id}.json`,
         match_type: numeric ? "id" : "name"
       });
@@ -37652,7 +37687,23 @@ import { gzipSync, gunzipSync } from "node:zlib";
 // src/tools/jp-events.ts
 import path4 from "node:path";
 import { createHash } from "node:crypto";
-var eventModel = "jp-rust-target-v1";
+var eventModel = "jp-rust-target-v3";
+var scripts = {
+  30021: { intro: 2387, unlock: 2389, visits: [2390, 2391, 2392, 2393, 2394], training: 2388, new_year: 3475, finish: 2395, incomplete: 1985 },
+  30036: { intro: 4121, unlock: 4123, visits: [4124, 4125, 4126, 4127, 4128], training: 4122, new_year: 4129, finish: 4119, incomplete: 4118 },
+  30052: { intro: 7499, unlock: 7501, visits: [7503, 7504, 7505, 7506, 7507], training: 7500, new_year: 7508, finish: 7497, incomplete: 7496 },
+  30067: { intro: 7740, unlock: 7741, visits: [7745, 7746, 7747, 7748, 7749], training: 7743, new_year: 7752, finish: 7750, incomplete: 7751 },
+  30137: { intro: 10447, unlock: 10448, visits: [10452, 10453, 10454, 10455, 10456], training: 10450, new_year: 10459, finish: 10457, incomplete: 10458 },
+  30160: { intro: 11565, unlock: 11567, visits: [11569, 11570, 11571, 11572, 11573], finish: 11563, incomplete: 11562 },
+  30180: { intro: 12274, unlock: 12275, visits: [12280, 12281, 12282, 12283, 12284], training: 12277, finish: 12285, incomplete: 12286 },
+  30188: { intro: 12562, unlock: 12564, visits: [12566, 12567, 12568, 12569, 12570], training: 12563, new_year: 12571 },
+  30207: { intro: 13433, unlock: 13435, visits: [13437, 13438, 13439, 13440, 13441], training: 13434, new_year: 13442, finish: 13431, incomplete: 13430 },
+  30241: { intro: 14564, unlock: 14565, visits: [14569, 14570, 14571, 14572, 14573], training: 14567, new_year: 14576, finish: 14575, incomplete: 14574 },
+  // #16754 has no reviewed rewards. Model the unlock timing alone.
+  30257: { intro: 16737, visits: [16738, 16739, 16740, 16741, 16742], training: 16747, new_year: 16743, finish: 16744 },
+  30323: { intro: 20695, visits: [20696, 20697, 20698, 20699, 20700], training: 20705, new_year: 20701, finish: 20702 }
+};
+var nativeOuting = (id) => Object.hasOwn(scripts, id);
 async function readEvents(config2, manifest) {
   if (manifest.server !== "ja") return null;
   try {
@@ -37737,8 +37788,13 @@ function planEvents(data, trainee, cards, stars) {
   const supports = Object.fromEntries(
     [...new Set(cards)].sort((a, b) => a - b).map((id) => [id, data.supports[id] ?? { chain: [], common: [] }])
   );
+  const outings = Object.fromEntries(
+    Object.keys(supports).filter(nativeOuting).map((id) => [id, scripts[id]])
+  );
+  const outingIds = Object.values(outings).flatMap((script) => Object.values(script).flat());
   const outfit2 = stars >= 3 ? who.outfit : [];
   const ids = /* @__PURE__ */ new Set([
+    ...outingIds,
     ...Object.values(who.fixed),
     ...who.regular,
     ...outfit2,
@@ -37787,6 +37843,10 @@ function planEvents(data, trainee, cards, stars) {
       return [id, options];
     })
   );
+  for (const id of outingIds) {
+    if (!events2[id]?.length || !["friend", "group"].includes(data.events[id]?.feed ?? ""))
+      throw Error("Missing reviewed JP outing event #" + id);
+  }
   return {
     revision: eventRevision(data),
     source: [
@@ -37803,6 +37863,7 @@ function planEvents(data, trainee, cards, stars) {
       )
     ],
     payload: {
+      outings,
       supports,
       fixed: who.fixed,
       trainee: [...who.regular, ...outfit2],
@@ -37818,7 +37879,7 @@ import { join, resolve } from "node:path";
 import { mkdirSync, statSync } from "node:fs";
 
 // src/tools/presentation-guidance.ts
-var PRESENT_BUILD = "Before selecting any new or revised deck call build.screen_ssrs for the exact outfit, scenario, objective and target. Context pages and past results cannot define the pool. Inspect coverage, specialist rankings, all slot challengers, rental changes and simulated deltas. Pass screening and race_target when presenting. Incomplete scans are provisional. Never claim global optimization. Rank styles by usable outfit evolution ranks before raw career points. Use build.get_context saved_progress, evolution_fit and replacement triggers. Base styles can reverse. Fund prerequisites, check unlock conditions and never stack a base with its evolution. Before answering a build request, open the interactive Build View in this reply, even for a saved or unchanged deck. For one trainee call build.present_recommendation with six supports and put alternate decks in variants. For 2\u20135 trainees use one build.present_lineup or a single build.present_recommendation with additional_builds (cached schema: one constraints.preferences entry additional_builds= plus JSON of all remaining rows). For 6\u201310 same-server trainees or any requested split, present TWO complete groups of 1\u20135 sequentially. On call two set append_to to the first Build View UUID (cached: append_to=UUID as a preference on its first row). Verify Combined roster. Never combine unrelated results. Always attach BOTH original files for the full selection, including both groups, in the answer. Retrieve illustrated HTML and Markdown via build.get_report or the exact build.get_context topic=report= fallback in the receipt. Verify both before linking. Never replace the artwork with a text-only HTML export or rely on widget buttons. If explicitly asked to call build.present_recommendation once per finalist for 2\u20135 runners, link calls in order. Start with one constraints.preferences string lineup= followed by a JSON array of all ordered outfit ID strings. On each next call use the returned lineup=UUID instead. Never submit unlinked singles. Check final Widget roster count and IDs. On a lineup revision keep every trainee in order unless the user changes the roster. A selected trainee identifies the edit target. Each trainee needs five stat_priorities (Speed, Stamina, Power, Guts, Wit) with target (string or null) and a reason on each. Omit unchanged variant goals or repeat all five. Supply simulation for each deck including variants, using {job_id} or {runs_per_deck, estimated_finish} with mean and p10/p50/p90 for every stat and skill_points. Use unsimulated_reason for a static plan or explicitly untested variant. Cached tools can pass simulations= followed by a JSON array of those objects in deck order (primary first), or a JSON object with unsimulated_reason, as one constraints.preferences entry per trainee. Use report_jobs for additional matching batches and report_tables for priced steps, shortlist and team decisions. Cached tools can use report_jobs= and report_tables= plus JSON arrays in preferences. Explain each choice, uncertainty, opportunity costs and when to switch. Use the widget's game artwork. Skip presentation for explanation-only or text-only requests.";
+var PRESENT_BUILD = "Before selecting any new or revised deck call build.screen_ssrs for the exact outfit, scenario, objective and target. Context pages and past results cannot define the pool. Inspect coverage, specialist rankings, all slot challengers, rental changes and simulated deltas. For JP 15 use build.optimize_deck and build.career_status. Pass the winning job_id as primary simulation with screening and race_target. Only report confirmation when attached by the server. Incomplete scans are provisional. Never claim global optimization. Rank styles by usable outfit evolution ranks before raw career points. Use build.get_context saved_progress, evolution_fit and replacement triggers. Base styles can reverse. Fund prerequisites, check unlock conditions and never stack a base with its evolution. Before answering a build request, open the interactive Build View in this reply, even for a saved or unchanged deck. For one trainee call build.present_recommendation with six supports and put alternate decks in variants. For 2\u20135 trainees use one build.present_lineup or a single build.present_recommendation with additional_builds (cached schema: one constraints.preferences entry additional_builds= plus JSON of all remaining rows). For 6\u201310 same-server trainees or any requested split, present TWO complete groups of 1\u20135 sequentially. On call two set append_to to the first Build View UUID (cached: append_to=UUID as a preference on its first row). Verify Combined roster. Never combine unrelated results. Always attach BOTH original files for the full selection, including both groups, in the answer. Retrieve illustrated HTML and Markdown via build.get_report or the exact build.get_context topic=report= fallback in the receipt. Verify both before linking. Never replace the artwork with a text-only HTML export or rely on widget buttons. If explicitly asked to call build.present_recommendation once per finalist for 2\u20135 runners, link calls in order. Start with one constraints.preferences string lineup= followed by a JSON array of all ordered outfit ID strings. On each next call use the returned lineup=UUID instead. Never submit unlinked singles. Check final Widget roster count and IDs. On a lineup revision keep every trainee in order unless the user changes the roster. A selected trainee identifies the edit target. Each trainee needs five stat_priorities (Speed, Stamina, Power, Guts, Wit) with target (string or null) and a reason on each. Omit unchanged variant goals or repeat all five. Supply simulation for each deck including variants, using {job_id} or {runs_per_deck, estimated_finish} with mean and p10/p50/p90 for every stat and skill_points. Use unsimulated_reason for a static plan or explicitly untested variant. Cached tools can pass simulations= followed by a JSON array of those objects in deck order (primary first), or a JSON object with unsimulated_reason, as one constraints.preferences entry per trainee. Use report_jobs for additional matching batches and report_tables for priced steps, shortlist and team decisions. Cached tools can use report_jobs= and report_tables= plus JSON arrays in preferences. Explain each choice, uncertainty, opportunity costs and when to switch. Use the widget's game artwork. Skip presentation for explanation-only or text-only requests.";
 
 // src/tools/reuse.ts
 var dir = join(homedir2(), ".local", "state", "uma-build-advisor", "jobs-v1");
@@ -37975,8 +38036,8 @@ async function saveEvidence(config2, n) {
   });
 }
 var upstream = "umasim-c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956";
-var modelBase = upstream + "/adapter-0.9.5/jp-rust-target-v1";
-var trialsModel = upstream + "/adapter-0.15.0/jp-rust-target-v2";
+var modelBase = upstream + "/career/" + eventModel;
+var trialsModel = upstream + "/trials/" + eventModel;
 async function experiment(config2, plan, settings) {
   const { input: input2, study, decks, caps } = plan;
   const revision2 = plan.eventPlan?.revision ?? "training";
@@ -38002,7 +38063,7 @@ async function experiment(config2, plan, settings) {
     draws: settings.session?.draws
   };
   const preview = JSON.stringify({ ...details, deck_count: cards.length, cards: cards.slice(0, 3) });
-  const fingerprint2 = digest({
+  const fingerprint3 = digest({
     owner,
     catalog,
     model,
@@ -38018,13 +38079,13 @@ async function experiment(config2, plan, settings) {
     study
   });
   const d = await connect();
-  function record3(id) {
+  function record4(id) {
     d.prepare("INSERT INTO experiments VALUES(?,?,?,?,?,?,?,?,?,?)").run(
       id,
       owner,
       catalog,
       model,
-      fingerprint2,
+      fingerprint3,
       input2.trainee_id,
       input2.scenario_id,
       objective,
@@ -38037,12 +38098,12 @@ async function experiment(config2, plan, settings) {
       `SELECT j.id,j.state,j.result FROM experiments e JOIN jobs j ON j.id=e.id WHERE fingerprint=?
  AND ((${active}) OR (? AND state='completed' AND changed>?))
  ORDER BY state='completed',changed DESC,j.rowid DESC LIMIT 1`
-    ).get(fingerprint2, Number(!input2.fresh), Date.now() - 30 * day);
+    ).get(fingerprint3, Number(!input2.fresh), Date.now() - 30 * day);
   }
-  return { d, record: record3, match };
+  return { d, record: record4, match };
 }
 async function memoize(config2, plan, settings, run) {
-  const { d, match, record: record3 } = await experiment(config2, plan, settings);
+  const { d, match, record: record4 } = await experiment(config2, plan, settings);
   const hit = match();
   if (hit && hit.state !== "completed")
     throw Error("Matching job in progress. Use build.career_status with job_id " + String(hit.id));
@@ -38062,7 +38123,7 @@ async function memoize(config2, plan, settings, run) {
       total,
       JSON.stringify(data)
     );
-    record3(id);
+    record4(id);
     prune(d);
   });
   return { ...data, job_id: id, reused: false };
@@ -38140,18 +38201,18 @@ function boundedPage(items, response) {
   if (replyBytes(full) <= MCP_REPLY_BUDGET) return full;
   let best = response([]);
   if (replyBytes(best) > MCP_REPLY_BUDGET) throw new Error("The response metadata exceeds the safe MCP reply budget. Stored data is unchanged.");
-  let low = 1;
-  let high = items.length - 1;
+  let low2 = 1;
+  let high2 = items.length - 1;
   let fitted = 0;
-  while (low <= high) {
-    const middle = Math.floor((low + high) / 2);
+  while (low2 <= high2) {
+    const middle = Math.floor((low2 + high2) / 2);
     const candidate = response(items.slice(0, middle));
     if (replyBytes(candidate) <= MCP_REPLY_BUDGET) {
       best = candidate;
       fitted = middle;
-      low = middle + 1;
+      low2 = middle + 1;
     } else {
-      high = middle - 1;
+      high2 = middle - 1;
     }
   }
   if (items.length && !fitted) throw new Error("One record exceeds the safe MCP reply budget. Stored data is unchanged; ownership is not empty.");
@@ -38285,7 +38346,198 @@ async function collectRows(config2, rows, step) {
 }
 
 // src/tools/presentation-results.ts
-import { createHash as createHash4 } from "node:crypto";
+import { createHash as createHash5 } from "node:crypto";
+
+// src/tools/optimization.ts
+import { createHash as createHash4, randomUUID as randomUUID3 } from "node:crypto";
+import { statSync as statSync3 } from "node:fs";
+import { homedir as homedir7 } from "node:os";
+import { join as join7 } from "node:path";
+
+// src/tools/rating.ts
+var statTable = new Int32Array(2501);
+var low = [
+  5,
+  8,
+  10,
+  13,
+  16,
+  18,
+  21,
+  24,
+  26,
+  28,
+  29,
+  30,
+  31,
+  33,
+  34,
+  35,
+  39,
+  41,
+  42,
+  43,
+  52,
+  55,
+  66,
+  68,
+  68
+];
+var high = [
+  79,
+  80,
+  81,
+  83,
+  84,
+  85,
+  86,
+  88,
+  89,
+  90,
+  92,
+  93,
+  94,
+  96,
+  97,
+  98,
+  100,
+  101,
+  102,
+  103,
+  105,
+  106,
+  107,
+  109,
+  110,
+  111,
+  113,
+  114,
+  115,
+  117,
+  118,
+  119,
+  121,
+  122,
+  123,
+  124,
+  126,
+  127,
+  128,
+  130,
+  131,
+  132,
+  134,
+  135,
+  136,
+  138,
+  139,
+  140,
+  141,
+  143,
+  144,
+  145,
+  147,
+  148,
+  149,
+  151,
+  152,
+  153,
+  155,
+  156,
+  157,
+  159,
+  160,
+  161,
+  162,
+  164,
+  165,
+  166,
+  168,
+  169,
+  170,
+  172,
+  173,
+  174,
+  176,
+  177,
+  178,
+  179,
+  181,
+  182,
+  182
+];
+for (let n = 1, total = 0; n < statTable.length; n++) {
+  total += n <= 1200 ? low[Math.floor(n / 50)] : n <= 2e3 ? high[Math.floor((n - 1200) / 10)] : 183 + Math.floor((n - 2001) / 25);
+  statTable[n] = Math.round(total / 10);
+}
+function statValue(n) {
+  return statTable[Math.max(0, Math.min(2500, Math.floor(n)))];
+}
+var tags = (s) => String(s?.raw_game_row?.tag_id ?? "").split("/").map(Number);
+var styles = ["nige", "senko", "sashi", "oikomi"];
+var distances = ["short", "mile", "middle", "long"];
+function aptitudeGrade(skill, apt) {
+  if (!(skill.grade_value_raw > 0)) return null;
+  let points2 = skill.grade_value_raw, denominator = 1;
+  const ids = tags(skill);
+  for (const [prefix, names, base2] of [
+    ["proper_running_style_", styles, 101],
+    ["proper_distance_", distances, 201]
+  ]) {
+    const relevant = names.filter((_, i) => ids.includes(base2 + i));
+    if (!relevant.length) continue;
+    const rates = relevant.map((k) => [0, 7, 8, 8, 8, 9, 9, 11, 11][apt?.[prefix + k] ?? 0]);
+    if (rates.some((rate) => !rate)) return null;
+    points2 *= Math.max(...rates);
+    denominator *= 10;
+  }
+  return Math.round(points2 / denominator);
+}
+var statNames = ["\u30B9\u30D4\u30FC\u30C9", "\u30B9\u30BF\u30DF\u30CA", "\u30D1\u30EF\u30FC", "\u6839\u6027", "\u8CE2\u3055"];
+var category = /* @__PURE__ */ new Map([
+  ["\u9003\u3052", 101],
+  ["\u5148\u884C", 102],
+  ["\u5DEE\u3057", 103],
+  ["\u8FFD\u8FBC", 104],
+  ["\u77ED\u8DDD\u96E2", 201],
+  ["\u30DE\u30A4\u30EB", 202],
+  ["\u4E2D\u8DDD\u96E2", 203],
+  ["\u9577\u8DDD\u96E2", 204]
+]);
+var effects = /* @__PURE__ */ new Map([
+  ["\u901F\u5EA6\u304C\u4E0A\u304C\u308B", [27, 22]],
+  ["\u52A0\u901F\u529B\u304C\u4E0A\u304C\u308B", [31]],
+  ["\u6301\u4E45\u529B\u304C\u56DE\u5FA9\u3059\u308B", [9]]
+]);
+function evolutionStatus(conditions, stats2, row, held) {
+  function check2(text2) {
+    const stat5 = /^基礎能力\[(.+)\]が(\d+)以上になる$/.exec(text2);
+    if (stat5 && statNames.includes(stat5[1])) return stats2[statNames.indexOf(stat5[1])] >= Number(stat5[2]);
+    if (text2 === "\u300C\u5207\u308C\u8005\u300D\u3092\u6301\u3064\u72B6\u614B\u3067\u80B2\u6210\u3092\u5B8C\u4E86\u3059\u308B") return row.events.fast_learner;
+    const count = /^＜(.+)＞のスキルを(\d+)個以上所持する$/.exec(text2);
+    if (count && category.has(count[1]))
+      return held.filter((s) => tags(s).includes(category.get(count[1]))).length >= Number(count[2]);
+    const effect = /^(.+)スキルを(\d+)個以上所持する$/.exec(text2);
+    if (effect && effects.has(effect[1])) {
+      const codes = effects.get(effect[1]);
+      return held.filter(
+        (s) => Object.entries(s.raw_game_row ?? {}).some(
+          ([k, v]) => k.startsWith("ability_type_") && codes.includes(Number(v)) && s.raw_game_row[k.replace("ability_type_", "float_ability_value_")] > 0
+        )
+      ).length >= Number(effect[2]);
+    }
+    return void 0;
+  }
+  if (!Array.isArray(conditions) || !conditions.length) return "unknown";
+  const groups2 = /* @__PURE__ */ new Map();
+  for (const condition of conditions) {
+    if (!Array.isArray(condition) || typeof condition[3] !== "string") return "unknown";
+    const [group, , , text2] = condition;
+    groups2.set(group, [...groups2.get(group) ?? [], check2(text2)]);
+  }
+  const pending2 = [...groups2.values()].filter((g) => !g.includes(true));
+  return pending2.some((g) => !g.includes(void 0)) ? "failed" : pending2.length ? "unknown" : "met";
+}
 
 // src/repositories/profile-reader.ts
 import path5 from "node:path";
@@ -38316,9 +38568,9 @@ function compactProfile(profile) {
   const cached2 = projections.get(profile);
   if (cached2) return cached2;
   const { source_unknown_fields, unknown_server_fields, raw_source_reference, ...fields } = profile;
-  const compact = (entry) => {
-    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return entry;
-    const { raw_value, ...normalized } = entry;
+  const compact = (entry2) => {
+    if (!entry2 || typeof entry2 !== "object" || Array.isArray(entry2)) return entry2;
+    const { raw_value, ...normalized } = entry2;
     return normalized;
   };
   const value2 = {
@@ -38374,12 +38626,12 @@ function outfitId(value2) {
 function level2(value2) {
   return typeof value2 === "number" && Number.isInteger(value2) && value2 >= 1 && value2 <= 5;
 }
-function traineeProgress(entry) {
-  if (!record2(entry) || entry.owned !== true || !record2(entry.raw_value)) return {};
-  const { card_id, rarity, talent_level } = entry.raw_value;
-  const id = outfitId(entry.trainee_outfit_id);
+function traineeProgress(entry2) {
+  if (!record2(entry2) || entry2.owned !== true || !record2(entry2.raw_value)) return {};
+  const { card_id, rarity, talent_level } = entry2.raw_value;
+  const id = outfitId(entry2.trainee_outfit_id);
   if (!id || id !== outfitId(card_id)) return {};
-  if (entry.rarity != null && entry.rarity !== rarity || entry.awakening != null && entry.awakening !== talent_level) return {};
+  if (entry2.rarity != null && entry2.rarity !== rarity || entry2.awakening != null && entry2.awakening !== talent_level) return {};
   return {
     ...level2(rarity) ? { rarity } : {},
     ...level2(talent_level) ? { awakening: talent_level } : {}
@@ -38409,9 +38661,9 @@ function regularAt(values, level3) {
   if (!keys.length || level3 == null) return { value: null };
   if (level3 < keys[0]) return { value: 0 };
   if (values[level3] != null) return { value: values[level3] };
-  const high = keys.findIndex((n) => n > level3);
-  if (high < 0) return { value: values[keys[keys.length - 1]] };
-  const a = keys[high - 1], b = keys[high];
+  const high2 = keys.findIndex((n) => n > level3);
+  if (high2 < 0) return { value: values[keys[keys.length - 1]] };
+  const a = keys[high2 - 1], b = keys[high2];
   return {
     value: Math.floor((values[a] * (b - level3) + values[b] * (level3 - a)) / (b - a)),
     estimated: values[a] !== values[b]
@@ -38808,9 +39060,9 @@ function statProfiles(terms) {
   for (const [i, axis] of axes2.entries()) {
     const cuts = [...axis].sort((a, b) => b - a);
     profiles = profiles.flatMap((p2) => cuts.map((cut, j2) => {
-      const high = cuts[j2 - 1] ?? Math.max(cut + 200, benchmark[i] + 1);
-      const typical = (i === 1 || i === 4) && axis.size > 2 ? (cut + high) / 2 : benchmark[i];
-      const value2 = Math.max(cut, Math.min(high - 1, typical));
+      const high2 = cuts[j2 - 1] ?? Math.max(cut + 200, benchmark[i] + 1);
+      const typical = (i === 1 || i === 4) && axis.size > 2 ? (cut + high2) / 2 : benchmark[i];
+      const value2 = Math.max(cut, Math.min(high2 - 1, typical));
       return { min: [...p2.min, cut], stats: [...p2.stats, value2] };
     }));
   }
@@ -38819,9 +39071,9 @@ function statProfiles(terms) {
 function projectStats(raw, caps) {
   return caps.map((cap, i) => Math.min(cap, raw[i] <= 1200 ? raw[i] : 1200 + Math.floor((raw[i] - 1200) / 2)));
 }
-function energy(win, runner, style, mood, ground) {
+function energy(win, runner2, style, mood, ground) {
   function effective(i) {
-    const x = runner[i] ?? benchmark[i];
+    const x = runner2[i] ?? benchmark[i];
     return Math.max(1, Math.floor((x <= 1200 ? x : 1200 + Math.floor((x - 1200) / 2)) * mood));
   }
   const speed = effective(0), sta = effective(1), guts = effective(3), wit = effective(4);
@@ -38970,18 +39222,18 @@ var weights = [
 ];
 
 // src/tools/activation.ts
-var category = external_exports.number().int().min(1).max(4).optional();
+var category2 = external_exports.number().int().min(1).max(4).optional();
 var RaceConditions = external_exports.object({
   mood: external_exports.enum(["awful", "bad", "normal", "good", "great"]).optional(),
-  season: category.describe("1 spring, 2 summer, 3 autumn, 4 winter"),
-  weather: category.describe("1 sunny, 2 cloudy, 3 rain, 4 snow"),
-  ground_condition: category.describe("1 firm, 2 good, 3 soft, 4 heavy")
+  season: category2.describe("1 spring, 2 summer, 3 autumn, 4 winter"),
+  weather: category2.describe("1 sunny, 2 cloudy, 3 rain, 4 snow"),
+  ground_condition: category2.describe("1 firm, 2 good, 3 soft, 4 heavy")
 }).strict();
-var distances = ["sprint", "mile", "medium", "long"];
-var styles = ["front", "pace", "late", "end"];
+var distances2 = ["sprint", "mile", "medium", "long"];
+var styles2 = ["front", "pace", "late", "end"];
 var TargetFields = external_exports.object({
-  distance: external_exports.enum(distances).optional(),
-  style: external_exports.enum(styles).optional(),
+  distance: external_exports.enum(distances2).optional(),
+  style: external_exports.enum(styles2).optional(),
   surface: external_exports.enum(["turf", "dirt"]).optional(),
   course_id: ID.optional()
 }).strict();
@@ -38989,15 +39241,15 @@ async function resolveTarget(config2, t, objective, server3 = "ja") {
   const course2 = t.course_id ? await getRecord(config2, server3, "race_course", t.course_id) : null;
   if (t.course_id && !course2) throw Error("Unknown " + (server3 === "ja" ? "JP" : "Global") + " race course.");
   const d = course2?.distance_m;
-  const objectiveDistance = distances.indexOf(objective) + 1;
-  const distance = t.distance ? distances.indexOf(t.distance) + 1 : objectiveDistance || void 0;
+  const objectiveDistance = distances2.indexOf(objective) + 1;
+  const distance = t.distance ? distances2.indexOf(t.distance) + 1 : objectiveDistance || void 0;
   const courseType = d ? d <= 1400 ? 1 : d <= 1800 ? 2 : d <= 2400 ? 3 : 4 : void 0;
   const ground = t.surface ? t.surface === "turf" ? 1 : 2 : void 0;
   if (courseType && distance && courseType !== distance || course2 && ground && ground !== course2.ground_code_raw || objectiveDistance && distance !== objectiveDistance)
     throw Error("Conflicting objective, course or race target.");
   const context = {
     distance_type: courseType ?? distance,
-    running_style: t.style ? styles.indexOf(t.style) + 1 : void 0,
+    running_style: t.style ? styles2.indexOf(t.style) + 1 : void 0,
     ground_type: course2?.ground_code_raw ?? ground,
     rotation: course2?.turn_code_raw,
     course_distance: d,
@@ -39310,7 +39562,7 @@ async function activationModel(context, courseId, settings) {
     const profiles = settings.career ? statProfiles(terms) : [];
     const count = commonCounter(routes.map((route) => route.all));
     const carnival = !routes.length && skill.category_code === 101 && [501, 502].includes(r.ability_type_1_1);
-    let dynamic = false;
+    let dynamic2 = false;
     if (carnival) assumptions.add("Racing Carnival event bonus only");
     if (!routes.length && !carnival) fallback.add("missing condition");
     if (![0, 1].includes(r.activate_lot)) assumptions.add("missing lottery flag (assume Wit check)");
@@ -39353,7 +39605,7 @@ async function activationModel(context, courseId, settings) {
             for (const test of tests) {
               const { term, window, draw } = test;
               const [k, op, b] = term;
-              dynamic = true;
+              dynamic2 = true;
               const fixed = runnerChance(term, window, stats2, style, draw, mood, assumptions, settings.ground_condition);
               if (fixed !== void 0) {
                 if (fixed === 0 && (k.startsWith("base_") || k === "is_run_at_full_speed" || k === "run_at_full_speed_random"))
@@ -39437,7 +39689,7 @@ async function activationModel(context, courseId, settings) {
       count: override ? void 0 : count,
       heal: Object.keys(r).some((k) => k.startsWith("ability_type_") && r[k] === 9 && r[k.replace("ability_type_", "float_ability_value_")] > 0) || void 0,
       passive: skill.category_code === 0 || void 0,
-      dynamic: dynamic || void 0,
+      dynamic: dynamic2 || void 0,
       assumptions: !override && (possible || carnival) && assumptions.size ? [...assumptions] : void 0,
       fallback: !override && possible && fallback.size ? [...fallback] : void 0
     };
@@ -39478,7 +39730,9 @@ var Screen = external_exports.object({
   server: external_exports.enum(["ja", "global"]),
   trainee_id: ID,
   scenario_id: ID,
-  race_target: TargetFields.required({ style: true, distance: true, surface: true }),
+  race_target: TargetFields.required({ style: true, distance: true, surface: true }).extend({
+    conditions: RaceConditions.optional()
+  }),
   objective: external_exports.enum([
     "rating",
     "team_trials",
@@ -39490,6 +39744,9 @@ var Screen = external_exports.object({
     "long"
   ]),
   rarity: external_exports.number().int().min(1).max(5).optional(),
+  unique_level: external_exports.number().int().min(1).max(6).optional().describe(
+    "JP rating final unique level. Defaults to the rarity tier starting level. No unobserved level-ups assumed."
+  ),
   awakening: external_exports.number().int().min(1).max(5).optional(),
   factors: external_exports.array(
     external_exports.object({
@@ -39518,7 +39775,7 @@ var axes = [
 var cache = /* @__PURE__ */ new Map();
 var snapshots = /* @__PURE__ */ new Map();
 function snapshot2(root, ids, skills3, course2) {
-  const hash2 = createHash3("sha256");
+  const hash3 = createHash3("sha256");
   for (const file2 of [
     "manifest",
     "indexes/build_evidence",
@@ -39529,13 +39786,14 @@ function snapshot2(root, ids, skills3, course2) {
     ...course2 ? ["races/courses/" + course2] : []
   ]) {
     const f = statSync2(join4(root, file2 + ".json"), { throwIfNoEntry: false });
-    hash2.update(file2 + ":" + f?.ino + ":" + f?.ctimeMs + ":" + f?.size + ";");
+    hash3.update(file2 + ":" + f?.ino + ":" + f?.ctimeMs + ":" + f?.size + ";");
   }
-  const revision2 = hash2.digest("hex");
+  const revision2 = hash3.digest("hex");
   if (snapshots.get(root)?.revision !== revision2) snapshots.set(root, { revision: revision2, records: /* @__PURE__ */ new Map() });
   return snapshots.get(root);
 }
-async function screen(config2, x) {
+async function screen(config2, x, inheritance) {
+  if (inheritance && x.server !== "ja") throw Error("Starting inheritance is only modeled for JP.");
   const { server: server3 } = x;
   if (x.constraints?.rental_count === 0 && (!x.constraints.exception_reason || x.constraints.rental_id))
     throw Error("No rental requires exception_reason and no rental_id.");
@@ -39575,6 +39833,7 @@ async function screen(config2, x) {
       manifest.source,
       manifest.generated_at_utc,
       index.support_filters,
+      inheritance,
       extra?.master_sha256,
       library && eventRevision(library),
       saved?.supports,
@@ -39597,15 +39856,32 @@ async function screen(config2, x) {
     saved,
     extra,
     library,
-    source.records
+    source.records,
+    inheritance
   );
   if (cache.size >= 12) cache.delete(cache.keys().next().value);
-  const scan = { ...result2, progression };
+  const scan = {
+    ...result2,
+    progression,
+    revision: createHash3("sha256").update(
+      JSON.stringify([
+        source.revision,
+        manifest.source,
+        extra?.master_sha256,
+        library && eventRevision(library),
+        saved?.supports,
+        saved?.partial_sections,
+        who,
+        scenario,
+        inheritance
+      ])
+    ).digest("hex")
+  };
   cache.set(key2, scan);
   return scan;
 }
-async function compute(config2, x, who, scenario, manifest, index, saved, extra, library, sourcesCache) {
-  function record3(kind, id) {
+async function compute(config2, x, who, scenario, manifest, index, saved, extra, library, sourcesCache, inheritance) {
+  function record4(kind, id) {
     const key2 = kind + id;
     if (!sourcesCache.has(key2))
       sourcesCache.set(
@@ -39621,26 +39897,49 @@ async function compute(config2, x, who, scenario, manifest, index, saved, extra,
   const context = await resolveTarget(config2, x.race_target, objective, server3);
   const activation2 = server3 === "ja" && objective === "team_trials" && context.distance_type && context.running_style && context.ground_type ? await activationModel(context, x.race_target.course_id, { career: true }).catch(() => null) : null;
   const tier = who.rarity_data?.find((t) => t.rarity === x.rarity);
-  const apt = tier?.aptitudes_raw;
+  const apt = { ...tier?.aptitudes_raw };
+  for (const [prefix, start, names] of [
+    ["proper_ground_", 11, ["turf", "dirt"]],
+    ["proper_distance_", 21, ["short", "mile", "middle", "long"]],
+    ["proper_running_style_", 31, ["nige", "senko", "sashi", "oikomi"]]
+  ]) {
+    names.forEach((name2, i) => {
+      const key2 = prefix + name2;
+      const stars = inheritance?.red_stars[start + i] ?? 0;
+      if (stars > 0 && apt[key2] && apt[key2] < 7)
+        apt[key2] = Math.min(7, apt[key2] + Math.min(4, Math.ceil(stars / 3)));
+    });
+  }
+  const inherited = new Set(Object.values(extra?.unique_links ?? {}).flat());
   const innate = new Set((tier?.skills ?? []).map((s) => s.skill_id));
   const native = new Set(
     (who.available_skills ?? []).filter((s) => s.need_rank <= x.awakening).map((s) => s.skill_id)
   );
+  const initialLevel = tier?.skills?.find((s) => s.slot === 1)?.skill_level;
+  const uniqueLevel = x.unique_level ?? initialLevel;
+  if (x.unique_level && (x.unique_level < (initialLevel ?? 1) || x.unique_level > (x.rarity < 3 ? 5 : 6)))
+    throw Error("Unique level outside this rarity tier's range.");
   const replacements = /* @__PURE__ */ new Map();
+  const requirements = /* @__PURE__ */ new Map();
   function add(base2, id) {
     replacements.set(base2, [...replacements.get(base2) ?? [], id]);
   }
-  for (const s of scenario?.special_skill_upgrades ?? []) add(s.base_skill_id, s.replacement_skill_id);
+  for (const s of scenario?.special_skill_upgrades ?? []) {
+    add(s.base_skill_id, s.replacement_skill_id);
+    requirements.set(s.replacement_skill_id, extra?.scenario_conditions[s.replacement_skill_id]);
+  }
   for (const u of extra?.outfit_upgrades[x.trainee_id] ?? [])
     if (u.rank <= x.awakening) {
+      requirements.set(u.skill_id, u.conditions);
       const base2 = who.available_skills?.filter((s) => s.need_rank === u.rank);
       if (base2?.length === 1) add(base2[0].skill_id, u.skill_id);
     }
   const records = /* @__PURE__ */ new Map();
   function load(id) {
-    if (!records.has(id)) records.set(id, record3("skill", String(id)));
+    if (!records.has(id)) records.set(id, record4("skill", String(id)));
     return records.get(id);
   }
+  for (const id of innate) await load(id);
   const offers = /* @__PURE__ */ new Map();
   const attributes = {
     distance_type: ["short", "mile", "middle", "long"],
@@ -39648,6 +39947,7 @@ async function compute(config2, x, who, scenario, manifest, index, saved, extra,
     ground_type: ["turf", "dirt"]
   };
   function grade2(s) {
+    if (server3 === "ja") return aptitudeGrade(s, apt);
     let multiplier = Infinity;
     for (const [, key2, n] of predicates(s).matchAll(/(distance_type|running_style|ground_type)==(\d+)/g)) {
       const level3 = apt?.["proper_" + key2.replace("_type", "") + "_" + attributes[key2][Number(n) - 1]];
@@ -39668,20 +39968,27 @@ async function compute(config2, x, who, scenario, manifest, index, saved, extra,
       (extra?.skill_groups[group] ?? []).filter((k) => extra.costs[k] > 0).map(load)
     );
     const steps = [];
-    const rank2 = s.raw_game_row?.group_rate;
+    const rank2 = inherited.has(id) && s.category_code === 5 ? 1 : s.raw_game_row?.group_rate;
     for (let i = 1; i < rank2; i++) {
       const lower = related.filter((r) => r?.raw_game_row?.group_rate === i && r?.rarity === 1);
       if (lower.length !== 1) break;
       const k = Number(lower[0].id);
       steps.push([k, extra.costs[k]]);
     }
-    if (steps.length === rank2 - 1 && extra && extra.costs[id] > 0) steps.push([id, extra.costs[id]]);
+    if ([1, 2].includes(s.rarity) && rank2 >= 1 && rank2 <= 3 && steps.length === rank2 - 1 && extra && extra.costs[id] > 0)
+      steps.push([id, extra.costs[id]]);
     else steps.length = 0;
+    const evolutions = [];
     let evolution = null;
     for (const k of replacements.get(id) ?? []) {
       const e = await load(k);
-      if (e && fit(e, context, true) !== "blocked" && grade2(e) != null)
-        evolution = Math.max(evolution ?? 0, grade2(e));
+      if (!e) continue;
+      const value2 = grade2(e);
+      if (value2 == null) continue;
+      const compatible2 = fit(e, context, true) !== "blocked";
+      if (compatible2) evolution = Math.max(evolution ?? 0, value2);
+      if (compatible2 || x.objective === "rating" && !x.relevant_only)
+        evolutions.push({ id: k, value: value2, conditions: requirements.get(k) });
     }
     const result2 = {
       id,
@@ -39694,12 +40001,14 @@ async function compute(config2, x, who, scenario, manifest, index, saved, extra,
       style: /running_style/.test(raw),
       gold: s.rarity === 2,
       evolution,
+      evolutions,
       native: native.has(id)
     };
     offers.set(id, result2);
     return result2;
   }
   for (const id of native) await offer(id);
+  for (const id of inheritance?.initial_hints ?? []) await offer(id);
   const ids = Object.keys(index.by_id), gaps = [];
   if (!saved?.supports || saved.partial_sections.includes("supports")) gaps.push("Inventory incomplete");
   if (ids.length !== manifest.counts?.support_cards || !ids.length) gaps.push("Catalog count mismatch");
@@ -39715,7 +40024,7 @@ async function compute(config2, x, who, scenario, manifest, index, saved, extra,
     }
   const catalog = [];
   for (let i = 0; i < ids.length; i += 24) {
-    const batch = await Promise.all(ids.slice(i, i + 24).map((id) => record3("support_card", id)));
+    const batch = await Promise.all(ids.slice(i, i + 24).map((id) => record4("support_card", id)));
     batch.forEach((c, j2) => {
       if (!c || !c.rarity_label) gaps.push("Missing support " + ids[i + j2]);
       else if (c.rarity_label === "SSR") catalog.push(c);
@@ -39737,7 +40046,7 @@ async function compute(config2, x, who, scenario, manifest, index, saved, extra,
     [1.2, 0.65, 1.2, 1, 1.1],
     [1.1, 1.05, 1.08, 1, 1],
     [1, 1.6, 1, 0.9, 1]
-  ][distances.indexOf(x.race_target.distance)] ?? [1, 1, 1, 1, 1];
+  ][distances2.indexOf(x.race_target.distance)] ?? [1, 1, 1, 1, 1];
   if (objective === "rating") weights2.fill(1);
   if (objective === "team_trials") weights2[4] *= 1.3;
   const cards = [], exclusions = [];
@@ -39855,8 +40164,8 @@ async function compute(config2, x, who, scenario, manifest, index, saved, extra,
         (a, s) => a + credit(s) * (s.value == null || !s.steps.length ? 1 : Math.max(s.value, s.evolution ?? 0) / s.steps.reduce((a2, v) => a2 + v[1], 0)),
         0
       );
-      const groups = [...new Set(useful.filter((s) => !s.native).map((s) => s.group))];
-      const complement = groups.length + sum((s) => s.gold) + combined;
+      const groups2 = [...new Set(useful.filter((s) => !s.native).map((s) => s.group))];
+      const complement = groups2.length + sum((s) => s.gold) + combined;
       const score = stats2.reduce((a, v, i) => a + v * weights2[i], 0) + efficiency * (objective === "team_trials" ? 2 : objective === "rating" ? 1.5 : 1) + complement * (objective === "competitive" ? 9 : 4);
       cards.push({
         id,
@@ -39875,7 +40184,7 @@ async function compute(config2, x, who, scenario, manifest, index, saved, extra,
         combined,
         efficiency,
         complement,
-        groups,
+        groups: groups2,
         skills: skills3,
         unknown: missing,
         basis: ev.basis,
@@ -39902,81 +40211,170 @@ async function compute(config2, x, who, scenario, manifest, index, saved, extra,
     gaps,
     complete: !gaps.length && catalog.length > 0 && rental_evaluated + exclusions.filter((e) => e.rental).length === catalog.length
   };
-  return { cards, coverage, setup: x, offers, native, innate, weights: weights2, caps, context };
+  for (const pending2 of records.values()) {
+    const s = await pending2;
+    if (s?.rarity === 1 && s.raw_game_row?.group_rate > 0 && (extra?.costs[s.id] ?? 0) > 0)
+      await offer(Number(s.id));
+  }
+  const skillRecords = /* @__PURE__ */ new Map();
+  for (const [id, pending2] of records) {
+    const record5 = await pending2;
+    if (record5) skillRecords.set(id, record5);
+  }
+  return {
+    cards,
+    coverage,
+    setup: x,
+    offers,
+    native,
+    innate,
+    weights: weights2,
+    caps,
+    context,
+    skillRecords,
+    uniqueLevel,
+    aptitudes: apt
+  };
 }
 
 // src/tools/valuation.ts
-function statValue(n) {
-  const points2 = [
-    0,
-    66,
-    181,
-    352,
-    577,
-    847,
-    1143,
-    1463,
-    1808,
-    2209,
-    2635,
-    3171,
-    3841,
-    4688,
-    5665,
-    6773,
-    8013
-  ];
-  if (n >= 1600) {
-    const t = (n - 1600) / 100;
-    return 8013 + 1306 * t + 66 * t * t;
+function solve(groups2, budget) {
+  const best = [...groups2.values()].map(
+    (choices) => choices.reduce((a, b2) => b2.value > a.value || b2.value === a.value && b2.cost < a.cost ? b2 : a)
+  );
+  if (best.reduce((n, o) => n + o.cost, 0) <= budget) return best;
+  const values = new Float64Array(budget + 1);
+  const history = [];
+  for (const choices of groups2.values()) {
+    const trace = new Uint16Array(budget + 1);
+    for (let b2 = budget; b2 >= 0; b2--) {
+      for (let j2 = 0; j2 < choices.length; j2++) {
+        const o = choices[j2];
+        if (b2 >= o.cost && values[b2 - o.cost] + o.value > values[b2]) {
+          values[b2] = values[b2 - o.cost] + o.value;
+          trace[b2] = j2 + 1;
+        }
+      }
+    }
+    history.push([choices, trace]);
   }
-  const i = Math.floor(n / 100);
-  return points2[i] + (points2[i + 1] - points2[i]) * (n / 100 - i);
+  let b = budget;
+  while (b > 0 && values[b - 1] === values[budget]) b--;
+  const selected = [];
+  for (const [choices, trace] of history.reverse()) {
+    const o = choices[trace[b] - 1];
+    if (o) {
+      selected.push(o);
+      b -= o.cost;
+    }
+  }
+  return selected.reverse();
 }
 function purchased(scan, row, caps) {
-  const levels = new Map(row.events.levels);
-  const groups = /* @__PURE__ */ new Map();
+  const levels = /* @__PURE__ */ new Map();
+  for (const [id, level3] of row.events.levels)
+    if (level3 > 0) levels.set(id, Math.max(levels.get(id) ?? 0, Math.min(5, level3)));
   const omitted = [];
   const { setup: x } = scan;
+  const rating = x.objective === "rating";
+  const unrestricted = rating && !x.relevant_only;
   const budget = Math.max(0, row.final[5] - x.reserve_sp);
-  for (const id of /* @__PURE__ */ new Set([...levels.keys(), ...scan.native])) {
+  const stats2 = projectStats(row.final, caps);
+  const access = /* @__PURE__ */ new Map();
+  for (const id of scan.native) access.set(id, "native");
+  for (const id of levels.keys()) access.set(id, "hint");
+  for (const id of [...access.keys()]) {
+    for (const [k] of scan.offers.get(id)?.steps ?? []) if (!access.has(k)) access.set(k, "prerequisite");
+  }
+  for (const [id, s] of scan.offers) {
+    if (!access.has(id) && s.steps.length === 2 && access.has(s.steps[0][0]) && scan.skillRecords?.get(id)?.rarity === 1 && scan.skillRecords.get(id)?.name_text?.ja?.endsWith("\u25CE"))
+      access.set(id, "normal upgrade");
+  }
+  const options = [];
+  for (const [id, source] of access) {
     if (scan.innate.has(id)) continue;
     const s = scan.offers.get(id);
     if (!s?.steps.length || s.value == null) {
       omitted.push(id);
       continue;
     }
-    if (s.compatible === "blocked" && (x.relevant_only || x.objective !== "rating") && !s.evolution) continue;
-    let cost = 0;
-    for (const [k, base2] of s.steps) {
-      if (scan.innate.has(k)) continue;
-      const discount = [0, 10, 20, 30, 35, 40][levels.get(k) ?? 0] + (row.events.fast_learner ? 10 : 0);
-      cost += Math.floor(base2 * (100 - discount) / 100);
-    }
+    const last = s.steps.reduce((n, [k], i) => scan.innate.has(k) ? i : n, -1);
+    const steps = s.steps.map(([k, base2], i) => {
+      const hint = levels.get(k) ?? 0;
+      const discount_percent = [0, 10, 20, 30, 35, 40][hint] + (row.events.fast_learner ? 10 : 0);
+      const learned = i <= last;
+      return {
+        id: k,
+        base: base2,
+        hint,
+        discount_percent,
+        learned,
+        cost: learned ? 0 : Math.floor(base2 * (100 - discount_percent) / 100)
+      };
+    });
+    const cost = steps.reduce((n, v) => n + v.cost, 0);
     if (!cost || cost > budget) continue;
-    const value2 = x.objective === "rating" ? s.value + 0.5 * Math.max(0, (s.evolution ?? 0) - s.value) : (s.gold ? 2 : 1) * (1 + Number(s.distance) * 0.25 + Number(s.style) * 0.25) * (s.compatible === "unknown" ? 0.5 : 1);
-    const choices = groups.get(s.group) ?? [];
-    choices.push({ cost, value: value2 });
-    groups.set(s.group, choices);
+    const value2 = rating ? s.value : (s.gold ? 2 : 1) * (1 + Number(s.distance) * 0.25 + Number(s.style) * 0.25) * (s.compatible === "unknown" ? 0.5 : 1);
+    options.push({ id, source, cost, value: value2, steps, final_id: id, evolutions: [] });
   }
-  const dp = new Float64Array(budget + 1);
-  for (const choices of groups.values())
-    for (let b = budget; b >= 0; b--)
-      for (const o of choices) if (b >= o.cost) dp[b] = Math.max(dp[b], dp[b - o.cost] + o.value);
-  let spent = budget;
-  while (spent > 0 && dp[spent - 1] === dp[budget]) spent--;
-  const stats2 = projectStats(row.final, caps);
-  const stat5 = stats2.reduce(
-    (a, n, i) => a + (x.objective === "rating" ? statValue(n) : scan.weights[i] * n),
-    0
-  );
+  function evaluate2(heldIds, candidates) {
+    const held = [...scan.innate, ...heldIds].flatMap((id) => scan.skillRecords?.get(id) ?? []);
+    const groups2 = /* @__PURE__ */ new Map();
+    for (const o of candidates) {
+      const s = scan.offers.get(o.id);
+      const blocked = s.compatible === "blocked" && !unrestricted;
+      const alternatives = s.evolutions ?? [];
+      const evolutions = alternatives.map((e) => ({
+        id: e.id,
+        status: evolutionStatus(e.conditions, stats2, row, held)
+      }));
+      const best = alternatives.filter((_, i) => evolutions[i].status === "met").sort((a, b) => b.value - a.value)[0];
+      if (blocked && !best) continue;
+      const evolve = best && (blocked || !rating || best.value > o.value);
+      const choice = {
+        ...o,
+        evolutions,
+        final_id: evolve ? best.id : o.id,
+        value: evolve && rating ? best.value : o.value
+      };
+      const g = groups2.get(s.group) ?? [];
+      g.push(choice);
+      groups2.set(s.group, g);
+    }
+    return groups2;
+  }
+  const first = solve(evaluate2([], options), budget);
+  const ids = (choices) => choices.map((o) => o.id);
+  function confirm(plan) {
+    const selected = new Set(ids(plan));
+    const purchases2 = [
+      ...evaluate2(
+        ids(plan),
+        options.filter((o) => selected.has(o.id))
+      ).values()
+    ].flat();
+    if (purchases2.length < plan.length) return confirm(purchases2);
+    return purchases2;
+  }
+  let purchases = confirm(first);
+  const total = (p2) => p2.reduce((a, v) => a + v.value, 0);
+  if (options.some((o) => scan.offers.get(o.id)?.evolutions?.length)) {
+    const second = confirm(solve(evaluate2(ids(purchases), options), budget));
+    if (total(second) > total(purchases)) purchases = second;
+  }
+  const stat5 = stats2.reduce((a, n, i) => a + (rating ? statValue(n) : scan.weights[i] * n), 0);
+  const unique = rating && x.server === "ja" ? (scan.uniqueLevel ?? 0) * (x.rarity < 3 ? 120 : 170) : 0;
+  const skills3 = total(purchases);
   return {
     stat: stat5,
-    spent,
-    skills: dp[budget],
+    unique,
+    unique_level: scan.uniqueLevel,
+    spent: purchases.reduce((n, p2) => n + p2.cost, 0),
+    skills: skills3,
     gross_sp: row.final[5],
     omitted,
-    score: stat5 + dp[budget] * (x.objective === "rating" ? 1 : 45)
+    purchases,
+    score: stat5 + unique + skills3 * (rating ? 1 : 45)
   };
 }
 
@@ -40118,9 +40516,9 @@ function search(s, reviewOnly = false) {
           specialization: trio.slice(0, 3).reduce((a, c) => a + c.combined * 2 + c.style + c.distance, 0)
         });
     }
-    const groups = automatic.sort((a, b) => b.specialization - a.specialization);
+    const groups2 = automatic.sort((a, b) => b.specialization - a.specialization);
     const blocks = Math.max(1, Math.floor(x.simulation_budget / 8));
-    for (const group of groups.slice(0, blocks)) {
+    for (const group of groups2.slice(0, blocks)) {
       if (matched.length >= 3 * blocks) break;
       if (!matched.some((d) => d[0].type === group.decks[0][0].type)) matched.push(...group.decks);
     }
@@ -40195,6 +40593,171 @@ function search(s, reviewOnly = false) {
   return { sorted, review, checked, initial, matched, rankings, inspected, matched_pairs };
 }
 
+// src/tools/adaptive.ts
+var mean = (a) => a.reduce((s, n) => s + n, 0) / a.length;
+function statistics(scores, metric) {
+  if (scores.length < 2 || !scores.every(Number.isFinite)) throw Error("Insufficient independent samples");
+  const n = scores.length, m = mean(scores), p2 = metric === "rating_p90" ? 0.9 : metric === "rating_p95" ? 0.95 : 0;
+  const sorted = scores.slice().sort((a, b) => a - b);
+  const quantile = (q) => sorted[Math.min(n - 1, Math.max(0, Math.ceil(n * q) - 1))];
+  const w = 1.96 * Math.sqrt(p2 * (1 - p2) / n);
+  const se = Math.sqrt(scores.reduce((s, v) => s + (v - m) ** 2, 0) / (n * (n - 1)));
+  return {
+    estimate: p2 ? quantile(p2) : m,
+    se: p2 ? Math.max(se, (quantile(p2 + w) - quantile(p2 - w)) / 3.92) : se,
+    mean: m,
+    n
+  };
+}
+function features(d, score) {
+  const groups2 = d.flatMap((c) => c.groups);
+  return [
+    score,
+    ...["Speed", "Stamina", "Power", "Guts", "Wit", "Pal", "Group"].map(
+      (t) => d.filter((c) => c.type === t).length
+    ),
+    ...["training", "combined", "efficiency", "complement", "sp", "attendance"].map(
+      (k) => d.reduce((a, c) => a + Number(c[k]), 0)
+    ),
+    new Set(groups2).size,
+    groups2.length - new Set(groups2).size
+  ];
+}
+function calibrate(rows, metric = "rating") {
+  if (rows.length < 12) return;
+  const data = rows.map((r) => ({ x: r.features, y: statistics(r.scores, metric).estimate }));
+  function fit2(train) {
+    const y = mean(train.map((r) => r.y)), mu = train[0].x.map((_, j2) => mean(train.map((r) => r.x[j2])));
+    const sd = mu.map((u, j2) => Math.sqrt(mean(train.map((r) => (r.x[j2] - u) ** 2))) || 1);
+    const z2 = (x) => x.map((v, j2) => (v - mu[j2]) / sd[j2]);
+    const xs = train.map((r) => z2(r.x)), res = train.map((r) => r.y - y), beta = mu.map(() => 0);
+    for (let pass = 0; pass < 40; pass++)
+      for (let j2 = 0; j2 < beta.length; j2++) {
+        let numerator = 0, denominator = 2;
+        xs.forEach((r, i) => {
+          numerator += r[j2] * (res[i] + beta[j2] * r[j2]);
+          denominator += r[j2] ** 2;
+        });
+        const change = numerator / denominator - beta[j2];
+        beta[j2] += change;
+        xs.forEach((r, i) => res[i] -= change * r[j2]);
+      }
+    return (x) => z2(x).reduce((s, v, j2) => s + v * beta[j2], y);
+  }
+  const validate2 = fit2(data.filter((_, i) => i % 5 !== 0)), held = data.filter((_, i) => i % 5 === 0);
+  return {
+    predict: fit2(data),
+    rmse: Math.sqrt(mean(held.map((r) => (r.y - validate2(r.x)) ** 2))),
+    held_out: held.length,
+    training_decks: data.length
+  };
+}
+function verifyWinner(winner, fingerprint3, cards) {
+  if (winner.fingerprint !== fingerprint3 || winner.cards.slice().sort().join() !== cards.slice().sort().join())
+    throw Error("Optimization evidence does not match the current setup, inventory or exact winning deck.");
+}
+
+// src/tools/exploration.ts
+function resolveDeck(s, cards) {
+  return cards.map((id) => {
+    const c = s.cards.find((c2) => code(c2) === id);
+    if (!c) throw Error("Stale support copy");
+    return c;
+  });
+}
+function explore(s, count, history = [], metric = "rating") {
+  const q = search(s, !!history.length);
+  for (const row of history.slice(0, 4)) q.review(resolveDeck(s, row.cards));
+  const possible = (d) => d.every((c) => !["Pal", "Group"].includes(c.type) || nativeOuting(c.id));
+  const pool = q.sorted().filter((r) => possible(r.deck)), seen = new Set(history.map((r) => key(resolveDeck(s, r.cards))));
+  const model = calibrate(history, metric);
+  const candidates = pool.filter((x) => !seen.has(key(x.deck))).map((x) => {
+    const f = features(x.deck, x.score);
+    return {
+      ...x,
+      f,
+      prediction: model?.predict(f) ?? x.score,
+      shape: shape(x.deck),
+      training: f[8],
+      efficiency: f[10],
+      specialist: f[9]
+    };
+  });
+  const selected = [];
+  function add(x, reason) {
+    if (!x || selected.length >= count || seen.has(key(x.deck))) return;
+    seen.add(key(x.deck));
+    selected.push({ cards: x.deck.map(code), features: x.f, reason: reason ?? x.reason, shape: x.shape });
+  }
+  for (const pair of q.matched)
+    add(
+      candidates.find((x) => key(x.deck) === key(pair)),
+      "controlled pair"
+    );
+  const ranked = candidates.slice().sort((a, b) => b.prediction - a.prediction);
+  add(ranked[0]);
+  if (history.length) {
+    const leader = resolveDeck(s, history[0].cards);
+    const singles = ranked.filter((x) => x.deck.filter((c) => leader.includes(c)).length === 5);
+    const partners = leader.filter((c) => !c.rental && leader.some((o) => o !== c && o.type === c.type));
+    for (const old of partners) {
+      const choices = singles.filter(
+        (x) => !x.deck.includes(old) && x.deck.some((c) => !leader.includes(c) && c.type === old.type)
+      );
+      const challenger = choices.find((x) => x.deck.some((c) => !leader.includes(c) && s.setup.inspect_ids.includes(c.id))) ?? choices.sort((a, b) => b.specialist - a.specialist)[0];
+      add(challenger, "matched specialist replacing " + code(old));
+    }
+    for (const old of leader)
+      add(
+        singles.find((x) => !x.deck.includes(old)),
+        "leader swap " + code(old)
+      );
+    add(
+      ranked.find((x) => x.deck.filter((c) => leader.includes(c)).length === 4),
+      "coordinated leader change"
+    );
+  }
+  const strata = /* @__PURE__ */ new Set();
+  for (const x of ranked) {
+    const role = x.deck.find((c) => c.rental)?.type ?? "none";
+    if (!strata.has(role)) {
+      strata.add(role);
+      add(x, "rental " + role);
+    }
+  }
+  const front = [];
+  for (const x of ranked) {
+    if (!front.some(
+      (v) => v.training >= x.training && v.efficiency >= x.efficiency && v.specialist >= x.specialist
+    ))
+      front.push(x);
+  }
+  const shapes = /* @__PURE__ */ new Set();
+  const diverse = ranked.filter((x) => !shapes.has(x.shape) && shapes.add(x.shape));
+  const distance = (x) => history[0]?.cards.filter((id) => !x.deck.some((c) => code(c) === id)).length;
+  const lanes = [
+    ranked,
+    front,
+    diverse,
+    candidates,
+    ranked.filter((x) => distance(x) === 1),
+    ranked.filter((x) => distance(x) === 2)
+  ];
+  for (let i = 0; i < ranked.length && selected.length < count; i++)
+    for (const lane of lanes)
+      add(lane[i], lane === front ? "Pareto specialist" : lane === diverse ? "distribution" : void 0);
+  return {
+    selected,
+    analytical: q.sorted().length,
+    unsupported: q.sorted().length - pool.length,
+    calibration: model && {
+      rmse: model.rmse,
+      held_out: model.held_out,
+      training_decks: model.training_decks
+    }
+  };
+}
+
 // src/tools/trials.ts
 var displayed = external_exports.number().int().min(1).max(9999).optional().describe("Displayed stat before mood. Omit for an estimate.");
 var p = external_exports.number().min(0).max(1);
@@ -40241,7 +40804,7 @@ async function trials(config2, x) {
   }
   if (new Set(x.skills.map((s) => s.id)).size !== x.skills.length)
     throw Error("Group repeat activations under one skill ID.");
-  const groups = /* @__PURE__ */ new Set();
+  const groups2 = /* @__PURE__ */ new Set();
   const context = target2 ? await resolveTarget(config2, target2) : void 0;
   if (target2 && (!context?.distance_type || !context?.ground_type))
     throw Error("Supply a JP course or both distance and surface.");
@@ -40256,9 +40819,9 @@ async function trials(config2, x) {
       const r = await getRecord(config2, x.server, "skill", s.id);
       if (!r || ![1, 2, 3, 4, 5, 6].includes(r.rarity))
         throw Error("Missing skill or scoring tier for #" + s.id);
-      if (r.group_id && groups.has(r.group_id))
+      if (r.group_id && groups2.has(r.group_id))
         throw Error("Supply only the final credited skill per skill group. Check #" + s.id);
-      if (r.group_id) groups.add(r.group_id);
+      if (r.group_id) groups2.add(r.group_id);
       const unique = [3, 4, 5].includes(r.rarity);
       if (unique !== (s.unique_level != null))
         throw Error("Specify unique_level only for intrinsic uniques. Check #" + s.id);
@@ -40341,15 +40904,15 @@ async function planSkills(config2, input2, base2, statCaps) {
   const context = await resolveTarget(config2, t, input2.objective);
   const idx = await readEvidence(config2, await readManifest(config2, "ja"));
   if (!idx) throw Error("Missing matching JP skill evidence.");
-  const ids = /* @__PURE__ */ new Set();
+  const ids = /* @__PURE__ */ new Set([200361, 200511, 202801, 202802, 210402]);
   for (const options of Object.values(base2.payload.events))
     for (const o of options) for (const b of o.branches) for (const h of b.hints) ids.add(h.id);
   let legacy = false;
   for (const id of Object.keys(base2.payload.supports)) {
     const card = await getRecord(config2, "ja", "support_card", id);
     if (!card) throw Error("Missing JP support #" + id);
-    if (["Pal", "Group"].includes(card.support_type) && id !== "30323") legacy = true;
-    if (id === "30323") for (const key2 of [202551, 202552, 204812]) ids.add(key2);
+    if (["Pal", "Group"].includes(card.support_type) && !nativeOuting(id)) legacy = true;
+    if (id === "30323") for (const key2 of [202551, 202552, 204811, 204812]) ids.add(key2);
     for (const h of hints(card)) if (h.skill_id) ids.add(Number(h.skill_id));
   }
   const scoring = t.team_trials ?? (input2.objective === "team_trials" && context.distance_type && context.running_style && context.ground_type ? {} : void 0);
@@ -40517,14 +41080,14 @@ function goldSummary(rows, plan, input2) {
   const counts3 = [], access = [];
   for (const r of rows) {
     const levels = new Map(r.events.levels);
-    const price = /* @__PURE__ */ new Map(), groups = /* @__PURE__ */ new Set();
+    const price = /* @__PURE__ */ new Map(), groups2 = /* @__PURE__ */ new Set();
     for (const id of r.events.forced) forced.set(id, (forced.get(id) ?? 0) + 1);
     for (const id of new Set(r.events.hints)) {
       const s = skillById.get(id);
       if (!s?.gold) continue;
       seen.set(id, (seen.get(id) ?? 0) + 1);
       if (s.fit !== "eligible") continue;
-      groups.add(s.group);
+      groups2.add(s.group);
       if (!s.steps || !levels.has(id)) continue;
       const cost = s.steps.reduce(
         (sum, k) => sum + Math.floor(
@@ -40541,7 +41104,7 @@ function goldSummary(rows, plan, input2) {
       n++;
     }
     counts3.push(n);
-    access.push(groups.size);
+    access.push(groups2.size);
   }
   const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
   return {
@@ -40581,7 +41144,7 @@ function trialsSummary(rows, plan) {
   for (const row of rows) {
     const b = row.events.purchase;
     if (!b) throw Error("Missing native purchase ledger.");
-    const groups = /* @__PURE__ */ new Set();
+    const groups2 = /* @__PURE__ */ new Set();
     let expected = 0;
     const stats2 = projectStats(row.final, budget.stat_caps);
     const roll = witRoll(stats2[4], budget.mood);
@@ -40595,10 +41158,10 @@ function trialsSummary(rows, plan) {
     for (const selected of picked) {
       const id = selected.id;
       const o = offers.get(id), s = index.get(id);
-      if (!o || !s || groups.has(o.group)) throw Error("Invalid scored skill group.");
+      if (!o || !s || groups2.has(o.group)) throw Error("Invalid scored skill group.");
       if (!o.available && !row.events.levels.some((h) => h[0] === id && h[1] > 0))
         throw Error("Scored a skill without access.");
-      groups.add(o.group);
+      groups2.add(o.group);
       skillCounts.set(id, (skillCounts.get(id) ?? 0) + 1);
       if (s.gold) {
         golds++;
@@ -40673,7 +41236,7 @@ async function inspectEvolutions(config2, server3, outfit2, index, target2, save
   const gates = await resolveTarget(config2, target2, void 0, server3);
   const load = (id) => getRecord(config2, server3, "skill", String(id));
   function perStyle(skill) {
-    return Object.fromEntries(styles.map((style, i) => [
+    return Object.fromEntries(styles2.map((style, i) => [
       style,
       skill ? fit(skill, { ...gates, running_style: i + 1 }, true) : "unknown"
     ]));
@@ -40699,7 +41262,7 @@ async function inspectEvolutions(config2, server3, outfit2, index, target2, save
   const unlocked = [...new Set(options.filter((o) => o.rank <= (awakening ?? 5)).map((o) => o.rank))];
   const intrinsic = tier?.skills?.find((s) => s.slot === 1)?.skill_id;
   const unique = perStyle(intrinsic ? await load(intrinsic) : null);
-  const byStyle = styles.map((style, i) => {
+  const byStyle = styles2.map((style, i) => {
     const apt = tier?.aptitudes_raw?.["proper_running_style_" + aptitudeKeys[i]];
     const certain = [], conditional2 = [], blocked = [];
     for (const rank2 of unlocked) {
@@ -40747,8 +41310,8 @@ async function evolutionFor(config2, server3, id, target2, assumed) {
     readProfile(config2, server3)
   ]);
   if (!outfit2) return;
-  const entry = profile.status === "available" ? profile.profile.trainees?.find((x) => String(x.trainee_outfit_id) === id) : void 0;
-  return inspectEvolutions(config2, server3, outfit2, index, target2, traineeProgress(entry), assumed);
+  const entry2 = profile.status === "available" ? profile.profile.trainees?.find((x) => String(x.trainee_outfit_id) === id) : void 0;
+  return inspectEvolutions(config2, server3, outfit2, index, target2, traineeProgress(entry2), assumed);
 }
 
 // src/tools/evolution-presentation.ts
@@ -40778,8 +41341,8 @@ function fromLabel(label2) {
     /\bend(?:[ -]?closer)?\b|\boikomi\b|追込/i
   ];
   return {
-    style: single(styles.filter((_, i) => patterns[i].test(label2))),
-    distance: single(distances.filter((d) => new RegExp("\\b" + d + "\\b", "i").test(label2))),
+    style: single(styles2.filter((_, i) => patterns[i].test(label2))),
+    distance: single(distances2.filter((d) => new RegExp("\\b" + d + "\\b", "i").test(label2))),
     surface: single(["turf", "dirt"].filter((s) => new RegExp("\\b" + s + "\\b", "i").test(label2)))
   };
 }
@@ -41010,14 +41573,17 @@ async function assembleBuild(config2, input2) {
     ...guide
   } = input2;
   const prior = _simulation && "job_id" in _simulation ? await completed(_simulation.job_id) : void 0;
+  const study = prior?.optimization ? prior.request : void 0;
   const experiment2 = prior ?? (_simulation && !("job_id" in _simulation) ? _simulation : void 0);
   const targetFields = {
     ...fromLabel(target2),
-    ...prior?.event_model?.race_target ?? (_simulation && "race_target" in _simulation ? _simulation.race_target : void 0),
+    ...study?.race_target ?? prior?.event_model?.race_target ?? (_simulation && "race_target" in _simulation ? _simulation.race_target : void 0),
     ...race_target
   };
   const inferred = /team trials/i.test(target2) ? "team_trials" : /rating|評価点/i.test(target2) ? "rating" : "competitive";
-  const objective = Screen.shape.objective.parse(screening?.objective ?? experiment2?.objective ?? inferred);
+  const objective = Screen.shape.objective.parse(
+    screening?.objective ?? study?.objective ?? experiment2?.objective ?? inferred
+  );
   const scenario_id = screening?.scenario_id ?? prior?.scenario_id ?? (/駿大祭|shuntaisai/i.test(scenario) ? "15" : /\bURA\b/i.test(scenario) ? "1" : /^\d+$/.test(scenario) ? scenario : "0");
   const scanned = await screen(config2, {
     server: server3,
@@ -41027,12 +41593,13 @@ async function assembleBuild(config2, input2) {
     race_target: targetFields,
     rarity: screening?.rarity ?? experiment2?.rarity,
     awakening: screening?.awakening ?? experiment2?.awakening,
-    factors: screening?.factors ?? experiment2?.factors ?? [],
+    factors: screening?.factors ?? study?.factors ?? experiment2?.factors ?? [],
     constraints,
     rental_lb: picks.find((p2) => p2.owned === false)?.limit_break ?? 4,
     inspect_ids: [],
-    reserve_sp: screening?.reserve_sp ?? 0,
-    relevant_only: screening?.relevant_only ?? false,
+    unique_level: screening?.unique_level ?? study?.unique_level,
+    reserve_sp: screening?.reserve_sp ?? study?.reserve_sp ?? 0,
+    relevant_only: screening?.relevant_only ?? study?.relevant_only ?? false,
     simulation_budget: 0,
     runs_per_deck: 20
   });
@@ -41060,13 +41627,13 @@ async function assembleBuild(config2, input2) {
   ]);
   const signatures = /* @__PURE__ */ new Set();
   const analytics = complete2 ? search(scanned, true) : void 0;
-  function plan(label2, list, guidance3) {
-    const deck2 = list.map(api.resolve);
+  function plan(label2, list2, guidance3) {
+    const deck2 = list2.map(api.resolve);
     api.validate(deck2, label2);
     const key2 = deck2.map((s) => [s.support_id, s.owned === false, s.limit_break, s.effective_level].join("/")).sort().join(",");
     if (signatures.has(key2)) throw Error(label2 + " repeats a deck. Omit duplicate variants.");
     signatures.add(key2);
-    for (const [i, p2] of list.entries()) {
+    for (const [i, p2] of list2.entries()) {
       if (!p2.comparisons?.length) continue;
       deck2[i].comparisons = p2.comparisons.map((c) => {
         const card = api.resolve(asPick(c, c.reason, p2));
@@ -41105,8 +41672,20 @@ async function assembleBuild(config2, input2) {
     };
   }
   const main = plan("Primary", picks, guide);
+  if (prior?.optimization)
+    matchEvidence(
+      config2,
+      prior.optimization,
+      scanned,
+      main.deck.map((c) => c.support_id + (c.owned === false ? "R" : "O") + "/" + c.limit_break)
+    );
+  const optimization = prior?.optimization && _simulation && "job_id" in _simulation ? OptimizationEvidence.parse({ ...prior.optimization, job_id: _simulation.job_id }) : void 0;
+  if (optimization?.level !== "confirmed" && /statistically confirmed|confirmed (?:optimal|winner|best)/i.test(JSON.stringify(input2)))
+    throw Error("Confirmation claim requires current decisive finalist evidence.");
   const recommendation = {
+    optimization,
     ssr_screening: {
+      level: optimization?.level ?? (!complete2 ? "provisional" : analytics?.checked.size ? "analytical" : "screened"),
       total_ssrs,
       owned_evaluated,
       rental_evaluated,
@@ -41294,14 +41873,14 @@ async function engine(payload, background = false) {
     busy = false;
   }
 }
-var mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+var mean2 = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 var round2 = (x) => Math.round(x * 10) / 10;
-var average = (a) => round2(mean(a));
+var average = (a) => round2(mean2(a));
 function distribution2(values, base2) {
   const sorted = [...values].sort((a, b) => a - b);
   const at = (p2) => sorted[Math.ceil(p2 * sorted.length) - 1];
   function varianceOfMean(xs) {
-    const m = mean(xs);
+    const m = mean2(xs);
     return xs.reduce((sum, n) => sum + (n - m) ** 2, 0) / (xs.length * (xs.length - 1));
   }
   return {
@@ -41310,7 +41889,7 @@ function distribution2(values, base2) {
     p50: at(0.5),
     p90: at(0.9),
     ...base2 ? {
-      delta: round2(mean(values) - mean(base2)),
+      delta: round2(mean2(values) - mean2(base2)),
       delta_se: round2(Math.sqrt(varianceOfMean(values) + varianceOfMean(base2)))
     } : {}
   };
@@ -41449,7 +42028,7 @@ async function prepare(config2, input2, optionalFrom = Infinity, trainingOnly = 
   const eventPlan = basePlan ? await planSkills(config2, input2, basePlan, caps) : void 0;
   if (eventPlan?.legacy && input2.race_target)
     throw Error(
-      "Target-aware events require Azuma or a deck without Pal/Group cards. Other outings use the original JVM without race_target."
+      "One or more Pal/Group cards lack a native JP outing script. These decks require the original JVM without race_target."
     );
   return { input: { ...input2, decks: kept }, decks, caps, eventPlan };
 }
@@ -41468,6 +42047,8 @@ function requestFor({ input: input2, decks, eventPlan }, runs) {
 }
 async function runChunk(plan, runs, background = false) {
   const decoded = await engine(requestFor(plan, runs), background);
+  if (!plan.eventPlan?.legacy && decoded?.model !== eventModel)
+    throw Error("Native career engine version mismatch. Install the matching simulator before running careers.");
   const result2 = external_exports.array(external_exports.array(sample).length(runs)).length(plan.decks.length).safeParse(decoded?.samples);
   if (!result2.success) throw Error("Incomplete simulation batch. No estimates available.");
   return result2.data;
@@ -41503,13 +42084,19 @@ function report({ input: input2, decks, caps, eventPlan }, result2) {
     event_model: {
       version: eventPlan.legacy ? "jp-gametora-v1-jvm" : eventModel,
       engine: eventPlan.legacy ? "JVM legacy outings" : "Rust",
+      outing_scripts: eventPlan.legacy ? void 0 : Object.keys(eventPlan.payload.outings ?? {}),
+      outing_limits: eventPlan.legacy ? void 0 : [
+        "First shared training starts the script. Unlock checks assume 5% below 60 bond and 50% thereafter. Repeat training events assume 40%. Group passion and visit order are approximate.",
+        ...eventPlan.payload.outings?.["30257"] ? ["#30257 unlock #16754 has no reviewed reward. Timing only."] : [],
+        ...eventPlan.payload.outings?.["30323"] ? ["#30323 unlock uses the upstream estimate. Partial ending omitted."] : []
+      ],
       race_target: input2.race_target,
       static_checks: eventPlan.legacy ? void 0 : eventPlan.context,
       source: eventPlan.source,
       revision: eventPlan.revision,
       schedule: "Fixed trainee turns 25, 40, 49. Approximate shuffled slots on eligible even turns before 72 outside scenario camps, 85% opportunity assumed. Uncalibrated. Up to six trainee and three common events. No off-deck events.",
       policy: eventPlan.legacy ? "Legacy JVM outing scripts and event policy. No target-aware gold estimates." : "Prefer clean compatible gold choices and continuing chains. Value usable hints and energy headroom, especially at low energy. Unknown odds use the lowest-scoring listed outcome and lower bounds. Partial options and chance-only effects, cures and negative skill acquisitions excluded.",
-      counts: "Scheduled events and native Azuma outing hints. Per-event option counts use source order. Hint counts are careers with a level gain, not skill purchases. Scenario and outings remain upstream. Chain completions require rewards applied for every step and are not game probabilities."
+      counts: "Option counts follow source order. Hint counts are careers with a level gain. Chain completion requires every reward. Event timing, energy tradeoffs, Group passion, outing order and unlock rates are estimates. Scenario-specific side effects outside Shuntaisai, some post-training or ending events, and exact skill-count gates are omitted or approximated."
     },
     model: "umasim ShuntaisaiActionSelector, independent random careers. Objective presets are experimental decision weights, not trained or calibrated scores.",
     objective: input2.objective ?? "default",
@@ -41552,6 +42139,587 @@ function report({ input: input2, decks, caps, eventPlan }, result2) {
       };
     })
   };
+}
+
+// src/tools/racing.ts
+import { readFile as readFile4 } from "node:fs/promises";
+import { homedir as homedir6 } from "node:os";
+import { join as join6 } from "node:path";
+var dynamic = /* @__PURE__ */ new Set([
+  "order",
+  "order_rate",
+  "hp_per",
+  "distance_diff_top",
+  "distance_diff_top_float",
+  "change_order_onetime",
+  "is_overtake",
+  "activate_count_all",
+  "base_speed",
+  "base_stamina",
+  "base_power",
+  "base_guts",
+  "base_wiz",
+  "weather",
+  "season",
+  "ground_condition"
+]);
+function rng(seed) {
+  let n = seed >>> 0;
+  return () => (n = Math.imul(n, 1664525) + 1013904223 >>> 0) / 4294967296;
+}
+function compile2(skill, grid, size) {
+  let unknown2 = false;
+  function predicate(expression) {
+    const groups2 = expression.replace(/distance_rate_after_random==(\d+)/g, "distance_rate>=$1").split("@").map((group) => {
+      const fixed = [], live = [];
+      let fallback = false;
+      for (const term of group.split("&").filter(Boolean)) {
+        const m = /^([a-z0-9_]+)(==|!=|>=|<=|>|<)(-?\d+)$/.exec(term);
+        if (!m || !(dynamic.has(m[1]) || Object.hasOwn(grid[0], m[1]))) {
+          unknown2 = fallback = true;
+          continue;
+        }
+        const [, key2, op, value2] = m;
+        const cutoff = key2 === "order_rate" ? Math.round(size * Number(value2) / 100) : Number(value2);
+        (dynamic.has(key2) ? live : fixed).push((p2) => compare(p2[key2], op, cutoff));
+      }
+      const metres = [];
+      for (let i = 0; i < grid.length; i++) if (fixed.every((f) => f(grid[i]))) metres.push(i);
+      return { metres, live, fallback, randomWindow: group.includes("random") };
+    });
+    return (random) => {
+      const checks = groups2.map(({ metres, live, fallback, randomWindow }) => {
+        let i = 0;
+        const eligible = randomWindow && metres.length ? [metres[Math.floor(random() * metres.length)]] : metres;
+        const enabled = !fallback || random() < 0.5;
+        return (start, end, state) => {
+          if (!enabled) return Infinity;
+          while (i < eligible.length && eligible[i] < start) i++;
+          return i < eligible.length && eligible[i] <= end && live.every((f) => f(state)) ? eligible[i] : Infinity;
+        };
+      });
+      return (start, end, state) => {
+        let earliest = Infinity;
+        for (const check2 of checks) earliest = Math.min(earliest, check2(start, end, state));
+        return earliest;
+      };
+    };
+  }
+  const raw = skill.raw_game_row ?? { ...skill.activation, ...skill.effect_components_raw };
+  const routes = [1, 2, 3].flatMap((n) => {
+    const gate = raw["precondition_" + n] ?? "", when = raw["condition_" + n] ?? "";
+    const effects2 = [];
+    for (let k = 1; k <= 3; k++) {
+      const tag = n + "_" + k, type = raw["ability_type_" + tag];
+      if (!type) continue;
+      if (raw["target_type_" + tag] !== 1 || ![1, 2, 3, 4, 5, 9, 22, 27, 31].includes(type)) {
+        unknown2 = true;
+        continue;
+      }
+      effects2.push({ type, value: raw["float_ability_value_" + tag] / 1e4 });
+    }
+    if (!gate && !when && !effects2.length) return [];
+    if (!gate && !when) unknown2 = true;
+    const before = gate ? predicate(gate) : null, trigger = predicate(when || (gate ? "" : "missing"));
+    const duration3 = Math.max(0, raw["float_ability_time_" + n] || 0) * grid.length / 1e7;
+    return [
+      (random) => {
+        const pre = before?.(random), match = trigger(random);
+        let ready = !pre;
+        return (start, end, state) => {
+          if (!ready) {
+            start = pre(start, end, state);
+            if (!Number.isFinite(start)) return;
+            ready = true;
+          }
+          return Number.isFinite(match(start, end, state)) ? { effects: effects2, duration: duration3 } : void 0;
+        };
+      }
+    ];
+  });
+  return { unknown: unknown2 || !routes.length, lot: raw.activate_lot !== 0, routes };
+}
+function runner(display2, style, mood, distance, random) {
+  const stats2 = display2.map((x) => Math.max(1, (x <= 1200 ? x : 1200 + (x - 1200) / 2) * mood));
+  const capacity = distance + 0.8 * stats2[1] * [0, 0.95, 0.89, 1, 0.995][style];
+  return {
+    speedFit: 1,
+    accelFit: 1,
+    stats: stats2,
+    style,
+    capacity,
+    hp: capacity,
+    x: -random() * 2,
+    v: 3,
+    form: (random() - 0.5) * 0.24,
+    finish: Infinity
+  };
+}
+function advance(r, d, slope, corner, ground, gap, speed, acceleration, t) {
+  const [s, , power, guts, wit] = r.stats, base2 = 22 - d / 1e3, late2 = r.x >= 2 * d / 3;
+  const pace = wit * Math.log10(wit / 10) / 55e4 - 325e-5;
+  const early = r.x < d / 6;
+  let target2 = late2 ? (base2 * ([0, 0.962, 0.975, 0.994, 1][r.style] + 0.01) + r.speedFit * Math.sqrt(s / 500)) * 1.05 + r.speedFit * Math.sqrt(500 * s) * 2e-3 + (450 * guts) ** 0.597 * 1e-4 : base2 * ((early ? [0, 1, 0.978, 0.938, 0.931] : [0, 0.98, 0.991, 0.998, 1])[r.style] + pace);
+  target2 += speed + r.form - (slope > 0 ? slope / 1e4 * 180 / power : slope / 1e5) - corner * 0.035;
+  if (gap < 1.6) target2 -= 0.25;
+  if (r.hp <= 0) target2 = base2 * 0.85;
+  const accelerating = late2 && r.v < target2 && r.hp > 0 && acceleration > 0;
+  const a = Math.max(
+    0.05,
+    6e-4 * r.accelFit * Math.sqrt(500 * power) + acceleration + (r.v < base2 * 0.85 ? 18 : 0)
+  );
+  r.v = Math.max(1, r.v + Math.max(-1.2, Math.min(a, target2 - r.v)));
+  const dt = Math.min(1, (d - r.x) / r.v);
+  r.hp -= dt * 20 * (ground >= 3 ? 1.02 : 1) * (r.v - base2 + 12) ** 2 / 144 * (late2 ? 1 + 200 / Math.sqrt(600 * guts) : 1);
+  r.x += dt * r.v;
+  if (r.x >= d - 1e-8) r.finish = t + dt;
+  return accelerating ? dt : 0;
+}
+function simulateField(track, style, conditions, mode, aptitudes = {}) {
+  const distance = aptitudes["proper_distance_" + ["short", "mile", "middle", "long"][track.distanceType - 1]] ?? 7;
+  const surface = aptitudes[track.surface === 1 ? "proper_ground_turf" : "proper_ground_dirt"] ?? 7;
+  const strategy = aptitudes["proper_running_style_" + ["nige", "senko", "sashi", "oikomi"][styles2.indexOf(style)]] ?? 7;
+  const d = track.distance, size = mode === "loh" ? 12 : 9, races = 12;
+  const grid = courseGrid(
+    { track_id: track.raceTrackId, turn_code_raw: track.turn, ground_code_raw: track.surface },
+    d,
+    { style },
+    track
+  );
+  const slopes = grid.map(
+    (_, i) => track.slopes.find((k) => i + 0.5 >= k.start && i + 0.5 < k.start + k.length)?.slope ?? 0
+  );
+  const mood = { awful: 0.96, bad: 0.98, normal: 1, good: 1.02, great: 1.04 }[conditions.mood ?? "normal"];
+  const cache2 = /* @__PURE__ */ new WeakMap();
+  return (stats2, skills3, seed) => {
+    const unknown_skills = [];
+    const plans = skills3.map((skill) => {
+      if (!cache2.has(skill)) cache2.set(skill, compile2(skill, grid, size));
+      const plan = cache2.get(skill);
+      if (plan.unknown) unknown_skills.push(Number(skill.id));
+      return plan;
+    });
+    let places = 0, wins = 0, points2 = 0, failures = 0, passes = 0, overlap = 0, fired = 0, time3 = 0;
+    for (let i = 0; i < races; i++) {
+      const random = rng(seed ^ Math.imul(i + 1, 2654435769));
+      const ground = conditions.ground_condition ?? 1;
+      const me = runner(stats2, styles2.indexOf(style) + 1, mood, d, random);
+      me.speedFit = [1, 0.1, 0.2, 0.4, 0.6, 0.8, 0.9, 1, 1.05][distance] ?? 1;
+      me.accelFit = ([1, 0.4, 0.5, 0.6, 1, 1, 1, 1, 1][distance] ?? 1) * ([1, 0.1, 0.3, 0.5, 0.7, 0.8, 0.9, 1, 1.05][surface] ?? 1);
+      me.stats[4] *= [1, 0.1, 0.2, 0.4, 0.6, 0.75, 0.85, 1, 1.1][strategy] ?? 1;
+      const rivals = Array.from({ length: size - 1 }, (_, j2) => {
+        const npc = mode === "loh" && j2 >= 5;
+        const strength = (npc ? 0.72 : 1) + (random() + random() - 1) * 0.18;
+        const rival = runner(
+          benchmark.map((x) => x * strength),
+          1 + Math.floor(random() * 4),
+          1,
+          d,
+          random
+        );
+        return { ...rival, boost: (npc ? 0.1 : 0.45) * random(), kick: random() * 0.32 };
+      });
+      const field = [me, ...rivals];
+      const state = {
+        season: conditions.season ?? 1 + Math.floor(random() * 4),
+        weather: conditions.weather ?? 1 + Math.floor(random() * 4),
+        ground_condition: ground,
+        base_speed: stats2[0],
+        base_stamina: stats2[1],
+        base_power: stats2[2],
+        base_guts: stats2[3],
+        base_wiz: stats2[4],
+        activate_count_all: 0
+      };
+      const pending2 = plans.filter((p2) => !p2.lot || random() < witRoll(stats2[4], mood)).map((p2) => p2.routes.map((f) => f(random)));
+      const active2 = [];
+      let previous = 0, start = 0;
+      for (let t = 0; t < d && !Number.isFinite(me.finish); t++) {
+        field.sort((a, b) => b.x - a.x);
+        const rank2 = field.indexOf(me) + 1, end = Math.max(0, Math.floor(me.x));
+        state.order = state.order_rate = rank2;
+        state.change_order_onetime = previous ? rank2 - previous : 0;
+        state.is_overtake = +(state.change_order_onetime < 0);
+        passes += Math.max(0, previous - rank2);
+        previous = rank2;
+        state.hp_per = 100 * me.hp / me.capacity;
+        state.distance_diff_top = field[0].x - me.x;
+        state.distance_diff_top_float = 10 * state.distance_diff_top;
+        for (let j2 = pending2.length - 1; j2 >= 0; j2--) {
+          for (const check2 of pending2[j2]) {
+            const hit = check2(start, end, state);
+            if (!hit) continue;
+            pending2.splice(j2, 1);
+            state.activate_count_all++;
+            fired++;
+            for (const effect of hit.effects) {
+              const { type, value: value2 } = effect;
+              if (type <= 5) {
+                me.stats[type - 1] = Math.max(1, me.stats[type - 1] + value2);
+                if (type === 2) {
+                  const gain = 0.8 * value2 * [0, 0.95, 0.89, 1, 0.995][me.style];
+                  me.capacity += gain;
+                  me.hp += gain;
+                }
+              } else if (type === 9) me.hp = Math.min(me.capacity, me.hp + value2 * me.capacity);
+              else active2.push({ effect, until: t + hit.duration });
+            }
+            break;
+          }
+        }
+        start = end + 1;
+        let speed = 0, accel = 0;
+        for (const { effect, until } of active2) {
+          const value2 = effect.value * Math.max(0, Math.min(1, until - t));
+          if (effect.type === 31) accel += value2;
+          else speed += value2;
+        }
+        for (let k = field.length - 1; k >= 0; k--) {
+          const r = field[k];
+          if (Number.isFinite(r.finish)) continue;
+          const m = Math.max(0, Math.floor(r.x)), gap = k ? field[k - 1].x - r.x : Infinity;
+          const rival = r;
+          const boost = r === me ? speed : rival.boost * (m > d / 2 ? 1 : 0.4);
+          const kick = r === me ? accel : m >= 2 * d / 3 && m < 2 * d / 3 + 120 ? rival.kick : 0;
+          const seconds = advance(r, d, slopes[m], +!!grid[m].corner, ground, gap, boost, kick, t);
+          if (r === me) overlap += seconds;
+        }
+      }
+      const place = 1 + rivals.filter((r) => r.finish < me.finish).length;
+      time3 += me.finish;
+      failures += +(me.hp <= 0);
+      places += place;
+      wins += +(place === 1);
+      points2 += [0, 100, 60, 40, 30, 20][place] ?? 10;
+    }
+    return {
+      score: mode === "cm" ? 100 * (wins / races) : mode === "loh" ? points2 / races : 100 * (size - places / races) / (size - 1),
+      expected_place: places / races,
+      win_chance: wins / races,
+      stamina_failure: failures / races,
+      overtakes: passes / races,
+      acceleration_overlap_s: overlap / races,
+      activations: fired / races,
+      finish_s: time3 / races,
+      field_size: size,
+      races,
+      unknown_skills
+    };
+  };
+}
+async function prepareRace(config2, scan, mode, caps = scan.caps) {
+  const { race_target: target2, server: server3 } = scan.setup;
+  if (server3 !== "ja") throw Error("Race simulation requires JP.");
+  if (!target2.course_id) throw Error("Competitive simulation requires course_id.");
+  const c = scan.context;
+  const file2 = join6(homedir6(), ".local/share/uma-build-advisor/career-0.15.0/data/geometry.json");
+  const track = JSON.parse(await readFile4(file2, "utf8"))[c.track_id]?.courses?.[target2.course_id];
+  if (!track || track.distance !== c.course_distance || track.turn !== c.rotation || track.surface !== c.ground_type || track.raceTrackId !== c.track_id || track.distanceType !== c.distance_type)
+    throw Error("No matching JP course geometry for competitive simulation.");
+  const race = simulateField(track, target2.style, target2.conditions ?? {}, mode, scan.aptitudes);
+  return (row, seed, limits = caps) => {
+    const ledger = purchased(scan, row, limits);
+    const ids = new Set(scan.innate);
+    for (const purchase of ledger.purchases) {
+      for (const step of purchase.steps) ids.delete(step.id);
+      ids.add(purchase.final_id);
+    }
+    const missing = [];
+    const skills3 = [...ids].flatMap((id) => {
+      const skill = scan.skillRecords.get(id);
+      if (!skill) missing.push(id);
+      return skill ? [skill] : [];
+    });
+    const result2 = race(projectStats(row.final, limits), skills3, seed);
+    return {
+      ...result2,
+      purchases: ledger.purchases,
+      spent: ledger.spent,
+      evolutions: ledger.purchases.filter((p2) => p2.id !== p2.final_id).length,
+      unknown_skills: [.../* @__PURE__ */ new Set([...result2.unknown_skills, ...missing, ...ledger.omitted])],
+      assumptions: [
+        "Uncalibrated one-second model, starting aptitudes (A when missing), normal mood and firm by default. Unspecified season/weather sampled uniformly.",
+        "Course #" + target2.course_id + " \xB7 " + target2.style + " \xB7 " + track.distance + " m \xB7 " + (target2.conditions?.mood ?? "normal") + " mood \xB7 ground " + (target2.conditions?.ground_condition ?? 1) + " \xB7 season " + (target2.conditions?.season ?? "sampled") + " \xB7 weather " + (target2.conditions?.weather ?? "sampled") + ".",
+        "Uniform strategies, synthetic rival boosts and \xB118% triangular spread around 2100/1400/1200/1200/1200. LoH includes six weaker NPCs. No team coordination.",
+        "One trigger per skill. Unknown predicates estimated at 50%, unsupported effects omitted. Current and target speed combined. Evolution unlocks depend on modeled purchase requirements.",
+        mode === "loh" ? "Assumed individual LoH placing points 100/60/40/30/20/10, no hero bonuses." : mode === "cm" ? "CM individual win percentage." : "Mean percentage of rivals beaten."
+      ]
+    };
+  };
+}
+
+// src/tools/inheritance.ts
+var capGains = (f) => stats.map((stat5) => f.filter((x) => x.stat === stat5).reduce((a, x) => a + [0, 4, 9, 16][x.stars], 0));
+var ancestors = (v) => (v.lineage?.succession_chara_array ?? []).filter((a) => [10, 20].includes(a.position_id));
+var groups = (v) => [v.factors, ...ancestors(v)].map((a) => a?.factor_info_array ?? []);
+function rankFamilies(veterans, records, s) {
+  const target2 = s.setup.race_target;
+  const red = [
+    target2.surface === "turf" ? 11 : 12,
+    21 + ["sprint", "mile", "medium", "long"].indexOf(target2.distance),
+    31 + ["front", "pace", "late", "end"].indexOf(target2.style)
+  ];
+  const parents = veterans.flatMap((v) => {
+    const id = String(v.veteran_id), outfit2 = String(v.trainee_outfit_id), ch = Math.floor(Number(outfit2) / 100);
+    if (!v.veteran_id || !ch || ch === Math.floor(Number(s.setup.trainee_id) / 100)) return [];
+    const factors = [], stars = {}, skills3 = /* @__PURE__ */ new Set(), initial = [];
+    let unknown2 = 0;
+    const family = ancestors(v);
+    if (family.length !== 2 || new Set(family.map((a) => a.position_id)).size !== 2) return [];
+    for (const [i, group] of groups(v).entries()) {
+      const before = factors.length;
+      for (const f of group) {
+        const r = records.get(Number(f.factor_id));
+        if (!r) {
+          unknown2++;
+          continue;
+        }
+        if (r.factor_type_raw === 1 && stats[r.factor_group_id - 1] && [1, 2, 3].includes(r.rarity))
+          factors.push({ stat: stats[r.factor_group_id - 1], stars: r.rarity });
+        if (r.factor_type_raw === 2) stars[r.factor_group_id] = (stars[r.factor_group_id] ?? 0) + r.rarity;
+        for (const effect of r.effects_raw ?? [])
+          if (effect.target_type === 41 && effect.value_1 > 0) {
+            skills3.add(effect.value_1);
+            if (i === 0 && r.factor_type_raw === 3) initial.push(effect.value_1);
+          }
+      }
+      if (factors.length !== before + 1) return [];
+    }
+    const wins = new Set(v.raw_value?.win_saddle_id_array ?? []);
+    return [
+      {
+        id,
+        outfit: outfit2,
+        ch,
+        factors,
+        stars,
+        skills: skills3,
+        initial,
+        wins,
+        unknown: unknown2,
+        grand: ancestors(v).map((a) => a.card_id)
+      }
+    ];
+  });
+  const best = [];
+  let checked = 0;
+  for (let i = 0; i < parents.length; i++)
+    for (let j2 = 0; j2 < i; j2++) {
+      const a = parents[i], b = parents[j2];
+      if (a.ch === b.ch || a.id === b.id) continue;
+      const factors = [...a.factors, ...b.factors];
+      if (factors.length !== 6) continue;
+      checked++;
+      const common_wins = [...a.wins].filter((k) => b.wins.has(k)).length;
+      const red_stars = { ...a.stars };
+      for (const [k, v] of Object.entries(b.stars)) red_stars[+k] = (red_stars[+k] ?? 0) + v;
+      const skill_ids = [.../* @__PURE__ */ new Set([...a.skills, ...b.skills])];
+      const score = factors.reduce((n, f) => n + s.weights[stats.indexOf(f.stat)] * [0, 5, 12, 21][f.stars], 0) + red.reduce((n, k) => n + Math.min(10, red_stars[k] ?? 0) * 2, 0) + common_wins + skill_ids.filter((k) => s.offers.get(k)?.compatible === "eligible").length;
+      if (best.length >= 20 && best[19].score >= score) continue;
+      best.push({
+        parents: [a.id, b.id],
+        outfits: [a.outfit, b.outfit],
+        grandparents: [...a.grand, ...b.grand],
+        factors,
+        red_stars,
+        skill_ids,
+        initial_hints: [.../* @__PURE__ */ new Set([...a.initial, ...b.initial])],
+        common_wins,
+        score,
+        unknown: a.unknown + b.unknown,
+        pairs_checked: 0,
+        limitations: [
+          "Shared wins and matching red stars are screening proxies for compatibility and aptitude. Exact relation points and random later inheritances unknown.",
+          "Direct green hints estimated at level one where priced. White skill factors show opportunities only."
+        ]
+      });
+      best.sort((a2, b2) => b2.score - a2.score);
+      best.length = Math.min(20, best.length);
+    }
+  const unique = /* @__PURE__ */ new Set();
+  return best.filter((f) => {
+    f.pairs_checked = checked;
+    const k = JSON.stringify([capGains(f.factors), f.initial_hints, f.red_stars]);
+    return !unique.has(k) && unique.add(k);
+  }).slice(0, 4);
+}
+async function lineages(config2, s) {
+  const p2 = await readProfile(config2, s.setup.server);
+  if (p2.status !== "available" || !p2.profile.veterans || p2.profile.partial_sections.includes("veterans"))
+    throw Error("Complete saved veterans required.");
+  const rows = p2.profile.veterans;
+  const ids = [
+    ...new Set(
+      rows.flatMap(
+        (v) => groups(v).flat().map((f) => Number(f.factor_id))
+      )
+    )
+  ];
+  const records = /* @__PURE__ */ new Map();
+  for (let i = 0; i < ids.length; i += 32)
+    await Promise.all(
+      ids.slice(i, i + 32).map(async (id) => {
+        const f = await getRecord(config2, s.setup.server, "inheritance_factor", String(id));
+        if (f) records.set(id, f);
+      })
+    );
+  const choices = rankFamilies(rows, records, s);
+  if (!choices.length) throw Error("No eligible saved pair with six blue factors.");
+  return choices;
+}
+
+// src/tools/optimization.ts
+var Optimize = Screen.omit({ simulation_budget: true, runs_per_deck: true }).extend({
+  server: external_exports.literal("ja"),
+  scenario_id: external_exports.literal("15"),
+  budget: external_exports.enum(["pilot", "standard", "deep"]).default("standard"),
+  metric: external_exports.enum(["mean", "rating_p90", "rating_p95", "cm", "loh", "inheritance"]).default("mean"),
+  saved_parents: external_exports.boolean().default(false),
+  fresh: external_exports.boolean().default(false)
+});
+var budgets = {
+  pilot: [
+    [12, 10],
+    [6, 20],
+    [3, 40],
+    [2, 60]
+  ],
+  standard: [
+    [60, 15],
+    [15, 50],
+    [5, 200],
+    [2, 500]
+  ],
+  deep: [
+    [150, 20],
+    [30, 50],
+    [10, 200],
+    [5, 1e3]
+  ]
+};
+var trial = ({ cards, features: features2, shape: shape2, reason }, family = 0) => ({
+  cards,
+  features: features2,
+  shape: shape2,
+  reason,
+  family,
+  scores: [],
+  spent: 0,
+  gross: 0,
+  details: {}
+});
+var hash2 = (v) => createHash4("sha256").update(
+  JSON.stringify(
+    v,
+    (_, o) => o && typeof o === "object" && !Array.isArray(o) ? Object.fromEntries(
+      Object.keys(o).sort().map((k) => [k, o[k]])
+    ) : o
+  )
+).digest("hex");
+function fingerprint2(config2, s) {
+  const { inspect_ids, simulation_budget, runs_per_deck, ...setup } = s.setup;
+  const root = join7(homedir7(), ".local/share/uma-build-advisor/career-0.15.0");
+  const files = [
+    "uma-career",
+    "data/geometry.json",
+    "data/support_card.txt",
+    "data/chara.txt",
+    "data/goal_race.txt",
+    "data/race.txt",
+    "data/team_member.txt"
+  ];
+  const mechanics = files.map((name2) => {
+    const f = statSync3(join7(root, name2), { throwIfNoEntry: false });
+    return [f?.ctimeMs, f?.size];
+  });
+  const factors = statSync3(join7(config2.publicRepoRoot, "data", setup.server, "indexes", "factors.json"), {
+    throwIfNoEntry: false
+  });
+  const profile = statSync3(join7(config2.privateRepoRoot, "profiles", setup.server, "current.json"), {
+    throwIfNoEntry: false
+  });
+  return hash2([version, s.revision, profile?.ctimeMs, profile?.size, setup, mechanics, factors?.ctimeMs]);
+}
+async function scanRequest(config2, r) {
+  const s = await screen(config2, Screen.parse({ ...Screen.strip().parse(r), simulation_budget: 40 }));
+  if (!s.coverage.complete) throw Error("Incomplete SSR screening. Check build.screen_ssrs.");
+  return s;
+}
+async function startOptimization(config2, r, online2) {
+  if (r.metric === "inheritance" && r.objective !== "rating")
+    throw Error("Farming uses the rating training policy");
+  if (r.metric.startsWith("rating") && r.objective !== "rating")
+    throw Error("Rating tails require rating objective");
+  if ((r.metric === "cm" || r.metric === "loh") && r.objective !== "competitive")
+    throw Error("CM and LoH require competitive objective");
+  if (r.objective === "competitive" && !r.race_target.course_id)
+    throw Error("Competitive simulation requires a course ID.");
+  if (r.saved_parents && r.factors.length) throw Error("Choose saved parents or manual factors");
+  const s = await scanRequest(config2, r), fp = fingerprint2(config2, s), owner = ownerKey(config2, "ja");
+  const families = r.saved_parents ? await lineages(config2, s) : [];
+  const identity2 = hash2([owner, fp, families, r.budget, r.metric, r.inspect_ids, r.saved_parents]);
+  const d = await connect(), sizes = budgets[r.budget], now = Date.now();
+  const total = sizes.reduce((a, [n, k]) => a + n * k, 0);
+  const count = Math.floor(sizes[0][0] * (r.budget === "pilot" ? 0.75 : 0.6));
+  const seeds = explore(s, count);
+  const field = seeds.selected.slice(0, Math.max(1, count - Math.max(0, families.length - 1))).map((seed, i) => trial(seed, i < 3 ? 0 : i % Math.max(1, families.length)));
+  if (field.length && families.length)
+    for (let i = 1; i < families.length && field.length < count; i++) field.push(trial(field[0], i));
+  if (field.length < 2) throw Error("Need two distinct supported alternatives");
+  const state = {
+    adaptive: true,
+    request: r,
+    fingerprint: fp,
+    families,
+    stage: 0,
+    field,
+    history: [],
+    analytical: [seeds.analytical],
+    expanded: false,
+    unsupported: seeds.unsupported
+  };
+  return transaction(d, () => {
+    const prior = !r.fresh && d.prepare(
+      "SELECT j.id FROM jobs j JOIN experiments e ON j.id=e.id WHERE e.fingerprint=? AND e.owner=? AND (" + active + " OR (state='completed' AND changed>?)) ORDER BY changed DESC LIMIT 1"
+    ).get(identity2, owner, now - 7 * 864e5);
+    if (prior) return { job_id: prior.id, reused: true, coverage: s.coverage };
+    if (!online2) throw Error("Background worker offline.");
+    if (Number(d.prepare("SELECT count(*) n FROM jobs WHERE " + active).get()?.n) >= 4)
+      throw Error("Queue full.");
+    const id = randomUUID3();
+    d.prepare("INSERT INTO jobs VALUES(?,?,?,'queued',?,0,?,NULL)").run(
+      id,
+      now,
+      now,
+      JSON.stringify(state),
+      total
+    );
+    d.prepare("INSERT INTO experiments VALUES(?,?,?,?,?,?,?,?,?,?)").run(
+      id,
+      owner,
+      s.revision,
+      version,
+      identity2,
+      r.trainee_id,
+      r.scenario_id,
+      r.objective,
+      "optimization",
+      JSON.stringify({ budget: r.budget, metric: r.metric })
+    );
+    return {
+      job_id: id,
+      reused: false,
+      coverage: s.coverage,
+      career_ceiling: total,
+      stages: sizes,
+      analytical: seeds.analytical,
+      follow_up: "build.career_status"
+    };
+  });
+}
+function matchEvidence(config2, e, s, cards) {
+  if (Date.now() > e.expires) throw Error("Expired optimization evidence.");
+  verifyWinner(e, fingerprint2(config2, s), cards);
 }
 
 // src/tools/refine.ts
@@ -41630,12 +42798,12 @@ async function design(config2, x) {
 }
 
 // src/tools/career-jobs.ts
-import { randomUUID as randomUUID3 } from "node:crypto";
-import { join as join6 } from "node:path";
+import { randomUUID as randomUUID4 } from "node:crypto";
+import { join as join8 } from "node:path";
 import { writeFileSync, readFileSync } from "node:fs";
 var Queue = Career.extend({ runs_per_deck: external_exports.number().int().min(10).max(5e3) });
 var JobId = external_exports.object({ job_id: external_exports.string().uuid() }).strict();
-var pid = join6(dir, "worker.pid");
+var pid = join8(dir, "worker.pid");
 function online() {
   try {
     const n = Number(readFileSync(pid, "utf8"));
@@ -41680,7 +42848,7 @@ async function refine2(config2, x) {
   };
 }
 async function submit(config2, plan, total) {
-  const { d, match, record: record3 } = await experiment(config2, plan, {
+  const { d, match, record: record4 } = await experiment(config2, plan, {
     weights: policies[plan.input.objective ?? "default"]
   });
   const { id, reused } = transaction(d, () => {
@@ -41691,10 +42859,10 @@ async function submit(config2, plan, total) {
     if (!online()) throw Error("Background worker offline.");
     if (Number(d.prepare("SELECT count(*) AS n FROM jobs WHERE " + active).get()?.n) >= 4)
       throw Error("Queue full. Check active jobs before retrying.");
-    const key2 = randomUUID3();
+    const key2 = randomUUID4();
     const now = Date.now();
     d.prepare("INSERT INTO jobs VALUES(?,?,?,'queued',?,0,?,NULL)").run(key2, now, now, text2, total);
-    record3(key2);
+    record4(key2);
     return { id: key2, reused: false };
   });
   return { ...await status(id), reused };
@@ -41780,7 +42948,7 @@ function jobContext(job, deck2) {
   const target2 = job.event_model?.race_target;
   const points2 = deck2.team_trials_points;
   if (points2 && target2) {
-    const trial = target2.team_trials ?? {};
+    const trial2 = target2.team_trials ?? {};
     const fields = {
       unique: "unique",
       place_probabilities: "finish",
@@ -41792,7 +42960,7 @@ function jobContext(job, deck2) {
       team_win: "team win"
     };
     points2.omitted = Object.entries(fields).filter(
-      ([key2]) => trial[key2] == null && !(key2 === "unique" && (points2.unique_skill_id || points2.unique_basis))
+      ([key2]) => trial2[key2] == null && !(key2 === "unique" && (points2.unique_skill_id || points2.unique_basis))
     ).map(([, label2]) => label2);
   }
   return {
@@ -41834,8 +43002,8 @@ async function completed(id) {
     raw.activation_model?.course_basis
   ];
   const canonical = JSON.stringify(setup, (_, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v);
-  const setup_id = createHash4("sha256").update(canonical).digest("base64url").slice(0, 22);
-  return { ...report2.data, setup_id, stage: confirmation ? "confirmation" : "batch" };
+  const setup_id = createHash5("sha256").update(canonical).digest("base64url").slice(0, 22);
+  return { ...report2.data, optimization: job.result.optimization, request: job.result.request, setup_id, stage: confirmation ? "confirmation" : "batch" };
 }
 function checkGoals(label2, goals) {
   const normalized = goals.map((g) => g.name.trim().toLowerCase());
@@ -41934,8 +43102,8 @@ function resultResolver() {
 }
 
 // src/tools/game-images.ts
-import { createHash as createHash5 } from "node:crypto";
-import { readFile as readFile4, realpath, stat as stat2 } from "node:fs/promises";
+import { createHash as createHash6 } from "node:crypto";
+import { readFile as readFile5, realpath, stat as stat2 } from "node:fs/promises";
 import path7 from "node:path";
 
 // src/repositories/shared-records.ts
@@ -41948,15 +43116,15 @@ async function japanCounterpart(config2, global) {
   if (global.kind === "support_card" && jp.support_type !== global.support_type) return null;
   return jp;
 }
-async function withSharedLinks(config2, record3) {
-  if (!record3 || record3.server !== "global" || record3.kind !== "support_card") return record3;
-  const jp = await japanCounterpart(config2, record3);
-  if (!jp) return record3;
-  const sameChain = record3.training_event_ids?.length > 0 && JSON.stringify(record3.training_event_ids) === JSON.stringify(jp.training_event_ids);
+async function withSharedLinks(config2, record4) {
+  if (!record4 || record4.server !== "global" || record4.kind !== "support_card") return record4;
+  const jp = await japanCounterpart(config2, record4);
+  if (!jp) return record4;
+  const sameChain = record4.training_event_ids?.length > 0 && JSON.stringify(record4.training_event_ids) === JSON.stringify(jp.training_event_ids);
   const skills3 = sameChain ? await readIndex(config2, "global", "skill").catch(() => null) : null;
   const candidates = (jp.event_skill_ids_gametora ?? []).filter((id) => skills3 && Object.hasOwn(skills3.by_id, id));
   return {
-    ...record3,
+    ...record4,
     jp_supplement: {
       gametora_url: jp.gametora?.url ?? null,
       ...candidates.length ? { possible_event_skill_ids: candidates, global_rewards_confirmed: false } : {}
@@ -42049,22 +43217,22 @@ async function readManifest2(assetRoot) {
 }
 async function resolveImage(request2, assetRoot, manifest) {
   const key2 = keyFor(request2);
-  const entry = manifest.assets[key2];
-  if (!entry) return { key: key2, status: "unavailable", reason: "No reviewed Japanese artwork is indexed for this exact catalog ID." };
-  if (entry.key !== key2 || entry.server !== request2.server || entry.kind !== request2.kind || String(entry.catalog_id) !== request2.catalog_id || entry.variant !== request2.variant) {
+  const entry2 = manifest.assets[key2];
+  if (!entry2) return { key: key2, status: "unavailable", reason: "No reviewed Japanese artwork is indexed for this exact catalog ID." };
+  if (entry2.key !== key2 || entry2.server !== request2.server || entry2.kind !== request2.kind || String(entry2.catalog_id) !== request2.catalog_id || entry2.variant !== request2.variant) {
     return { key: key2, status: "unresolved", reason: "The artwork manifest identity does not match the requested catalog record." };
   }
-  if (entry.status !== "available") {
-    const status2 = entry.status === "missing" || entry.status === "unresolved" ? entry.status : "unavailable";
-    return { key: key2, status: status2, reason: typeof entry.reason === "string" ? entry.reason : "No verified derivative is available." };
+  if (entry2.status !== "available") {
+    const status2 = entry2.status === "missing" || entry2.status === "unresolved" ? entry2.status : "unavailable";
+    return { key: key2, status: status2, reason: typeof entry2.reason === "string" ? entry2.reason : "No verified derivative is available." };
   }
-  if (entry.mime_type !== "image/webp" || typeof entry.relative_path !== "string" || !Number.isInteger(entry.width) || !Number.isInteger(entry.height) || !Number.isInteger(entry.bytes) || typeof entry.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(entry.sha256)) {
+  if (entry2.mime_type !== "image/webp" || typeof entry2.relative_path !== "string" || !Number.isInteger(entry2.width) || !Number.isInteger(entry2.height) || !Number.isInteger(entry2.bytes) || typeof entry2.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(entry2.sha256)) {
     return { key: key2, status: "unresolved", reason: "The artwork manifest entry is incomplete or uses an unsupported image format." };
   }
-  if (entry.width < 1 || entry.height < 1 || entry.width > MAX_IMAGE_DIMENSION || entry.height > MAX_IMAGE_DIMENSION || entry.bytes < 1 || entry.bytes > MAX_IMAGE_BYTES) {
+  if (entry2.width < 1 || entry2.height < 1 || entry2.width > MAX_IMAGE_DIMENSION || entry2.height > MAX_IMAGE_DIMENSION || entry2.bytes < 1 || entry2.bytes > MAX_IMAGE_BYTES) {
     return { key: key2, status: "unresolved", reason: "The image exceeds the supported encoded-size or decoded-dimension limit." };
   }
-  const candidate = safeAssetPath(assetRoot, entry.relative_path);
+  const candidate = safeAssetPath(assetRoot, entry2.relative_path);
   let rootReal;
   let fileReal;
   try {
@@ -42074,11 +43242,11 @@ async function resolveImage(request2, assetRoot, manifest) {
   }
   if (!isPathWithin(rootReal, fileReal)) return { key: key2, status: "unresolved", reason: "The indexed image resolves outside the configured asset directory." };
   const info = await stat2(fileReal);
-  if (!info.isFile() || info.size !== entry.bytes) return { key: key2, status: "unresolved", reason: "The image file size does not match its manifest." };
-  const bytes = await readFile4(fileReal);
-  if (createHash5("sha256").update(bytes).digest("hex") !== entry.sha256) return { key: key2, status: "unresolved", reason: "The image checksum does not match its manifest." };
+  if (!info.isFile() || info.size !== entry2.bytes) return { key: key2, status: "unresolved", reason: "The image file size does not match its manifest." };
+  const bytes = await readFile5(fileReal);
+  if (createHash6("sha256").update(bytes).digest("hex") !== entry2.sha256) return { key: key2, status: "unresolved", reason: "The image checksum does not match its manifest." };
   const actualDimensions = webpDimensions(bytes);
-  if (!actualDimensions || actualDimensions.width !== entry.width || actualDimensions.height !== entry.height || actualDimensions.width > MAX_IMAGE_DIMENSION || actualDimensions.height > MAX_IMAGE_DIMENSION) {
+  if (!actualDimensions || actualDimensions.width !== entry2.width || actualDimensions.height !== entry2.height || actualDimensions.width > MAX_IMAGE_DIMENSION || actualDimensions.height > MAX_IMAGE_DIMENSION) {
     return { key: key2, status: "unresolved", reason: "The image header dimensions do not match its manifest or exceed the supported limit." };
   }
   return {
@@ -42088,7 +43256,7 @@ async function resolveImage(request2, assetRoot, manifest) {
     mime_type: "image/webp",
     width: actualDimensions.width,
     height: actualDimensions.height,
-    sha256: entry.sha256,
+    sha256: entry2.sha256,
     data_base64: bytes.toString("base64")
   };
 }
@@ -42437,11 +43605,155 @@ function buildArt(builds) {
   return [...requests.values()];
 }
 
+// src/types/build-optimization.ts
+var number4 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
+var fmt2 = (n) => number4.format(n);
+var labels2 = {
+  cm: "CM win percentage",
+  loh: "LoH points",
+  rating_p90: "Rating P90",
+  rating_p95: "Rating P95",
+  inheritance: "Inheritance proxy"
+};
+var list = (value2) => Array.isArray(value2) ? value2 : [];
+var record3 = (value2) => value2 && typeof value2 === "object" && !Array.isArray(value2) ? value2 : {};
+function optimizationSections(build) {
+  const { ssr_screening: s, optimization: o } = build;
+  const sections = [];
+  if (s)
+    sections.push({
+      title: "SSR screening",
+      notes: [
+        `${fmt2(s.total_ssrs)} SSRs \xB7 ${fmt2(s.owned_evaluated)} owned copies evaluated \xB7 ${fmt2(s.rental_evaluated)} rental copies evaluated \xB7 ${fmt2(s.excluded)} exclusions.`,
+        `${s.objective.replaceAll("_", " ")} \xB7 Scenario #${s.scenario_id} \xB7 ${s.complete ? "Complete catalog scan" : "Partial catalog scan"}.`,
+        ...!o ? ["This scan ranks individual supports. No optimization study is attached."] : [],
+        ...s.gaps
+      ]
+    });
+  if (!o) return sections;
+  const metric = labels2[o.metric] ?? (o.metric === "mean" && s?.objective === "competitive" ? "Mean percentage of rivals beaten" : o.metric.replaceAll("_", " "));
+  const finalists = [o.winner, o.runner_up];
+  sections.unshift({
+    title: "Optimization \xB7 " + metric,
+    notes: [
+      `${o.level === "confirmed" ? "Confirmed among the finalists" : "Simulated comparison"} \xB7 ${o.budget} budget \xB7 Lead ${fmt2(o.delta)} (SE ${fmt2(o.se)}).`,
+      o.delta > 2.58 * o.se && o.delta > 0 ? "The lead exceeds 2.58 estimated standard errors. Model error remains." : "Sampling uncertainty leaves the ranking unsettled."
+    ],
+    columns: ["Finalist", "Estimate", "SE", "Sample"],
+    rows: finalists.map((v, i) => [
+      i ? "Runner-up" : "Winner",
+      fmt2(v.estimate),
+      fmt2(v.se),
+      fmt2(v.n) + " careers"
+    ])
+  });
+  sections.push({
+    title: "Deck comparison",
+    notes: finalists.flatMap((v, i) => {
+      const counts3 = /* @__PURE__ */ new Map();
+      for (const type of v.shape.split("/")) counts3.set(type, 1 + (counts3.get(type) ?? 0));
+      const rental = v.cards.find((c) => c.endsWith("R"));
+      return [
+        `${i ? "Runner-up" : "Winner"} \xB7 ${[...counts3].map(([k, n]) => n + " " + k).join(" \xB7 ")}`,
+        `${rental ? "Rental #" + rental.slice(0, -1) : "No rental"} \xB7 ${v.cards.filter((c) => c.endsWith("O")).map((c) => "#" + c.slice(0, -1)).join(", ")}`,
+        `${v.reason} \xB7 Mean ${fmt2(v.mean)} \xB7 Mean SP spent ${fmt2(v.spent)} of ${fmt2(v.gross_sp)}.`
+      ];
+    })
+  });
+  const metrics3 = [...new Set(finalists.flatMap((v) => Object.keys(v.details)))].filter(
+    (k) => !["spent", "score"].includes(k)
+  );
+  if (metrics3.length)
+    sections.push({
+      title: "Modeled averages",
+      notes: [],
+      columns: ["Measure", "Winner", "Runner-up"],
+      rows: metrics3.map((key2) => [
+        key2.replaceAll("_", " "),
+        ...finalists.map((v) => {
+          const n = v.details[key2];
+          return n == null ? "\u2014" : ["win_chance", "stamina_failure"].includes(key2) ? fmt2(100 * n) + "%" : fmt2(n);
+        })
+      ])
+    });
+  const calibration = o.calibration;
+  sections.push({
+    title: "Search stages",
+    notes: [
+      "Analytical candidates by pass \xB7 " + o.analytical.map(fmt2).join(" \u2192 ") + ". Counts can overlap.",
+      fmt2(o.unsupported) + " candidates lacked simulation support.",
+      calibration ? `Calibration used ${fmt2(calibration.training_decks)} decks. Held-out RMSE ${fmt2(calibration.rmse)} on ${fmt2(calibration.held_out)} decks.` : "No held-out calibration estimate available."
+    ],
+    columns: ["Stage", "Decks", "Careers per deck"],
+    rows: o.stages.map((v, i) => [String(i + 1), fmt2(v.decks), fmt2(v.runs)])
+  });
+  const family = o.family;
+  if (family) {
+    const ids = (items) => list(items).filter((v) => typeof v === "number" || typeof v === "string").map((v) => "#" + v).join(", ") || "\u2014";
+    const blue = list(family.factors).map(record3).flatMap(
+      (f) => typeof f.stat === "string" && typeof f.stars === "number" ? [f.stat + " " + f.stars + "\u2605"] : []
+    );
+    const red = Object.entries(record3(family.red_stars)).flatMap(
+      ([k, n]) => typeof n === "number" ? ["#" + k + " " + n + "\u2605"] : []
+    );
+    sections.push({
+      title: "Selected inheritance",
+      notes: [
+        "Parent outfits \xB7 " + ids(family.outfits) + " \xB7 Grandparents \xB7 " + ids(family.grandparents),
+        "Blue factors \xB7 " + (blue.join(", ") || "\u2014"),
+        "Red factor groups \xB7 " + (red.join(", ") || "\u2014"),
+        "Starting hints \xB7 " + ids(family.initial_hints) + " \xB7 Possible skill factors \xB7 " + ids(family.skill_ids),
+        ...typeof family.pairs_checked === "number" ? [
+          fmt2(family.pairs_checked) + " pairs screened \xB7 " + String(family.common_wins ?? "\u2014") + " shared wins \xB7 " + String(family.unknown ?? "\u2014") + " unresolved factors."
+        ] : [],
+        ...list(family.limitations).filter((v) => typeof v === "string")
+      ]
+    });
+  }
+  const e = o.example;
+  const purchases = list(e?.purchases).map(record3).filter((p2) => typeof p2.id === "number" && typeof p2.cost === "number");
+  if (purchases.length)
+    sections.push({
+      title: "Skill pricing",
+      notes: ["One winning-deck career. Hints and purchases vary across careers."],
+      columns: ["Skill ID", "Paid", "Steps"],
+      rows: purchases.map((p2) => {
+        const steps = list(p2.steps).map(record3).flatMap((v) => {
+          if (typeof v.id !== "number") return [];
+          if (v.learned) return ["#" + v.id + " learned"];
+          return [
+            "#" + v.id + " \xB7 " + v.base + " base \xB7 hint " + v.hint + " \xB7 " + v.discount_percent + "% off \xB7 " + v.cost + " SP"
+          ];
+        });
+        const evolutions = list(p2.evolutions).map(record3).flatMap(
+          (v) => typeof v.id === "number" && typeof v.status === "string" ? ["Evolution #" + v.id + " \xB7 " + v.status] : []
+        );
+        steps.push(...evolutions);
+        return [
+          "#" + p2.id + (typeof p2.final_id === "number" && p2.id !== p2.final_id ? " \u2192 #" + p2.final_id : ""),
+          p2.cost + " SP",
+          steps.join(", ") || "\u2014"
+        ];
+      })
+    });
+  const unknown2 = [...list(e?.unknown_skills), ...list(e?.omitted)].filter((v) => typeof v === "number");
+  sections.push({
+    title: "Limits and provenance",
+    notes: [
+      ...o.limitations,
+      ...list(e?.assumptions).filter((v) => typeof v === "string"),
+      ...unknown2.length ? ["Unresolved skills in the example \xB7 #" + unknown2.join(", #")] : [],
+      "Study " + o.job_id + " \xB7 Reuse expires " + new Date(o.expires).toLocaleDateString("en-GB", { timeZone: "UTC" }) + " UTC."
+    ]
+  });
+  return sections;
+}
+
 // src/types/build-markdown.ts
 var serverName = (b) => b.server === "ja" ? "JP" : "Global";
-var number4 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
-var fmt2 = (n) => n == null ? "\u2014" : number4.format(n);
-var delta = (n) => (n > 0 ? "+" : "") + fmt2(n);
+var number5 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+var fmt3 = (n) => n == null ? "\u2014" : number5.format(n);
+var delta = (n) => (n > 0 ? "+" : "") + fmt3(n);
 var ownership = (v) => v == null ? "Ownership unknown" : v ? "Owned" : "Not owned";
 function literal2(value2) {
   return value2.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/[\\`*_[\]|~]/g, "\\$&").replace(/^([#+=-]+|\d+\.)(?=\s|$)/, "\\$1");
@@ -42495,7 +43807,7 @@ function outcomes(plan, primary) {
   const ref = baseline && conditionsMatch(s, baseline) ? baseline : void 0;
   const pts = s.team_trials_points;
   const source = [
-    fmt2(s.runs_per_deck) + " careers",
+    fmt3(s.runs_per_deck) + " careers",
     s.objective?.replaceAll("_", " "),
     s.engine,
     s.stage,
@@ -42503,10 +43815,10 @@ function outcomes(plan, primary) {
     s.job_id ? "Job " + s.job_id : "Supplied summary"
   ].filter(Boolean).join(" \xB7 ");
   const summary = [];
-  if (pts) summary.push(["Personal points / race", fmt2(pts.mean), fmt2(pts.p10), fmt2(pts.p50), fmt2(pts.p90)]);
+  if (pts) summary.push(["Personal points / race", fmt3(pts.mean), fmt3(pts.p10), fmt3(pts.p50), fmt3(pts.p90)]);
   for (const key2 of metrics) {
     const d = s.estimated_finish[key2];
-    summary.push([labels[key2], fmt2(d.mean), fmt2(d.p10), fmt2(d.p50), fmt2(d.p90)]);
+    summary.push([labels[key2], fmt3(d.mean), fmt3(d.p10), fmt3(d.p50), fmt3(d.p90)]);
   }
   const lines = [literal2(source)];
   const columns = ["Metric", "Mean", "P10", "P50", "P90"];
@@ -42518,11 +43830,11 @@ function outcomes(plan, primary) {
   }
   lines.push(table2(columns, summary));
   if (pts) {
-    lines.push("The middle 80% of modeled careers scored about **" + fmt2(pts.p10) + "\u2013" + fmt2(pts.p90) + "** personal points per race. A lower-tail career at P10 gives " + fmt2(pts.p50 - pts.p10) + " fewer points than the median. The P90 upside over the median is " + fmt2(pts.p90 - pts.p50) + ".");
+    lines.push("The middle 80% of modeled careers scored about **" + fmt3(pts.p10) + "\u2013" + fmt3(pts.p90) + "** personal points per race. A lower-tail career at P10 gives " + fmt3(pts.p50 - pts.p10) + " fewer points than the median. The P90 upside over the median is " + fmt3(pts.p90 - pts.p50) + ".");
   } else if (s.objective === "team_trials") {
     lines.push("No Team Trials point distribution was supplied. Gross SP measures the purchase budget only.");
   }
-  lines.push("Plan essential purchases around **" + fmt2(sp.p10) + " SP**. The median gives another " + fmt2(sp.p50 - sp.p10) + " SP. Reprice the remaining skills after checking actual hints and prerequisites.");
+  lines.push("Plan essential purchases around **" + fmt3(sp.p10) + " SP**. The median gives another " + fmt3(sp.p50 - sp.p10) + " SP. Reprice the remaining skills after checking actual hints and prerequisites.");
   const compare3 = vsRecommended(s, primary?.simulation);
   if (compare3) lines.push(compare3);
   lines.push(...scoreNotes(s).map(literal2));
@@ -42589,7 +43901,7 @@ function appendix(cards, details, global) {
       lines.push("**" + copy(card, global) + "** \xB7 " + (card.effects.map(literal2).join(", ") || "No verified regular bonuses."));
     }
     const items = [["Unique effects", e.unique], ["Hints", e.hints], ["Event leads", e.event_leads]];
-    for (const [title, list] of items) if (list.length) lines.push("**" + title + "** \xB7 " + list.map(literal2).join(" \xB7 "));
+    for (const [title, list2] of items) if (list2.length) lines.push("**" + title + "** \xB7 " + list2.map(literal2).join(" \xB7 "));
     const stats2 = details[id]?.stats;
     if (stats2?.length) {
       const points2 = [...new Set(stats2.flatMap((x) => Object.keys(x.values)))].sort((a, b) => Number(a) - Number(b));
@@ -42625,9 +43937,9 @@ function buildMarkdown(builds, details = {}) {
           literal2(b.trainee.name) + " #" + b.trainee.id,
           literal2(b.target),
           c ? short(c) : "None",
-          ...scored ? [fmt2(s?.team_trials_points?.mean), fmt2(s?.team_trials_points?.p10)] : [],
-          fmt2(s?.estimated_finish.skill_points.mean),
-          fmt2(s?.estimated_finish.skill_points.p10)
+          ...scored ? [fmt3(s?.team_trials_points?.mean), fmt3(s?.team_trials_points?.p10)] : [],
+          fmt3(s?.estimated_finish.skill_points.mean),
+          fmt3(s?.estimated_finish.skill_points.p10)
         ];
       })
     )
@@ -42664,6 +43976,10 @@ function buildMarkdown(builds, details = {}) {
     }
     if (build.evolution_review?.length)
       lines.push("#### Style and outfit evolutions", build.evolution_review.map((s) => "- " + literal2(s)).join("\n"));
+    for (const { title, notes, columns, rows } of optimizationSections(build)) {
+      lines.push("#### " + literal2(title), ...notes.map(literal2));
+      if (columns && rows) lines.push(table2(columns.map(literal2), rows.map((row) => row.map(literal2))));
+    }
     const variants = build.variants ?? [];
     if (variants.length) lines.push("The alternatives below use the recommended plan\u2019s guidance unless a section changes. Each deck has its own results and card comparisons.");
     if (variants.length && build.simulation) {
@@ -42676,9 +43992,9 @@ function buildMarkdown(builds, details = {}) {
           const name2 = "label" in p2 ? p2.label : "Recommended";
           return [
             literal2(name2) + (s ? "" : " (untested)"),
-            ...hasScores ? [fmt2(pts?.mean), fmt2(pts?.p10), fmt2(pts?.p50), fmt2(pts?.p90)] : [],
-            fmt2(sp?.mean),
-            fmt2(sp?.p10)
+            ...hasScores ? [fmt3(pts?.mean), fmt3(pts?.p10), fmt3(pts?.p50), fmt3(pts?.p90)] : [],
+            fmt3(sp?.mean),
+            fmt3(sp?.p10)
           ];
         })
       ));
@@ -42724,7 +44040,7 @@ function buildMarkdown(builds, details = {}) {
         }
       }
       if (comparisons.length) lines.push("#### Slot comparisons", comparisons.join("\n"));
-      const sums = Object.entries(p2.metrics.regular_sums).map(([k, v]) => literal2(k) + " " + fmt2(v));
+      const sums = Object.entries(p2.metrics.regular_sums).map(([k, v]) => literal2(k) + " " + fmt3(v));
       if (sums.length) lines.push("**Regular bonuses** \xB7 " + sums.join(" \xB7 "));
       if (p2.metrics.repeated_hints.length) lines.push("**Repeated hints** \xB7 " + p2.metrics.repeated_hints.map(literal2).join(", "));
       lines.push(...guidance2(p2, primary));
@@ -42814,7 +44130,7 @@ var escape2 = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g
 var plain = (s) => escape2(s.replace(/\\([\\`*_[\]|~#+.-])/g, "$1").replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&"));
 var short2 = (s) => escape2(s.replace(/^\[[^\]]+\]\s*/u, "") || s);
 var nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
-var fmt3 = (n) => n == null ? "\u2014" : nf.format(n);
+var fmt4 = (n) => n == null ? "\u2014" : nf.format(n);
 function inline(s) {
   const pattern = /(?<!\\)\[((?:\\.|[^\]\\])*)\]\((#card-\d+|<https?:\/\/[^<>\\\s]+>)\)|(?<!\\)\*\*((?:\\.|[^*\\])*)\*\*/g;
   let html = "", cursor = 0;
@@ -42853,8 +44169,8 @@ function scoreboard(builds, art) {
   const rows = builds.map((b) => {
     const c = b.deck.find((x) => x.owned === false), d = measure(b);
     return `<tr><td><a href="#runner-${b.trainee.id}">${art("trainee", b.trainee.id, "face")}<span>${short2(b.trainee.name)}<small>${escape2(b.simulation?.deck_label ?? "#" + b.trainee.id)} \xB7 ${escape2(b.simulation?.race_target?.style ?? b.target)}</small></span></a></td>
-<td>${fmt3(d?.mean)}</td><td>${d ? `<div class="track"><i style="left:${percent(d.p10)};width:${((d.p90 - d.p10) * 100 / span).toFixed(2)}%"></i><b style="left:${percent(d.p50)}"></b></div>` : "\u2014"}</td>
-<td>${fmt3(d?.p10)}</td><td>${fmt3(d?.p50)}</td><td>${fmt3(d?.p90)}</td><td>${fmt3(b.simulation?.estimated_finish.skill_points.p10)}</td><td>${c ? short2(c.name) : "None"}</td></tr>`;
+<td>${fmt4(d?.mean)}</td><td>${d ? `<div class="track"><i style="left:${percent(d.p10)};width:${((d.p90 - d.p10) * 100 / span).toFixed(2)}%"></i><b style="left:${percent(d.p50)}"></b></div>` : "\u2014"}</td>
+<td>${fmt4(d?.p10)}</td><td>${fmt4(d?.p50)}</td><td>${fmt4(d?.p90)}</td><td>${fmt4(b.simulation?.estimated_finish.skill_points.p10)}</td><td>${c ? short2(c.name) : "None"}</td></tr>`;
   });
   return `<section><div class="kicker">Recommended decks</div><h2>${score ? "Personal points per race" : values.length ? "Gross skill points" : "Training plans"}</h2>
 ${values.length ? '<p class="muted">Each bar spans P10 to P90. The dark marker is the median. Compare runners with the same goal and race conditions.</p>' : ""}
@@ -42867,12 +44183,12 @@ ${short2(c.name)}<small>${escape2(c.role)} \xB7 LB${c.limit_break ?? "?"}${c.eff
   ).join("") + "</div>";
 }
 function buildHtml(builds, details, images, evidence) {
-  const styles2 = /* @__PURE__ */ new Map();
+  const styles3 = /* @__PURE__ */ new Map();
   const art = (kind, id, cls = "") => {
     const data = images[kind + ":" + id], key2 = kind + "-" + id;
     if (!data || !/^[A-Za-z0-9+/]+=*$/.test(data))
       return `<span class="art missing ${cls}">#${id}</span>`;
-    styles2.set(key2, "." + key2 + "{background-image:url(data:image/webp;base64," + data + ")}");
+    styles3.set(key2, "." + key2 + "{background-image:url(data:image/webp;base64," + data + ")}");
     return `<span aria-hidden="true" class="art ${key2} ${cls}"></span>`;
   };
   for (const id of evidence?.cards ?? []) art("support_card", id);
@@ -42885,11 +44201,11 @@ function buildHtml(builds, details, images, evidence) {
   const parts = [
     `<header id="top">${art("trainee", b.trainee.id, "hero")}<div class="kicker">Umamusume &nbsp; / &nbsp; ${server3} &nbsp; / &nbsp; ${escape2(b.generated_at.slice(0, 10))}</div>
 <h1>${escape2(title)}</h1><p>${builds.every((r) => r.scenario === b.scenario) ? escape2(b.scenario) + " \xB7 " : ""}${plain(blocks[1])}</p>
-${evidence?.decks ? `<p class="coverage">${fmt3(evidence.careers)} saved careers \xB7 ${evidence.decks} deck results \xB7 ${evidence.batches} ${evidence.batches === 1 ? "job" : "jobs"}</p>` : ""}
+${evidence?.decks ? `<p class="coverage">${fmt4(evidence.careers)} saved careers \xB7 ${evidence.decks} deck results \xB7 ${evidence.batches} ${evidence.batches === 1 ? "job" : "jobs"}</p>` : ""}
 <nav>${builds.map((x) => `<a href="#runner-${x.trainee.id}">${art("trainee", x.trainee.id, "face")}${short2(x.trainee.name)}</a>`).join("")}</nav></header>`,
     scoreboard(builds, art)
   ];
-  let runner = -1, variant = 0, opened = false;
+  let runner2 = -1, variant = 0, opened = false;
   function close() {
     if (opened) parts.push("</details>");
     opened = false;
@@ -42899,29 +44215,29 @@ ${evidence?.decks ? `<p class="coverage">${fmt3(evidence.careers)} saved careers
     if (line.startsWith("## ")) {
       close();
       if (/^## \d+\. /.test(line)) {
-        const row = builds[++runner];
+        const row = builds[++runner2];
         variant = 0;
-        parts.push(`<section id="runner-${row.trainee.id}"><div class="runner">${art("trainee", row.trainee.id, "face")}<div><div class="kicker">Runner ${runner + 1} &nbsp; / &nbsp; #${row.trainee.id}</div><h2>${short2(row.trainee.name)}</h2><small>${escape2(row.trainee.name.match(/^\[([^\]]+)\]/)?.[1] ?? "")}</small></div></div>`);
+        parts.push(`<section id="runner-${row.trainee.id}"><div class="runner">${art("trainee", row.trainee.id, "face")}<div><div class="kicker">Runner ${runner2 + 1} &nbsp; / &nbsp; #${row.trainee.id}</div><h2>${short2(row.trainee.name)}</h2><small>${escape2(row.trainee.name.match(/^\[([^\]]+)\]/)?.[1] ?? "")}</small></div></div>`);
         if (evidence?.html.includes('id="evidence-' + row.trainee.id + '"'))
           parts.push('<a class="evidence" href="#evidence-' + row.trainee.id + '">All tested decks, purchases and event choices \u2193</a>');
       } else {
-        runner = builds.length;
+        runner2 = builds.length;
         parts.push("<section><h2>" + inline(line.slice(3)) + "</h2>");
       }
     } else if (line.startsWith("### ")) {
       if (opened) parts.push("</details>");
       const title2 = inline(line.slice(4));
-      if (runner === builds.length) {
+      if (runner2 === builds.length) {
         const id = line.slice(9);
         parts.push(`<details id="card-${id}" open><summary>${title2}</summary>${art("support_card", id, "refart")}`);
         opened = true;
       } else {
-        const row = builds[runner];
+        const row = builds[runner2];
         if (!variant) parts.push("<h3>" + title2 + "</h3>", deck(row, art));
         else {
           const alt = row.variants[variant - 1];
           const points2 = alt.simulation?.team_trials_points;
-          parts.push(`<details><summary>${title2}${points2 ? " \xB7 " + fmt3(points2.mean) + " pts" : alt.simulation ? "" : " \xB7 Untested"}</summary>`, deck(alt, art));
+          parts.push(`<details><summary>${title2}${points2 ? " \xB7 " + fmt4(points2.mean) + " pts" : alt.simulation ? "" : " \xB7 Untested"}</summary>`, deck(alt, art));
           opened = true;
         }
         variant++;
@@ -42932,7 +44248,7 @@ ${evidence?.decks ? `<p class="coverage">${fmt3(evidence.careers)} saved careers
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>${server3} \xB7 ${escape2(title)} \xB7 Umamusume Build Advisor</title>
-<style>${reportStyle}${[...styles2.values()].join("\n")}</style></head><body><main>${parts.join("\n")}${evidence?.html ?? ""}</main></body></html>`;
+<style>${reportStyle}${[...styles3.values()].join("\n")}</style></head><body><main>${parts.join("\n")}${evidence?.html ?? ""}</main></body></html>`;
 }
 
 // src/tools/build-report.ts
@@ -43059,6 +44375,8 @@ function registerBuildReports(server3) {
 // src/tools/build-view.ts
 var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v" + version + ".html";
 var BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.16.0.html",
+  "ui://uma-build-advisor/build-view-v0.15.2.html",
   "ui://uma-build-advisor/build-view-v0.15.1.html",
   "ui://uma-build-advisor/build-view-v0.15.0.html",
   "ui://uma-build-advisor/build-view-v0.14.2.html",
@@ -43090,10 +44408,10 @@ var SupportCardArtworkSchema = external_exports.object({
     takeaway: external_exports.string().trim().min(1).max(280)
   }).strict()).min(1).max(2)
 }).strict();
-function supportDisplayName(record3, id) {
-  if (!record3) return `Support card ${id}`;
-  const englishSearchName = Array.isArray(record3.search_names) ? record3.search_names.find((name2) => typeof name2 === "string" && /[a-z]/i.test(name2)) : null;
-  return record3.name_text?.en || englishSearchName || record3.name_text?.ja || `Support card ${id}`;
+function supportDisplayName(record4, id) {
+  if (!record4) return `Support card ${id}`;
+  const englishSearchName = Array.isArray(record4.search_names) ? record4.search_names.find((name2) => typeof name2 === "string" && /[a-z]/i.test(name2)) : null;
+  return record4.name_text?.en || englishSearchName || record4.name_text?.ja || `Support card ${id}`;
 }
 function legacySwitches(others) {
   return others.map(({ variants: _variants, ...build }, index) => ({
@@ -43279,7 +44597,7 @@ function registerBuildView(server3) {
       contents: [{
         uri,
         mimeType: L,
-        text: await readFile5(fileURLToPath(new URL("./ui/index.html", import.meta.url)), "utf8"),
+        text: await readFile6(fileURLToPath(new URL("./ui/index.html", import.meta.url)), "utf8"),
         _meta: {
           ui: { csp: { resourceDomains: ["blob:"] } },
           "openai/widgetDescription": "Compare all five stats, gross SP, percentiles and reasons for each pick. Select a trainee to switch full builds in place. Each trainee has independent deck options, training, skills, legacy and evidence. Choose All builds to compare decks. Save HTML downloads an illustrated report for the whole roster, including both linked groups. Markdown and Copy are also available."
@@ -43336,22 +44654,22 @@ function registerBuildView(server3) {
         { type: "text", text: "Japanese in-game support-card artwork resolved by exact catalog ID from the installed game cache." }
       ];
       const results = cards.map((card, index) => {
-        const record3 = records[index];
-        const label2 = supportDisplayName(record3, card.support_id);
+        const record4 = records[index];
+        const label2 = supportDisplayName(record4, card.support_id);
         const image = payload.assets.find((asset) => asset.key === `${selectedServer}:support_card:${card.support_id}:portrait`);
         content.push({ type: "text", text: `${label2} (support ID ${card.support_id}): ${card.takeaway}` });
         if (image?.status === "available" && image.mime_type === "image/webp" && image.data_base64) {
           content.push({ type: "image", data: image.data_base64, mimeType: image.mime_type });
         } else {
-          content.push({ type: "text", text: record3 ? `Installed-game artwork unavailable: ${image?.reason || "the exact portrait is not in this host's verified cache"}` : "The exact support ID is absent from the selected catalog; no image was returned." });
+          content.push({ type: "text", text: record4 ? `Installed-game artwork unavailable: ${image?.reason || "the exact portrait is not in this host's verified cache"}` : "The exact support ID is absent from the selected catalog; no image was returned." });
         }
         return {
           support_id: card.support_id,
-          catalog_record_found: Boolean(record3),
+          catalog_record_found: Boolean(record4),
           label: label2,
           takeaway: card.takeaway,
-          artwork_status: image?.status || (record3 ? "missing" : "unresolved"),
-          reason: image?.reason || (record3 ? void 0 : "Exact ID is absent from the Japanese catalog.")
+          artwork_status: image?.status || (record4 ? "missing" : "unresolved"),
+          reason: image?.reason || (record4 ? void 0 : "Exact ID is absent from the Japanese catalog.")
         };
       });
       return {
@@ -43365,9 +44683,9 @@ function registerBuildView(server3) {
 // src/tools/inventory.ts
 import { execFile as execFileCallback } from "node:child_process";
 import { promisify } from "node:util";
-import { mkdir, readFile as readFile6, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readFile as readFile7, unlink, writeFile } from "node:fs/promises";
 import path8 from "node:path";
-import { randomUUID as randomUUID4 } from "node:crypto";
+import { randomUUID as randomUUID5 } from "node:crypto";
 
 // src/repositories/inventory-query.ts
 async function readInventorySummary(config2, server3) {
@@ -43579,7 +44897,7 @@ function registerInventoryTools(server3) {
         JSON.parse(payload_json);
         const { config: config2 } = await loadConfig();
         const chosenServer = selectedServer;
-        const candidateId = `${chosenServer}-${Date.now().toString(36)}-${randomUUID4().replace(/-/g, "").slice(0, 12)}`;
+        const candidateId = `${chosenServer}-${Date.now().toString(36)}-${randomUUID5().replace(/-/g, "").slice(0, 12)}`;
         const importDir = assertPathWithin(getStateRoot(), path8.join(getStateRoot(), "imports", chosenServer));
         await mkdir(importDir, { recursive: true });
         const inputPath = assertPathWithin(importDir, path8.join(importDir, `${candidateId}.input.json`));
@@ -43644,7 +44962,7 @@ function registerInventoryTools(server3) {
         const { config: config2 } = await loadConfig();
         const chosenServer = selectedServer;
         const profilePath = profileCandidatePath(chosenServer, profile_id);
-        await readFile6(profilePath, "utf8");
+        await readFile7(profilePath, "utf8");
         const result2 = await runPython(config2, "sync_inventory.py", [
           "--server",
           chosenServer,
@@ -43664,8 +44982,8 @@ function registerInventoryTools(server3) {
 // src/tools/maintenance.ts
 import { execFile as execFileCallback2 } from "node:child_process";
 import { promisify as promisify2 } from "node:util";
-import { randomUUID as randomUUID5 } from "node:crypto";
-import { copyFile, mkdir as mkdir2, readFile as readFile7, stat as stat3, unlink as unlink2, writeFile as writeFile2 } from "node:fs/promises";
+import { randomUUID as randomUUID6 } from "node:crypto";
+import { copyFile, mkdir as mkdir2, readFile as readFile8, stat as stat3, unlink as unlink2, writeFile as writeFile2 } from "node:fs/promises";
 import path9 from "node:path";
 var execFile2 = promisify2(execFileCallback2);
 var PUBLIC_REMOTE = "Wayzer107/uma-jp-build-advisor";
@@ -43735,18 +45053,18 @@ async function readCandidate(config2, candidateId) {
   if (!/^(ja|global)-[a-f0-9]{8}-\d{10,16}$/.test(candidateId)) throw new Error("Invalid catalog candidate ID");
   const stateCandidates = path9.join(getStateRoot(), "catalog-candidates");
   const metadataPath = assertPathWithin(stateCandidates, path9.join(stateCandidates, `${candidateId}.json`));
-  const metadata2 = JSON.parse(await readFile7(metadataPath, "utf8"));
+  const metadata2 = JSON.parse(await readFile8(metadataPath, "utf8"));
   if (metadata2.candidate_id !== candidateId || !["ja", "global"].includes(metadata2.server)) throw new Error("Candidate metadata does not match the requested candidate");
   const stagingRoot = assertPathWithin(config2.publicRepoRoot, path9.join(config2.publicRepoRoot, ".staging", "catalog-candidates"));
   const root = assertPathWithin(stagingRoot, String(metadata2.catalog_root || ""));
   return { server: metadata2.server, root, metadataPath, metadata: metadata2 };
 }
 async function copyGeneratedCatalog(candidateRoot, destinationRoot) {
-  const candidateManifest = JSON.parse(await readFile7(path9.join(candidateRoot, "manifest.json"), "utf8"));
+  const candidateManifest = JSON.parse(await readFile8(path9.join(candidateRoot, "manifest.json"), "utf8"));
   const destinationManifestPath = path9.join(destinationRoot, "manifest.json");
   let previousGenerated = [];
   try {
-    const previous = JSON.parse(await readFile7(destinationManifestPath, "utf8"));
+    const previous = JSON.parse(await readFile8(destinationManifestPath, "utf8"));
     previousGenerated = Array.isArray(previous.generated_files) ? previous.generated_files : [];
   } catch {
   }
@@ -43800,7 +45118,7 @@ function registerMaintenanceTools(server3) {
         };
         const manifestPath = path9.join(publicRoot, "data", selectedServer, "manifest.json");
         try {
-          const manifest = JSON.parse(await readFile7(manifestPath, "utf8"));
+          const manifest = JSON.parse(await readFile8(manifestPath, "utf8"));
           Object.assign(result2, { catalog_status: manifest.coverage_status, catalog_generated_at_utc: manifest.generated_at_utc, catalog_counts: manifest.counts });
         } catch {
           Object.assign(result2, { catalog_status: "unavailable" });
@@ -43828,7 +45146,7 @@ function registerMaintenanceTools(server3) {
           return reply2({ server: chosenServer, status: "source_unavailable", message: "No local Japanese game install is available on this host. Use a Windows machine with the installed game to refresh catalog data; this host can continue serving the published catalog." });
         }
         const stagingRoot = assertPathWithin(config2.publicRepoRoot, path9.join(config2.publicRepoRoot, ".staging", "catalog-candidates"));
-        const candidateId = `ja-${randomUUID5().replace(/-/g, "").slice(0, 8)}-${Date.now()}`;
+        const candidateId = `ja-${randomUUID6().replace(/-/g, "").slice(0, 8)}-${Date.now()}`;
         const candidateRoot = assertPathWithin(stagingRoot, path9.join(stagingRoot, candidateId, "ja"));
         const exporter = assertPathWithin(config2.publicRepoRoot, path9.join(config2.publicRepoRoot, "scripts", "export_catalog.py"));
         const result2 = await runCli(config2.pythonPath, [
@@ -43876,7 +45194,7 @@ function registerMaintenanceTools(server3) {
         if (candidate.server !== selectedServer) throw new Error("Candidate server does not match the requested server");
         if (candidate.server === "global") throw new Error("Global catalog publication is blocked until an independent Global source is verified");
         const validation = await runValidator(config2, candidate.server, candidate.root);
-        const candidateManifest = JSON.parse(await readFile7(path9.join(candidate.root, "manifest.json"), "utf8"));
+        const candidateManifest = JSON.parse(await readFile8(path9.join(candidate.root, "manifest.json"), "utf8"));
         if (candidateManifest.coverage_status === "source_unavailable") throw new Error("Candidate source is unavailable");
         const remote = await git(config2, ["remote", "get-url", "origin"]);
         if (!expectedPublicRemote(remote)) throw new Error("Configured public repository origin does not match the authorized catalog repository");
@@ -43915,27 +45233,27 @@ function registerMaintenanceTools(server3) {
 }
 
 // src/tools/reference.ts
-async function enrich(config2, manifest, record3) {
-  if (!record3) return null;
-  const r = { ...await withSharedLinks(config2, record3) ?? record3 };
-  if (manifest.server === "ja" && ["training_event", "support_card", "trainee_outfit"].includes(record3.kind)) {
+async function enrich(config2, manifest, record4) {
+  if (!record4) return null;
+  const r = { ...await withSharedLinks(config2, record4) ?? record4 };
+  if (manifest.server === "ja" && ["training_event", "support_card", "trainee_outfit"].includes(record4.kind)) {
     const d = await readEvents(config2, manifest);
     if (d) {
-      if (record3.kind === "training_event") {
+      if (record4.kind === "training_event") {
         const outcomes2 = eventRecord(d, r.id, r.story_id);
         return outcomes2 ? { ...r, outcomes: outcomes2 } : r;
       }
-      const schedule = record3.kind === "support_card" ? d.supports[r.id] : d.trainees[r.id];
+      const schedule = record4.kind === "support_card" ? d.supports[r.id] : d.trainees[r.id];
       if (schedule) r.jp_event_ids = schedule;
     }
   }
   const x = await readEvidence(config2, manifest);
   if (!x) return r;
-  const { kind, id } = record3;
-  if (kind === "skill") return { ...r, base_cost: x.costs[id] ?? null, same_group: x.skill_groups[record3.group_id], linked_unique_versions: x.unique_links[id] };
-  if (kind === "trainee_outfit") return { ...r, awakening_evolutions: x.outfit_upgrades[id], route_rows: x.routes[record3.chara_id] };
-  if (kind === "support_card") return { ...r, level_caps_by_lb: x.caps[record3.rarity], event_link_status: r.jp_event_ids ? "Event skill links are leads. Read training_event IDs for community choices and limitations." : "Unverified associations. Choices and outcomes unavailable." };
-  if (kind === "scenario") return { ...r, scenario_name: x.scenarios[id], upgrade_conditions: record3.special_skill_upgrades?.map((row) => [row.replacement_skill_id, x.scenario_conditions[row.replacement_skill_id]]) };
+  const { kind, id } = record4;
+  if (kind === "skill") return { ...r, base_cost: x.costs[id] ?? null, same_group: x.skill_groups[record4.group_id], linked_unique_versions: x.unique_links[id] };
+  if (kind === "trainee_outfit") return { ...r, awakening_evolutions: x.outfit_upgrades[id], route_rows: x.routes[record4.chara_id] };
+  if (kind === "support_card") return { ...r, level_caps_by_lb: x.caps[record4.rarity], event_link_status: r.jp_event_ids ? "Event skill links are leads. Read training_event IDs for community choices and limitations." : "Unverified associations. Choices and outcomes unavailable." };
+  if (kind === "scenario") return { ...r, scenario_name: x.scenarios[id], upgrade_conditions: record4.special_skill_upgrades?.map((row) => [row.replacement_skill_id, x.scenario_conditions[row.replacement_skill_id]]) };
   return r;
 }
 function reply3(data) {
@@ -44010,13 +45328,13 @@ function registerReferenceTools(server3) {
       try {
         const { config: config2 } = await loadConfig();
         const manifest = await readManifest(config2, selectedServer);
-        const record3 = manifest.coverage_status === "source_unavailable" ? null : await getRecord(config2, selectedServer, kind, id);
+        const record4 = manifest.coverage_status === "source_unavailable" ? null : await getRecord(config2, selectedServer, kind, id);
         return reply3({
           server: selectedServer,
           catalog_status: manifest.coverage_status,
           catalog_generated_at_utc: manifest.generated_at_utc,
-          record: await enrich(config2, manifest, record3),
-          status: record3 ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found"
+          record: await enrich(config2, manifest, record4),
+          status: record4 ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found"
         });
       } catch (error62) {
         return reply3({ server: selectedServer, kind, id, status: "unavailable", error: String(error62) });
@@ -44041,8 +45359,8 @@ function registerReferenceTools(server3) {
         const results = [];
         for (let start = 0; start < requests.length; start += 8) {
           results.push(...await Promise.all(requests.slice(start, start + 8).map(async ({ kind, id }) => {
-            const record3 = manifest.coverage_status === "source_unavailable" ? null : await getRecord(config2, selectedServer, kind, id);
-            return { kind, id, status: record3 ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found", record: await enrich(config2, manifest, record3) };
+            const record4 = manifest.coverage_status === "source_unavailable" ? null : await getRecord(config2, selectedServer, kind, id);
+            return { kind, id, status: record4 ? "available" : manifest.coverage_status === "source_unavailable" ? "source_unavailable" : "not_found", record: await enrich(config2, manifest, record4) };
           })));
         }
         return reply3(boundedPage(results, (records) => ({
@@ -44069,7 +45387,8 @@ async function optimize(config2, x) {
   const s = await screen(config2, x), q = search(s);
   const { setup } = s;
   const supported = x.server === "ja" && x.scenario_id === "15";
-  const possible = (d) => d.every((c) => !["Pal", "Group"].includes(c.type) || c.id === "30323");
+  const race = x.objective === "competitive" && x.race_target.course_id && supported && x.simulation_budget ? await prepareRace(config2, s, "competitive") : void 0;
+  const possible = (d) => d.every((c) => !["Pal", "Group"].includes(c.type) || nativeOuting(c.id));
   const tried = /* @__PURE__ */ new Set(), failures = [];
   const sims = [];
   const avg = (values) => values.reduce((a, v) => a + v, 0) / values.length;
@@ -44094,20 +45413,34 @@ async function optimize(config2, x) {
       ]
     };
     try {
-      const plan = await prepare(config2, input2), [rows] = await runChunk(plan, x.runs_per_deck);
+      const plan = await prepare(config2, input2);
+      const gains = capGains(input2.factors);
+      plan.caps = plan.caps.map((v, i) => v + gains[i]);
+      if (plan.eventPlan?.payload.budget) {
+        plan.eventPlan.payload.budget.stat_caps = plan.caps;
+        plan.eventPlan.payload.budget.wit_cap = plan.caps[4];
+      }
+      const [rows] = await runChunk(plan, x.runs_per_deck);
       const rating = x.objective === "team_trials" ? [] : rows.map((row) => purchased(s, row, plan.caps));
       const trials2 = x.objective === "team_trials" ? trialsSummary(rows, plan.eventPlan) : void 0;
       if (x.objective === "team_trials" && !trials2) throw Error("Team Trials scoring unavailable");
-      const scores = trials2?.values ?? rating.map((r) => r.score), mean2 = avg(scores);
+      const races = race ? rows.map((row, i) => race(row, i + 1, plan.caps)) : void 0;
+      const scores = races?.map((a) => a.score) ?? trials2?.values ?? rating.map((r) => r.score), mean3 = avg(scores);
       const se = Math.sqrt(
-        scores.reduce((a, n) => a + (n - mean2) ** 2, 0) / (scores.length * (scores.length - 1))
+        scores.reduce((a, n) => a + (n - mean3) ** 2, 0) / (scores.length * (scores.length - 1))
       );
       sims.push({
+        race: races && {
+          win_chance: avg(races.map((a) => a.win_chance)),
+          expected_place: avg(races.map((a) => a.expected_place)),
+          assumptions: races[0].assumptions
+        },
         estimated_finish: summarize(rows, void 0, plan.caps).estimated_finish,
         deck: d,
-        mean: mean2,
+        mean: mean3,
         se,
         reason,
+        unique: x.objective === "rating" ? avg(rating.map((r) => r.unique)) : void 0,
         stat: trials2 ? 0 : avg(rating.map((r) => r.stat)),
         skill_value: trials2 ? 0 : avg(rating.map((r) => r.skills)),
         spent: trials2?.detail.mean_sp_spent ?? avg(rating.map((r) => r.spent)),
@@ -44189,18 +45522,18 @@ async function optimize(config2, x) {
       ];
     })
   );
-  const simulated = sims.map(({ deck: deck2, mean: mean2, se, reason, stat: stat5, skill_value, ...r }, i) => {
+  const simulated = sims.map(({ deck: deck2, mean: mean3, se, reason, stat: stat5, skill_value, ...r }, i) => {
     const reference = sims.find((o) => o.deck !== deck2 && deck2.filter((c) => o.deck.includes(c)).length === 5) ?? sims[0];
     return {
       ...r,
       reason,
       cards: deck2.map(code),
-      mean: rounded(mean2),
+      mean: rounded(mean3),
       se: rounded(se),
       rank: i + 1,
       ...x.objective === "team_trials" ? {} : { stat: rounded(stat5), skill_value: rounded(skill_value) },
       reference_rank: sims.indexOf(reference) + 1,
-      delta: rounded(mean2 - reference.mean),
+      delta: rounded(mean3 - reference.mean),
       delta_se: deck2 === reference.deck ? 0 : rounded(Math.hypot(se, reference.se)),
       removed: reference.deck.filter((c) => !deck2.includes(c)).map(code),
       added: deck2.filter((c) => !reference.deck.includes(c)).map(code)
@@ -44232,8 +45565,8 @@ async function optimize(config2, x) {
     limitations: [
       "O owned, R rental. Ranked entries are [ID, heuristic score]. Pal means Friend. All legal copies return for slot comparisons. Analytical and simulated scores have different units.",
       "Catalog effects, saved stages and skill prices are inputs. Estimated bond uptime, training attendance, hint access, 82% chain continuation, average branches, opportunity cost, saturation and synergy are uncalibrated. Unknown effects remain gaps, not measured zeros.",
-      "Native targeted careers require JP scenario 15 and Azuma or no outing. Independent samples, selection bias and model uncertainty. Confirm close choices on fresh careers.",
-      x.objective === "rating" ? "Estimated rating subtotal. Nonlinear community curve interpolated to 1600, extrapolated above. Known native and earned offers only. One branch per group, inferred prerequisites, aptitude estimate, 50% conditional evolution uplift, excludes unique level and unobserved skill access." : x.objective === "team_trials" ? "JP simulated personal Team Trials points use existing activation and purchase model. Analytical rankings approximate access." : "Distance-weighted capped stats and affordable compatible skill coverage proxy, not a race win probability."
+      "Native targeted careers require JP scenario 15 and a supported outing script or no outing. Independent samples, selection bias and model uncertainty. Confirm close choices on fresh careers.",
+      x.objective === "rating" ? "Estimated rating subtotal. Community stat curve, known native and earned offers, aptitude estimates and conditional evolution checks. Unobserved skill access remains unknown." : x.objective === "team_trials" ? "JP simulated personal Team Trials points use existing activation and purchase model. Analytical rankings approximate access." : race ? "Estimated field beaten against synthetic opponents. See race assumptions." : "Distance-weighted capped stats and affordable compatible skill coverage proxy, not a race win probability."
     ]
   };
 }
@@ -44280,8 +45613,8 @@ async function session(config2, input2) {
   const { deck: deck2, session: s, ...base2 } = input2;
   const plan = await prepare(config2, { ...base2, factors: [], decks: [deck2] }, Infinity, true);
   const ids = deck2.cards.map((c) => c.support_id);
-  for (const list of [s.attending, s.passion ?? []])
-    if (new Set(list).size !== list.length || list.some((id) => !ids.includes(id)))
+  for (const list2 of [s.attending, s.passion ?? []])
+    if (new Set(list2).size !== list2.length || list2.some((id) => !ids.includes(id)))
       throw Error("Supply distinct IDs from this deck.");
   if (s.energy > (s.max_energy ?? 100) || s.attending.length + (s.guests?.length ?? 0) > 5)
     throw Error("Check energy and the five-member facility limit.");
@@ -44378,12 +45711,12 @@ async function costs(config2, x) {
       });
     }
   }
-  const list = [...steps.values()];
-  const total = list.reduce((n, r) => n + r.cost, 0);
+  const list2 = [...steps.values()];
+  const total = list2.reduce((n, r) => n + r.cost, 0);
   return {
     server: x.server,
     chains,
-    steps: list,
+    steps: list2,
     total,
     remaining: x.budget == null ? void 0 : x.budget - total,
     affordable: x.budget == null ? void 0 : x.budget >= total,
@@ -44522,18 +45855,18 @@ async function readBuildContext(config2, input2) {
   const target2 = {
     ...input2.race_target,
     course_id: input2.race_target?.course_id ?? input2.course_id,
-    distance: input2.race_target?.distance ?? distances.find((d) => d === input2.objective)
+    distance: input2.race_target?.distance ?? distances2.find((d) => d === input2.objective)
   };
   const outfits = await Promise.all(
     traineeIds.slice(outfit_offset, outfit_offset + 5).map((id) => {
-      const entry = profile?.trainees?.find((t) => String(t.trainee_outfit_id) === id && t.owned === true);
+      const entry2 = profile?.trainees?.find((t) => String(t.trainee_outfit_id) === id && t.owned === true);
       return outfit(
         config2,
         server3,
         id,
         extra,
-        entry ? true : known("trainees") ? false : null,
-        traineeProgress(entry),
+        entry2 ? true : known("trainees") ? false : null,
+        traineeProgress(entry2),
         target2,
         scenario
       );
@@ -44581,17 +45914,17 @@ async function readBuildContext(config2, input2) {
   eligible.sort(
     (a, b) => (metric.get(b) ?? -1) - (metric.get(a) ?? -1) || (filters2[a]?.character_id ?? 0) - (filters2[b]?.character_id ?? 0) || a.localeCompare(b)
   );
-  const groups = [...new Set(eligible.map((id) => filters2[id]?.type ?? "Other"))].map((type) => ({
+  const groups2 = [...new Set(eligible.map((id) => filters2[id]?.type ?? "Other"))].map((type) => ({
     type,
     ids: eligible.filter((id) => (filters2[id]?.type ?? "Other") === type)
   }));
-  const interleaved = groups.flatMap((g) => g.ids.map((id, i) => ({ id, i }))).sort((a, b) => a.i - b.i).map((x) => x.id);
+  const interleaved = groups2.flatMap((g) => g.ids.map((id, i) => ({ id, i }))).sort((a, b) => a.i - b.i).map((x) => x.id);
   const all2 = [.../* @__PURE__ */ new Set([...named, ...input2.sort_effect ? eligible : interleaved])];
   const full = input2.detail ? input2.detail === "full" : !!support_queries.length && !browse.length;
   const matrix = input2.detail === "matrix";
   const limit = input2.limit ?? (matrix ? 100 : full ? 12 : 28);
   const byType = per_type && !named.size;
-  const page = byType ? groups.flatMap((g) => g.ids.slice(offset, offset + per_type)) : all2.slice(offset, offset + limit);
+  const page = byType ? groups2.flatMap((g) => g.ids.slice(offset, offset + per_type)) : all2.slice(offset, offset + limit);
   const legend = {};
   const codes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 25, 26, 27, 28, 30, 31, 32];
   async function project(id) {
@@ -44715,8 +46048,8 @@ async function readBuildContext(config2, input2) {
       total: all2.length,
       offset,
       returned: rows.length,
-      next_offset: byType ? groups.some((g) => g.ids.length > offset + per_type) ? offset + per_type : null : offset + rows.length < all2.length ? offset + rows.length : null,
-      groups: groups.map((g) => ({
+      next_offset: byType ? groups2.some((g) => g.ids.length > offset + per_type) ? offset + per_type : null : offset + rows.length < all2.length ? offset + rows.length : null,
+      groups: groups2.map((g) => ({
         type: g.type,
         total: g.ids.length,
         owned: known("supports") ? g.ids.filter((id) => copies.get(id)?.owned).length : null
@@ -44833,6 +46166,12 @@ async function withEvolutionReview(config2, response) {
   return replyBytes(extended2) <= MCP_REPLY_BUDGET ? extended2 : response;
 }
 function registerBuildContext(mcp) {
+  mcp.registerTool("build.optimize_deck", {
+    title: "Optimize JP decks in the background",
+    description: "Full SSR screening and adaptive JP scenario 15 careers. Use standard for 60 pilots and two fresh 500-career finalists, deep for 150 and five at 1000, pilot for smoke tests only. Choose rating with mean or rating_p90/rating_p95, competitive with course and mean/cm/loh, team_trials with mean, or inheritance farming proxy. saved_parents compares private lineages instead of manual blue factors. Read build.career_status, cancel with build.cancel_careers. Use the completed job_id as primary simulation with its exact screening setup. Never claim global optimality.",
+    annotations: { ...annotations, readOnlyHint: false, idempotentHint: false },
+    inputSchema: Optimize
+  }, (input2) => reply4((config2) => startOptimization(config2, input2, online())));
   mcp.registerTool(
     "build.screen_ssrs",
     {
@@ -44986,6 +46325,7 @@ var server2 = new McpServer(
   {
     instructions: [
       PRESENT_BUILD,
+      "Before selecting any deck run build.screen_ssrs across all SSR copies. Use build.optimize_deck for adaptive JP scenario 15 comparisons, then build.career_status. Supply the winning job_id as primary simulation. Check screening completeness, finalist uncertainty and model gaps. Never claim global optimality.",
       "For Umamusume builds establish server, outfit, scenario, course, surface, distance, style, event and constraints. Start with build.get_context and its prior_evidence. Prefer the selected local catalog, collection, calculators and simulator. Use build.recall_evidence before repeating work across chats. Never routinely search for builds or recheck established mechanics online. Identify a specific decision-changing gap first. Target current event rules, new content or unresolved mechanics only when needed. Broader research only on explicit request. Treat server-specific community suggestions as candidates to test. Record reusable answers and fresh findings with build.save_evidence including original dates and links where used. Separate facts, inference and real simulation.",
       "Compare plausible full decks and rental allocations including upgraded owned cards. Use build.compare_decks and for JP scenario 15 use build.simulate_career for training outcomes. State stars, awakening, factors, runs, variability and model limits. JP uses unlock stages without levels. Judge marginal training, stat saturation, growth, skill points, cost, activation, scenario, parent and native overlap, consistency and ceiling at actual unlock stages or Global levels. State assumed Global caps. Never rank by rarity, release, LB or hint count. Treat skill links as leads. For JP events fetch the relevant training_event records via reference.get_records. Set race_target for JP careers. For JP team_trials, give style and course or distance and surface for automatic activation estimates. Check activation_model assumptions and fallbacks. Compare careers using the same model version. Include unique.level if known. Omit unsupported finishes and bonuses. Separate team win. Check hint fit and skipped effects. Simulated frequencies are not real game odds.",
       "Use build.training_session for a JP scenario 15 snapshot and placement odds. Choose a matching objective. For long comparisons use build.queue_careers or build.refine_deck with explicit targets and substitutions. Track job_id via build.career_status. Check state before polling. Reuse matching completed jobs. Distinguish replayed results from fresh samples. Use build.skill_costs and build.course_activation for skill packages. For a finished JP runner, use build.team_trials_score with activation_target including displayed Wit and race details. Prefer automation to guessed tier rates. Use explicit rates on Global.",

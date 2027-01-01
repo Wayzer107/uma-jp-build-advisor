@@ -209,3 +209,35 @@ for (const commit of new Set([baseline, last])) {
     html, data: { content: second.content }, restores: [restoreFirst, restoreSecond],
   }, roster);
 }
+
+const optimized = structuredClone(single);
+const finalist = {
+  cards: ["30289R", "30285O", "30272O", "30001O", "30002O", "30003O"],
+  shape: "Guts/Power/Speed/Speed/Stamina/Wit", reason: "controlled pair", family: 0,
+  estimate: 103, mean: 103, se: 1, n: 500, gross_sp: 4200, spent: 4050, details: {},
+};
+optimized.structuredContent.ssr_screening = {
+  total_ssrs: 200, owned_evaluated: 60, rental_evaluated: 180, excluded: 20,
+  complete: true, gaps: [], objective: "rating", scenario_id: "15", comprehensive_optimization: false,
+};
+optimized.structuredContent.optimization = {
+  job_id: "12345678-2222-4321-8444-888888888888", metric: "mean", budget: "standard",
+  level: "simulated", delta: 3, se: 1.5, expires: 1900000000000,
+  winner: finalist, runner_up: {...finalist, estimate: 100, mean: 100, cards:["30111R",...finalist.cards.slice(1)]},
+  stages: [{decks: 60, runs: 15}, {decks: 2, runs: 500}], analytical: [400, 600],
+  unsupported: 20, limitations: ["Synthetic coverage gap"],
+  family: {outfits:["100101","100201"], factors:[{stat:"power",stars:3}], pairs_checked:24, common_wins:2, unknown:0},
+  example: {purchases:[{id: 200012, final_id: 200012, cost: 72, steps: [
+    {id:200012,base:90,hint:2,discount_percent:20,cost:72,learned:false},
+  ]}]},
+};
+widget("optimization audit stays with the recommended deck", { data: optimized, width: 320 }, async ({frame:f, checkWidth})=>{
+  await f.getByRole("tab",{name:"Optimization"}).tap();
+  const panel=await f.getByRole("tabpanel").innerText();
+  for (const phrase of ["200 SSRs", "Runner-up", "30111", "200012", "72 SP", "20% off", "power 3★", "Synthetic coverage gap", "500 careers"])
+    assert.ok(panel.includes(phrase),phrase);
+  await checkWidth();
+  await f.getByText("Borrow Flash",{exact:true}).tap();
+  assert.equal(await f.getByRole("tab",{name:"Optimization"}).count(),0);
+  assert.equal(await f.getByRole("tab",{selected:true}).innerText(),"Training");
+});

@@ -10,6 +10,12 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
+## Release 0.23.0 · Adaptive support studies
+
+See [SSR screening and deck search](../ssr-screening.md) for the pilot, standard and deep budgets and the scope of each metric. The private worker uses its existing jobs database, experiment ownership checks and cancellation path. Install the matching [native engine](../../simulator/README.md) with the server and worker. The event adapter rejects mismatched native replies. Existing history is preserved.
+
+The rating table and inherited caps are community estimates. The race simulator uses synthetic opponents. Exact family relation scores, random inheritance outcomes, hero bonuses and unsupported effects remain unresolved. The server requires matching evidence to attach an optimization receipt. Read saved results as historical evidence.
+
 ## Release 0.16.0 · Full SSR screening
 
 [Screening and search](../ssr-screening.md) covers the selected server before candidate selection. Submission and targeted refinement rerun the scan. Use build.screen_ssrs for automatic search. Coverage is distinct from optimization and only JP scenario 15 has supported targeted careers. Rating remains a modeled subtotal. Keep inventory audits out of Git.

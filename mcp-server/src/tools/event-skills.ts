@@ -18,7 +18,7 @@ import { getRecord, readManifest, type CatalogRecord } from "../repositories/cat
 import { readEvidence, hints } from "./evidence.js";
 import { ID } from "../types/recommendation.js";
 import type { CareerInput, Sample } from "./career.js";
-import type { planEvents } from "./jp-events.js";
+import { nativeOuting, type planEvents } from "./jp-events.js";
 
 const probability = z.number().min(0).max(1);
 const TrialAssumptions = Trials.omit({ server: true, skills: true, activation_target: true }).extend({
@@ -72,15 +72,17 @@ export async function planSkills(
   const context = await resolveTarget(config, t, input.objective);
   const idx = await readEvidence(config, await readManifest(config, "ja"));
   if (!idx) throw Error("Missing matching JP skill evidence.");
-  const ids = new Set<number>();
+  // Include scenario rewards for every deck. Access still requires an earned
+  // hint, even if a different support happens to teach the same skill.
+  const ids = new Set<number>([200361, 200511, 202801, 202802, 210402]);
   for (const options of Object.values(base.payload.events))
     for (const o of options) for (const b of o.branches) for (const h of b.hints) ids.add(h.id);
   let legacy = false;
   for (const id of Object.keys(base.payload.supports)) {
     const card = await getRecord(config, "ja", "support_card", id);
     if (!card) throw Error("Missing JP support #" + id);
-    if (["Pal", "Group"].includes(card.support_type) && id !== "30323") legacy = true;
-    if (id === "30323") for (const key of [202551, 202552, 204812]) ids.add(key);
+    if (["Pal", "Group"].includes(card.support_type) && !nativeOuting(id)) legacy = true;
+    if (id === "30323") for (const key of [202551, 202552, 204811, 204812]) ids.add(key);
     for (const h of hints(card)) if (h.skill_id) ids.add(Number(h.skill_id));
   }
   const scoring =

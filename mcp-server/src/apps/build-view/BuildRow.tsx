@@ -49,7 +49,7 @@ export function BuildRow({
   // Keep each trainee's editor, selected support and guidance tab when switching.
   if (!visible) return null;
   const option = base.variants?.[plan - 1];
-  const build = option ? { ...base, ...option, simulation: option.simulation } : base;
+  const build = option ? { ...base, ...option, simulation: option.simulation, optimization: undefined, ssr_screening: undefined } : base;
   const { trainee, target, deck, server, metrics } = build;
   const name = showOutfit ? trainee.name : shortName(trainee.name);
   const rental = deck.find((s) => s.owned === false);
@@ -86,6 +86,7 @@ export function BuildRow({
   };
   function changePlan(index: number) {
     setPlan(index);
+    if (tab === 4) setTab(0);
     select(null);
     setMessage("");
   }

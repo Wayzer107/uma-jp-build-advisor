@@ -90,13 +90,15 @@ impl Career<'_> {
     fn expected_hint(&self, a: &Action) -> (Stats, f64) {
         let mut stats = [0; 6];
         let mut levels = 0.;
-        let count = a.members.iter().filter(|&&i| self.m[i].hint).count() as f64;
+        let all = a.all_hint(self);
+        let participating = |i: usize| i < 6 && !self.m[i].card.outing() && (all || self.m[i].hint);
+        let count = a.members.iter().filter(|&&i| participating(i)).count() as f64;
         if count == 0. {
             return (stats, levels);
         }
         for &i in &a.members {
             let m = &self.m[i];
-            if !m.hint {
+            if !participating(i) {
                 continue;
             }
             let card = m.card;
@@ -104,6 +106,7 @@ impl Career<'_> {
             let mut available = 0;
             let mut total = 0;
             let mut unknown = 0;
+            let mut candidates: i32 = 0;
             for skill in &card.skills {
                 let h = self.hints.get(skill);
                 let old = h.copied().unwrap_or(0);
@@ -114,14 +117,15 @@ impl Career<'_> {
                         total += base.min(5 - old);
                     }
                 }
-                if h.is_none() && eligible {
-                    unknown += 1;
+                if h.is_none() {
+                    candidates += 1;
+                    unknown += i32::from(eligible);
                 }
             }
-            if a.all_hint(self) {
-                levels += (unknown.min(1 + a.hint_up()) * base.min(5)) as f64;
-                for j in 0..6 {
-                    stats[j] += card.hint[j];
+            if all {
+                if candidates > 0 {
+                    let draws = candidates.min(1 + a.hint_up() + m.hint_up());
+                    levels += (unknown * draws * base.min(5)) as f64 / candidates as f64;
                 }
             } else {
                 let (picks, raw) = expected(1 + a.hint_up() + m.hint_up(), available);
@@ -144,10 +148,10 @@ impl Career<'_> {
         for (index, (g, rate)) in a.results.iter().enumerate() {
             let mut value = p.stats(self.stats, std::array::from_fn(|i| g.stats[i] + hint[i]));
             value += levels * (7. * self.p.weights[6]);
-            let after = (self.hp + g.hp).min(self.max);
+            let after = (self.hp + g.hp).clamp(0, (self.max + g.max).max(self.hp));
             let hp = (after - self.hp) as f64 * p.hp - (62 - after).max(0) as f64 * 5.6;
             value += hp * p.decay;
-            value += g.mood as f64 * 42.;
+            value += ((self.mood + g.mood).clamp(-2, 2) - self.mood) as f64 * 42.;
             if index == 0 || !matches!(a.kind, Kind::Train(_)) {
                 let mut bonds = 0.;
                 for &i in &a.members {
@@ -210,10 +214,13 @@ impl Career<'_> {
         }
         match a.kind {
             Kind::Race if self.p.goals[self.turn].is_none() => score -= 100.,
-            Kind::Visit(i) if self.m[i].card.azuma() => {
-                let t = self.scenario.lowest();
-                if self.scenario.level[t] < self.scenario.max {
-                    score += p.level + if p.deficit[t] { p.urgency } else { 0. };
+            Kind::Visit(i) => {
+                score += self.visit_hint_value(i);
+                if self.m[i].card.azuma() {
+                    let t = self.scenario.lowest();
+                    if self.scenario.level[t] < self.scenario.max {
+                        score += p.level + if p.deficit[t] { p.urgency } else { 0. };
+                    }
                 }
             }
             _ => {}

@@ -1,3 +1,4 @@
+import {OptimizationEvidence} from "./optimization.js";
 import { z } from "zod";
 import { Simulation, SimulationInput, raceTarget } from "./finish.js";
 import { Evaluation, Metrics } from "./card-details.js";
@@ -141,7 +142,8 @@ export const BuildRecommendationSchema = Common.merge(Plan)
   .extend({
     generated_at: z.string().datetime(),
     evolution_review: strings.optional(),
-    ssr_screening: z.object({total_ssrs:z.number(),owned_evaluated:z.number(),rental_evaluated:z.number(),excluded:z.number(),complete:z.boolean(),gaps:strings,objective:z.string(),scenario_id:z.string(),comprehensive_optimization:z.literal(false)}).optional(),
+    optimization: OptimizationEvidence.optional(),
+    ssr_screening: z.object({level:z.enum(["provisional","screened","analytical","simulated","confirmed"]).optional(),total_ssrs:z.number(),owned_evaluated:z.number(),rental_evaluated:z.number(),excluded:z.number(),complete:z.boolean(),gaps:strings,objective:z.string(),scenario_id:z.string(),comprehensive_optimization:z.literal(false)}).optional(),
     trainee: Trainee.extend({ lineup: Membership.optional() }),
     variants: z.array(Variant.merge(Plan)).optional(),
   })
@@ -163,6 +165,7 @@ export const BuildInputSchema = Common.extend({
         "medium",
         "long",
       ]),
+      unique_level:z.number().int().min(1).max(6).optional(),
       relevant_only: z.boolean().optional(),
       reserve_sp: z.number().int().min(0).optional(),
       rarity: z.number().int().min(1).max(5).optional(),
