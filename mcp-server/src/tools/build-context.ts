@@ -584,7 +584,7 @@ async function withEvolutionReview(config: AdvisorConfig, response: Record<strin
 export function registerBuildContext(mcp: McpServer) {
   mcp.registerTool("build.optimize_deck",{
      title:"Optimize JP decks in the background",
-     description:"Full SSR screening and adaptive JP scenario 15 careers. Use standard for 60 pilots and two fresh 500-career finalists, deep for 150 and five at 1000, pilot for smoke tests only. Choose rating with mean or rating_p90/rating_p95, competitive with course and mean/cm/loh, team_trials with mean, or inheritance farming proxy. saved_parents compares private lineages instead of manual blue factors. Read build.career_status, cancel with build.cancel_careers. Use the completed job_id as primary simulation with its exact screening setup. Never claim global optimality.",
+     description:"Full SSR screening and adaptive JP scenario 15 careers. Check corpus.active and validation errors for the shared training model. Local objective calibration and fresh finalist evidence are separate. Use standard for 60 pilots and two fresh 500-career finalists, deep for 150 and five at 1000, pilot for smoke tests only. Choose rating with mean or rating_p90/rating_p95, competitive with course and mean/cm/loh, team_trials with mean, or inheritance farming proxy. saved_parents compares private lineages instead of manual blue factors. Read build.career_status, cancel with build.cancel_careers. Use the completed job_id as primary simulation with its exact screening setup. Never claim global optimality.",
      annotations:{...annotations,readOnlyHint:false,idempotentHint:false},inputSchema:Optimize
   },input=>reply(config=>startOptimization(config,input,online())));
   mcp.registerTool(

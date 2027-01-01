@@ -9,6 +9,7 @@ import { Screen, screen, type Screening } from "./screen.js";
 import { code, search } from "./deck-search.js";
 import { active, connect, transaction, ownerKey } from "./reuse.js";
 import { advanceField, statistics, verifyWinner } from "./adaptive.js";
+import { corpusFor } from "./corpus.js";
 import { explore, resolveDeck, type Seed } from "./exploration.js";
 import { prepare, runChunk, report, type Sample, type CareerInput } from "./career.js";
 import { trialsSummary } from "./event-skills.js";
@@ -115,7 +116,18 @@ function fingerprint(config: AdvisorConfig, s: Screening) {
   const profile = statSync(join(config.privateRepoRoot, "profiles", setup.server, "current.json"), {
     throwIfNoEntry: false,
   });
-  return hash([version, s.revision, profile?.ctimeMs, profile?.size, setup, mechanics, factors?.ctimeMs]);
+  const corpus = corpusFor(s);
+  return hash([
+    version,
+    corpus.revision,
+    corpus.active,
+    s.revision,
+    profile?.ctimeMs,
+    profile?.size,
+    setup,
+    mechanics,
+    factors?.ctimeMs,
+  ]);
 }
 async function scanRequest(config: AdvisorConfig, r: Request) {
   const s = await screen(config, Screen.parse({ ...Screen.strip().parse(r), simulation_budget: 40 }));
@@ -142,6 +154,7 @@ export async function startOptimization(config: AdvisorConfig, r: Request, onlin
     now = Date.now();
   const total = sizes.reduce((a, [n, k]) => a + n * k, 0);
   const count = Math.floor(sizes[0][0] * (r.budget === "pilot" ? 0.75 : 0.6));
+  const corpus = corpusFor(s);
   const seeds = explore(s, count);
   const field = seeds.selected
     .slice(0, Math.max(1, count - Math.max(0, families.length - 1)))
@@ -171,7 +184,7 @@ export async function startOptimization(config: AdvisorConfig, r: Request, onlin
             " OR (state='completed' AND changed>?)) ORDER BY changed DESC LIMIT 1",
         )
         .get(identity, owner, now - 7 * 86400000);
-    if (prior) return { job_id: prior.id, reused: true, coverage: s.coverage };
+    if (prior) return { job_id: prior.id, reused: true, coverage: s.coverage, corpus };
     if (!online) throw Error("Background worker offline.");
     if (Number(d.prepare("SELECT count(*) n FROM jobs WHERE " + active).get()?.n) >= 4)
       throw Error("Queue full.");
@@ -199,6 +212,7 @@ export async function startOptimization(config: AdvisorConfig, r: Request, onlin
       job_id: id,
       reused: false,
       coverage: s.coverage,
+      corpus,
       career_ceiling: total,
       stages: sizes,
       analytical: seeds.analytical,
@@ -381,6 +395,7 @@ export async function advanceOptimization(config: AdvisorConfig, state: State, p
     runner_up: other,
     stages: state.history.map((h) => ({ decks: h.length, runs: h[0].n })),
     analytical: state.analytical,
+    corpus: corpusFor(s),
     calibration: state.calibration,
     family: state.families[winner.family],
     example: selected.example,
@@ -388,8 +403,8 @@ export async function advanceOptimization(config: AdvisorConfig, state: State, p
     limitations: [
       "Budget reached. Independent finalist careers, approximate sampling errors, model uncertainty and untested combinations remain.",
       ...(state.calibration
-        ? ["Calibration uses this study only. Held-out error is descriptive."]
-        : ["Too few pilot decks for calibration."]),
+        ? ["Objective calibration uses this study. Local validation error is descriptive."]
+        : ["Too few distinct pilot decks for local objective calibration."]),
       ...(r.objective === "rating"
         ? [
             "Community stat curve through 2500. Unknown requirements receive no evolution credit. Unique level defaults to the starting level.",

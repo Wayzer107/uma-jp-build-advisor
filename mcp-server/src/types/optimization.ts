@@ -24,7 +24,30 @@ export const OptimizationEvidence = z.object({
   runner_up: entry,
   stages: z.array(z.object({ decks: z.number(), runs: z.number() })),
   analytical: z.array(z.number()),
-  calibration: z.object({ rmse: z.number(), held_out: z.number(), training_decks: z.number() }).optional(),
+  corpus: z
+    .object({
+      active: z.boolean(),
+      revision: z.string(),
+      careers: z.number(),
+      decks: z.number(),
+      characters: z.number(),
+      cards: z.number(),
+      copies: z.number(),
+      shapes: z.number(),
+      training_decks: z.number(),
+      validation_decks: z.number(),
+      scope: z.string(),
+      errors: z.array(z.object({ metric: z.string(), rmse: z.number(), baseline_rmse: z.number() })),
+    })
+    .optional(),
+  calibration: z
+    .object({
+      distinct_decks: z.number().optional(),
+      rmse: z.number(),
+      held_out: z.number(),
+      training_decks: z.number(),
+    })
+    .optional(),
   family: z.record(z.string(), z.unknown()).optional(),
   example: z.record(z.string(), z.unknown()).optional(),
   unsupported: z.number(),

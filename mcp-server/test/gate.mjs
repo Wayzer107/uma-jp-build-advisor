@@ -37,7 +37,7 @@ function run(suite, browser) {
   if (result.error) throw result.error;
   if (result.status !== 0) throw Error(suite + " failed. Synthetic fixtures retained at " + dir);
 }
-for(const suite of ["adaptive","inheritance","rating","racing","jp-outings"]) run(suite);
+for(const suite of ["adaptive","calibration","inheritance","rating","racing","jp-outings"]) run(suite);
 run("workflow");
 assert.ok(candidate[1].equals(await readFile(join(dir, "widget.html"))), "MCP served a different widget");
 run("replay");

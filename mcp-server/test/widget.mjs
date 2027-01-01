@@ -225,6 +225,7 @@ optimized.structuredContent.optimization = {
   level: "simulated", delta: 3, se: 1.5, expires: 1900000000000,
   winner: finalist, runner_up: {...finalist, estimate: 100, mean: 100, cards:["30111R",...finalist.cards.slice(1)]},
   stages: [{decks: 60, runs: 15}, {decks: 2, runs: 500}], analytical: [400, 600],
+  corpus:{active:true,revision:"abc123",decks:15000,careers:180000,characters:64,cards:310,copies:1550,shapes:400,training_decks:12000,validation_decks:3000,scope:"Synthetic training check",errors:[{metric:"gross_sp",rmse:242,baseline_rmse:480}]},
   unsupported: 20, limitations: ["Synthetic coverage gap"],
   family: {outfits:["100101","100201"], factors:[{stat:"power",stars:3}], pairs_checked:24, common_wins:2, unknown:0},
   example: {purchases:[{id: 200012, final_id: 200012, cost: 72, steps: [
@@ -234,7 +235,7 @@ optimized.structuredContent.optimization = {
 widget("optimization audit stays with the recommended deck", { data: optimized, width: 320 }, async ({frame:f, checkWidth})=>{
   await f.getByRole("tab",{name:"Optimization"}).tap();
   const panel=await f.getByRole("tabpanel").innerText();
-  for (const phrase of ["200 SSRs", "Runner-up", "30111", "200012", "72 SP", "20% off", "power 3★", "Synthetic coverage gap", "500 careers"])
+  for (const phrase of ["Training calibration","180,000 simulated careers","Baseline error","Synthetic training check","200 SSRs", "Runner-up", "30111", "200012", "72 SP", "20% off", "power 3★", "Synthetic coverage gap", "500 careers"])
     assert.ok(panel.includes(phrase),phrase);
   await checkWidth();
   await f.getByText("Borrow Flash",{exact:true}).tap();

@@ -2,6 +2,10 @@
 
 This repository is the public, versioned source for static Umamusume game facts used by the private ChatGPT Build Advisor. The advisor keeps user inventory and training progress in a separate private repository.
 
+## Training calibration · 0.24.0
+
+The [JP scenario 15 dataset](mcp-server/calibration/README.md) covers 184,320 synthetic careers across 15,360 decks and 64 characters. The optimizer uses the fitted training estimates alongside local measurements. MCP, Build View and reports distinguish held-out errors from fresh finalist evidence. Run the calibration audit to reproduce subgroup results and check source compatibility before reusing the model.
+
 ## Adaptive optimization · 0.23.0
 
 For JP scenario 15 use [build.optimize_deck](docs/ssr-screening.md#background-optimization) to compare support distributions, rental choices and optional saved lineages. The worker screens the complete SSR catalog, tests diverse challengers, and repeats finalist careers on fresh samples. Build View and both reports display matching evidence, uncertainty and setup limits.

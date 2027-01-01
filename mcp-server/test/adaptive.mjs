@@ -47,3 +47,14 @@ test("receipt binds exact copies, rental, profile and context", () => {
   ])
     assert.throws(() => verifyWinner(winner, key, cards));
 });
+test("local fit keeps repeat family variants of the same deck in one validation fold", () => {
+  const rows = Array.from({ length: 30 }, (_, i) => ({
+    cards: [String(i % 15) + "O", "8R"],
+    features: [i % 15],
+    scores: [i % 15, (i % 15) + 1],
+  }));
+  const result = calibrate(rows);
+  assert.equal(result.distinct_decks, 15);
+  assert.equal(result.held_out, 6);
+  assert.equal(calibrate(rows.map((r) => ({ ...r, cards: ["8R", "3O"] }))), undefined);
+});

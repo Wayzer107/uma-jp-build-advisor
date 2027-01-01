@@ -88,6 +88,39 @@ export function optimizationSections(build: BuildRecommendation) {
         }),
       ]),
     });
+  const c = o.corpus;
+  if (c)
+    sections.push({
+      title: c.active ? "Training calibration" : "Training calibration unavailable",
+      notes: [
+        c.scope,
+        ...(c.active
+          ? [
+              fmt(c.careers) +
+                " simulated careers across " +
+                fmt(c.decks) +
+                " distinct decks, " +
+                fmt(c.characters) +
+                " characters and " +
+                fmt(c.cards) +
+                " supports.",
+              fmt(c.training_decks) +
+                " training decks and " +
+                fmt(c.validation_decks) +
+                " validation decks with separate characters and cards in different combinations.",
+              "Root mean square error for mean finish values. The baseline uses support types, limit breaks and training policy. Model " +
+                c.revision.slice(0, 12) +
+                ".",
+            ]
+          : []),
+      ],
+      ...(c.active
+        ? {
+            columns: ["Measure", "Model error", "Baseline error"],
+            rows: c.errors.map((r) => [r.metric.replaceAll("_", " "), fmt(r.rmse), fmt(r.baseline_rmse)]),
+          }
+        : {}),
+    });
   const calibration = o.calibration;
   sections.push({
     title: "Search stages",
@@ -95,7 +128,7 @@ export function optimizationSections(build: BuildRecommendation) {
       "Analytical candidates by pass · " + o.analytical.map(fmt).join(" → ") + ". Counts can overlap.",
       fmt(o.unsupported) + " candidates lacked simulation support.",
       calibration
-        ? `Calibration used ${fmt(calibration.training_decks)} decks. Held-out RMSE ${fmt(calibration.rmse)} on ${fmt(calibration.held_out)} decks.`
+        ? `Local objective fit used ${fmt(calibration.training_decks)} observations across ${fmt(calibration.distinct_decks ?? calibration.training_decks)} decks. Held-out RMSE ${fmt(calibration.rmse)} on ${fmt(calibration.held_out)} observations.`
         : "No held-out calibration estimate available.",
     ],
     columns: ["Stage", "Decks", "Careers per deck"],

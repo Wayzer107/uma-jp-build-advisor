@@ -1,5 +1,6 @@
 import { search, code, shape, type Deck, key } from "./deck-search.js";
 import type { Screening } from "./screen.js";
+import { corpusFor, prior } from "./corpus.js";
 import { features, calibrate } from "./adaptive.js";
 import { nativeOuting } from "./jp-events.js";
 
@@ -17,6 +18,7 @@ export function explore(
   history: (Seed & { scores: number[] })[] = [],
   metric = "rating",
 ) {
+  const corpus = corpusFor(s);
   const q = search(s, !!history.length);
   for (const row of history.slice(0, 4)) q.review(resolveDeck(s, row.cards));
   const possible = (d: Deck) => d.every((c) => !["Pal", "Group"].includes(c.type) || nativeOuting(c.id));
@@ -27,9 +29,13 @@ export function explore(
     .filter((x) => !seen.has(key(x.deck)))
     .map((x) => {
       const f = features(x.deck, x.score);
+      const projection = corpus.active ? prior(x.deck, s) : [];
+      f.push(...projection);
       return {
         ...x,
         f,
+        projectedTraining: projection.slice(0, 5).reduce((a, v, i) => a + s.weights[i] * v, 0),
+        projectedSP: projection[5],
         prediction: model?.predict(f) ?? x.score,
         shape: shape(x.deck),
         training: f[8],
@@ -50,6 +56,14 @@ export function explore(
     );
   const ranked = candidates.slice().sort((a, b) => b.prediction - a.prediction);
   add(ranked[0]);
+  // Reserve independent exploration lanes. Never prune the eligible pool by this model.
+  if (corpus.active) {
+    add(
+      [...ranked].sort((a, b) => b.projectedTraining - a.projectedTraining)[0],
+      "corpus training challenger",
+    );
+    add([...ranked].sort((a, b) => b.projectedSP - a.projectedSP)[0], "corpus gross SP challenger");
+  }
   // Re-enter around a newly measured leader even when the previous beam
   // favored different supports. Preserve the other five exact copies.
   if (history.length) {
@@ -116,6 +130,7 @@ export function explore(
       rmse: model.rmse,
       held_out: model.held_out,
       training_decks: model.training_decks,
+      distinct_decks: model.distinct_decks,
     },
   };
 }

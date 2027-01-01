@@ -10,6 +10,12 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
+## Training calibration · 0.24.0
+
+The [JP scenario 15 dataset](../../mcp-server/calibration/README.md) covers 184,320 synthetic careers across 15,360 decks and 64 characters. The optimizer uses the fitted training estimates alongside local measurements. MCP, Build View and reports distinguish held-out errors from fresh finalist evidence. Run the calibration audit to reproduce subgroup results and check source compatibility before reusing the model.
+
+Staging passed 87 tests with Chromium and WebKit. Package verification passed 65 with Chromium. The running worker and tunnel, private plugin manifest and skill, and both server inventory reads were verified. A JP scenario 15 standard study completed 3,650 fresh careers with the shared model active. A repeated request reused the study. Native ChatGPT web and mobile rendering remain unverified.
+
 ## Release 0.23.0 · Adaptive support studies
 
 See [SSR screening and deck search](../ssr-screening.md) for the pilot, standard and deep budgets and the scope of each metric. The private worker uses its existing jobs database, experiment ownership checks and cancellation path. Install the matching [native engine](../../simulator/README.md) with the server and worker. The event adapter rejects mismatched native replies. Existing history is preserved.

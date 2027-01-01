@@ -29,6 +29,7 @@ const BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v" + version + ".html"
 // Existing ChatGPT connections may retain a previous tool descriptor. Keep
 // those resource addresses readable rather than breaking presentation.
 const BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.23.0.html",
   "ui://uma-build-advisor/build-view-v0.16.0.html",
   "ui://uma-build-advisor/build-view-v0.15.2.html",
   "ui://uma-build-advisor/build-view-v0.15.1.html",

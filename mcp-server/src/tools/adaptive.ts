@@ -42,9 +42,27 @@ export function features(d: Deck, score: number) {
   ];
 }
 // Standardized ridge regression by coordinate descent. Fit anew per setup and objective.
-export function calibrate(rows: { features: number[]; scores: number[] }[], metric = "rating") {
+export function calibrate(
+  rows: { cards?: string[]; features: number[]; scores: number[] }[],
+  metric = "rating",
+) {
   if (rows.length < 12) return;
-  const data = rows.map((r) => ({ x: r.features, y: statistics(r.scores, metric).estimate }));
+  // Group by unordered IDs, ignoring the rental label and lineage, before splitting.
+  const keys = rows.map(
+    (r, i) =>
+      r.cards
+        ?.map((c) => c.replace(/[OR]$/, ""))
+        .sort()
+        .join(",") ?? String(i),
+  );
+  const distinct = [...new Set(keys)].sort();
+  if (distinct.length < 12) return;
+  const validation = new Set(distinct.filter((_, i) => i % 5 === 0));
+  const data = rows.map((r, i) => ({
+    x: r.features,
+    y: statistics(r.scores, metric).estimate,
+    test: validation.has(keys[i]),
+  }));
   function fit(train: typeof data) {
     const y = mean(train.map((r) => r.y)),
       mu = train[0].x.map((_, j) => mean(train.map((r) => r.x[j])));
@@ -67,13 +85,14 @@ export function calibrate(rows: { features: number[]; scores: number[] }[], metr
       }
     return (x: number[]) => z(x).reduce((s, v, j) => s + v * beta[j], y);
   }
-  const validate = fit(data.filter((_, i) => i % 5 !== 0)),
-    held = data.filter((_, i) => i % 5 === 0);
+  const validate = fit(data.filter((r) => !r.test)),
+    held = data.filter((r) => r.test);
   return {
     predict: fit(data),
     rmse: Math.sqrt(mean(held.map((r) => (r.y - validate(r.x)) ** 2))),
     held_out: held.length,
     training_decks: data.length,
+    distinct_decks: distinct.length,
   };
 }
 export function verifyWinner(

@@ -168,7 +168,7 @@ test("discovery, current and cached resource aliases", async () => {
   const views = new Set(resources.map(r => r.uri).filter(uri => uri.startsWith(baseUri)));
   // Removing a registered address breaks a client with a cached descriptor.
   const aliases = ["0.4.1", "0.4.2", "0.4.3", "0.4.4", "0.4.5", "0.4.6", "0.5.0", "0.6.0", "0.7.0", "0.8.0",
-    "0.9.0", "0.10.0", "0.10.1", "0.11.0", "0.12.0", "0.12.1", "0.13.0", "0.14.0", "0.14.1", "0.14.2", "0.15.0", "0.15.1", "0.15.2", "0.16.0"];
+    "0.9.0", "0.10.0", "0.10.1", "0.11.0", "0.12.0", "0.12.1", "0.13.0", "0.14.0", "0.14.1", "0.14.2", "0.15.0", "0.15.1", "0.15.2", "0.16.0", "0.23.0"];
   for (const uri of [active, baseUri + ".html", ...aliases.map(v => baseUri + "-v" + v + ".html")])
     assert.ok(views.has(uri), "Missing registered widget " + uri);
   const widget = (await client.readResource({ uri: active })).contents[0].text;
@@ -717,6 +717,8 @@ console.log(JSON.stringify({model:"jp-rust-target-v3",samples}));`,
         await delay(1000);
       }
       assert.equal(result.optimization.level,"simulated");
+      assert.equal(result.optimization.corpus.active,false,"synthetic simulator cannot reuse production calibration");
+      assert.ok(result.optimization.corpus.decks>=10000);
       assert.deepEqual(result.optimization.stages.map(x=>x.runs),[10,20,40,60]);
       assert.equal(result.confirmation.runs_per_deck,60);
       assert.ok(result.checks.every(v=>v.slots.length===6));

@@ -120,6 +120,7 @@ export type Card = Record<Axis, number> & {
 };
 type Scan = Awaited<ReturnType<typeof compute>> & {
   revision: string;
+  modelSource: { master?: string; events?: string };
   progression: { rarity: string; awakening: string };
 };
 const cache = new Map<string, Scan>();
@@ -221,6 +222,10 @@ export async function screen(config: AdvisorConfig, x: Setting, inheritance?: St
   const scan = {
     ...result,
     progression,
+    modelSource: {
+      master: typeof manifest.source?.master_sha256 === "string" ? manifest.source.master_sha256 : undefined,
+      events: library ? eventRevision(library) : undefined,
+    },
     revision: createHash("sha256")
       .update(
         JSON.stringify([

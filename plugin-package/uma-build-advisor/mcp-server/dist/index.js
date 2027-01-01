@@ -1903,9 +1903,9 @@ var require_keyword = __commonJS({
         const passSchema = !("compile" in def && !$data || def.schema === false);
         gen.assign(valid, (0, codegen_1._)`${_await}${(0, code_1.callValidateCode)(cxt, validateRef, passCxt, passSchema)}`, def.modifying);
       }
-      function reportErrs(errors) {
+      function reportErrs(errors2) {
         var _a4;
-        gen.if((0, codegen_1.not)((_a4 = def.valid) !== null && _a4 !== void 0 ? _a4 : valid), errors);
+        gen.if((0, codegen_1.not)((_a4 = def.valid) !== null && _a4 !== void 0 ? _a4 : valid), errors2);
       }
     }
     exports.funcKeywordCode = funcKeywordCode;
@@ -2793,11 +2793,11 @@ var require_validate = __commonJS({
         jsonPointer = $data;
         data = names_1.default.rootData;
       } else {
-        const matches2 = RELATIVE_JSON_POINTER.exec($data);
-        if (!matches2)
+        const matches3 = RELATIVE_JSON_POINTER.exec($data);
+        if (!matches3)
           throw new Error(`Invalid JSON-pointer: ${$data}`);
-        const up = +matches2[1];
-        jsonPointer = matches2[2];
+        const up = +matches3[1];
+        jsonPointer = matches3[2];
         if (jsonPointer === "#") {
           if (up >= dataLevel)
             throw new Error(errorMsg("property/index", up));
@@ -2832,9 +2832,9 @@ var require_validation_error = __commonJS({
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var ValidationError = class extends Error {
-      constructor(errors) {
+      constructor(errors2) {
         super("validation failed");
-        this.errors = errors;
+        this.errors = errors2;
         this.ajv = this.validation = true;
       }
     };
@@ -3684,11 +3684,11 @@ var require_schemes = __commonJS({
         urnComponent.error = "URN can not be parsed";
         return urnComponent;
       }
-      const matches2 = urnComponent.path.match(URN_REG);
-      if (matches2 && matches2[0] === urnComponent.path) {
+      const matches3 = urnComponent.path.match(URN_REG);
+      if (matches3 && matches3[0] === urnComponent.path) {
         const scheme = options.scheme || urnComponent.scheme || "urn";
-        urnComponent.nid = matches2[1].toLowerCase();
-        urnComponent.nss = matches2[2];
+        urnComponent.nid = matches3[1].toLowerCase();
+        urnComponent.nss = matches3[2];
         const urnScheme = `${scheme}:${options.nid || urnComponent.nid}`;
         const schemeHandler = getSchemeHandler(urnScheme);
         urnComponent.path = void 0;
@@ -4002,8 +4002,8 @@ var require_fast_uri = __commonJS({
     var URI_PARSE = /^(?:([^#/:?]+):)?(?:\/\/((?:([^#/?@]*)@)?(\[[^#/?\]]+\]|[^#/:?]*)(?::(\d*))?))?([^#?]*)(?:\?([^#]*))?(?:#((?:.|[\n\r])*))?/u;
     var AUTHORITY_PREFIX = /^(?:[^#/:?]+:)?\/\/([^/?#]*)/;
     var AUTHORITY_INTRODUCER_REGION = /^(?:[^#/:?]+:)?([/\\\t\n\r]*)/;
-    function getParseError(parsed, matches2) {
-      if (matches2[2] !== void 0 && parsed.path && parsed.path[0] !== "/") {
+    function getParseError(parsed, matches3) {
+      if (matches3[2] !== void 0 && parsed.path && parsed.path[0] !== "/") {
         return 'URI path must start with "/" when authority is present.';
       }
       if (typeof parsed.port === "number" && (parsed.port < 0 || parsed.port > 65535)) {
@@ -4025,9 +4025,9 @@ var require_fast_uri = __commonJS({
     function isIPLiteral(host) {
       return host[0] === "[" && host[host.length - 1] === "]";
     }
-    function hasMalformedComponentPercentEncoding(matches2) {
-      const host = matches2[4];
-      return hasMalformedPercentEncoding(matches2[3]) || host !== void 0 && !isIPLiteral(host) && hasMalformedPercentEncoding(host) || hasMalformedPercentEncoding(matches2[6]) || hasMalformedPercentEncoding(matches2[7]) || hasMalformedPercentEncoding(matches2[8]);
+    function hasMalformedComponentPercentEncoding(matches3) {
+      const host = matches3[4];
+      return hasMalformedPercentEncoding(matches3[3]) || host !== void 0 && !isIPLiteral(host) && hasMalformedPercentEncoding(host) || hasMalformedPercentEncoding(matches3[6]) || hasMalformedPercentEncoding(matches3[7]) || hasMalformedPercentEncoding(matches3[8]);
     }
     function canonicalizeHost(parsed, options, schemeHandler, isIP) {
       if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && nonSimpleDomain(parsed.host)) {
@@ -4084,15 +4084,15 @@ var require_fast_uri = __commonJS({
           }
         }
       }
-      const matches2 = uri.match(URI_PARSE);
-      if (matches2) {
-        parsed.scheme = matches2[1];
-        parsed.userinfo = matches2[3];
-        parsed.host = matches2[4];
-        parsed.port = parseInt(matches2[5], 10);
-        parsed.path = matches2[6] || "";
-        parsed.query = matches2[7];
-        parsed.fragment = matches2[8];
+      const matches3 = uri.match(URI_PARSE);
+      if (matches3) {
+        parsed.scheme = matches3[1];
+        parsed.userinfo = matches3[3];
+        parsed.host = matches3[4];
+        parsed.port = parseInt(matches3[5], 10);
+        parsed.path = matches3[6] || "";
+        parsed.query = matches3[7];
+        parsed.fragment = matches3[8];
         if (parsed.scheme !== void 0) {
           const decodedScheme = unescape(parsed.scheme);
           if (VALID_SCHEME.test(decodedScheme)) {
@@ -4102,14 +4102,14 @@ var require_fast_uri = __commonJS({
             malformedScheme = true;
           }
         }
-        malformedPercentEncoding = hasMalformedComponentPercentEncoding(matches2);
+        malformedPercentEncoding = hasMalformedComponentPercentEncoding(matches3);
         if (malformedPercentEncoding) {
           parsed.error = parsed.error || "URI contains malformed percent-encoding.";
         }
         if (isNaN(parsed.port)) {
-          parsed.port = matches2[5];
+          parsed.port = matches3[5];
         }
-        const parseError = getParseError(parsed, matches2);
+        const parseError = getParseError(parsed, matches3);
         if (parseError !== void 0) {
           parsed.error = parsed.error || parseError;
           malformedAuthorityOrPort = true;
@@ -4621,10 +4621,10 @@ var require_core = __commonJS({
         this.formats[name2] = format;
         return this;
       }
-      errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
-        if (!errors || errors.length === 0)
+      errorsText(errors2 = this.errors, { separator = ", ", dataVar = "data" } = {}) {
+        if (!errors2 || errors2.length === 0)
           return "No errors";
-        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text2, msg) => text2 + separator + msg);
+        return errors2.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text2, msg) => text2 + separator + msg);
       }
       $dataMetaSchema(metaSchema, keywordsJsonPointers) {
         const rules = this.RULES.all;
@@ -4943,12 +4943,12 @@ var require_ref = __commonJS({
       function callSyncRef() {
         cxt.result((0, code_1.callValidateCode)(cxt, v, passCxt), () => addEvaluatedFrom(v), () => addErrorsFrom(v));
       }
-      function addErrorsFrom(source) {
-        const errs = (0, codegen_1._)`${source}.errors`;
+      function addErrorsFrom(source2) {
+        const errs = (0, codegen_1._)`${source2}.errors`;
         gen.assign(names_1.default.vErrors, (0, codegen_1._)`${names_1.default.vErrors} === null ? ${errs} : ${names_1.default.vErrors}.concat(${errs})`);
         gen.assign(names_1.default.errors, (0, codegen_1._)`${names_1.default.vErrors}.length`);
       }
-      function addEvaluatedFrom(source) {
+      function addEvaluatedFrom(source2) {
         var _a3;
         if (!it.opts.unevaluated)
           return;
@@ -4959,7 +4959,7 @@ var require_ref = __commonJS({
               it.props = util_1.mergeEvaluated.props(gen, schEvaluated.props, it.props);
             }
           } else {
-            const props = gen.var("props", (0, codegen_1._)`${source}.evaluated.props`);
+            const props = gen.var("props", (0, codegen_1._)`${source2}.evaluated.props`);
             it.props = util_1.mergeEvaluated.props(gen, props, it.props, codegen_1.Name);
           }
         }
@@ -4969,7 +4969,7 @@ var require_ref = __commonJS({
               it.items = util_1.mergeEvaluated.items(gen, schEvaluated.items, it.items);
             }
           } else {
-            const items = gen.var("items", (0, codegen_1._)`${source}.evaluated.items`);
+            const items = gen.var("items", (0, codegen_1._)`${source2}.evaluated.items`);
             it.items = util_1.mergeEvaluated.items(gen, items, it.items, codegen_1.Name);
           }
         }
@@ -5968,13 +5968,13 @@ var require_additionalProperties = __commonJS({
             }
           }
         }
-        function applyAdditionalSchema(key2, valid, errors) {
+        function applyAdditionalSchema(key2, valid, errors2) {
           const subschema = {
             keyword: "additionalProperties",
             dataProp: key2,
             dataPropType: util_1.Type.Str
           };
-          if (errors === false) {
+          if (errors2 === false) {
             Object.assign(subschema, {
               compositeRule: true,
               createErrors: false,
@@ -6959,12 +6959,12 @@ var require_formats = __commonJS({
     var DATE = /^(\d\d\d\d)-(\d\d)-(\d\d)$/;
     var DAYS = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     function date5(str) {
-      const matches2 = DATE.exec(str);
-      if (!matches2)
+      const matches3 = DATE.exec(str);
+      if (!matches3)
         return false;
-      const year = +matches2[1];
-      const month = +matches2[2];
-      const day2 = +matches2[3];
+      const year = +matches3[1];
+      const month = +matches3[2];
+      const day2 = +matches3[3];
       return month >= 1 && month <= 12 && day2 >= 1 && day2 <= (month === 2 && isLeapYear(year) ? 29 : DAYS[month]);
     }
     function compareDate(d1, d2) {
@@ -6979,16 +6979,16 @@ var require_formats = __commonJS({
     var TIME = /^(\d\d):(\d\d):(\d\d(?:\.\d+)?)(z|([+-])(\d\d)(?::?(\d\d))?)?$/i;
     function getTime(strictTimeZone) {
       return function time3(str) {
-        const matches2 = TIME.exec(str);
-        if (!matches2)
+        const matches3 = TIME.exec(str);
+        if (!matches3)
           return false;
-        const hr = +matches2[1];
-        const min = +matches2[2];
-        const sec = +matches2[3];
-        const tz = matches2[4];
-        const tzSign = matches2[5] === "-" ? -1 : 1;
-        const tzH = +(matches2[6] || 0);
-        const tzM = +(matches2[7] || 0);
+        const hr = +matches3[1];
+        const min = +matches3[2];
+        const sec = +matches3[3];
+        const tz = matches3[4];
+        const tzSign = matches3[5] === "-" ? -1 : 1;
+        const tzH = +(matches3[6] || 0);
+        const tzM = +(matches3[7] || 0);
         if (tzH > 23 || tzM > 59 || strictTimeZone && !tz)
           return false;
         if (hr <= 23 && min <= 59 && sec < 60)
@@ -7199,7 +7199,7 @@ var require_dist = __commonJS({
 });
 
 // src/version.ts
-var version = "0.23.0";
+var version = "0.24.0";
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/helpers/util.js
 var util;
@@ -11542,10 +11542,10 @@ function cached(getter) {
 function nullish(input2) {
   return input2 === null || input2 === void 0;
 }
-function cleanRegex(source) {
-  const start = source.startsWith("^") ? 1 : 0;
-  const end = source.endsWith("$") ? source.length - 1 : source.length;
-  return source.slice(start, end);
+function cleanRegex(source2) {
+  const start = source2.startsWith("^") ? 1 : 0;
+  const end = source2.endsWith("$") ? source2.length - 1 : source2.length;
+  return source2.slice(start, end);
 }
 function floatSafeRemainder2(val, step) {
   const ratio = val / step;
@@ -11613,28 +11613,28 @@ function putProp(target2, key2, value2) {
   else
     target2[key2] = value2;
 }
-function mirrorShape(target2, source, keys, wrap) {
-  const raw = sourceShape(source);
+function mirrorShape(target2, source2, keys, wrap) {
+  const raw = sourceShape(source2);
   for (const key2 of keys) {
     const desc = Object.getOwnPropertyDescriptor(raw, key2);
     if (!desc.enumerable)
       continue;
     if (desc.get) {
       deferProp(target2, key2, () => {
-        const value2 = source._zod.def.shape[key2];
+        const value2 = source2._zod.def.shape[key2];
         return wrap ? wrap(value2, key2) : value2;
       });
     } else
       putProp(target2, key2, wrap ? wrap(desc.value, key2) : desc.value);
   }
 }
-function mirrorProps(target2, source) {
-  for (const key2 of Reflect.ownKeys(source)) {
-    const desc = Object.getOwnPropertyDescriptor(source, key2);
+function mirrorProps(target2, source2) {
+  for (const key2 of Reflect.ownKeys(source2)) {
+    const desc = Object.getOwnPropertyDescriptor(source2, key2);
     if (!desc.enumerable)
       continue;
     if (desc.get)
-      deferProp(target2, key2, () => source[key2]);
+      deferProp(target2, key2, () => source2[key2]);
     else
       putProp(target2, key2, desc.value);
   }
@@ -12859,8 +12859,8 @@ var creditCard = /^\d(?:[ -]?\d){11,18}$/;
 var currencyCode = /^(?:AED|AFN|ALL|AMD|AOA|ARS|AUD|AWG|AZN|BAM|BBD|BDT|BHD|BIF|BMD|BND|BOB|BOV|BRL|BSD|BTN|BWP|BYN|BZD|CAD|CDF|CHE|CHF|CHW|CLF|CLP|CNY|COP|COU|CRC|CUP|CVE|CZK|DJF|DKK|DOP|DZD|EGP|ERN|ETB|EUR|FJD|FKP|GBP|GEL|GHS|GIP|GMD|GNF|GTQ|GYD|HKD|HNL|HTG|HUF|IDR|ILS|INR|IQD|IRR|ISK|JMD|JOD|JPY|KES|KGS|KHR|KMF|KPW|KRW|KWD|KYD|KZT|LAK|LBP|LKR|LRD|LSL|LYD|MAD|MDL|MGA|MKD|MMK|MNT|MOP|MRU|MUR|MVR|MWK|MXN|MXV|MYR|MZN|NAD|NGN|NIO|NOK|NPR|NZD|OMR|PAB|PEN|PGK|PHP|PKR|PLN|PYG|QAR|RON|RSD|RUB|RWF|SAR|SBD|SCR|SDG|SEK|SGD|SHP|SLE|SOS|SRD|SSP|STN|SVC|SYP|SZL|THB|TJS|TMT|TND|TOP|TRY|TTD|TWD|TZS|UAH|UGX|USD|USN|UYI|UYU|UYW|UZS|VED|VES|VND|VUV|WST|XAD|XAF|XAG|XAU|XBA|XBB|XBC|XBD|XCD|XCG|XDR|XOF|XPD|XPF|XPT|XSU|XTS|XUA|XXX|YER|ZAR|ZMW|ZWG)$/;
 var iban = /^[A-Z]{2}(?!00|01|99)\d{2}[A-Z0-9]{11,30}$/;
 var dateSource = `(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))`;
-function anchor(source) {
-  return new RegExp(`^${source}$`);
+function anchor(source2) {
+  return new RegExp(`^${source2}$`);
 }
 var date = /* @__PURE__ */ anchor(dateSource);
 function timeSource(args) {
@@ -14634,16 +14634,16 @@ var $ZodUnion = /* @__PURE__ */ $constructor("$ZodUnion", (inst, def) => {
   };
 });
 function handleExclusiveUnionResults(results, final, inst, ctx) {
-  const matches2 = [];
+  const matches3 = [];
   for (let i = 0; i < results.length; i++) {
     if (results[i].issues.length === 0)
-      matches2.push(i);
+      matches3.push(i);
   }
-  if (matches2.length === 1) {
-    final.value = results[matches2[0]].value;
+  if (matches3.length === 1) {
+    final.value = results[matches3[0]].value;
     return final;
   }
-  if (matches2.length === 0) {
+  if (matches3.length === 0) {
     final.issues.push({
       code: "invalid_union",
       input: final.value,
@@ -14657,7 +14657,7 @@ function handleExclusiveUnionResults(results, final, inst, ctx) {
       inst,
       errors: [],
       inclusive: false,
-      matches: matches2
+      matches: matches3
     });
   }
   return final;
@@ -15711,11 +15711,11 @@ var $ZodTemplateLiteral = /* @__PURE__ */ $constructor("$ZodTemplateLiteral", (i
   const regexParts = [];
   for (const part of def.parts) {
     if (typeof part === "object" && part !== null) {
-      const source = partPattern(part);
-      if (!source) {
+      const source2 = partPattern(part);
+      if (!source2) {
         throw new Error(`Invalid template literal part, no pattern found: ${[...part._zod.traits].shift()}`);
       }
-      regexParts.push(cleanRegex(source));
+      regexParts.push(cleanRegex(source2));
     } else if (part === null || primitiveTypes.has(typeof part)) {
       regexParts.push(escapeRegex(`${part}`));
     } else {
@@ -23841,9 +23841,9 @@ function withParser(schema, parser) {
     installCompiledUserMethods(clone2, schema, parser);
   return clone2;
 }
-function installCompiledUserMethods(target2, source, parser) {
+function installCompiledUserMethods(target2, source2, parser) {
   const targetAny = target2;
-  const sourceAny = source;
+  const sourceAny = source2;
   if (typeof sourceAny.safeParse === "function") {
     const originalSafeParse = sourceAny.safeParse;
     targetAny.safeParse = (data, params) => {
@@ -26446,10 +26446,10 @@ function _stringFormat(Class2, format, fnOrRegex, _params = {}) {
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/to-json-schema.js
 function assignProps(target2, ...sources2) {
-  for (const source of sources2) {
-    for (const key2 of Reflect.ownKeys(source)) {
-      if (Object.prototype.propertyIsEnumerable.call(source, key2)) {
-        assignProp(target2, key2, source[key2]);
+  for (const source2 of sources2) {
+    for (const key2 of Reflect.ownKeys(source2)) {
+      if (Object.prototype.propertyIsEnumerable.call(source2, key2)) {
+        assignProp(target2, key2, source2[key2]);
       }
     }
   }
@@ -27876,21 +27876,21 @@ function visit(schema, fnOrHandlers) {
     const h = fnOrHandlers[node2._zod.def.type];
     return h ? h(node2, rewritten) : node2;
   };
-  const cache2 = /* @__PURE__ */ new Map();
+  const cache3 = /* @__PURE__ */ new Map();
   function run(s) {
-    const cached2 = cache2.get(s);
+    const cached2 = cache3.get(s);
     if (cached2 === RESOLVING) {
       return new $ZodLazy({
         type: "lazy",
-        getter: () => cache2.get(s)
+        getter: () => cache3.get(s)
       });
     }
     if (cached2 !== void 0)
       return cached2;
-    cache2.set(s, RESOLVING);
+    cache3.set(s, RESOLVING);
     const inner = mapInner(s);
     const mapped = fn(inner, inner !== s);
-    cache2.set(s, mapped);
+    cache3.set(s, mapped);
     return mapped;
   }
   function mapInner(s) {
@@ -30510,20 +30510,20 @@ function checkArrayGuards(arraySchema, guards) {
     if (guards.containsSchema) {
       const minContains = guards.minContains ?? 1;
       const ceiling = guards.maxContains !== void 0 ? guards.maxContains + 1 : Number.POSITIVE_INFINITY;
-      let matches2 = 0;
+      let matches3 = 0;
       for (const item of items) {
-        if (guards.containsSchema.safeParse(item).success && ++matches2 >= ceiling)
+        if (guards.containsSchema.safeParse(item).success && ++matches3 >= ceiling)
           break;
       }
-      if (matches2 < minContains) {
+      if (matches3 < minContains) {
         payload.issues.push({
           code: "custom",
-          message: `Array must contain at least ${minContains} matching ${plural(minContains)}; found ${matches2}`,
+          message: `Array must contain at least ${minContains} matching ${plural(minContains)}; found ${matches3}`,
           input: items,
           continue: true
         });
       }
-      if (guards.maxContains !== void 0 && matches2 > guards.maxContains) {
+      if (guards.maxContains !== void 0 && matches3 > guards.maxContains) {
         payload.issues.push({
           code: "custom",
           message: `Array must contain at most ${guards.maxContains} matching ${plural(guards.maxContains)}`,
@@ -33084,13 +33084,13 @@ function escapeLiteralCheckValue(literal3, refs) {
   return refs.patternStrategy === "escape" ? escapeNonAlphaNumeric(literal3) : literal3;
 }
 var ALPHA_NUMERIC = new Set("ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvxyz0123456789");
-function escapeNonAlphaNumeric(source) {
+function escapeNonAlphaNumeric(source2) {
   let result2 = "";
-  for (let i = 0; i < source.length; i++) {
-    if (!ALPHA_NUMERIC.has(source[i])) {
+  for (let i = 0; i < source2.length; i++) {
+    if (!ALPHA_NUMERIC.has(source2[i])) {
       result2 += "\\";
     }
-    result2 += source[i];
+    result2 += source2[i];
   }
   return result2;
 }
@@ -33160,60 +33160,60 @@ function stringifyRegExpWithFlags(regex, refs) {
     s: regex.flags.includes("s")
     // `.` matches newlines
   };
-  const source = flags.i ? regex.source.toLowerCase() : regex.source;
+  const source2 = flags.i ? regex.source.toLowerCase() : regex.source;
   let pattern = "";
   let isEscaped = false;
   let inCharGroup = false;
   let inCharRange = false;
-  for (let i = 0; i < source.length; i++) {
+  for (let i = 0; i < source2.length; i++) {
     if (isEscaped) {
-      pattern += source[i];
+      pattern += source2[i];
       isEscaped = false;
       continue;
     }
     if (flags.i) {
       if (inCharGroup) {
-        if (source[i].match(/[a-z]/)) {
+        if (source2[i].match(/[a-z]/)) {
           if (inCharRange) {
-            pattern += source[i];
-            pattern += `${source[i - 2]}-${source[i]}`.toUpperCase();
+            pattern += source2[i];
+            pattern += `${source2[i - 2]}-${source2[i]}`.toUpperCase();
             inCharRange = false;
-          } else if (source[i + 1] === "-" && source[i + 2]?.match(/[a-z]/)) {
-            pattern += source[i];
+          } else if (source2[i + 1] === "-" && source2[i + 2]?.match(/[a-z]/)) {
+            pattern += source2[i];
             inCharRange = true;
           } else {
-            pattern += `${source[i]}${source[i].toUpperCase()}`;
+            pattern += `${source2[i]}${source2[i].toUpperCase()}`;
           }
           continue;
         }
-      } else if (source[i].match(/[a-z]/)) {
-        pattern += `[${source[i]}${source[i].toUpperCase()}]`;
+      } else if (source2[i].match(/[a-z]/)) {
+        pattern += `[${source2[i]}${source2[i].toUpperCase()}]`;
         continue;
       }
     }
     if (flags.m) {
-      if (source[i] === "^") {
+      if (source2[i] === "^") {
         pattern += `(^|(?<=[\r
 ]))`;
         continue;
-      } else if (source[i] === "$") {
+      } else if (source2[i] === "$") {
         pattern += `($|(?=[\r
 ]))`;
         continue;
       }
     }
-    if (flags.s && source[i] === ".") {
-      pattern += inCharGroup ? `${source[i]}\r
-` : `[${source[i]}\r
+    if (flags.s && source2[i] === ".") {
+      pattern += inCharGroup ? `${source2[i]}\r
+` : `[${source2[i]}\r
 ]`;
       continue;
     }
-    pattern += source[i];
-    if (source[i] === "\\") {
+    pattern += source2[i];
+    if (source2[i] === "\\") {
       isEscaped = true;
-    } else if (inCharGroup && source[i] === "]") {
+    } else if (inCharGroup && source2[i] === "]") {
       inCharGroup = false;
-    } else if (!inCharGroup && source[i] === "[") {
+    } else if (!inCharGroup && source2[i] === "[") {
       inCharGroup = true;
     }
   }
@@ -37018,7 +37018,26 @@ var OptimizationEvidence = external_exports.object({
   runner_up: entry,
   stages: external_exports.array(external_exports.object({ decks: external_exports.number(), runs: external_exports.number() })),
   analytical: external_exports.array(external_exports.number()),
-  calibration: external_exports.object({ rmse: external_exports.number(), held_out: external_exports.number(), training_decks: external_exports.number() }).optional(),
+  corpus: external_exports.object({
+    active: external_exports.boolean(),
+    revision: external_exports.string(),
+    careers: external_exports.number(),
+    decks: external_exports.number(),
+    characters: external_exports.number(),
+    cards: external_exports.number(),
+    copies: external_exports.number(),
+    shapes: external_exports.number(),
+    training_decks: external_exports.number(),
+    validation_decks: external_exports.number(),
+    scope: external_exports.string(),
+    errors: external_exports.array(external_exports.object({ metric: external_exports.string(), rmse: external_exports.number(), baseline_rmse: external_exports.number() }))
+  }).optional(),
+  calibration: external_exports.object({
+    distinct_decks: external_exports.number().optional(),
+    rmse: external_exports.number(),
+    held_out: external_exports.number(),
+    training_decks: external_exports.number()
+  }).optional(),
   family: external_exports.record(external_exports.string(), external_exports.unknown()).optional(),
   example: external_exports.record(external_exports.string(), external_exports.unknown()).optional(),
   unsupported: external_exports.number(),
@@ -37541,8 +37560,8 @@ async function readManifest(config2, server3) {
   return manifest;
 }
 function compactManifest(manifest) {
-  const { generated_files, ...summary } = manifest;
-  return summary;
+  const { generated_files, ...summary2 } = manifest;
+  return summary2;
 }
 async function readIndex(config2, server3, kind) {
   const root = catalogRoot(config2, server3);
@@ -38040,8 +38059,8 @@ var modelBase = upstream + "/career/" + eventModel;
 var trialsModel = upstream + "/trials/" + eventModel;
 async function experiment(config2, plan, settings) {
   const { input: input2, study, decks, caps } = plan;
-  const revision2 = plan.eventPlan?.revision ?? "training";
-  const model = (input2.objective === "team_trials" && plan.eventPlan ? trialsModel : modelBase) + "/" + revision2;
+  const revision3 = plan.eventPlan?.revision ?? "training";
+  const model = (input2.objective === "team_trials" && plan.eventPlan ? trialsModel : modelBase) + "/" + revision3;
   const { owner, catalog } = await scope(config2, input2.server);
   const kind = settings.session ? "training" : study ? "refinement" : "careers";
   const objective = input2.objective ?? "default";
@@ -38155,7 +38174,7 @@ async function recall(config2, q, compact = false) {
   }).sort((a, b) => b.score - a.score);
   const offset = q.offset ?? 0, limit = compact ? 4 : 10;
   const library = q.server === "ja" ? await readEvents(config2, await readManifest(config2, "ja")) : null;
-  const revision2 = library ? eventRevision(library) : "unavailable";
+  const revision3 = library ? eventRevision(library) : "unavailable";
   const runs = q.server === "ja" && (!compact || q.trainee_id) ? d.prepare(
     `SELECT j.id AS job_id,state,changed,kind,trainee AS trainee_id,scenario AS scenario_id,objective,preview
  FROM experiments e JOIN jobs j ON j.id=e.id WHERE owner=? AND catalog=? AND (model=? OR model=CASE WHEN objective='team_trials' THEN ? ELSE ? END) AND (state='completed' OR ${active}) AND changed>?
@@ -38164,8 +38183,8 @@ async function recall(config2, q, compact = false) {
     owner,
     catalog,
     modelBase + "/training",
-    trialsModel + "/" + revision2,
-    modelBase + "/" + revision2,
+    trialsModel + "/" + revision3,
+    modelBase + "/" + revision3,
     now - 30 * day,
     q.trainee_id ?? null,
     q.trainee_id ?? null,
@@ -38330,10 +38349,10 @@ async function collectRows(config2, rows, step) {
   if (!step) return { rows };
   if (rows.length !== 1) throw Error("Send one draft row at a time or all builds together, never both.");
   const owner = "draft:" + ownerKey(config2, row.server);
-  const { ids, rows: prior } = Array.isArray(step) ? { ids: step, rows: [] } : Draft.parse(await readSnapshot(owner, step));
+  const { ids, rows: prior2 } = Array.isArray(step) ? { ids: step, rows: [] } : Draft.parse(await readSnapshot(owner, step));
   if (new Set(ids).size !== ids.length) throw Error("Use distinct outfit IDs in lineup.");
-  if (row.trainee.id !== ids[prior.length]) throw Error("Next lineup row must be outfit #" + ids[prior.length]);
-  const combined = [...prior, row];
+  if (row.trainee.id !== ids[prior2.length]) throw Error("Next lineup row must be outfit #" + ids[prior2.length]);
+  const combined = [...prior2, row];
   if (combined.length === ids.length) return { rows: combined };
   return { rows: [row], stage: async () => {
     const id = await writeSnapshot(owner, { ids, rows: combined }, 60 * 60 * 1e3);
@@ -38346,13 +38365,13 @@ async function collectRows(config2, rows, step) {
 }
 
 // src/tools/presentation-results.ts
-import { createHash as createHash5 } from "node:crypto";
+import { createHash as createHash6 } from "node:crypto";
 
 // src/tools/optimization.ts
-import { createHash as createHash4, randomUUID as randomUUID3 } from "node:crypto";
-import { statSync as statSync3 } from "node:fs";
-import { homedir as homedir7 } from "node:os";
-import { join as join7 } from "node:path";
+import { createHash as createHash5, randomUUID as randomUUID3 } from "node:crypto";
+import { statSync as statSync4 } from "node:fs";
+import { homedir as homedir8 } from "node:os";
+import { join as join8 } from "node:path";
 
 // src/tools/rating.ts
 var statTable = new Int32Array(2501);
@@ -38919,7 +38938,7 @@ var any2 = (a) => a.includes("eligible") ? "eligible" : a.includes("unknown") ? 
 var all = (a) => a.includes("blocked") ? "blocked" : a.includes("unknown") ? "unknown" : "eligible";
 function fit(skill, c, useDistanceBand = false) {
   const raw = skill.raw_game_row ?? skill.activation;
-  const matches2 = (expr) => any2(
+  const matches3 = (expr) => any2(
     expr.split("@").map(
       (group) => all(
         group.split("&").map((term) => {
@@ -38948,7 +38967,7 @@ function fit(skill, c, useDistanceBand = false) {
     const pre = raw?.["precondition_" + n] ?? "", cond = raw?.["condition_" + n] ?? "";
     if (!cond && !pre) continue;
     if (n > 1 && (pre + cond).includes("is_activate_other_skill_detail")) continue;
-    paths.push(all([matches2(pre), matches2(cond)]));
+    paths.push(all([matches3(pre), matches3(cond)]));
   }
   return paths.length ? any2(paths) : "unknown";
 }
@@ -38963,10 +38982,10 @@ import { join as join3 } from "node:path";
 import { homedir as homedir4 } from "node:os";
 
 // src/tools/field-conditions.ts
-function countChance(n, p2, matches2) {
+function countChance(n, p2, matches3) {
   let sum = 0, combinations = 1;
   for (let k = 0; k <= n; k++) {
-    if (matches2(k)) sum += combinations * p2 ** k * (1 - p2) ** (n - k);
+    if (matches3(k)) sum += combinations * p2 ** k * (1 - p2) ** (n - k);
     combinations *= (n - k) / (k + 1);
   }
   return Math.min(1, sum);
@@ -38981,18 +39000,18 @@ function withinDistance(n, scaledMetres) {
 }
 function fieldChance([key2, op, b], win, style, random, rank2) {
   const ahead = rank2 - 1, behind = 12 - rank2;
-  const matches2 = (x) => compare(x, op, b);
+  const matches3 = (x) => compare(x, op, b);
   const seconds = random ? 1 : Math.max(1, Math.round(win.length / 20));
   const opportunity = (p2) => 1 - (1 - p2) ** seconds;
   const progress = (random ? win.midpoint : win.start.metres) / win.start.course_distance;
   const upper = op === "<=" || op === "<";
   if (key2 === "distance_diff_rate" && (upper || op === ">" || op === ">=")) {
-    if (!ahead || !behind) return +matches2(ahead ? 100 : 0);
+    if (!ahead || !behind) return +matches3(ahead ? 100 : 0);
     return countChance(10, b / 100, (k) => upper ? k >= ahead : k < ahead);
   }
   const leader = key2 === "distance_diff_top" || key2 === "distance_diff_top_float";
   if ((leader || key2 === "bashin_diff_infront" || key2 === "bashin_diff_behind") && (upper || op === ">" || op === ">=")) {
-    if (leader && !ahead) return +matches2(0);
+    if (leader && !ahead) return +matches3(0);
     if (key2 === "bashin_diff_infront" && !ahead || key2 === "bashin_diff_behind" && !behind) return 0;
     const f = 1 + 8e-4 * (win.start.course_distance - 1e3);
     const styleGap = [0, 1.5, (3 + 5 * f) / 2, 6.75 * f, 7.75 * f][style];
@@ -39007,21 +39026,21 @@ function fieldChance([key2, op, b], win, style, random, rank2) {
     return 1 - 0.8 ** (2 + 3 * behind / 11);
   }
   if (key2 === "is_behind_in" && op === "==" && b === 1) return 0.5;
-  if (key2 === "visiblehorse") return countChance(ahead, 0.75, matches2);
+  if (key2 === "visiblehorse") return countChance(ahead, 0.75, matches3);
   const held = /^order_rate_(in|out)(\d+)_continue$/.exec(key2);
   if (held && op === "==" && b === 1) {
     const cutoff = Math.round(12 * Number(held[2]) / 100);
     const inRange = (k) => held[1] === "in" ? k + 1 <= cutoff : k + 1 > cutoff;
-    const prior = countChance(11, (style - 0.5) / 4, inRange);
-    return (prior + Number(inRange(ahead))) / 2 * prior ** Math.min(1, 2 * progress);
+    const prior2 = countChance(11, (style - 0.5) / 4, inRange);
+    return (prior2 + Number(inRange(ahead))) / 2 * prior2 ** Math.min(1, 2 * progress);
   }
   if (key2 === "running_style_count_same" || key2 === "running_style_count_same_rate")
-    return countChance(11, 0.25, (k) => matches2(key2.endsWith("_rate") ? 100 * (k + 1) / 12 : k + 1));
-  if (key2 === "same_skill_horse_count") return countChance(11, 0.1, (k) => matches2(k + 1));
+    return countChance(11, 0.25, (k) => matches3(key2.endsWith("_rate") ? 100 * (k + 1) / 12 : k + 1));
+  if (key2 === "same_skill_horse_count") return countChance(11, 0.1, (k) => matches3(k + 1));
   if (/^running_style_temptation_opponent_count_(nige|senko|sashi|oikomi)$/.test(key2))
-    return countChance(11, 0.25 * 0.1, matches2);
+    return countChance(11, 0.25 * 0.1, matches3);
   if (key2 === "temptation_opponent_count_infront" || key2 === "temptation_opponent_count_behind")
-    return countChance(key2.endsWith("_behind") ? behind : ahead, 0.1, matches2);
+    return countChance(key2.endsWith("_behind") ? behind : ahead, 0.1, matches3);
   if (key2 === "near_infront_count" && op === "==" && b === 0) return ahead ? opportunity(0.95) : 1;
   if (key2 === "is_move_lane" && op === "==" && b === 2) return opportunity(0.1);
   if (key2 === "is_other_character_activate_advantage_skill" && op === "==") {
@@ -39506,7 +39525,7 @@ async function activationModel(context, courseId, settings) {
       "motivation",
       "running_style"
     ]);
-    const cache2 = /* @__PURE__ */ new Map();
+    const cache3 = /* @__PURE__ */ new Map();
     function window(terms) {
       const variable = [];
       for (const term of terms) {
@@ -39515,8 +39534,8 @@ async function activationModel(context, courseId, settings) {
         else if (!compare(grid[0][k], op, b)) return;
       }
       const key2 = JSON.stringify(variable);
-      if (!cache2.has(key2)) cache2.set(key2, courseWindow(grid, variable));
-      return cache2.get(key2);
+      if (!cache3.has(key2)) cache3.set(key2, courseWindow(grid, variable));
+      return cache3.get(key2);
     }
     return {
       weight: sample2 ? frequencies[id] / sample2 : 1 / pool.length,
@@ -39615,9 +39634,9 @@ async function activationModel(context, courseId, settings) {
                 continue;
               } else if (k === "order" || k === "order_rate") rankTests.push(test);
               else {
-                const prior = priorChance(term, window, draw);
-                if (prior !== void 0) {
-                  factor *= prior;
+                const prior2 = priorChance(term, window, draw);
+                if (prior2 !== void 0) {
+                  factor *= prior2;
                   if (k !== "random_lot" && k !== "random_lot_shared") assumptions.add(k + " (estimated)");
                 } else if (traffic(term, window, style, draw, 1) !== void 0) {
                   rankTests.push(test);
@@ -39788,8 +39807,8 @@ function snapshot2(root, ids, skills3, course2) {
     const f = statSync2(join4(root, file2 + ".json"), { throwIfNoEntry: false });
     hash3.update(file2 + ":" + f?.ino + ":" + f?.ctimeMs + ":" + f?.size + ";");
   }
-  const revision2 = hash3.digest("hex");
-  if (snapshots.get(root)?.revision !== revision2) snapshots.set(root, { revision: revision2, records: /* @__PURE__ */ new Map() });
+  const revision3 = hash3.digest("hex");
+  if (snapshots.get(root)?.revision !== revision3) snapshots.set(root, { revision: revision3, records: /* @__PURE__ */ new Map() });
   return snapshots.get(root);
 }
 async function screen(config2, x, inheritance) {
@@ -39819,7 +39838,7 @@ async function screen(config2, x, inheritance) {
     rarity: x.rarity != null ? "requested" : progress.rarity != null ? "saved" : "assumed base rarity",
     awakening: x.awakening != null ? "requested" : progress.awakening != null ? "saved" : "assumed rank 1"
   };
-  const source = snapshot2(
+  const source2 = snapshot2(
     catalogRoot(config2, server3),
     Object.keys(index.by_id),
     Object.keys((await readIndex(config2, server3, "skill")).by_id),
@@ -39829,7 +39848,7 @@ async function screen(config2, x, inheritance) {
     JSON.stringify([
       config2.publicRepoRoot,
       config2.privateRepoRoot,
-      source.revision,
+      source2.revision,
       manifest.source,
       manifest.generated_at_utc,
       index.support_filters,
@@ -39856,16 +39875,20 @@ async function screen(config2, x, inheritance) {
     saved,
     extra,
     library,
-    source.records,
+    source2.records,
     inheritance
   );
   if (cache.size >= 12) cache.delete(cache.keys().next().value);
   const scan = {
     ...result2,
     progression,
+    modelSource: {
+      master: typeof manifest.source?.master_sha256 === "string" ? manifest.source.master_sha256 : void 0,
+      events: library ? eventRevision(library) : void 0
+    },
     revision: createHash3("sha256").update(
       JSON.stringify([
-        source.revision,
+        source2.revision,
         manifest.source,
         extra?.master_sha256,
         library && eventRevision(library),
@@ -40291,7 +40314,7 @@ function purchased(scan, row, caps) {
       access.set(id, "normal upgrade");
   }
   const options = [];
-  for (const [id, source] of access) {
+  for (const [id, source2] of access) {
     if (scan.innate.has(id)) continue;
     const s = scan.offers.get(id);
     if (!s?.steps.length || s.value == null) {
@@ -40315,7 +40338,7 @@ function purchased(scan, row, caps) {
     const cost = steps.reduce((n, v) => n + v.cost, 0);
     if (!cost || cost > budget) continue;
     const value2 = rating ? s.value : (s.gold ? 2 : 1) * (1 + Number(s.distance) * 0.25 + Number(s.style) * 0.25) * (s.compatible === "unknown" ? 0.5 : 1);
-    options.push({ id, source, cost, value: value2, steps, final_id: id, evolutions: [] });
+    options.push({ id, source: source2, cost, value: value2, steps, final_id: id, evolutions: [] });
   }
   function evaluate2(heldIds, candidates) {
     const held = [...scan.innate, ...heldIds].flatMap((id) => scan.skillRecords?.get(id) ?? []);
@@ -40625,7 +40648,17 @@ function features(d, score) {
 }
 function calibrate(rows, metric = "rating") {
   if (rows.length < 12) return;
-  const data = rows.map((r) => ({ x: r.features, y: statistics(r.scores, metric).estimate }));
+  const keys = rows.map(
+    (r, i) => r.cards?.map((c) => c.replace(/[OR]$/, "")).sort().join(",") ?? String(i)
+  );
+  const distinct = [...new Set(keys)].sort();
+  if (distinct.length < 12) return;
+  const validation = new Set(distinct.filter((_, i) => i % 5 === 0));
+  const data = rows.map((r, i) => ({
+    x: r.features,
+    y: statistics(r.scores, metric).estimate,
+    test: validation.has(keys[i])
+  }));
   function fit2(train) {
     const y = mean(train.map((r) => r.y)), mu = train[0].x.map((_, j2) => mean(train.map((r) => r.x[j2])));
     const sd = mu.map((u, j2) => Math.sqrt(mean(train.map((r) => (r.x[j2] - u) ** 2))) || 1);
@@ -40644,17 +40677,282 @@ function calibrate(rows, metric = "rating") {
       }
     return (x) => z2(x).reduce((s, v, j2) => s + v * beta[j2], y);
   }
-  const validate2 = fit2(data.filter((_, i) => i % 5 !== 0)), held = data.filter((_, i) => i % 5 === 0);
+  const validate2 = fit2(data.filter((r) => !r.test)), held = data.filter((r) => r.test);
   return {
     predict: fit2(data),
     rmse: Math.sqrt(mean(held.map((r) => (r.y - validate2(r.x)) ** 2))),
     held_out: held.length,
-    training_decks: data.length
+    training_decks: data.length,
+    distinct_decks: distinct.length
   };
 }
 function verifyWinner(winner, fingerprint3, cards) {
   if (winner.fingerprint !== fingerprint3 || winner.cards.slice().sort().join() !== cards.slice().sort().join())
     throw Error("Optimization evidence does not match the current setup, inventory or exact winning deck.");
+}
+
+// src/tools/corpus.ts
+import { createHash as createHash4 } from "node:crypto";
+import { readFileSync, statSync as statSync3 } from "node:fs";
+import { homedir as homedir5 } from "node:os";
+import { join as join5 } from "node:path";
+
+// calibration/basis.mjs
+function basis({ ids, lbs, types: types2, policy }, simple = false) {
+  const counts3 = /* @__PURE__ */ new Map();
+  const terms = ["policy:" + policy];
+  for (let i = 0; i < ids.length; i++) {
+    const t = types2[i], lb2 = lbs[i], n = (counts3.get(t) ?? 0) + 1;
+    counts3.set(t, n);
+    terms.push(t + ":" + n);
+    for (let l = 1; l <= lb2; l++) {
+      const k = t + "/lb" + l;
+      const ordinal = (counts3.get(k) ?? 0) + 1;
+      counts3.set(k, ordinal);
+      terms.push(k + ":" + ordinal);
+    }
+    if (!simple) terms.push("card:" + ids[i], "stage:" + ids[i] + "/" + lb2);
+  }
+  return terms;
+}
+function predict(model, row) {
+  const v = model.mean.slice();
+  for (const term of basis(row, model.simple)) {
+    const weight = model.weights[term];
+    if (weight) for (let k = 0; k < v.length; k++) v[k] += weight[k];
+  }
+  return v;
+}
+
+// src/tools/corpus-model.ts
+var corpusModel = { "simple": false, "mean": [1667.04767, 1338.78818, 1432.29521, 1233.77074, 1339.18399, 4770.70678], "weights": { "policy:rating": [-72.08021, 25.33707, -35.09265, 35.17922, 21.81414, 47.45657], "Guts:1": [-47.80842, -38.57313, -37.23682, 90.99028, -55.11387, 59.26237], "Guts/lb1:1": [8.1194, -0.77528, 4.86365, 13.70837, 2.81456, 36.91817], "Guts/lb2:1": [4.80759, -1.48541, 11.49216, 12.75703, 6.60355, 39.03047], "Guts/lb3:1": [15.4177, 3.37656, 10.36031, 0.9142, 16.84381, 35.49917], "card:30019": [-14.22119, -10.72741, -31.1439, -4.20811, 4.62759, 4.01652], "stage:30019/3": [3.73832, -5.56933, 2.6189, -1.5444, 4.80524, 8.73707], "Wit:1": [-14.48724, -50.1638, -38.99979, -87.78382, 249.58452, -73.93408], "card:30211": [-25.13969, -6.19951, 19.68743, -14.753, 27.24153, 121.84364], "stage:30211/0": [1.69693, -1.15071, -13.26237, 9.1478, 2.74178, 13.86302], "Speed:1": [92.36384, -2.90012, -18.93964, -18.10939, -74.46714, 195.71063], "Speed/lb1:1": [10.36158, 4.33858, -2.12217, 3.07375, 0.19286, 41.40982], "Speed/lb2:1": [14.59661, 7.39666, 3.19274, 1.10778, -3.63255, 34.05838], "Speed/lb3:1": [37.4923, -3.75331, 9.03382, -3.79831, 0.54011, 37.28686], "Speed/lb4:1": [29.6082, -2.79042, 12.17408, -7.18872, -10.87176, 3.32059], "card:30147": [-51.31108, -21.60701, -23.05475, -11.49745, 42.83695, -34.23027], "stage:30147/4": [4.32008, -8.64832, 0.45984, 0.18085, 10.24224, 54.88126], "Stamina:1": [-104.73626, 184.43196, -38.99868, 4.82869, -70.62755, -43.23302], "Stamina/lb1:1": [10.51992, 21.77456, 13.17604, 4.18861, -5.47735, -12.88221], "Stamina/lb2:1": [25.0453, -7.91534, 26.45348, -2.74998, -15.94874, -78.17704], "card:30142": [8.81928, 28.42412, -45.78108, -29.19842, 17.05762, 76.59866], "stage:30142/2": [0.69044, 0.5901, -13.39282, 5.18596, 4.24872, 65.39326], "Power:1": [-81.78891, -27.57435, 155.1486, -51.81656, -58.39361, -74.50772], "Power/lb1:1": [-4.26134, 0.48365, 27.28315, -1.18445, -5.65867, 25.26666], "Power/lb2:1": [-6.26154, 12.45715, 15.1942, 0.02528, 5.09424, 26.74225], "Power/lb3:1": [4.61696, 3.35982, 24.72907, -3.22096, -1.26511, 11.07342], "Power/lb4:1": [-4.31487, 6.8904, 23.84176, 0.08258, 2.89234, 32.17293], "card:30169": [14.1867, 9.17825, 9.10698, -1.23072, 2.88133, 43.16576], "stage:30169/4": [2.58729, -7.77375, 16.8347, -3.92578, -8.53624, 9.2731], "Wit:2": [2.84554, -87.16512, -94.97031, -102.60348, 205.58032, -346.54546], "Wit/lb1:1": [-11.07279, -39.04651, -50.40503, 28.73245, 64.28656, 7.73211], "Wit/lb2:1": [10.51479, 0.34964, -1.12684, -2.38312, 40.21938, 26.51992], "Wit/lb3:1": [-1.59638, -0.07703, -3.14107, 6.95511, 35.87951, 30.37787], "Wit/lb4:1": [0.34875, -3.01435, -4.21265, 8.29502, 19.51373, 41.23307], "card:30091": [4.93399, -5.08824, 10.59998, -10.11895, 7.45089, -77.68682], "stage:30091/4": [-17.6145, 3.50484, -13.46832, -3.19479, -2.37374, -15.11125], "Pal:1": [25.83023, -12.00362, -34.39353, 42.74023, -106.02475, 0.0868], "Pal/lb1:1": [14.60984, 1.87235, 1.37092, 3.531, -2.57178, 30.76269], "Pal/lb2:1": [21.34925, -2.95938, 5.03589, 5.11114, -9.99007, 21.21843], "card:30188": [-19.77617, -15.13469, 14.4784, -43.53258, 47.18341, -12.06816], "stage:30188/2": [-11.07998, 10.45236, 8.54893, -10.24166, -0.06834, 19.60689], "card:30277": [-6.89629, 33.99691, 24.57166, -4.60295, -14.76329, 125.46018], "stage:30277/4": [2.55105, 23.40061, 2.50267, -5.63636, 6.19657, 130.46837], "Guts/lb4:1": [-15.6285, -12.67179, -18.39987, 37.87428, -24.30392, -37.64896], "card:30200": [-36.57996, 35.2462, -35.72857, -79.27523, -1.77285, -83.30427], "stage:30200/4": [10.74079, 6.45123, 7.55778, -33.85593, 10.61381, -28.8799], "Power:2": [-190.77995, 11.44531, 224.7643, -108.32969, -96.5251, -587.76884], "Power/lb1:2": [2.10478, 14.77777, 13.81022, -8.38747, -4.73303, 27.83211], "Power/lb2:2": [-3.49685, 20.18801, 16.681, 5.21127, -8.05489, 59.53008], "Power/lb3:2": [-5.59877, 16.28142, 3.75877, -0.88126, -1.00903, 29.73897], "card:30234": [-6.61212, 25.44575, 23.58117, -0.06882, -16.76705, 62.72568], "stage:30234/3": [8.42482, 15.01684, 12.7053, -6.33634, 5.62928, 2.70789], "Guts:2": [-70.74423, -97.97851, -66.56777, 125.83828, -60.23607, -492.44646], "Guts/lb1:2": [-8.3106, 5.67684, 7.35809, 20.38034, -0.04384, 2.63314], "Guts/lb2:2": [12.87465, -4.31698, 14.79935, 10.84149, -1.12942, 25.04257], "Guts/lb3:2": [12.90942, -4.23968, 12.25006, 20.30539, -0.03865, 28.63459], "card:30189": [-37.38051, -11.01262, -20.70086, -48.7095, 13.51061, -89.98427], "stage:30189/3": [11.76825, -3.02553, -9.57018, -3.79722, -1.31936, -3.94322], "Power:3": [-98.10427, -42.27454, -1.41879, -68.62351, 54.88082, -426.07288], "Power/lb1:3": [-19.10524, 8.2818, 5.66325, -4.79482, 11.97464, -21.34157], "Power/lb2:3": [20.66598, 13.34379, -14.32928, -2.21283, 16.33374, 36.20063], "Power/lb3:3": [-5.00315, 13.0003, -9.97441, -1.96356, 0.86426, 51.83373], "card:30123": [-5.50883, 17.99692, -26.78764, 2.79541, 7.73887, 33.08954], "stage:30123/3": [-9.45357, -4.64442, 2.81551, -11.90176, 10.3764, 14.28156], "card:30107": [-43.51262, -20.22871, -10.69556, 7.80587, 36.2661, -75.5645], "stage:30107/4": [-3.22945, -3.87584, -15.06589, -1.04347, 12.2111, -33.94764], "card:30134": [-19.60319, 6.19615, 6.69131, -6.57662, 17.75094, 1.50614], "stage:30134/4": [-13.53472, 3.53025, 16.02044, -4.85993, 12.84976, 42.39722], "card:30297": [34.66818, 21.40015, 43.44747, 4.14532, 10.28076, 177.80678], "stage:30297/4": [-7.48933, 19.18197, -3.118, 4.21574, -1.5195, 158.78092], "Wit/lb1:2": [-3.79716, -9.50767, -17.62986, 10.93849, 8.17151, 13.56303], "Wit/lb2:2": [23.83634, -10.88118, 1.70671, 5.05059, 0.92833, 27.24754], "card:30163": [-47.50988, -9.75453, 0.95017, -4.13538, 5.61118, 27.03699], "stage:30163/2": [7.82179, -7.97148, 4.90752, -2.18833, -16.37201, 7.85468], "Speed:2": [317.71085, -133.11692, -33.70592, -123.80002, -122.7042, -490.82638], "Speed/lb1:2": [72.52597, -4.60708, 12.38468, -14.23787, -7.91716, 52.10889], "Speed/lb2:2": [23.65069, -0.49452, 7.14132, -0.84039, -0.3905, 24.05157], "Speed/lb3:2": [41.26936, -6.50344, 12.02744, -0.2969, -5.25307, 62.31995], "card:30053": [-68.05279, -40.53073, -29.96877, 3.70514, 25.78673, -49.95667], "stage:30053/3": [7.6732, -16.31531, -1.66232, -17.07258, -0.33669, -8.27383], "Stamina/lb3:1": [-27.60468, 58.03056, -44.95008, 24.34092, 9.62179, 138.04424], "card:30324": [-1.94302, 81.67363, -31.45547, 52.25473, 7.53767, 270.74276], "stage:30324/3": [3.28913, -9.19533, 21.82747, -7.28367, 15.06306, -43.46511], "policy:sprint": [-40.04484, -99.8847, -0.65105, 21.52275, 41.6829, -76.08464], "card:30215": [16.63797, -21.96637, -12.55603, 12.61356, 21.70857, 151.51694], "stage:30215/4": [-6.51727, 5.13223, 4.09055, 4.19342, 6.67409, 1.23731], "card:30096": [-0.34632, -40.80836, -15.94103, -20.7412, -3.58472, -133.44195], "stage:30096/1": [-7.96725, 1.49051, 11.3069, -10.81468, 3.77836, 1.90127], "Speed/lb4:2": [28.38631, 3.02558, 14.69124, -0.6121, -12.60165, 8.69461], "card:30206": [-28.40017, -43.06813, -7.4192, -2.49225, 33.31013, -20.49121], "stage:30206/4": [43.99275, -2.68087, 14.40012, 13.04645, 2.96779, 31.00042], "Speed:3": [-45.91445, -54.00518, -32.99642, -21.80331, -74.7426, -429.63518], "Speed/lb1:3": [19.20507, -13.88894, 7.14106, 14.67955, 0.09117, -37.96119], "Speed/lb2:3": [22.38842, -0.26339, 13.92184, -5.65343, 1.07446, 71.90579], "Speed/lb3:3": [3.41248, 5.09233, 9.71837, 12.08976, -17.68544, 16.35851], "Speed/lb4:3": [7.50192, 8.83327, 7.41481, 2.4867, -9.61792, 1.66], "card:30026": [-122.60616, -6.43385, -39.76133, 11.49504, 39.51788, -105.24176], "stage:30026/4": [20.18686, 3.75838, -9.52643, -3.17622, 9.67674, 18.9145], "Stamina/lb4:1": [-21.77249, 31.46424, -12.03059, 15.43279, -0.98111, 50.55311], "card:30300": [16.45647, 35.69353, -32.11146, 51.49233, 19.34836, 151.11165], "stage:30300/4": [13.81915, 16.0462, 18.27667, 13.6135, -8.44254, 107.69147], "card:30283": [7.27498, 17.17346, 29.37602, -3.01972, -12.9021, 113.58778], "stage:30283/2": [2.01298, -14.45377, 11.73558, -3.46183, -2.5994, -5.83029], "Group:1": [-73.27434, 2.34163, -57.02566, 12.42241, -30.22902, 69.81925], "Group/lb1:1": [-0.3343, 7.37385, -5.04704, 2.19678, -0.18667, -9.74911], "Group/lb2:1": [17.37616, -4.53659, 1.5713, -11.9825, 5.67989, 36.26918], "Group/lb3:1": [-6.86253, 15.63732, -2.56977, 11.96675, -1.75634, 18.06487], "Group/lb4:1": [-3.71842, -1.10889, 8.42862, 9.5356, 1.63953, 59.03431], "card:30180": [17.1353, -52.38278, 12.49197, -26.95475, -36.92474, -165.70652], "stage:30180/4": [19.51691, -2.19957, 1.20097, -10.42288, -9.8454, -67.38261], "card:30238": [93.92483, -14.40982, -15.4821, -24.72859, 17.29008, 26.96277], "stage:30238/4": [-20.79496, 1.72, 13.63566, -1.43827, 28.6058, -7.49958], "Wit/lb3:2": [12.76621, 3.24332, -0.1262, -3.96496, -3.59869, 73.74351], "Wit/lb4:2": [-6.3199, 6.4476, -9.08468, 14.8413, -11.22942, 54.90636], "card:30233": [-6.97429, 11.14033, 22.4122, -18.41699, 22.50067, 18.04573], "stage:30233/4": [17.76838, 5.33974, 9.92591, 6.51483, 25.01205, 79.18546], "card:30246": [33.30379, -20.77695, 4.97826, 5.16857, 30.56764, 68.09834], "stage:30246/4": [8.90233, 1.9122, 0.07555, 5.98922, 5.18732, 9.16014], "card:30190": [8.27346, -52.19409, -32.91782, -40.16742, 30.56708, -76.8668], "stage:30190/4": [3.58804, -6.86929, 3.53223, -13.43435, 5.34432, -40.5164], "card:30253": [28.80119, -38.70974, -10.00292, 14.03442, 31.77214, -17.61717], "stage:30253/2": [36.57812, -17.87842, -1.16859, -10.35205, 10.04881, -70.61463], "card:30304": [-7.07405, 75.84325, -41.49837, 42.56877, 1.98225, 309.91068], "stage:30304/3": [0.42921, 6.1559, 24.19929, -16.54099, 6.54667, 52.85503], "stage:30253/4": [4.43175, 12.10739, 0.92966, 1.26249, 7.74124, 99.63456], "card:30057": [-109.7023, -28.04095, -33.04188, 6.24018, 54.60133, -53.64539], "stage:30057/2": [0.58174, -0.99352, 2.70173, -7.68569, -0.53749, 38.88873], "card:30133": [-71.88364, -0.71137, 9.5387, -17.73235, -31.12508, -147.92721], "stage:30133/3": [0.09801, -10.43277, 8.21426, -0.22213, -11.85257, 5.57535], "card:30261": [2.53466, -5.86699, 11.60011, -1.11111, 53.92802, 99.94092], "stage:30261/4": [13.5552, 3.80817, 3.16603, -13.22402, 12.13964, 55.99369], "card:30224": [7.17433, -28.38322, 12.53688, 9.21484, 26.39432, 56.66211], "stage:30224/4": [-4.64226, -2.12293, 26.69606, 3.16132, 13.09526, 13.98536], "policy:team_trials": [-67.64058, -5.38857, -46.98822, 2.75659, 40.88672, 50.88023], "card:30272": [29.49825, -25.27393, -4.07081, 6.62531, 30.2218, 76.12208], "stage:30272/4": [1.68766, 14.7793, 12.37082, 5.48361, -3.43416, 5.55956], "card:30317": [37.21946, -24.51774, 27.13152, 9.1132, 25.18333, 178.88177], "stage:30317/4": [23.88278, -3.97588, 0.48486, 4.24461, 2.10784, 149.65576], "card:30245": [3.68065, 23.772, 49.99007, 1.46312, -6.40217, 102.07591], "stage:30245/4": [13.68719, 23.4783, -18.94276, -5.42228, 4.37516, 62.54583], "card:30298": [30.36343, -19.13912, -3.21044, 9.56088, 20.058, 158.51498], "stage:30298/2": [14.99082, -16.11681, 14.94361, -6.61455, 5.02024, -16.44109], "Power/lb4:2": [-6.42289, 16.04854, -5.60043, 1.09895, -3.7199, 30.88908], "stage:30234/4": [2.70135, 20.02386, 0.37528, -3.0757, 9.03823, 138.90615], "card:30264": [-28.59473, -7.62273, -14.84641, 24.96101, -13.59643, 16.08461], "stage:30264/4": [15.169, 1.07913, 12.23551, -2.86961, -5.84141, 16.24781], "card:30323": [27.9962, 48.63456, 58.5908, 3.6312, 113.5624, 925.56271], "stage:30323/2": [-25.04877, 13.96103, 13.2871, -15.57291, 32.64676, 45.20267], "card:30201": [-23.1042, -13.76539, 0.10529, -16.00578, 44.23385, 10.66353], "stage:30201/4": [-12.29676, 11.59389, 27.45933, -14.04417, -0.38354, 78.14691], "card:30306": [-29.9598, 2.45744, 25.21156, 5.56162, 71.72817, 227.75218], "stage:30306/4": [9.97946, 14.1568, 5.53826, -2.00525, 11.7694, 91.62721], "card:30326": [53.92123, -7.86349, 22.78171, 21.11303, 33.2339, 210.75659], "stage:30326/4": [13.25056, -2.56685, 10.99051, 0.75384, -2.46445, 112.40541], "card:30296": [0.02202, -29.38585, -17.17827, 61.88374, -22.81473, 95.79524], "stage:30296/0": [14.50163, -24.12232, -6.45965, -6.43212, 14.94727, -11.33991], "card:30267": [79.20456, -19.73104, -40.37586, 7.45394, 26.0003, 24.47513], "stage:30267/4": [-24.88247, 6.14077, -11.17951, -346e-5, 14.45034, 53.90424], "card:30282": [19.17144, -20.63232, -1.34795, 0.40158, 25.17389, 155.55635], "stage:30282/4": [34.04002, -0.4356, 27.38432, 12.33938, -1.08587, 134.47637], "stage:30264/3": [6.69243, -8.12353, -5.6055, -6.01484, -15.21402, 20.93417], "card:30222": [-2.45926, 38.39361, -7.25529, -10.3335, 3.44068, 62.68382], "stage:30222/4": [15.03553, 24.67578, 12.64739, -2.13391, -3.88211, 23.8191], "card:30314": [2.23067, 39.99074, 49.01845, -1.40197, -11.46465, 281.98156], "stage:30314/3": [8.66022, -1.82462, -4.72722, -1.01247, -4.61547, 19.91613], "card:30236": [46.22557, -30.00504, 3.05729, 2.58419, 12.13222, 53.58652], "stage:30236/4": [-8.98955, -9.27414, -7.03589, 1.70666, 12.65982, 4.43143], "policy:default": [-98.56882, 25.28222, -42.02128, 6.42401, 29.62116, -22.24878], "card:30269": [-82.63397, -32.31881, -11.63757, -8.53821, 40.9087, -82.44137], "stage:30269/3": [-2.46997, 1.42148, -0.42505, -1.66452, 2.05612, 33.05933], "card:30230": [8.6231, -20.71298, -8.81064, -0.83458, 33.39026, 10.89486], "stage:30230/4": [3.70049, -9.1087, 2.61334, 3.25318, 11.25434, -1.39258], "card:30171": [23.48641, -37.78297, -47.83118, -9.9577, 14.64027, -50.55158], "stage:30171/0": [7.38139, 7.57863, -8.65849, -8.15397, 1.38445, 7.05504], "card:30076": [-124.00151, -17.86843, -55.22502, -14.96509, 47.57714, -102.07018], "stage:30076/1": [18.46766, -4.5182, 21.40373, -13.96607, -1.16756, 46.54], "card:30149": [-20.0393, -0.58365, 6.47593, 4.39236, 2.44392, 58.79258], "stage:30149/4": [2.10981, 7.9216, 11.99484, 2.46115, -5.55449, -20.19735], "card:30193": [-10.29011, 14.56832, -42.03992, -16.84103, 8.97631, 64.71028], "stage:30193/4": [4.23686, 16.7591, -4.33336, -17.51112, -0.66164, 12.06882], "card:30183": [-7.34334, 8.99415, 41.82234, -19.97773, -33.49433, 31.1864], "stage:30183/2": [22.53843, 6.05769, 8.0232, -2.44842, -11.0914, 64.60725], "card:30025": [-83.35697, -26.71114, -50.0228, -0.94185, 50.69932, -62.48406], "stage:30025/4": [3.66921, -10.70245, -8.07464, -14.20613, 6.61451, -28.15071], "card:30287": [-15.93787, 31.5644, 29.83255, 2.46031, 0.15731, 186.44887], "stage:30287/1": [13.49774, -20.52255, 17.75544, -9.28123, -2.71105, -18.70639], "card:30013": [-61.58784, 31.36044, 19.33979, 9.24007, -66.05452, 6.50364], "stage:30013/2": [21.72862, 6.86494, -17.51025, -9.30768, -1.0327, 34.95732], "card:30135": [-114.5072, -25.94637, -64.2885, -4.24483, 39.95612, -94.28676], "stage:30135/0": [-2.0852, 12.18333, 4.47798, -3.91547, -12.29665, -2.81825], "card:30126": [-18.45552, -16.53275, -15.58543, -21.50807, -4.01324, -65.78564], "stage:30126/4": [14.47889, -2.85083, 1.57263, -1.65318, -0.14422, 38.58283], "card:30090": [31.55108, -46.05964, -23.85642, -18.22185, 32.72331, 109.6462], "stage:30090/0": [7.9469, -2.72614, 17.26151, 2.63269, -7.93182, 10.6824], "card:30131": [-55.78366, -19.53356, -17.1057, 4.89354, 28.82755, 1.60857], "stage:30131/1": [26.15921, -13.22739, 18.05994, -18.00493, -4.93888, 23.01458], "card:30254": [44.62746, -0.39183, -3.74865, -14.4687, 24.79151, 22.70235], "stage:30254/3": [0.79985, -4.01069, 11.59032, -11.72706, 10.42787, -11.64706], "card:30214": [-12.6718, -16.6127, 3.9583, 27.63906, -20.82872, 105.56966], "stage:30214/3": [0.56525, 4.63686, 0.35908, 2.42297, -9.14618, 30.45833], "card:30247": [-84.03762, -20.22862, -37.69284, -6.05559, 34.91804, -97.95942], "stage:30247/4": [1.15112, -15.43904, -4.00398, -6.94987, 19.26443, -23.52118], "card:30148": [-34.59961, 10.25022, -29.40009, -79.04661, -0.20507, -32.25075], "stage:30148/4": [14.84561, 2.16581, 0.53336, -27.60364, -7.04328, 19.19428], "Guts:3": [-45.62684, -78.65614, 10.71715, 14.69167, -21.35312, -333.97393], "Guts/lb1:3": [-11.89089, 11.61988, -2.68037, 22.35561, 6.70816, -35.74448], "Guts/lb2:3": [-4.39232, 4.54176, 37.41298, -5.16937, -7.57193, 26.96691], "Guts/lb3:3": [11.54546, 4.80658, 13.88384, -19.56966, 5.99102, 39.69557], "card:30268": [2.57418, 6.48775, 8.56458, -11.34589, 57.29635, 105.96513], "stage:30268/2": [8.30581, -6.65742, -4.08805, -11.66147, 14.7188, -9.9188], "card:30058": [-7.67304, -45.54257, -68.43426, -6.91069, 9.66934, -152.41907], "stage:30058/3": [2.85371, -1.90282, 0.29687, 5.61618, 7.85226, -11.73077], "card:30256": [-6.10944, 34.34622, 38.49874, -21.63211, -11.23454, 125.3927], "stage:30256/4": [-11.25954, 19.33051, 6.55044, 8.75271, -2.06482, 38.72188], "stage:30214/4": [-1.69894, 11.70461, 11.46812, -2.10874, 12.39631, -17.61895], "card:30231": [6.90929, -18.03237, -62.64227, -2.57625, 11.23979, -70.68548], "stage:30231/0": [9.58032, -4.23794, 0.99203, -7.81905, -6.03365, -16.76792], "stage:30317/1": [-1.64216, -7.30577, 17.66995, -24.58407, -0.50124, -14.44054], "Pal/lb3:1": [-28.12013, 32.71917, 1.80342, 7.22181, 26.54976, 67.94309], "Pal/lb4:1": [-1.52871, 7.07737, 6.25237, 4.88215, -0.92554, 13.27987], "card:30036": [-82.28478, 2.34494, -15.24211, -43.8453, 48.77952, -72.89965], "stage:30036/4": [19.41551, -20.13688, 6.39111, -6.7339, -8.84776, -43.27641], "card:30154": [-21.47446, -24.99994, -56.74039, -0.10261, 29.94307, -8.65384], "stage:30154/3": [-6.20911, 3.24824, 12.94952, -6.79517, 0.43464, -27.38437], "card:30270": [-15.27526, -18.65044, 28.79157, 49.53188, -19.37128, -7.58956], "stage:30270/4": [40.62613, 1.08109, 10.99175, -23.80572, 5.75104, 76.90669], "Guts/lb4:2": [-11.16716, -1.73954, -11.9988, 18.94379, -14.79527, 11.41474], "card:30312": [4.26397, -2.5957, 22.42259, 13.42978, 35.60731, 228.04163], "stage:30312/4": [50.51619, -11.86021, 10.61854, 3.15463, -4.23192, 181.01322], "card:30185": [0.67284, -14.02753, -16.08686, 0.77309, -50.11159, -216.62765], "stage:30185/4": [21.15858, -3.56332, 23.21361, -20.91, -21.66028, -58.43133], "card:30011": [-15.19483, -1.22838, -30.62057, -44.00344, 0.58738, -65.49391], "stage:30011/4": [12.28362, -7.83989, -8.03074, 3.18757, -3.95442, -34.35809], "card:30059": [6.64864, -68.07755, -27.38833, -70.03536, 30.59027, -31.47697], "stage:30059/4": [10.08842, -3.44648, 11.58798, -18.97323, 2.86945, -59.02713], "Stamina:2": [-182.20395, 266.96518, -117.26934, 68.17314, -129.85959, -598.78238], "Stamina/lb1:2": [0.57894, 13.28628, 1.7658, 13.20177, -3.13928, 10.95919], "Stamina/lb2:2": [-1.03139, -17.46997, 33.87245, 7.42677, -16.67964, 6.54837], "Stamina/lb3:2": [-0.97776, 26.21466, -22.95132, 7.72712, -0.45222, 20.80575], "Stamina/lb4:2": [-13.56854, 6.15788, -10.45, 22.50857, 4.4894, 99.06208], "card:30244": [6.34261, 35.7373, -34.69918, 19.87512, 17.81909, 38.53262], "stage:30244/4": [-3.88495, -4.56891, -3.77453, 9.85271, -8.27271, -44.57471], "card:30052": [-35.2614, -29.08432, 4.48507, 1.85063, 35.12392, -39.53563], "stage:30052/2": [-0.45481, -2.12441, -1.66657, -1.47545, 14.41891, 57.908], "card:30311": [26.68218, -14.62624, 9.55888, 15.43511, 28.86513, 233.9864], "stage:30311/4": [31.10764, 2.78544, 9.7644, -0.21284, -4.74024, 146.16395], "card:30278": [5.09017, 62.63867, -32.62679, -13.01278, 24.96204, 160.57094], "stage:30278/4": [11.28902, -12.39517, 23.69163, 3.2739, -7.69195, 18.15412], "card:30078": [-119.10443, -2.46208, -31.44985, 37.25364, 64.50636, -82.94609], "stage:30078/4": [-4.46754, 27.57912, -10.59226, 6.26157, 17.22739, 8.31752], "stage:30254/4": [8.23298, 4.61262, 15.04143, -0.14207, 26.33646, -23.10049], "card:30313": [-6.77694, -13.70444, -37.66776, -15.39907, 24.21531, 111.02181], "stage:30313/2": [-0.14031, 11.01285, -6.58231, 0.87997, 4.90028, 57.45173], "card:30327": [-31.11588, -44.39404, -30.15517, -1.25357, 27.14562, -108.63841], "stage:30327/1": [9.40298, 0.51873, 12.75925, -13.05419, -15.1909, -10.9799], "card:30225": [-30.70959, -4.05109, -18.49764, -29.41985, -7.51423, -107.69871], "stage:30225/4": [17.98414, -2.8495, -2.91414, -17.57586, 12.53326, 17.74767], "card:30106": [-12.14982, -2.90484, -13.29466, -9.55052, 13.81528, -36.27362], "stage:30106/4": [13.13183, 7.68949, -17.91978, 1.61038, -2.27281, -3.21817], "card:30280": [-0.09088, -8.96994, -40.6729, -47.68199, 33.52845, 73.35984], "stage:30280/4": [30.04626, -17.48036, 16.57256, -8.88325, 3.96715, 4.32129], "stage:30058/4": [5.11142, -17.04171, -9.70755, 3.10236, -10.84766, -13.00924], "card:30251": [-25.23219, -31.4706, -21.31576, -47.68849, 0.35368, -77.64551], "stage:30251/0": [-10.44004, 2.83941, -0.19121, 3.40597, 2.99591, -18.56337], "stage:30267/1": [21.67218, -6.4273, 1.54963, -3.92067, -11.12761, 19.52199], "card:30111": [-1.81636, 7.50406, 34.80864, 16.74925, 15.58698, -36.69017], "stage:30111/1": [8.06544, 1.3909, -1.77165, 8.43703, -2.83387, 42.07281], "stage:30011/0": [0.57382, 10.41675, 19.46641, -10.31072, -10.96889, 44.79293], "stage:30149/3": [10.03759, -12.62235, 2.97983, -16.50007, -5.80924, 2.67412], "Wit:3": [-52.52239, 14.09213, -107.77163, -42.16437, -51.32384, -446.58835], "Wit/lb1:3": [13.96279, 3.59078, -28.4318, 0.63224, 3.44786, 62.43147], "card:30067": [44.06585, -65.82111, 4.02181, -38.18186, 21.74925, -149.23461], "stage:30067/2": [4.21925, -14.60663, 15.93056, -2.81924, 2.99586, -3.79086], "card:30170": [16.42988, -13.10633, -6.68817, -45.92328, -4.68443, -39.34881], "stage:30170/4": [-3.91031, 9.44681, -0.88273, -7.99392, 11.53803, -37.45817], "card:30103": [-8.86507, -15.63463, 7.13819, -1.0493, -34.23946, -78.46786], "stage:30103/4": [-4.04394, 12.63573, -2.99809, -14.69732, 0.99235, -84.69789], "card:30065": [-66.80618, -28.86458, -43.35051, 2.61641, 56.92154, -52.88234], "stage:30065/4": [-6.7022, -20.43546, -12.31963, -2.19169, 15.30698, -30.10601], "card:30208": [-7.01978, 38.21569, 23.07168, 3.4926, 16.2311, 106.03201], "stage:30208/2": [5.55127, -0.73077, -7.26597, 0.86573, 4.6642, 59.4466], "card:30088": [-33.96265, -1.72171, -6.72994, -2.0939, -28.07612, -52.22617], "stage:30088/3": [-12.9464, 12.94044, 8.80469, -4.7995, 9.41236, -42.59819], "card:30159": [-136.9468, -10.30405, -34.19388, 6.39886, 40.01027, -100.48456], "stage:30159/3": [12.25379, -26.24086, -5.59143, -13.4154, 10.3325, -38.27294], "card:30301": [19.78604, 19.22093, 43.78326, -0.22805, 9.6991, 209.90073], "stage:30301/0": [-8.92181, -0.69459, 11.17735, -1.53484, 4.99076, -34.16485], "card:30292": [54.1458, -22.74019, 17.65389, 2.30486, 19.40888, 126.65964], "stage:30292/1": [27.38858, -31.94126, 4.25912, -16.65124, 2.74945, -42.97771], "card:30320": [-32.79533, -0.37499, -3.80877, -5.65501, 101.48664, 254.12409], "stage:30320/4": [26.30607, 1.62726, 29.0328, -11.43567, 10.67106, 21.63035], "stage:30323/4": [27.12063, -5.96881, 3.18466, 7.15831, 6.3391, 92.9664], "card:30286": [35.39161, -7.38199, 14.44806, 3.75611, 23.7369, 99.54764], "stage:30286/4": [3.13825, 2.54959, -0.73168, 9.01119, 10.38403, 55.28337], "card:30295": [10.66971, -6.85048, -59.63903, -0.52242, 4.33541, 45.92464], "stage:30295/4": [-7.04279, -11.74365, -4.69477, -0.45196, 2.14508, -49.92289], "card:30028": [-85.19474, -7.46577, -9.07843, 4.50874, 31.01512, -21.11086], "stage:30028/4": [8.28071, -25.97632, -15.25026, -15.029, 24.34912, -3.41335], "card:30041": [-51.05615, 5.8279, 4.49071, 6.12378, -36.04843, -101.46092], "stage:30041/4": [-14.91218, -10.57352, 24.00272, -13.98642, -1.02506, -33.39071], "card:30248": [21.14267, -6.72439, 5.7947, -16.15197, 40.95029, 43.98653], "stage:30248/4": [9.27791, -9.35934, 8.9178, -9.76848, 9.07958, 118.26165], "stage:30296/4": [9.28216, 9.12206, 8.15137, 8.22151, 6.21604, 88.04983], "stage:30301/4": [4.03981, 11.44415, -0.02883, 5.53045, -4.94577, 84.02607], "card:30139": [-11.9244, 6.37836, -46.93951, -6.86527, 5.67506, 71.06723], "stage:30139/4": [-5.49591, -10.51882, 9.99508, 4.07957, -1.6891, -83.52687], "card:30137": [37.38849, -43.36107, 52.06548, -29.72012, -25.52812, -157.69278], "stage:30137/2": [0.87618, 1.44968, 0.043, -10.16323, -1.74719, -20.94954], "card:30275": [36.12641, -10.87257, -4.99368, 15.81738, 11.74784, 257.74013], "stage:30275/4": [12.28002, 7.77916, -4.49012, 11.13307, 12.43752, 110.85858], "card:30265": [-14.87695, -29.14317, -22.31317, 7.32679, 33.32388, 128.98442], "stage:30265/4": [39.6538, 14.05956, 17.55841, 6.79112, 5.2494, 150.85749], "stage:30287/4": [13.06698, 1.69311, 11.8684, -12.53577, -4.96683, 45.50132], "stage:30137/4": [18.22713, 2.20577, 9.59449, -2.17561, -0.47493, 8.01282], "card:30118": [-22.82152, -19.968, -32.45132, 39.2198, 19.5612, 91.73478], "stage:30118/3": [0.59456, -3.57661, 6.35081, 1.22814, -8.71153, 14.21627], "card:30166": [-17.37879, -2.23198, -4.73009, -14.75259, -4.17883, -1.95414], "stage:30166/4": [-7.78829, -10.09877, 7.2517, -0.29792, -3.3465, -1.82869], "card:30257": [-39.16376, 24.83388, 12.82083, -42.47351, 35.81365, -108.30042], "stage:30257/4": [13.82115, 2.78354, 6.57308, -7.58297, -18.90553, -22.63754], "card:30177": [-36.50101, -8.55944, -5.53881, -54.58763, -7.40321, 2.50018], "stage:30177/4": [6.50003, 9.40908, 21.29752, -10.0182, 3.76363, 50.48881], "card:30045": [-39.57211, -50.08431, -49.66161, -18.72159, 37.43617, -4.65512], "stage:30045/4": [12.62348, -0.48321, -12.90948, -3.86254, 9.87009, 53.95338], "card:30223": [1.33924, -16.84963, -8.49967, 43.20466, -5.42611, 32.47093], "stage:30223/4": [18.46832, -11.70691, -1.62639, 3.00752, 9.26619, 0.19486], "card:30162": [6.8703, 2.15914, -28.7804, -54.81773, 20.5709, -18.02613], "stage:30162/1": [8.19444, -13.11592, 9.33461, -11.00679, 2.73932, 51.26321], "card:30130": [-31.4964, -12.33159, 4.57984, -18.00171, -0.15664, -58.91099], "stage:30130/4": [-16.99872, -12.31762, 18.46741, -20.40568, 5.24525, -7.98947], "stage:30045/3": [6.41505, -14.4675, -2.65712, -7.20684, -3.81992, -47.81974], "card:30212": [20.01731, -47.93226, -17.48045, -4.38233, 26.8085, -15.63547], "stage:30212/4": [-3.44998, -17.03992, -9.56714, -2.46216, 15.84709, -91.65194], "card:30303": [22.00579, -144.96671, -11.91153, -55.76669, 152.25893, -23.80444], "stage:30303/2": [-9.02007, -7.31911, -12.08689, -13.46836, 2.71387, -16.48472], "card:30289": [-44.97001, -9.67895, 11.17921, 2.07903, 64.38532, 183.30718], "stage:30289/4": [12.50788, 0.64437, 7.92483, -16.612, 44.90199, 141.94056], "card:30030": [-35.21755, -16.0731, -19.92941, -21.49587, -8.63735, -107.68816], "stage:30030/4": [-5.90086, -12.49813, 6.7627, -3.93458, -1.55618, 8.84486], "stage:30133/4": [3.98245, -15.39905, 9.23722, -4.65821, 4.99377, -20.87051], "card:30165": [-3.09686, 4.53707, -30.64877, 33.36014, 22.62041, 128.63607], "stage:30165/4": [16.56274, -15.86256, 12.40173, -7.46471, 1.13057, 10.59136], "stage:30169/3": [1.02861, 11.48085, -1.71104, 1.70174, 1.60506, -20.24404], "card:30114": [8.15476, -36.95399, 3.6115, 1.23292, -1.45891, -2.42079], "stage:30114/4": [-9.61737, 2.0934, -11.33113, 3.64227, -3.58358, -16.10375], "card:30207": [-37.01605, -47.92161, -12.49759, 1.60826, 42.70802, -44.02349], "stage:30207/1": [10.24576, -11.30303, 12.31929, -5.25797, 8.39656, 23.22087], "card:30102": [-37.39007, 8.88582, -12.74877, -9.96387, -15.07671, -137.46022], "stage:30102/4": [8.97404, -9.14046, 3.21149, -11.38378, 7.03254, 77.53275], "stage:30065/0": [17.05692, 7.90566, 10.96168, -2.28953, 0.19658, 50.04216], "card:30274": [-30.83145, 78.23224, -45.84372, 41.92752, 10.14111, 165.87228], "stage:30274/4": [26.50337, -21.83987, 19.82531, -22.11845, 5.99301, -31.59893], "card:30228": [-6.14034, 30.36593, 11.28326, -11.78738, -0.91776, 67.62258], "stage:30228/4": [28.80086, 14.78602, 15.68648, 6.51899, 5.90306, 94.31234], "card:30121": [-124.73232, -19.96693, -53.07941, -3.46776, 40.72506, -95.68568], "stage:30121/4": [19.17572, -16.22883, -32.79908, 1.60662, 5.47119, 17.2381], "card:30302": [-10.58429, -29.77943, 19.06937, -1.46468, 22.90337, 116.30873], "stage:30302/4": [47.04577, -1.22965, 18.68395, 14.78825, 1.26976, 138.42135], "card:30012": [-32.75516, 9.59329, -25.67038, -19.92053, -9.80417, -76.99641], "stage:30012/1": [9.76688, 3.96345, 2.86788, -3.42506, -1.92813, -31.31519], "stage:30147/1": [-3.11993, 10.17423, 3.47397, 3.19541, -4.1002, -25.20928], "card:30315": [2.68877, -35.75377, 1.66856, 84.74694, -21.08856, 45.43146], "stage:30315/4": [2.70537, 0.59139, 17.05092, 4.56033, -0.59479, 96.51879], "card:30285": [-36.41854, -12.15286, 0.7082, 42.12667, -8.76466, 41.96985], "stage:30285/4": [18.08644, -8.94274, 7.14536, 19.37043, -1.70639, 18.6733], "card:30161": [-66.18118, -7.07503, -26.18772, 10.05952, 46.15253, 3.8382], "stage:30161/4": [18.12075, -2.24426, 5.58226, 9.68402, 1.59604, 61.30982], "card:30031": [-65.62857, 15.62245, 51.49583, 41.45369, -197.31882, -74.87088], "stage:30031/0": [-4.14458, -11.69129, -18.43982, -0.66917, 27.41176, 4.65067], "stage:30324/4": [22.56118, -16.24165, 27.07276, 22.62822, -0.9849, 43.37724], "card:30146": [-7.66918, -7.25386, -10.09433, -7.11768, -10.69166, -35.12408], "stage:30146/0": [-1.21552, -18.00988, -5.09526, 8.35386, 12.6301, 29.05561], "card:30227": [-110.73178, 16.27111, -1.49715, 26.09933, -134.5217, -48.71072], "stage:30227/4": [14.22323, -0.54516, 16.8196, -1.03425, -17.56276, -13.63878], "card:30209": [-2.5781, 0.3901, -33.15888, 5.32537, 16.61642, 96.49333], "stage:30209/4": [-10.32038, 9.79625, -5.6265, 0.48346, 5.21849, 44.27973], "stage:30162/4": [28.06673, -21.59059, 9.93993, -14.6742, 10.711, -27.8957], "stage:30159/4": [-27.58117, 4.56937, -18.64938, 5.75794, 8.62627, -46.43122], "Stamina:3": [-39.56945, -16.80671, -54.03512, -3.61046, -62.37917, -445.21446], "Stamina/lb1:3": [-6.70559, -14.13747, 11.86992, 0.62256, -7.57768, 1.75946], "Stamina/lb2:3": [17.78322, -28.6875, 14.6209, -9.40071, -24.33454, -117.58277], "Stamina/lb3:3": [15.89988, 11.76923, -36.11893, 4.34985, 11.4515, 70.33405], "Stamina/lb4:3": [-36.81872, 4.1691, -0.05346, 20.47271, 0.13026, 69.80818], "card:30281": [-19.89136, 57.14588, -35.16305, 21.61432, 23.69841, 210.57355], "stage:30281/4": [34.3354, -12.29083, 20.83463, 8.46312, -7.80306, 7.93892], "stage:30188/4": [14.94372, -12.96656, 7.70029, -0.35802, 17.36182, 32.45016], "card:30155": [-16.71524, -9.48472, 8.36249, 18.78886, -30.12979, -156.24448], "stage:30155/4": [-4.08097, -5.45557, 22.87278, -28.04422, -25.85323, -27.86911], "card:30210": [8.28976, -27.76372, -9.59036, -0.30969, 39.35001, -13.13873], "stage:30210/4": [-2.49711, -11.51895, 26.93128, 10.17565, 6.17222, -5.30919], "card:30120": [-35.51959, 5.87544, -21.53504, -47.12654, -12.17537, -83.90184], "stage:30120/4": [9.29946, 8.10751, -2.95524, -15.74532, 11.18831, -24.32659], "card:30128": [-59.14464, -31.60341, 2.10325, -19.66537, -10.6136, -73.23484], "stage:30128/3": [-16.11242, -0.47435, -2.55664, 0.41857, 1.79878, -57.74768], "stage:30052/4": [26.4124, -28.61823, 4.36834, 0.70453, -5.02622, -48.51083], "card:30003": [-94.68511, -4.42606, -27.50172, 12.05343, 37.60158, -57.62728], "stage:30003/2": [-7.08827, -12.56029, -3.19623, -3.72358, 2.35583, -21.82022], "card:30202": [-21.80445, -36.16731, 13.27171, -25.48395, -2.55519, -110.74503], "stage:30202/1": [16.09381, -19.58763, 0.16494, -9.56204, 3.55854, 2.0957], "card:30140": [-110.8374, -28.47757, -39.83822, 6.69517, 44.40903, -128.42599], "stage:30140/4": [-22.9296, -14.05389, 12.65468, -2.5485, 17.10218, -57.13729], "card:30252": [21.13349, -10.89055, -28.45984, 30.52324, -7.85989, 19.09818], "stage:30252/1": [22.10147, -2.50536, -5.38201, -11.03404, 17.73571, 64.17141], "card:30160": [-65.30075, -27.24677, 24.47248, -3.34329, 43.86714, -8.19869], "stage:30160/4": [26.61703, -21.93612, 20.43196, -10.13786, -14.20126, 0.70425], "card:30113": [13.54713, -41.53051, -42.55806, -39.53072, 26.77182, 54.23133], "stage:30113/3": [0.16945, -10.10978, 12.47834, -9.70832, -0.84697, 49.18561], "card:30110": [13.00813, -14.76243, -37.13546, -12.76011, 39.26322, 80.74059], "stage:30110/0": [6.9144, -5.71031, -1.57902, -11.75482, -3.93341, -53.16769], "stage:30292/4": [-7.01711, 1.0026, 2.11057, 10.35284, 20.74005, 62.98661], "card:30151": [-8.54018, -3.62113, 18.85149, -22.04738, 2.32822, 90.54153], "stage:30151/0": [-5.50823, -14.49825, -9.88494, 10.81292, 3.70009, 21.80471], "card:30219": [-11.76454, -22.85877, -5.11884, 11.78028, -11.35258, -32.46733], "stage:30219/4": [-12.19502, 5.28644, 1.71792, -1.01868, -1.47382, 16.82748], "card:30325": [3.90288, -26.33772, 6.7713, 34.89056, -12.29259, 66.35241], "stage:30325/4": [18.1592, 8.99701, 14.96187, 24.97539, -3.45779, 75.36797], "card:30308": [-16.92498, -6.80109, 7.60989, 55.46439, -25.02194, 109.36021], "stage:30308/4": [23.58453, -5.97861, 2.85658, 1.11409, 10.0958, 43.04936], "card:30094": [-43.54887, 1.09099, -29.393, -51.03017, -7.57657, -139.42386], "stage:30094/4": [14.19922, -14.15409, 0.63315, -4.11118, -1.0346, 16.80677], "card:30250": [-21.28796, 48.58275, 28.73701, -6.88933, 8.11052, 115.40994], "stage:30250/4": [20.00474, -7.44139, 6.61347, 3.3292, -11.39929, 10.25537], "card:30021": [-46.33157, -35.23352, 2.2563, -59.61568, 53.65492, -59.75074], "stage:30021/0": [-1.64671, -6.05211, 8.06075, -2.03545, -7.61403, -6.10794], "card:30226": [-5.376, 49.83417, -25.3688, -6.041, 21.94006, 222.06651], "stage:30226/4": [22.90756, -12.1562, 14.16071, -6.36476, -1.0017, -12.88208], "stage:30268/4": [8.00711, 9.99602, 20.13859, 2.03105, 4.90884, -19.31567], "card:30279": [-16.99392, 84.45454, -39.82252, -6.07322, 7.58746, 275.23541], "stage:30279/4": [18.19044, -11.4911, 21.20349, 6.54972, -7.1405, 29.68994], "card:30062": [21.66193, -24.74599, -20.1898, -46.78198, 31.52888, 57.50191], "stage:30062/4": [3.54906, -10.13253, 1.06871, -12.51243, 2.08037, -15.75301], "card:30087": [-12.74759, -47.903, -27.26777, -33.5365, 30.03178, -37.4593], "stage:30087/4": [3.99071, 0.80374, 6.44556, -15.13035, 2.48888, -15.76206], "stage:30090/4": [10.45564, -27.27916, -9.36772, -3.75504, -1.32402, -46.69397], "stage:30106/1": [-7.55598, 4.19877, 19.9199, -14.02316, -4.35836, -19.16683], "card:30150": [16.96024, -66.12943, -21.85021, -21.25728, 23.72659, 10.97187], "stage:30150/4": [8.67632, -17.54734, 4.74335, -15.16921, -2.90191, -65.15474], "card:30095": [-59.6596, -19.98267, -41.06211, -3.28817, 47.45406, -20.35448], "stage:30095/0": [-2.04869, -4.32777, -6.53593, 3.38603, 1.9839, 57.34033], "card:30068": [-46.51536, -21.73491, 10.29456, -3.65495, -15.73465, -66.71363], "stage:30068/3": [-5.01459, -6.32348, 11.37316, -0.28476, 3.04816, -4.53676], "card:30213": [-98.60124, -20.86311, -43.56388, -7.72723, 25.33148, -26.48559], "stage:30213/2": [10.91587, -8.35759, -8.98376, -3.63022, -5.84384, -30.66319], "card:30322": [5.16359, 71.05191, 24.87755, 0.11977, 1.3985, 303.58541], "stage:30322/4": [-1.45041, 11.72255, 12.93743, -9.1958, -12.567, 97.68041], "card:30143": [9.35211, -9.69194, -63.22783, -19.10259, 13.71936, -131.93314], "stage:30143/4": [-1.16838, 8.42183, 5.37432, -3.64585, 2.10029, -1.7698], "card:30044": [-77.47865, -32.27311, -55.90126, -4.69705, 40.4124, -134.3283], "stage:30044/4": [-30.90925, -6.68148, -17.4013, 4.97713, 13.8087, 6.10147], "card:30153": [-14.18299, -27.48884, -0.01922, -8.81635, -20.13337, -61.3841], "stage:30153/2": [-20.66954, 5.19688, 10.0795, 4.33584, -5.68356, -50.59546], "stage:30153/4": [-1.80014, 4.66516, 0.19772, -19.00934, 14.15198, 35.78588], "card:30072": [-180.72205, 3.45966, 47.89271, -5.14104, 68.99038, -190.08573], "stage:30072/4": [-59.09199, 10.03092, -19.93141, 2.48844, 17.78934, 21.08012], "Guts/lb4:3": [13.0814, -2.55976, -3.32676, 22.6859, -23.45103, -20.46521], "card:30048": [-36.62584, -7.6133, 11.53692, -45.16837, -10.34837, -49.50789], "stage:30048/1": [17.90635, -16.19924, 2.4412, -1.178, -5.26431, 2.83814], "card:30112": [-37.21867, -22.25047, -12.5298, -48.72357, -17.32584, -139.35149], "stage:30112/4": [-2.25703, 5.50603, -7.73396, -15.31774, 18.76001, -20.70193], "card:30132": [13.49312, -21.48404, -15.20046, 16.1688, 6.66755, 42.34612], "stage:30132/4": [21.36599, -19.81266, 5.59527, -6.49677, 1.57893, 22.64772], "Guts:4": [-49.32691, -82.76303, -21.30995, 54.67287, 21.70823, -105.9216], "card:30205": [-135.21713, -18.76629, -47.07811, -1.82471, 50.22212, -133.37166], "stage:30205/4": [-10.42393, -14.06777, -9.65109, -1.96739, 1.59043, -63.86435], "stage:30272/1": [2.92918, -0.11391, 0.65203, -3.20654, 11.737, 27.63098], "Speed:4": [0.79908, -51.93273, -15.22826, -31.25936, -92.18741, -131.44235], "Speed/lb1:4": [8.76967, 15.81966, -3.37295, 6.7302, 9.94341, 3.77945], "card:30284": [-27.41269, -21.72557, -35.45416, -31.0364, -5.02821, -66.02397], "stage:30284/4": [4.06918, -2.14132, 1.86291, -3.07037, 0.25466, 37.46773], "Wit/lb2:3": [7.56417, -8.89023, 22.03457, -9.13861, -2.87041, -21.03338], "Wit/lb3:3": [-6.21597, 37.97435, -4.43516, 27.28612, -19.80668, 38.52877], "Wit/lb4:3": [14.15449, -9.3436, 0.7235, -3.95364, -7.7364, 45.3726], "card:30294": [-9.13925, -26.47239, 8.80237, 58.10321, -30.29013, 37.26366], "stage:30294/4": [-8.30358, 4.74017, 3.73108, 6.34202, 7.49699, 60.45812], "card:30262": [-35.21146, 73.67819, -45.15373, 43.24714, -2.4342, 97.83579], "stage:30262/4": [18.3953, -20.43475, 28.79969, -2.94987, -1.33626, -10.76552], "card:30077": [25.88224, -2.30887, 1.63371, -6.35871, 13.51744, -9.68721], "stage:30077/2": [-11.73105, 4.52603, 4.58019, -2.36676, -6.22855, -16.20176], "stage:30212/1": [-16.80963, 12.6171, 17.46023, -14.39278, -5.18271, 7.7823], "stage:30148/2": [21.15544, 1.11812, 5.27452, -25.33062, -8.60317, -32.11305], "Stamina:4": [-100.42335, -1.35478, -69.34853, 3.28246, -54.17879, -162.5191], "Stamina/lb1:4": [-20.52578, -6.27729, 20.493, 20.24546, -17.3298, -4.03713], "card:30101": [-25.23057, -47.02812, -53.26374, -16.81715, 38.17457, -27.03584], "stage:30101/1": [13.57888, -6.04206, 14.6711, 3.96532, -1.19311, 38.46375], "card:30291": [-50.42625, -32.6102, -60.40537, -17.66628, 33.67076, -82.34854], "stage:30291/0": [8.82963, -12.09371, 9.51789, 1.10433, -6.33944, 13.97851], "card:30033": [-17.64423, -23.11275, -27.81259, -18.82398, -10.99368, -43.76787], "stage:30033/2": [9.39124, -15.21315, -6.84688, 1.16264, -1.35552, 37.78128], "card:30186": [-66.44053, -39.09673, -55.67743, -11.08556, 49.3743, -108.07614], "stage:30186/0": [22.95483, -4.6061, -9.12111, -18.86309, 6.95726, -36.25903], "stage:30146/4": [0.46415, 1.166, 0.3781, -13.40412, 12.39084, -42.14556], "card:30109": [-13.62014, -12.66265, -22.70177, -49.14464, 2.73897, -183.36136], "stage:30109/4": [8.63147, -7.64236, 0.51914, -12.89126, -0.1413, -7.75708], "stage:30257/1": [6.5938, 0.9213, 7.41935, -14.94679, 5.32345, 11.22038], "card:30293": [4.39427, -19.52773, -16.97516, 39.3193, -4.23274, 34.06504], "stage:30293/2": [8.38049, -9.91227, 10.88384, -16.66509, 11.53319, -17.53548], "stage:30284/3": [-8.14287, -14.45284, 4.92163, -6.46409, 1.32605, -28.25463], "stage:30252/4": [-7.28618, -9.43189, 6.6599, 11.82578, -11.27687, 27.74833], "card:30089": [-39.10972, -13.56228, -15.45682, -21.54369, -0.47983, -40.82561], "stage:30089/4": [2.14075, 11.23975, 13.4784, -19.15882, 2.08498, -26.21604], "stage:30208/4": [23.82218, 0.28385, 16.8104, -8.51442, -9.205, 43.87053], "card:30004": [-2.79669, -16.21362, -18.77381, -34.97261, 26.62613, 82.10115], "stage:30004/4": [16.01328, -5.567, 10.39599, -5.86036, -7.0981, 6.34886], "card:30008": [-8.10892, 14.50496, -32.1194, -31.66624, 18.2724, -0.33023], "stage:30008/4": [16.92636, -7.67114, -0.80054, -10.17807, -8.11378, -44.28067], "card:30022": [-5.29094, -31.45201, -33.00207, -36.2036, 12.22513, -25.74232], "stage:30022/4": [19.83882, -34.60463, 14.7643, -17.35617, 4.03995, -54.56748], "card:30105": [-37.46574, -13.11222, -1.54164, -40.75126, 7.18892, -54.58027], "stage:30105/0": [8.56944, 9.07105, -2.04215, -5.61774, -3.27678, 34.1302], "card:30271": [15.85614, -23.84469, 17.28977, 58.50285, -26.84088, 63.6059], "stage:30271/4": [14.24272, 1.81771, 6.94865, -16.11235, 13.17855, -0.84979], "card:30172": [28.26172, -15.95333, -5.45378, -15.21403, 52.6093, 7.99376], "stage:30172/4": [-8.44246, 1.03796, 10.76825, -12.86774, 1.64555, -0.93861], "card:30319": [20.57993, 5.44914, 9.73921, -13.03001, 48.23819, 179.65797], "stage:30319/4": [15.9111, 3.8436, 7.08723, -2.75226, 35.62413, 137.94096], "card:30069": [-27.03551, 9.71064, -32.87196, -17.63324, 15.74989, 118.22877], "stage:30069/4": [13.69022, 1.54243, 6.40492, -13.87398, 0.35654, 44.79824], "card:30179": [-28.46212, 7.17892, 7.48461, -14.86766, 12.22361, 14.22741], "stage:30179/3": [2.48659, 3.31404, -8.61915, 8.7566, 1.87803, -26.58774], "stage:30186/4": [-30.91565, -1.98516, -7.78168, 6.6633, 7.25817, 24.36065], "card:30099": [2.9475, 61.7421, -24.25238, 14.6045, 15.58583, 106.15495], "stage:30099/4": [10.67966, -17.87413, 22.12603, -14.39932, 2.68834, 16.29104], "card:30055": [7.51631, -1.29022, 21.72484, 5.57758, -48.78375, -100.16442], "stage:30055/4": [6.10713, 8.23011, -4.20904, -8.70192, 1.89784, -18.9507], "stage:30126/1": [26.25624, -39.25028, 18.19724, -21.46952, 1.47588, -15.10928], "stage:30311/0": [5.56561, -23.22307, 8.91702, -13.34086, -0.66517, -47.08124], "card:30243": [10.96784, -5.63612, 2.44142, -10.79299, -6.34151, -50.42937], "stage:30243/2": [11.07769, -8.01803, -8.48859, -1.00428, 3.99084, 16.49381], "stage:30067/4": [1.19451, -11.51226, 0.32773, -8.39138, 1.74393, 2.67479], "card:30152": [-14.35719, -14.46271, -2.34114, -9.55139, 8.05106, -129.68566], "stage:30152/1": [-18.17423, -2.48285, 5.97767, -6.77209, -3.06667, -9.98968], "card:30194": [-46.03778, 2.39826, -4.72893, -23.1781, -1.91725, -59.26686], "stage:30194/3": [-7.50692, -14.66173, 7.17594, 1.36536, -16.14375, -32.23302], "stage:30293/4": [24.48571, -3.30449, 13.13523, 6.55298, -8.74132, 88.94587], "Guts/lb1:4": [7.10992, 4.70371, 9.92735, -28.97698, -34.43122, 13.43871], "Guts/lb2:4": [-0.68192, -0.26182, 17.1555, 11.01088, 7.12809, 35.24458], "stage:30223/2": [-9.44625, 18.78486, 13.63547, -6.03628, 4.58434, 52.13857], "card:30191": [17.57139, -17.72361, -63.58654, -0.62168, 28.0411, -64.07041], "stage:30191/4": [-0.353, -15.29122, 7.41327, 4.80285, -14.43338, -71.33101], "stage:30289/3": [-9.08468, -5.63401, 12.22765, -15.10423, 10.15981, -26.79792], "stage:30118/4": [18.48983, -11.37374, 4.93618, -2.80068, 0.06165, -31.03934], "card:30321": [-2.33503, -19.79663, -7.73963, -0.15739, 3.23223, -24.04747], "stage:30321/4": [1.07265, 9.25497, -5.1703, 1.19599, -5.64908, -79.43064], "card:30047": [-27.22563, -61.18983, -145.14488, 44.95275, 20.27497, -79.96441], "stage:30047/4": [-11.14152, -1.07344, -18.08776, 0.43445, -6.41317, -56.88933], "Power/lb4:3": [15.89438, 2.60955, -16.49904, 12.56203, 13.38498, 44.13621], "stage:30314/4": [13.61922, -14.43057, 10.31951, -4.52849, 12.60798, 1.74136], "stage:30021/4": [26.02695, -13.33388, 2.96327, -7.8536, -15.44349, -54.34447], "stage:30053/4": [-6.88685, -5.66996, 0.67113, 6.18065, 13.6663, -23.05043], "stage:30044/2": [-8.06991, 4.99862, -0.99009, -6.73671, -4.72267, -43.54906], "card:30182": [7.20557, 13.37245, -21.99266, 20.9883, 15.27982, 125.75415], "stage:30182/1": [13.73498, -2.01421, -5.83431, -0.03877, 1.33067, -9.6138], "card:30138": [-1.17846, -5.48486, 6.27277, -22.57867, 1.41003, -62.11691], "stage:30138/4": [0.15769, -4.59944, 8.44748, 14.98901, -4.52339, -20.37163], "stage:30087/2": [-14.40504, 14.7561, -16.27624, -10.0294, 3.3615, 55.39969], "card:30082": [-31.51193, -8.33347, 8.21219, -8.50673, 13.3572, -157.56733], "stage:30082/4": [-3.69228, 1.32595, -5.65123, -2.14779, -10.29383, -9.05213], "card:30060": [-37.29267, -12.91001, -24.95146, -65.83044, -4.89097, -131.96797], "stage:30060/4": [-5.46814, 7.13926, -15.57483, -15.47159, 3.15937, -19.8284], "Speed:5": [-16.18762, -37.89653, -8.48274, -45.80296, -57.00123, -49.41166], "Speed/lb1:5": [1.45921, 38.55819, 3.84829, 9.06005, -31.96928, 43.67167], "card:30242": [-20.08678, -23.88798, -15.0311, -0.72433, 36.20275, 147.85964], "stage:30242/1": [-14.63729, -14.81678, 0.32191, -8.54816, -1.87865, -4.77849], "stage:30048/4": [-1.03886, 4.09481, -4.33789, -3.90045, 2.51287, 4.00494], "card:30136": [-42.08278, 0.81015, -28.73797, -46.32566, -22.7606, -159.5919], "stage:30136/1": [19.41557, -16.49294, 2.39631, -11.93748, 9.9773, 42.20219], "card:30014": [-105.30362, -3.42414, -31.82231, 0.87547, 45.33368, -50.84445], "stage:30014/4": [-41.44235, 12.10015, -23.92472, 7.98831, 8.41791, -14.89431], "Wit:4": [-46.09619, -14.20296, -33.74477, -24.96029, -58.47214, -117.46329], "Wit/lb1:4": [-3.90343, -13.92634, -8.23268, -43.086, -36.80291, -19.82167], "Wit/lb2:4": [10.06157, -20.86576, -15.10131, -12.88384, 7.23071, -18.24011], "stage:30211/4": [-7.19863, 3.4851, 7.12051, 3.02117, -3.37958, 20.31993], "Speed/lb2:4": [-6.04797, -9.66445, 17.52325, 13.12617, -11.97827, 20.73146], "Speed/lb3:4": [0.8365, -21.29925, 22.50481, 3.49429, 7.5447, 18.95101], "Speed/lb4:4": [-22.39349, 27.93665, 0.51362, 12.23458, -7.16081, -12.0026], "card:30027": [-38.87262, 0.24172, -5.6266, -4.52676, -1.1393, -59.49481], "stage:30027/1": [7.47749, -9.47197, 3.53949, -2.2215, 11.1107, -3.70863], "card:30042": [-4.7447, -20.16333, -20.72109, -4.69616, 0.305, 11.13862], "stage:30042/4": [6.0962, -2.41737, -3.51005, -2.49552, 4.89545, -21.04447], "card:30074": [8.44697, 1.47702, -35.38056, -8.52377, 7.87779, 23.78997], "stage:30074/4": [7.64546, -24.55831, -6.81353, 3.19321, -0.12425, -13.38582], "stage:30269/4": [-30.26671, 8.69078, 1.70565, 2.32696, 11.63025, -68.82289], "card:30167": [-110.06362, -21.06401, -49.58085, 12.11693, 37.96679, -87.29084], "stage:30167/1": [4.83341, -4.25606, -0.85874, -4.81183, -9.08971, 20.40328], "card:30318": [-15.39546, -5.98399, -7.12449, -42.86119, -18.64877, -49.51758], "stage:30318/4": [5.13194, -1.52395, -5.73523, -12.64897, 1.46106, 4.4944], "card:30056": [-3.31936, -17.27575, 13.9546, -13.70587, -7.26366, -79.77308], "stage:30056/1": [3.33828, -10.50481, -1.82348, -0.59557, 2.40044, 32.9451], "stage:30013/4": [-12.18008, -6.55963, 13.05488, 0.61032, -3.92596, -70.91951], "card:30239": [-11.60449, -15.9712, -36.27284, 7.41418, 23.82243, -9.1197], "stage:30239/4": [10.60962, -25.70874, 4.07201, -22.11802, 3.36172, -29.66948], "card:30017": [13.61908, -17.0066, -43.29282, -2.94603, 26.02725, -49.52653], "stage:30017/4": [-4.19144, 3.40051, -9.29465, 13.08857, 1.06026, 30.0788], "Power:4": [-68.84134, -19.98001, -23.11031, -87.1124, 75.03112, -176.04329], "Power/lb1:4": [-21.86616, 13.36857, 19.77166, -34.99332, 6.78292, -44.45758], "Power/lb2:4": [14.64432, 47.06725, -4.27964, 7.21349, -52.046, 92.01226], "Power/lb3:4": [11.45345, -23.70253, -43.63058, -7.79372, 85.60382, 39.32684], "card:30002": [-72.75935, -34.92624, -51.33007, -10.89626, 34.21631, -45.71695], "stage:30002/4": [-28.75349, 9.22935, -13.62895, 4.19716, 3.11091, 2.95894], "stage:30182/4": [-1.28319, -20.91843, 5.24763, -0.67754, 7.10113, 26.52275], "card:30104": [-11.03643, 4.13209, -40.24289, -24.61982, 28.44463, -23.03631], "stage:30104/4": [9.93415, -20.29183, 20.18166, -12.06391, -1.83264, 5.86885], "stage:30319/3": [17.24922, -9.04519, 19.52288, 0.05357, -0.88046, -1.55424], "card:30255": [-32.05197, -21.14045, 10.14503, -10.43433, -25.77755, -207.69106], "stage:30255/4": [-5.75328, 12.11653, 22.44777, -10.52371, -17.95121, -27.10494], "card:30181": [4.81056, -65.44097, -26.40872, -1.7268, 26.21654, -20.48282], "stage:30181/4": [25.01215, -46.60349, 5.44314, -15.16527, 12.38557, 1.60159], "stage:30312/1": [8.21895, -7.56954, -6.76393, -10.35813, 0.73264, -42.48719], "stage:30286/0": [12.8204, -16.53182, 10.49373, -9.05634, -6.82737, -37.22537], "card:30054": [-29.80084, 5.90782, 13.80798, 12.56795, -26.36281, -23.78897], "stage:30054/4": [-22.43642, -4.83357, 18.38731, -12.06995, 11.79633, -32.13793], "stage:30110/4": [16.80194, -2.39896, 13.41548, 8.036, -6.28711, 54.39462], "card:30299": [-29.06052, -23.18143, -33.75929, -23.13006, -3.14774, -125.18237], "stage:30299/4": [-1.80905, -4.59365, -4.55567, -21.97166, 1.15781, -46.57784], "stage:30299/3": [-26.64139, 3.89418, -10.51202, 8.61456, 5.8679, -27.03823], "card:30016": [-5.81417, 27.57001, -34.07578, -21.53936, 9.41821, 101.23876], "stage:30016/0": [-20.50186, -3.89269, -3.55668, -15.72294, 12.63092, -20.97132], "card:30063": [-37.4688, 38.1963, -20.79722, -25.335, -0.86017, -23.7016], "stage:30063/4": [-6.15904, 0.24288, 9.99127, 2.31123, 2.5522, -12.74947], "stage:30302/1": [-11.14553, 2.40797, 5.46124, -18.66267, -8.85453, -61.47996], "card:30197": [6.14828, -23.62032, -38.27595, -5.18831, -6.57926, -132.99584], "stage:30197/1": [14.84675, 3.2512, 7.08403, -2.01744, -6.32193, 47.075], "stage:30291/4": [-7.93269, -2.83124, -11.44655, -11.41181, 11.30135, -11.00926], "card:30039": [-98.71263, -9.58083, -32.48383, 4.31652, 35.92389, -57.45931], "stage:30039/2": [-3.67854, -3.43768, 14.79045, -21.57089, -8.10285, -21.28036], "stage:30151/4": [-0.07978, -5.95248, 16.97315, -3.57327, 4.92558, -64.75068], "stage:30088/4": [-19.3372, -2.66249, 17.46963, -1.30686, -13.03492, -6.86323], "card:30093": [-61.03301, -40.24462, -132.95365, 35.14018, -6.20309, -95.64519], "stage:30093/3": [-0.28328, -5.35615, -25.52816, -8.50262, 15.99394, -36.0084], "stage:30012/4": [-10.24874, -2.36297, 13.21132, -20.06329, 2.26656, 7.25941], "card:30307": [-9.72188, 81.31813, -36.2682, 20.77748, 5.98302, 212.23762], "stage:30307/4": [17.7061, 2.00955, 11.55189, -4.20646, -3.29076, 60.62052], "card:30203": [1.92402, -20.26039, -26.23894, -15.35585, -1.63369, -93.47036], "stage:30203/4": [-14.90388, -3.03784, 7.46254, 8.1021, -9.55573, -25.89635], "card:30164": [12.2873, 5.69018, -34.1174, -14.05828, 15.88629, 45.45438], "stage:30164/3": [9.06106, -16.90688, -1.72786, -4.47283, 9.25274, -7.63844], "card:30235": [-63.82082, -51.69972, -54.26113, -20.46909, 41.24044, -132.38778], "stage:30235/4": [-19.60654, 0.85224, -9.59456, -4.27383, 20.26601, -18.31743], "card:30316": [-35.78399, -3.93921, -30.68486, -33.26592, 6.16844, -86.1306], "stage:30316/4": [-17.90154, 1.56444, 1.97219, -6.90296, 8.98214, 21.80547], "stage:30154/4": [-12.04758, -3.22255, -8.59085, -11.0511, 17.30841, 6.48946], "stage:30057/4": [-17.30132, -8.66168, -17.58505, 5.97309, 4.60353, -1.55785], "card:30241": [54.80864, -21.66263, 56.47025, 1.88332, -29.26697, 3.14255], "stage:30241/0": [11.59714, -6.98141, 4.47348, -11.85542, -2.50511, -10.36527], "card:30085": [17.04245, -16.81696, -50.94752, -6.98004, 3.81724, -60.53164], "stage:30085/0": [-1.83, 2.14047, -10.05658, -8.61557, 0.01065, -19.5821], "stage:30239/3": [5.44325, 17.00337, 7.30776, 2.93322, 7.35289, 14.86713], "stage:30039/4": [-29.17699, -16.84216, -17.87153, 10.99241, 40.29506, -4.09956], "card:30258": [-8.02673, 45.422, -30.85733, 53.96421, 12.93624, 169.14284], "stage:30258/4": [10.12372, -14.0701, 12.02882, -5.1825, -0.67309, -57.7978], "stage:30308/2": [12.12036, -8.19313, 10.22055, 0.83455, -10.26538, 21.30401], "card:30117": [-19.48636, -2.6931, -0.67431, -20.51841, -12.28956, -112.37933], "stage:30117/2": [-1.68905, 9.40235, -8.64201, 0.42852, -4.77052, -4.02186], "card:30116": [-126.36079, -39.43287, -80.87258, 8.53008, 58.33565, -91.74085], "stage:30116/4": [-6.96977, 1.25865, -0.04479, -2.25024, 4.7648, -9.3447], "stage:30163/4": [-0.4221, 1.69691, -2.8759, -16.42265, 26.34409, -20.10225], "stage:30072/2": [13.86881, -8.55715, 10.95554, -9.51579, 4.47004, 6.99851], "card:30073": [-3.85424, -13.72762, 21.76959, -8.77833, -34.05963, -95.61434], "stage:30073/3": [2.07772, -5.27362, 4.05735, 1.12158, -3.85262, -15.10635], "card:30229": [2.63021, -23.48732, -13.33175, -7.14136, 37.098, -47.2643], "stage:30229/4": [-2.81555, 8.82453, 19.57582, 5.41245, 10.59002, 24.25193], "card:30018": [-98.65814, -11.76105, -49.70853, 8.25765, 48.72539, -20.96542], "stage:30018/4": [-7.05814, 3.58062, -6.85502, 3.12668, 11.9575, -23.46896], "Speed/lb2:5": [-50.83808, -4.82786, 25.44869, 9.92446, -15.63458, -27.03391], "Speed/lb3:5": [2.39067, 36.629, -21.20873, -10.83234, 14.10933, 18.96403], "Speed/lb4:5": [-0.21691, 7.4749, 29.15734, 2.12705, -29.73767, 31.26257], "stage:30003/4": [-5.13745, -13.214, 5.06907, -5.96952, 9.17621, 41.91822], "card:30020": [-74.92934, -5.63881, -52.31307, 19.86535, 48.87862, -72.49598], "stage:30020/4": [-6.02823, -2.86819, 10.10266, -13.58881, -0.44673, 12.36492], "card:30260": [-68.10083, -13.23645, -45.89591, 9.41807, 33.92772, -62.06119], "stage:30260/4": [-17.21124, 1.62281, -25.12159, -9.94823, 16.96846, -38.35769], "stage:30140/0": [1.1858, 0.71173, 3.52995, -0.40961, -10.25286, 32.03391], "card:30273": [21.61882, -7.21078, -21.44724, -4.66095, 3.37279, -11.91674], "stage:30273/2": [4.47288, -2.45424, 6.71125, -3.05023, 4.44655, 3.70814], "card:30037": [1.21226, -23.94895, 4.92019, -63.4519, -7.99284, -103.20757], "stage:30037/4": [-5.93031, 9.74609, -10.94025, -1.76055, 11.56009, -15.3724], "stage:30091/1": [19.53498, -15.05632, 6.29135, 6.07701, 4.38719, -36.18678], "card:30038": [8.05614, -42.35504, -10.21882, -24.55501, 27.16613, 81.04107], "stage:30038/4": [16.26228, -21.20784, 11.44092, -14.33682, 14.12094, 26.55061], "card:30075": [-10.88733, 28.17457, -39.39956, -26.09206, 20.11857, 67.29405], "stage:30075/0": [10.87924, -16.87961, 8.62961, -0.0257, -12.36644, -3.40544], "card:30129": [18.42096, -32.02779, -36.90818, -1.64908, 13.18035, -26.95885], "stage:30129/4": [-6.51831, -3.9904, -5.62704, -9.03492, -0.79236, -12.77247], "card:30178": [28.89376, -20.98644, 3.31142, 3.65259, 31.98494, -12.65694], "stage:30178/2": [-3.35082, -9.89113, 9.76038, 6.74466, 0.46617, -25.83218], "card:30310": [-65.13475, -4.24104, 3.55771, -0.90904, -19.44145, -165.38458], "stage:30310/4": [-6.72433, 10.03396, 15.72307, -10.21277, -2.69186, -38.92952], "stage:30077/4": [13.00656, -7.94396, -3.02761, 7.22683, 12.9239, 31.41418], "stage:30026/0": [-9.44986, 4.43013, 13.52462, -18.96252, 2.69609, -37.19315], "stage:30304/4": [7.9963, 12.51956, 6.60746, -2.72681, -6.6606, 7.09241], "card:30141": [-6.67352, 7.2282, -2.63525, 0.46238, 3.72849, -104.56548], "stage:30141/1": [10.8816, -0.47667, -2.62795, -1.61256, -5.69566, 15.42497], "stage:30279/3": [-0.46764, -0.81939, 13.13372, -19.79896, 0.20604, 10.85009], "stage:30233/2": [-3.66303, -7.46821, 1.41028, -12.89362, -10.30186, -59.25972], "stage:30274/3": [21.39473, 4.07183, -5.60192, -4.4143, -9.10657, -33.12533], "stage:30075/4": [-1.28488, 3.07578, 3.98774, 2.20752, 4.26482, -27.86953], "card:30032": [30.69276, -19.74064, -32.69912, -9.57922, 16.36289, -10.75221], "stage:30032/1": [29.13504, -22.27817, -0.26963, -14.66151, -0.33592, -20.15421], "card:30070": [-46.02914, -13.02104, -25.55502, -47.64717, 4.82746, -140.31455], "stage:30070/0": [-6.28215, -7.2943, 6.80777, -4.37653, 2.6677, -5.09298], "stage:30123/4": [12.02236, 5.92407, -1.61339, -9.49733, -14.86194, -7.95147], "card:30198": [-44.47093, 4.70524, 9.81829, -9.14633, 7.98133, -60.95785], "stage:30198/4": [-3.69938, -1.96006, -4.73801, -3.11531, 17.05006, 114.60751], "stage:30105/4": [7.47971, -2.85466, 2.30423, -15.61662, 0.01555, -55.67562], "stage:30135/4": [-9.52558, -15.09719, -4.53125, -0.39934, 15.01379, 35.84443], "stage:30322/1": [9.60978, -7.78701, -6.18914, -7.08958, 7.03109, -31.85471], "stage:30209/3": [-11.72887, 9.25202, 7.51505, -3.43703, -0.86744, 43.19392], "stage:30191/0": [-1.56172, -19.77173, -4.37845, 10.84858, 9.58849, -3.83306], "card:30046": [41.77256, -44.71094, -34.51457, -25.9358, 34.96952, 18.6326], "stage:30046/4": [5.98493, -6.76646, 10.99702, -25.33082, 16.12611, -37.48276], "stage:30172/1": [3.29462, -5.47602, -6.54766, -4.12136, 13.19312, 12.48627], "stage:30283/4": [-1.4159, 11.37224, 8.13119, 1.96182, -1.34682, 145.68331], "card:30043": [-32.07914, 3.44077, -36.12963, 4.29707, 18.76168, 49.68825], "stage:30043/1": [2.7651, -5.22672, 19.17712, -4.6364, -12.78808, 65.04712], "stage:30224/3": [-3.64937, 1.51429, -9.1042, 0.84263, -6.69427, -44.92512], "stage:30278/2": [2.80683, 23.30757, -7.68349, 6.71878, 9.00593, 31.50646], "stage:30258/2": [4.82054, 2.30192, 1.58883, 4.41159, 9.03099, 82.55968], "stage:30277/1": [7.47282, -14.21248, 3.00126, -6.52258, 2.42372, -58.72286], "card:30174": [-47.04413, -18.97033, -1.3087, -0.01042, 48.03001, -34.52209], "stage:30174/3": [-12.9789, -8.56744, 1.14829, -2.54475, -4.24181, -78.77163], "card:30249": [-53.20908, -10.37389, 9.50813, 26.12168, -19.28581, -75.6022], "stage:30249/3": [-4.40633, 1.79764, 5.76751, -0.02825, -1.31086, -52.53085], "stage:30167/4": [-36.97742, 7.3884, -10.06546, 2.89641, 19.5948, 20.61085], "card:30122": [-94.48692, -22.80289, 1.53871, -3.87602, 40.6208, -32.62404], "stage:30122/4": [32.79937, -12.43401, -12.64324, 2.95372, 11.10543, -86.67178], "card:30024": [24.0001, -29.82615, -20.67204, 0.85072, 6.76888, -3.24869], "stage:30024/3": [6.03699, -4.81394, -11.05574, -4.80934, 13.29225, -34.71109], "stage:30018/2": [13.91145, -1.13661, 2.37464, -8.39628, 2.29639, 20.00296], "card:30064": [6.05764, 10.02498, -8.72034, -6.48308, 0.47493, 5.65889], "stage:30064/4": [-8.62239, -3.28448, 11.61652, -7.36149, -5.16975, -8.99829], "card:30006": [-35.4514, -24.49308, -25.55609, -19.67373, 3.82079, -55.09216], "stage:30006/0": [-9.59539, -13.05217, 0.26985, -9.14185, 17.55316, 15.76428], "stage:30014/3": [8.4008, -10.09476, 0.93194, -14.26391, 10.15586, 56.75886], "stage:30243/4": [6.97989, -19.3714, -4.83105, 0.70732, -6.48494, -75.56401], "card:30009": [11.20399, -15.64372, -10.84658, -30.48149, 31.07471, 34.39206], "stage:30009/4": [7.83607, 9.99688, 1.02584, -9.70454, 2.52791, -22.55999], "card:30127": [12.91254, -25.99903, -41.0438, -6.86083, 43.62614, 87.87094], "stage:30127/2": [-18.29126, 2.04185, -16.64483, 4.48061, 4.31834, 23.98563], "card:30217": [-27.9896, 8.8371, 14.13277, -15.21856, -31.7126, -173.55606], "stage:30217/1": [1.82921, 3.40126, -7.3748, 1.02389, -6.31596, 23.34632], "card:30158": [-18.25254, -10.58983, -20.61867, -25.77818, -21.41605, -139.71849], "stage:30158/2": [0.79856, -13.30488, 7.4281, -2.71497, -3.96268, -12.09504], "card:30125": [7.12899, -47.93298, -26.27055, -24.26717, 33.56414, -36.28422], "stage:30125/0": [7.62172, -8.66846, 6.63205, -7.72436, -10.13382, -39.81178], "card:30079": [-10.69518, -35.54705, -34.99248, -26.33774, 19.57496, -59.08952], "stage:30079/4": [6.79882, 2.22857, 2.73782, -14.04709, 3.22777, -35.43143], "stage:30125/4": [-7.99455, -14.33876, 16.31894, -5.7457, 1.84117, -9.09877], "card:30263": [1.18368, -39.3135, -18.55265, -6.28655, 0.36255, -84.43537], "stage:30263/4": [37.65065, -17.82559, -3.4696, -10.54258, -2.16255, 58.7835], "card:30168": [-27.72066, -44.14163, -52.71148, -15.95747, 34.51315, -124.39068], "stage:30168/4": [31.60714, -13.61311, -18.79388, -4.7364, 3.51262, 54.54046], "card:30175": [8.82423, 14.46435, 12.34572, -7.62719, -0.47588, -3.59629], "stage:30175/4": [7.65359, -12.27713, 3.76356, -6.07101, -3.40551, 46.86497], "card:30187": [-8.62162, -24.8242, -20.20859, -2.71662, -9.23662, -47.20879], "stage:30187/1": [28.71109, 2.75443, -0.62743, -10.30513, -0.55031, 35.70646], "stage:30298/4": [28.40663, -3.77616, 10.03767, -7.34626, 0.59864, 122.54972], "card:30221": [2.88896, -55.58424, -17.70676, -41.86138, 28.21475, -49.05359], "stage:30221/4": [13.02666, -17.52364, 4.83776, 4.4853, 12.35561, -0.27158], "stage:30177/1": [19.08704, -2.92187, 2.65044, 0.52638, -6.57806, 40.3773], "card:30309": [-73.67141, -0.9572, 23.05635, -6.26021, -34.51758, -10.07335], "stage:30309/4": [-3.62911, 16.71863, -1.80347, -0.85544, -8.70415, -36.30884], "card:30232": [-29.11764, 9.41753, 12.37617, -67.7655, 92.79522, -4.33043], "stage:30232/4": [18.4416, 4.5194, 14.70271, -22.72646, 42.27291, 36.65123], "card:30097": [-5.72871, -30.54678, 2.36785, -11.01236, 4.38701, -59.72623], "stage:30097/4": [7.0848, 7.37596, 1.00963, -9.91348, -8.37683, -8.34529], "stage:30024/4": [4.71426, -3.12478, 25.03817, 14.00117, -5.58541, -10.97319], "stage:30009/3": [10.71704, -22.58245, 9.15849, -6.40893, 3.91565, 1.51319], "card:30220": [-67.11118, 0.43077, 8.29488, -14.7098, -42.62408, -104.48348], "stage:30220/4": [0.59715, -4.03729, 3.12526, -12.06904, -4.19642, -1.97153], "card:30029": [6.82752, -42.14709, -29.54816, -16.56301, 47.09461, 46.10832], "stage:30029/4": [-3.17058, 22.03611, 20.02369, -1.09276, -10.70446, -16.36159], "card:30145": [14.84493, -28.47709, -32.98616, -1.26529, -0.21813, -88.99965], "stage:30145/4": [15.76046, 5.16308, -9.50002, -0.01051, -6.16146, 14.2816], "stage:30213/4": [-16.3112, -17.5238, -13.81217, -6.0997, 18.12363, -30.58685], "stage:30031/4": [-28.55533, 36.18439, 10.51699, 3.41344, -43.74157, -59.76726], "stage:30222/1": [2.91754, -6.68692, -1.16211, -1.85068, -3.87207, -3.18769], "stage:30152/4": [40.19545, 19.39315, 7.48573, -1.11691, -1.74843, 8.15556], "card:30173": [-15.60007, 27.08965, -30.9625, 7.97468, 12.97582, 197.61134], "stage:30173/2": [-5.97697, 14.40098, 1.71374, 6.07368, 13.02004, 103.03732], "stage:30002/1": [18.43052, 5.27711, 6.67902, -6.85086, 4.45393, 32.36677], "stage:30028/2": [-2.80472, 9.73536, 11.9966, -6.11952, -4.4795, 1.22912], "stage:30241/4": [2.07069, 1.94, 10.01044, 7.81455, -3.01333, 10.10466], "stage:30294/3": [-1.05597, -9.6662, 6.35106, 0.5664, -9.27703, -40.87384], "card:30124": [21.46177, -36.21563, -7.5348, -9.27702, -6.33611, -31.34937], "stage:30124/4": [7.86923, 3.66873, 14.82676, -12.18363, 15.27824, 29.79484], "card:30071": [24.33531, -18.87893, -8.3989, -2.92204, 12.52319, 49.2464], "stage:30071/4": [-8.06391, -21.23939, -12.56251, -6.40785, 4.5574, -23.67982], "card:30176": [-42.77703, -10.73394, 5.27154, -26.95336, -2.66782, -166.38923], "stage:30176/4": [-19.5644, 13.46392, 0.72162, -7.58817, 1.62968, 3.4116], "stage:30171/4": [12.25395, -11.63176, 2.26306, -12.01274, 0.11866, -3.29006], "card:30100": [-27.51925, -11.21533, 29.12432, -14.39774, -39.68961, -168.27205], "stage:30100/4": [-16.1589, -1.45234, 1.09926, 3.7317, 2.91447, -48.45811], "stage:30303/4": [-3.3721, -5.38634, 13.00549, -5.71026, -1.24184, -93.62956], "stage:30271/0": [9.06528, 17.36028, -10.06144, 3.79784, -19.90643, 13.53332], "card:30115": [12.61295, 14.27988, -29.92662, -6.61727, 8.49604, 110.08327], "stage:30115/4": [-0.16085, 9.21239, -1.49185, 2.94572, 1.00321, 23.23505], "stage:30229/3": [4.46498, 3.12516, -3.12825, 0.62942, -6.90142, -1.36984], "card:30266": [-46.4673, -7.67247, -2.9739, -3.70543, -9.52202, -164.94148], "stage:30266/4": [-5.48805, -8.32239, -0.25252, -2.82173, 1.05223, -50.92242], "stage:30181/0": [3.9601, -0.6576, 2.94327, -12.1516, -1.39338, -29.88856], "stage:30128/4": [0.47605, -17.66653, 5.39301, -12.56943, 5.62107, 18.60769], "stage:30161/0": [-7.56189, -14.54707, 11.90722, -9.68383, 10.13064, -31.40625], "card:30084": [-125.79391, 12.35868, -53.00315, 0.21788, 45.57167, -125.79385], "stage:30084/4": [-16.79131, -19.43506, 2.19337, 2.26966, 5.53294, -30.32652], "Power/lb4:4": [27.72439, -0.99064, -55.46231, -10.01277, 21.35719, 14.23515], "card:30156": [-1.03375, 10.16452, -7.036, 1.58233, -10.67586, 30.58223], "stage:30156/4": [-6.36601, 14.93029, 8.41918, -0.99769, -6.64791, -19.00953], "stage:30202/4": [-8.99097, 9.76125, -1.40003, 9.3066, -10.14104, -32.76581], "card:30098": [26.37832, -10.4952, -50.58589, 7.04249, 6.10098, 105.48726], "stage:30098/3": [-8.2401, -6.1912, 19.57247, 6.23672, -29.05839, -11.8005], "card:30218": [20.00744, -5.98485, 7.82023, -13.85156, 5.23417, -34.13801], "stage:30218/2": [4.67318, 8.90031, 5.61218, -12.6539, -16.09526, -27.35951], "stage:30251/4": [-6.10105, -0.30427, 0.17052, 1.74852, -0.4259, -5.29118], "card:30023": [-6.20663, -30.34523, -34.67707, -16.24795, 19.85678, -12.14841], "stage:30023/2": [9.53507, 3.22097, -2.7971, 0.90797, 9.72389, 54.0293], "stage:30095/4": [-39.84293, -0.59646, 1.42662, 13.59507, 5.27703, -21.78843], "stage:30004/3": [-3.45078, 4.7952, 3.42156, -16.35759, 5.54872, 26.36279], "stage:30056/4": [-2.90557, 5.93579, 8.5223, -0.14178, -7.90439, -9.67743], "stage:30238/2": [31.80763, -12.54122, 2.12019, -10.98141, 7.69559, -18.84818], "stage:30112/2": [0.92133, -4.90991, 14.52869, -3.50321, -16.20783, 9.08714], "card:30007": [-6.3065, -16.63596, 2.4351, 13.97605, -4.66283, -22.8597], "stage:30007/4": [4.97896, 6.69642, 16.94276, -9.51613, 0.48031, 22.37842], "stage:30096/4": [2.89525, -13.8682, -5.24418, 11.4116, 5.49643, -20.40688], "stage:30297/1": [13.64433, -23.73982, 12.73779, -4.72344, -1.97105, 8.67558], "stage:30156/0": [8.0271, -4.52111, -5.57709, 6.07912, 2.04723, 34.80384], "card:30259": [-67.28258, -37.85943, -68.33597, -11.8958, 40.9952, -77.43882], "stage:30259/3": [21.20556, -7.94258, -7.42551, 1.26935, 5.77896, 32.46462], "stage:30103/3": [4.4469, -19.50511, 8.80592, -4.35416, -0.45273, -25.61703], "stage:30246/0": [-3.91628, 1.66116, -10.9135, -1.9549, -5.19351, -18.60365], "stage:30198/2": [-3.17876, -2.06784, -0.34664, 13.91489, 10.30969, -21.05583], "card:30040": [-36.31629, 5.63254, -9.97899, -36.01482, -1.99773, -81.72425], "stage:30040/3": [-7.10669, -6.29638, -8.66131, 7.63182, -0.72028, -8.00474], "stage:30248/2": [7.67366, -1.64582, -3.6021, 0.10623, 0.5739, -20.11555], "stage:30187/4": [3.43793, 3.50784, 5.3476, 3.00718, 12.28278, 2.72935], "stage:30247/1": [8.25668, -3.86248, -2.88729, 3.23913, -10.34701, -52.07251], "stage:30016/4": [12.93042, 6.83051, 3.50282, -0.57996, 6.15274, 13.38603], "card:30001": [-24.92627, 2.78431, -6.28339, -35.34003, -7.95699, -150.34986], "stage:30001/4": [-6.48119, -13.83933, 11.46651, 0.53632, 20.85858, -7.95142], "stage:30206/0": [5.60983, -33.36798, 5.4903, -22.77044, 14.16295, -6.18995], "stage:30203/2": [34.68715, -5.62502, -15.19411, -14.38808, 8.88489, 27.43338], "stage:30231/4": [4.52584, -0.18606, -2.51989, -4.99769, 1.66491, -11.37122], "card:30119": [-130.69496, -25.5972, -12.24118, -0.75932, 46.76957, -110.66003], "stage:30119/4": [-31.43108, -4.33045, -17.44144, 0.78867, 17.39662, -3.20518], "card:30199": [-32.50108, 32.79847, -43.02305, -11.48477, 13.64849, 126.88874], "stage:30199/3": [3.48917, 18.1461, 7.77925, 3.05305, 14.12413, 27.34465], "stage:30199/4": [15.36144, 9.31781, 5.14777, -14.5899, -9.71232, -67.54399], "stage:30242/4": [43.08429, -0.01035, 14.58933, 12.46282, -1.48416, 87.73211], "stage:30313/4": [0.5083, -14.56054, 10.44058, -18.37412, -4.04569, -65.22864], "stage:30244/3": [-5.67168, 17.38867, 5.56022, 2.64662, -11.49259, -1.46311], "card:30195": [3.98062, -13.66883, 21.20525, -3.7506, 4.79957, 20.45598], "stage:30195/4": [23.01763, -17.24143, -0.19027, 9.70625, -3.17918, 18.17585], "stage:30282/1": [22.25168, -12.54312, -0.90368, -16.85865, 10.4038, 9.40992], "stage:30194/4": [5.65912, -12.16477, 2.50831, -13.67793, -5.95814, -61.41947], "stage:30132/2": [-11.1109, -7.91166, 1.26887, 1.62758, 2.44905, 5.93729], "stage:30062/2": [1.29975, -7.96909, 2.80867, -5.75996, 11.4941, 34.60598], "stage:30261/0": [-1.89356, -33.93173, -20.39078, 10.18851, 9.60808, -64.25624], "stage:30318/2": [-1.25187, 6.03668, 9.23102, 8.24033, -3.01743, 4.78712], "stage:30122/2": [-7.88182, 17.71251, 7.0839, 0.58889, 7.9519, 6.16001], "card:30010": [-50.67022, 10.62892, 9.6954, 4.3729, 11.9003, -18.17258], "stage:30010/4": [-5.50768, 10.34536, 14.61847, -1.47775, -6.76712, 14.67468], "stage:30218/4": [8.88865, 2.62243, 13.53206, -14.4105, 6.54167, 24.58697], "card:30086": [-74.20614, -29.28035, -23.47505, -12.18137, 44.35888, -111.6163], "stage:30086/4": [-32.81056, 6.24679, -9.68396, 2.59203, 17.01228, 27.84799], "stage:30326/0": [9.81048, -0.82877, -3.35481, 1.65067, -2.48169, -27.5988], "stage:30178/4": [-21.59706, -4.31142, -12.94038, 10.86584, -1.57652, -29.94013], "card:30288": [21.19755, -11.96757, -15.5315, -13.45255, -35.79551, -86.65101], "stage:30288/2": [4.05022, -3.25696, 2.4954, -9.72837, 0.26888, -2.56173], "stage:30158/4": [-2.57619, 26.67937, -4.77373, -19.52134, -5.90724, 13.43302], "stage:30068/4": [1.78666, 16.64671, 9.65898, -4.05046, -5.57326, 10.22419], "card:30192": [-122.60177, -16.82424, -38.70061, -8.66323, 43.21889, -70.66971], "stage:30192/1": [9.76188, -8.32129, 10.4443, -1.04059, -0.04333, 54.73366], "stage:30131/4": [-3.6489, -11.97383, -10.13707, -2.47407, 13.27525, -12.43975], "stage:30040/4": [-11.95155, -2.06709, -2.90345, -8.92057, 10.84929, -17.98989], "stage:30316/0": [21.22166, -16.60602, 13.80708, -5.06816, 4.54417, 11.98356], "stage:30019/4": [-3.06126, 7.79896, 13.70334, 3.99689, 2.6806, 23.94261], "card:30237": [-12.36445, -25.92811, -9.93408, -4.98478, -14.81864, -45.40735], "stage:30237/4": [22.71806, -0.73207, 6.74645, 14.08247, -9.04232, 63.01317], "stage:30273/4": [-5.64542, -14.20021, 1.28133, -3.84182, 5.17337, -52.01968], "stage:30076/4": [-24.34092, 5.06769, -25.23491, -4.44073, 0.82438, -32.33305], "stage:30207/4": [22.35928, -13.55672, 11.0515, -11.10763, -2.78439, 21.22682], "stage:30201/0": [6.96114, -3.70424, -24.02906, 20.57378, 20.54729, -46.41687], "stage:30166/0": [2.33885, 17.23919, 11.07288, -14.85195, 6.29373, 3.03021], "stage:30073/4": [6.28523, 1.31941, 22.53301, -0.82886, 2.45735, 17.81652], "stage:30070/4": [2.11718, 0.39129, -2.84174, 11.15425, -5.20874, 37.1548], "stage:30042/0": [9.40145, -15.04512, 3.6103, -10.71956, -10.3821, -34.10088], "card:30204": [2.31246, -5.07735, 20.35588, -12.58609, 4.35736, 56.1479], "stage:30204/4": [4.26822, 19.45158, 6.06516, -3.60848, 10.86029, -2.67854], "stage:30102/2": [-4.99291, 2.1291, 1.88436, 1.14123, -14.92595, -68.89212], "stage:30078/3": [0.11042, -3.10928, 11.21747, 3.97847, -10.31277, 64.56047], "stage:30017/1": [14.27506, -4.83578, -6.54602, -3.07961, -3.1175, -14.13461], "stage:30008/2": [-7.85449, 13.82675, -10.21857, -10.13652, 3.59409, 16.83316], "stage:30138/3": [-1.80957, 21.08342, -0.83244, -6.39742, 1.7405, -14.16662], "card:30240": [-5.60197, -33.86663, -33.66552, -16.50383, 21.19919, -9.0607], "stage:30240/4": [14.18733, -5.89364, 23.42321, -24.46658, -6.76188, -75.17715], "card:30034": [-2.24195, 8.62561, -11.69538, -16.61277, 15.23463, -21.41884], "stage:30034/3": [-27.51219, -3.98031, -10.47891, 0.40482, 3.28873, -63.55844], "stage:30221/0": [21.26726, -17.39737, -0.24311, -12.08136, 2.3413, -7.5938], "stage:30256/0": [-2.19372, 6.84904, 0.29088, 5.26979, 9.31856, -51.45783], "stage:30117/4": [-13.51227, -5.16652, 3.55996, 2.89517, 2.38332, -24.55852], "card:30061": [-68.58517, -4.8616, 8.0207, -17.17022, -62.54881, -182.49878], "stage:30061/1": [-0.17648, 4.67355, -6.25483, -4.87997, 5.20868, -40.51132], "stage:30321/0": [-11.54263, -9.34362, 10.99886, -6.04769, -11.31645, 24.94117], "stage:30259/4": [-24.27372, 9.51171, -12.98527, -15.07102, 7.31589, -20.48996], "stage:30043/4": [-2.49426, 13.81059, 9.93299, -9.61447, 4.47187, -62.93898], "stage:30120/0": [-2.03807, 3.60535, 4.13629, -12.31711, 5.0136, -12.43747], "card:30216": [-18.37655, -14.82975, -14.36111, -21.69913, -13.5802, -96.55933], "stage:30216/0": [-0.15371, -4.91069, 23.02692, -0.04662, 0.13611, 29.62151], "card:30092": [-156.09399, -19.63456, -39.92948, -1.30395, 33.22201, -181.74077], "stage:30092/4": [-21.88906, -5.20592, -18.88817, 13.40695, 11.90114, 13.42772], "card:30157": [-37.3133, 12.5896, 18.631, -1.31215, 29.94337, 38.45017], "stage:30157/4": [0.68928, -8.45983, 6.69748, -6.86142, 13.9896, 22.91772], "stage:30189/4": [8.63624, 2.69389, 6.92843, 0.7337, -0.66116, -1.95284], "Guts/lb3:4": [-2.54093, 56.25634, -5.93419, -42.15352, 16.44909, -8.77629], "Guts/lb4:4": [18.76768, -72.87334, 12.1531, 33.2739, -40.62726, -33.08667], "stage:30085/4": [7.02407, -13.54135, 2.42767, -16.36978, 7.94593, 21.50423], "stage:30101/4": [-12.35751, -14.12946, -21.14125, -5.14691, 14.01239, 24.4074], "stage:30142/4": [-5.56695, -1.13117, 5.51063, -7.1048, -5.60033, -4.06456], "stage:30061/4": [-8.11486, 2.47173, 20.25593, -10.31557, -16.12142, -37.29113], "stage:30143/3": [2.2622, -6.59618, 11.10344, 1.64434, -6.08297, -59.07912], "stage:30179/4": [-1.90445, -2.08453, 7.28398, -4.21137, 15.43903, -4.22113], "stage:30281/0": [1.03887, -2.76331, 3.44618, -11.43107, -18.34616, -30.97007], "stage:30097/2": [-0.51804, -11.14355, -2.19933, -1.89821, -5.34775, -29.57619], "stage:30071/1": [3.62825, 14.3169, 6.86375, 5.79565, 0.03949, 2.88636], "stage:30226/0": [14.20357, -6.55313, -1.32253, -7.28634, 8.49493, -84.43667], "stage:30237/1": [-10.75784, 7.36203, 12.73875, -12.96203, -3.02071, -7.23287], "stage:30047/0": [3.68178, -5.64515, -2.30659, 3.93657, -10.68621, -38.25983], "stage:30037/0": [-2.63009, -8.84043, 10.49977, -20.68381, -4.84746, -22.80924], "stage:30232/1": [-7.78888, 8.02287, -7.91269, -2.16464, -9.04095, -3.08811], "stage:30227/1": [-42.15101, 19.45638, -8.98078, 2.08376, -4.63045, -25.52873], "stage:30307/1": [-1.41838, -20.2266, 22.49169, 0.78812, -3.31406, -9.20912], "stage:30173/4": [15.92364, 3.13947, -9.31318, -10.59883, -0.0546, -45.38913], "stage:30164/4": [9.94625, 10.46617, 17.59059, 10.11909, -6.35363, 52.82317], "stage:30111/4": [-6.91717, -16.78068, 14.03604, -19.6291, 5.82954, -81.76772], "stage:30113/4": [10.32662, 1.01513, 15.57109, -23.00308, -0.36724, -56.23379], "card:30066": [-21.46342, 18.16387, 22.17952, 8.62209, -62.83685, -136.95639], "stage:30066/1": [8.96737, -2.86536, 23.77115, -8.47161, -8.86231, 28.40182], "stage:30027/4": [1.34123, -25.01389, 18.6122, -8.13434, -2.77146, -24.08181], "stage:30285/0": [-4.38351, 0.31147, 9.66641, 8.8364, 11.29877, -9.83166], "stage:30327/2": [27.47127, -18.20306, -0.18238, 4.82873, 0.65476, -92.37502], "stage:30134/0": [16.52628, -9.95348, -27.70109, -1.52087, 14.88569, -20.56826], "stage:30084/0": [2.95041, 16.15122, 0.53265, -5.4944, -3.05477, -18.01163], "stage:30030/0": [16.28483, -10.90602, -6.6569, 8.10952, -7.14452, -47.29075], "stage:30066/4": [8.25539, -11.00326, 7.65244, -17.91226, -15.74092, -112.12058], "stage:30150/0": [-2.77226, -2.9727, 4.46855, -4.2739, -8.46275, -47.90568], "policy:mile": [-42.82455, -60.15724, -12.23918, -4.26434, 39.45207, -60.15082], "stage:30311/1": [-6.96657, 4.0781, 6.20266, -2.4591, 9.0302, -61.43931], "stage:30116/2": [3.83062, 5.01979, -14.08809, -2.45783, 0.8281, -31.69559], "stage:30300/0": [-5.39097, 8.66772, -15.49456, -1.2465, 9.06223, -103.03139], "stage:30222/2": [9.4767, -11.73767, 6.96612, -0.21613, 4.16407, -19.3668], "stage:30295/0": [-10.92631, 18.51913, 5.84815, 3.04647, -15.36733, -32.83797], "stage:30180/0": [-14.32039, 8.90947, 7.67175, 3.32875, -0.74066, -20.72001], "stage:30308/3": [2.63692, 6.19639, -11.2905, -0.71976, -2.12174, -33.81808], "stage:30272/2": [25.45002, -14.77021, -4.23357, -5.11555, 0.7091, -48.92187], "stage:30052/3": [-1.04059, -2.58282, 1.49895, -7.21416, 3.51734, -46.53321], "stage:30120/1": [-2.87226, 8.76194, 4.5072, -1.38828, 1.8634, -25.58385], "stage:30291/1": [2.855, 10.45974, -12.93457, -3.36927, 3.83916, -36.09124], "card:30196": [-9.13219, -31.91496, -26.73303, -14.68291, 17.21819, 63.18368], "stage:30196/1": [6.01229, -7.67553, 4.49862, 12.7533, 7.60682, 49.55722], "stage:30196/4": [-14.05505, 2.09335, -13.74202, 2.49739, 15.07754, -73.29983], "stage:30028/3": [2.82029, 7.29424, -1.75927, 4.15317, 1.80353, 10.76999], "stage:30092/3": [0.23808, 5.26314, -8.98876, -1.42606, -1.21878, -1.02211], "stage:30160/0": [6.33926, 18.32389, 0.25719, -3.74674, 2.08578, -29.13405], "stage:30200/0": [-0.26922, 14.41151, 3.28157, -3.0098, 0.28093, -28.3133], "stage:30215/0": [-3.9841, -15.02588, 13.48831, 0.19156, 4.11568, -73.4849], "stage:30115/1": [23.3711, -5.15759, -10.73694, 3.76267, 0.52381, 23.95154], "stage:30023/3": [-15.90662, 13.82586, -8.69735, -3.96041, -5.87757, -23.83114], "stage:30212/2": [6.63467, 22.08593, -25.04519, 8.01341, 8.95289, 33.65064], "stage:30317/2": [-6.06343, 14.81321, -8.96649, 4.48157, 5.93082, -59.08846], "stage:30207/2": [-17.1635, 4.00273, 5.67871, -3.46335, 2.78436, -63.64129], "stage:30191/1": [-11.6192, 16.76472, -6.28849, -4.07551, -2.7133, 8.65739], "stage:30235/0": [3.69898, 5.37571, 2.73814, 1.7497, -5.30721, 9.63987], "stage:30242/2": [-10.68827, -8.45604, -6.83781, -1.59673, 6.23001, -78.96016], "stage:30312/2": [-9.4808, 16.47269, 8.5531, 6.36351, -4.75375, -20.3852], "stage:30322/2": [19.89297, 12.8849, -4.64087, 14.91201, 3.08126, 26.56619], "stage:30292/2": [8.51597, 31.84965, -0.02146, -6.54442, -1.82664, -1.34502], "stage:30248/3": [-1.44302, 7.20796, 18.88142, 6.06278, -3.27381, 24.33817], "stage:30277/2": [-11.27236, 9.72415, 4.44946, 5.21688, -16.03551, -56.72481], "stage:30282/2": [-1.03583, -5.81719, 6.88893, -6.70871, -4.58543, -59.37811], "stage:30320/0": [-6.93155, -10.15555, -19.67296, 19.10717, 27.45901, -67.30267], "stage:30298/3": [8.2773, 14.50339, 1.16449, -3.21816, -2.36008, -66.46456], "stage:30006/4": [-7.64084, 9.19275, 2.93889, 5.60175, -10.01785, -2.97636], "stage:30198/3": [-1.34486, 3.65334, 12.77914, -5.79694, -2.90456, -12.30136], "stage:30071/2": [-9.73665, -7.23063, 4.50575, -12.29989, 5.85819, -5.80227], "stage:30316/1": [-11.8037, 31.9091, -12.98255, -13.02373, -5.1808, -62.83666], "stage:30148/3": [-12.11747, -15.51679, -16.28758, 19.78262, 14.31312, -50.31754], "stage:30097/3": [6.97961, -8.67578, 10.44174, -0.03829, -12.26648, -34.69487], "stage:30226/1": [-3.46007, -6.73716, 7.96839, 2.10752, -1.92779, 38.57583], "stage:30213/3": [-6.98154, -10.47678, -1.44086, 1.9295, 5.51284, 21.33799], "stage:30125/1": [-4.49376, 2.19054, -9.99643, -3.90277, 7.07313, -8.35892], "stage:30197/2": [-2.78565, -6.5909, -1.18018, -7.16212, 5.07442, -63.2183], "stage:30266/1": [-5.05694, -13.84, 2.51568, 4.73018, 8.176, -24.91217], "stage:30036/0": [10.31614, -2.00563, 3.90161, -1.06476, -2.38252, 4.00538], "stage:30082/3": [199e-5, 2.56936, -1.47468, -0.05585, 3.36232, -12.08706], "stage:30293/3": [4.06762, 5.84278, -18.69958, -2.06076, 0.46355, -82.78127], "stage:30241/1": [4.05322, 3.9712, 3.43566, 8.18615, -0.58411, -20.88857], "stage:30201/1": [-11.24342, 4.9938, 8.38419, -0.33399, 5.729, 2.84035], "stage:30283/3": [17.12444, -11.51324, 20.92319, -16.57864, 7.26935, -20.21161], "stage:30075/1": [-1.94897, 16.36131, -14.97803, 2.41456, -1.85875, -21.95247], "stage:30044/3": [6.06199, 7.94051, -15.37071, 1.99104, 6.31341, -55.40634], "stage:30326/1": [32.87085, -6.47285, 17.08539, -5.38685, -10.93747, -16.9631], "stage:30064/0": [17.96605, 2.74141, 1.10908, -1.21607, -4.49146, 10.47481], "stage:30157/2": [-21.15963, 9.3702, -2.22023, -0.07376, 1.58562, 10.06924], "stage:30034/4": [21.12911, 2.63903, 12.21744, -6.92339, 2.54708, -33.1209], "stage:30261/1": [1.83226, 10.32048, 12.26899, -7.78694, -2.51167, -17.27351], "stage:30067/3": [24.81982, -10.10638, 3.70759, -7.94866, -0.04836, -69.32509], "stage:30174/4": [-19.12814, -4.38283, -9.19927, -6.28218, 3.86426, -34.62961], "card:30108": [-32.26421, 4.30809, 22.40586, 22.87177, -19.38389, 44.07114], "stage:30108/4": [0.67571, 26.05396, 3.43627, -8.53292, 1.86215, 28.68739], "stage:30130/1": [-5.28997, 0.89057, 2.36882, 17.1979, -18.61276, 11.54288], "stage:30176/1": [-1.25381, -0.12322, 7.80145, -0.04835, -7.37678, -25.55806], "stage:30262/2": [-13.08392, 10.8601, -17.42228, 10.27234, 1.83077, 44.97953], "stage:30287/2": [-7.16639, 2.98014, 5.15767, 4.36555, 11.04691, 4.19169], "stage:30221/1": [-17.35543, 0.92162, -5.50694, 6.00549, 4.58024, -12.57187], "stage:30162/2": [-3.28105, 14.87366, -16.43107, 4.90349, 3.62679, 7.20312], "card:30083": [-21.98717, 5.00607, -24.18555, -35.3622, 7.28368, -58.19046], "stage:30083/4": [-9.07082, 5.07887, 7.13382, -8.27538, 2.9981, 6.56729], "stage:30281/1": [4.33395, -9.18504, -0.86709, -9.60448, 7.44783, -36.83334], "stage:30054/0": [21.66522, -4.68919, -11.2428, 15.65635, -5.95385, 30.59213], "stage:30155/0": [2.79928, -17.41765, -19.53824, 23.19287, 20.59679, -41.9429], "stage:30323/3": [9.44618, -4.48524, 9.76941, -11.64519, 8.94527, -7.88913], "stage:30085/1": [17.43174, -3.11251, -8.58905, 11.1185, -4.29189, -21.24975], "stage:30183/3": [4.26277, -5.68154, 7.43817, -1.68048, 4.95537, -27.31741], "stage:30286/1": [8.77921, 2.69317, -6.35152, -3.94659, -7.95597, -79.44511], "stage:30306/1": [6.98548, -0.59721, -2.53855, -5.25014, 6.46792, -57.34805], "stage:30267/2": [24.29194, 6.86218, 14.31145, -2.67154, -10.71592, -22.70469], "stage:30253/3": [4.58719, 9.91019, 6.23225, 8.48184, -6.52201, -1.66055], "stage:30093/4": [-14.58025, -13.19295, -15.01165, 14.86214, 4.06146, -9.95304], "stage:30190/0": [-8.18614, 6.10713, 1.68689, 0.89451, -7.76315, -21.36244], "stage:30210/0": [-3.49367, 3.7189, -6.25016, 1.66925, -5.83223, -70.34055], "stage:30114/0": [2.11056, 5.3634, 16.27414, -5.21357, -4.49024, -18.59745], "stage:30249/4": [8.48465, 0.06445, 11.18073, 13.39454, 2.2679, 41.97094], "stage:30104/0": [18.34076, -6.86732, -7.10946, 6.79528, -10.59064, -23.16931], "stage:30228/3": [1.90848, 6.3193, -0.69269, -9.18318, -6.38905, 4.19299], "stage:30069/0": [12.81402, -1.56998, -16.21161, -2.60675, -22.63305, -74.39706], "stage:30260/0": [8.73932, 5.52834, 17.04444, 14.94099, -14.554, 28.50133], "stage:30318/3": [7.72969, -4.86773, -4.46934, 1.38111, -9.16401, -53.60354], "stage:30146/1": [16.09639, 9.80128, -12.86698, 5.34962, -3.30277, -24.80164], "stage:30033/4": [21.84268, -2.97676, 0.18241, -2.72713, -3.57544, -71.54357], "stage:30271/1": [-5.42231, 3.11288, 7.74298, 10.54143, 10.47391, -45.16179], "stage:30006/1": [15.27772, 13.12708, -7.45659, 0.76527, 1.1545, -11.81886], "stage:30152/2": [-32.19716, 2.10694, 7.40635, 1.09489, 2.90379, -49.86223], "stage:30095/1": [20.61769, -10.27539, -10.22472, 2.29314, 14.97666, -28.91052], "stage:30310/0": [16.06569, -10.44964, -9.74608, -2.22694, -1.01437, -27.2888], "stage:30089/0": [3.21723, -6.59891, -2.34386, 2.22484, 5.53222, -43.07317], "stage:30111/2": [6.54813, 6.29375, -9.16897, -2.81388, -1.62993, -15.75355], "stage:30257/2": [-19.5925, -6.02735, 10.67355, 13.2611, 7.27073, -26.82645], "stage:30061/2": [-15.61915, 0.77767, -6.57889, 2.60514, -2.42592, -7.02594], "stage:30178/3": [19.87997, 3.86513, 9.12308, -10.24151, 4.1042, -16.37356], "stage:30126/2": [-24.40487, 24.97049, -13.73646, 7.9585, 12.8625, 1.12458], "stage:30013/3": [7.85009, 1.51124, 19.62046, 1.33203, -13.26915, 20.8454], "stage:30102/3": [7.61026, 2.12926, -5.53718, -4.28751, 2.76811, -26.48051], "stage:30181/1": [-23.92398, 15.83018, -6.30122, -6.05914, -4.2725, -72.5369], "stage:30218/3": [5.96218, -4.81296, -6.44341, 9.35514, 1.43179, -47.67789], "stage:30211/1": [17.20923, -16.21961, -5.91841, -3.75772, 13.34231, -69.48244], "card:30005": [-20.28432, -2.07525, 32.34665, -20.64945, -12.43134, 16.68831], "stage:30005/4": [3.53859, -3.44859, 12.68158, -13.8331, -7.94629, -41.34982], "stage:30091/2": [-5.57337, 10.33902, 1.58617, -9.27585, -3.52558, -4.63705], "stage:30099/0": [-4.71194, 3.91849, 5.74325, -12.02823, -8.18989, -34.99491], "stage:30018/3": [-4.4235, -7.82799, 4.3984, 3.09625, 2.84281, -11.63702], "stage:30110/1": [-9.4972, 7.81812, -11.84224, -7.60828, 3.06704, -22.24198], "stage:30175/0": [-6.2033, 6.3328, -0.09255, -6.31772, 18.13011, 5.6296], "stage:30313/3": [-7.09359, -1.42646, 14.45478, -6.20229, 4.47644, -39.27484], "stage:30070/1": [-6.07771, 20.63509, 6.13631, -15.28051, 2.05962, -29.72628], "card:30184": [-28.07497, -2.7023, -6.2026, -6.36092, 23.43682, -63.65713], "stage:30184/4": [8.17945, -21.2225, -3.33299, -8.06582, 23.33253, -45.18834], "stage:30297/2": [4.37112, 11.90331, -3.29324, -0.74858, 1.02065, -33.81671], "stage:30022/2": [4.96701, 10.84077, -16.75494, -6.48381, -5.72666, 10.62828], "stage:30031/1": [13.39745, -5.6187, 12.56393, 7.0715, -27.66322, -0.60994], "stage:30195/0": [-7.37503, 6.44111, 1.51251, -5.00434, 3.06032, -24.55013], "stage:30007/2": [14.70019, -6.98742, -9.24219, 6.97326, 12.46541, -19.36887], "stage:30137/3": [9.90638, -4.53888, 13.19437, -1.49644, -0.15569, -20.92069], "card:30015": [-55.11098, -21.19482, -49.16286, -13.31287, 37.66309, -75.39373], "stage:30015/0": [-21.49309, 6.78909, 3.37683, 11.83885, -6.54633, -35.28446], "stage:30327/4": [-18.69694, 4.42535, 1.61239, -6.21509, 13.98816, 52.12733], "stage:30008/3": [-17.07083, 3.00231, 3.17504, -8.10379, -4.53687, -43.86251], "stage:30188/3": [0.22872, -15.22498, -0.72566, -0.1011, 9.10462, -36.24131], "stage:30206/1": [-12.55719, 18.24681, -17.63869, -7.65268, 4.59946, -60.36713], "stage:30087/3": [19.92642, -0.66207, 7.1668, -4.64967, -2.50131, -14.20961], "stage:30139/0": [19.64463, -11.06473, -3.98452, -17.53177, 2.62571, -82.35296], "stage:30265/0": [13.68185, -8.31314, -2.47899, 0.49549, -0.59276, -43.57987], "stage:30302/2": [-23.52278, -1.44702, -0.12389, -3.14368, 3.48368, -45.96637], "stage:30023/4": [7.31267, -27.82513, 16.51608, -8.60471, 0.72584, -68.02365], "stage:30041/0": [15.78081, -4.72593, -15.76272, 17.09287, -4.6328, 33.92516], "stage:30117/3": [6.51448, 3.45621, 4.79011, -10.64453, -7.39064, -76.29083], "stage:30167/2": [-3.24118, -8.96647, 1.22187, -0.66687, 4.50229, -46.29894], "stage:30193/3": [-27.43965, 26.09506, -9.65938, 3.7729, 15.10373, -38.72062], "stage:30156/1": [-23.80203, 5.75419, -8.42359, -7.73444, 4.35993, -19.03275], "stage:30321/1": [4.94598, -2.12638, 6.52506, 12.62133, 24.78219, 10.97023], "stage:30236/1": [17.34305, 4.0166, -11.013, 2.10191, -2.47053, 34.18741], "stage:30021/1": [-9.41298, 3.52176, 4.86242, -8.59759, 8.80587, -43.41336], "stage:30012/2": [2.75616, 2.01842, -1.97782, 1.85376, -0.87194, -38.39561], "stage:30086/2": [2.85335, 0.81488, 0.0179, 2.39874, -4.92414, -42.90612], "stage:30168/3": [-19.70699, -11.25661, -9.03913, 14.02718, 13.85716, -81.03281], "stage:30101/2": [-5.45589, 3.33902, 1.29124, 3.75885, -3.07265, -59.51352], "stage:30039/3": [-6.76818, -9.31124, 10.24406, 4.32874, -4.80257, -31.04782], "stage:30165/0": [-28.4296, 15.83456, -13.28245, 2.00577, 2.52974, -61.96583], "stage:30307/2": [-7.56014, 22.04873, -27.77692, 5.96219, 12.53181, -46.06456], "stage:30166/1": [11.40098, 0.02984, -1.33493, -4.00609, 6.33544, -77.29767], "stage:30202/2": [-10.35102, 1.99762, 7.32377, -14.08338, 0.03797, -9.87521], "stage:30232/2": [-4.40951, 17.23177, -0.51159, 9.13522, -11.77323, 21.96645], "stage:30042/1": [-20.64649, 13.06991, 6.70614, 8.93987, -1.50004, -4.56621], "stage:30124/0": [-20.08801, 4.27638, -29.11245, 2.39975, 9.16682, -50.17918], "stage:30296/1": [-6.59384, -0.26263, 15.39072, 0.5693, -11.39823, -26.73563], "stage:30100/1": [18.44112, -12.45501, 9.74836, -0.11495, 2.71395, -24.11628], "stage:30037/1": [10.77397, -0.61518, 3.45149, 0.63537, -0.53129, -18.78729], "stage:30047/1": [32.86658, -5.13725, 3.43202, 2.90192, -1.48282, 54.70766], "stage:30055/1": [-3.30049, 11.76944, -10.08927, 10.86253, -6.47107, -5.42738], "stage:30278/3": [-15.38416, 20.12092, -16.02909, -11.24306, -9.18639, -41.48314], "stage:30255/0": [-9.54415, -8.5867, -5.91055, 17.41413, 9.03899, 4.60453], "stage:30182/2": [-9.94976, 4.26548, -1.40978, 3.50568, 5.02432, -45.23411], "stage:30197/4": [-14.48439, -10.11754, -12.45737, 9.49334, -3.03095, -61.70053], "stage:30172/2": [-5.28797, 12.22747, 5.73643, -1.65407, 3.25407, -13.83487], "stage:30059/0": [4.93672, -14.42421, 8.53307, 0.80381, 0.11706, 38.07646], "stage:30033/3": [-17.01037, -4.64049, 0.11378, 5.09322, 11.51858, 11.532], "stage:30247/2": [0.47289, 12.41964, -7.53561, 2.91713, -7.09759, 30.3493], "stage:30038/2": [-15.54057, 14.6123, -8.30864, 1.60379, -1.03045, 39.71204], "stage:30112/3": [1.70308, -1.16418, -16.19393, 8.57024, -6.48074, -51.2935], "stage:30216/4": [-7.73317, -4.55018, -0.07249, -26.09172, -3.45322, -111.25774], "stage:30074/0": [2.85046, 8.04786, 5.19543, -3.4117, -4.59722, -26.1526], "stage:30066/2": [0.15042, 1.81564, 0.98081, 14.5065, -2.20027, -6.55657], "stage:30027/2": [-9.39503, 10.81868, 3.23194, -3.80972, 12.64216, -32.34357], "stage:30192/4": [-35.28976, -0.08428, -7.99059, 13.04129, 4.79906, -42.93636], "stage:30301/1": [6.66314, 6.46514, 4.3025, -1.92944, 2.00085, -16.29065], "stage:30246/1": [6.19595, 1.97379, 4.22878, -3.48441, 2.53326, 0.16289], "stage:30173/3": [6.49849, -0.65675, 4.27172, -9.98192, -13.00729, 9.47122], "stage:30275/0": [14.88117, 14.84201, -1.49148, -8.71142, 0.98166, -56.96741], "stage:30129/0": [-2.66043, 4.17482, -3.26697, 5.31615, -11.90536, -0.92994], "stage:30161/1": [3.9171, 4.36572, -10.8094, -11.72401, -1.47995, -50.3388], "stage:30096/2": [2.34447, 0.74856, 5.04628, 8.76439, -4.3051, 12.31906], "stage:30140/1": [3.58516, 1.11276, -8.31538, -2.05081, 3.36877, -11.63364], "stage:30240/0": [13.10905, -20.67561, -7.66321, 3.26168, 3.97018, 5.13866], "stage:30268/3": [11.06475, 4.15091, 2.48811, -18.67463, -8.02089, -4.10189], "stage:30227/2": [3.83175, -14.24095, -2.68806, -7.63925, -8.59539, -9.74059], "stage:30171/1": [-22.49707, 0.14231, 3.75364, 2.03428, 2.22476, -55.15943], "stage:30026/1": [-13.95354, -7.67837, 2.27111, 7.49346, -3.30814, -14.00609], "stage:30203/3": [3.53223, 3.62833, 7.33266, -0.82934, -15.38255, -19.17053], "stage:30230/0": [-4.90702, 2.26466, 11.20583, -10.9005, 2.69518, 17.18722], "stage:30017/2": [11.56253, -1.95002, -7.43791, -18.90523, 10.68644, -40.46562], "stage:30280/0": [-4.8183, 3.49252, -10.43197, -10.18716, 6.26939, -44.4057], "stage:30132/3": [-5.36499, 15.97476, 4.98409, 3.58233, 1.80189, -34.39426], "stage:30011/1": [-4.61765, 14.39598, -0.89996, -10.66231, 5.98905, -13.66374], "stage:30205/0": [-15.55505, 11.08666, -5.66667, 4.3884, 5.89354, 22.25508], "stage:30016/1": [18.86732, -5.23712, -5.48089, 5.32719, -11.9667, 23.99398], "stage:30170/0": [11.03794, -5.10425, 3.46188, -2.43298, -1.9627, -9.06331], "stage:30153/3": [8.52756, 1.18434, 3.43904, 1.80749, -8.3282, 0.04266], "stage:30057/3": [-5.53555, -6.0845, 6.74143, -0.66582, 3.4628, -35.17752], "stage:30177/2": [-12.60292, 1.80408, -2.39338, -7.09983, -3.55935, -54.78136], "stage:30090/1": [10.08777, -4.52807, -0.39068, -3.45702, -7.63802, 30.86321], "stage:30192/2": [-5.88096, -0.29816, -2.00909, -7.76454, -0.82058, -18.74406], "stage:30135/1": [6.33731, 3.2118, 3.87549, -12.01049, 7.81044, -37.78671], "stage:30238/3": [20.80652, -4.55881, -3.63498, -2.29648, -0.28843, -9.31123], "stage:30216/1": [-8.02357, 6.83187, -13.72464, -0.59082, 17.61961, -10.20022], "stage:30025/0": [2.79862, -0.41282, -4.69007, -4.94631, 7.84704, -64.9272], "stage:30142/3": [7.13073, 4.41061, -15.98661, -2.21459, 14.00248, -30.29911], "stage:30208/3": [-12.30246, 3.28128, -4.04376, 15.78551, 2.29957, -11.3321], "stage:30122/3": [10.32106, -7.59985, 3.91118, -17.29201, 5.72335, 39.38943], "stage:30237/2": [9.14136, -6.04776, -1.6281, -21.92416, 16.25972, -63.45119], "stage:30046/0": [-3.39888, 12.49897, 17.1794, -5.5524, -17.00301, -22.73927], "stage:30245/0": [-11.73723, 19.83365, 13.49895, 0.43598, 11.23432, -23.91129], "stage:30145/0": [-5.10464, -16.74041, 0.54668, -0.79689, -1.73616, -42.32766], "stage:30251/1": [-6.22111, 0.53938, -2.36497, -14.14419, 2.21016, -49.91306], "stage:30136/4": [-6.14713, 14.223, -4.15134, 6.80027, 0.63223, 43.79473], "stage:30223/3": [-10.35376, -8.41137, -6.08124, 8.58478, -13.44721, -29.24722], "stage:30217/4": [0.94945, -3.63513, 6.54224, -6.80366, 6.43325, -26.73702], "stage:30141/2": [-1.89252, 13.13688, 0.0148, -12.21686, -4.54256, -4.67584], "stage:30163/3": [-1.36368, -0.22922, -7.00143, 3.82977, 8.44506, -37.44587], "stage:30119/0": [14.25424, -9.71915, -1.22333, 2.08513, 1.48275, 11.08536], "stage:30273/3": [8.37942, 2.42463, -5.97869, -4.09023, -7.49765, -12.3695], "stage:30151/1": [5.22423, 19.50593, -8.48202, 0.24832, -10.37722, 28.79664], "stage:30243/3": [-0.41461, 2.97223, -4.0146, 14.63326, -3.02889, 52.82223], "stage:30158/3": [2.51436, -1.30563, -14.82285, 11.15805, 9.68737, -87.99596], "stage:30233/3": [-1.82605, 14.96661, 7.98283, -6.77544, -0.80198, 12.94813], "stage:30187/2": [0.02038, -3.10384, -11.49738, -4.85403, -7.51933, -73.99723], "Wit/lb3:4": [15.91288, -25.15491, 13.72867, 18.52085, 37.84448, 139.92722], "Wit/lb4:4": [28.44292, 40.29418, -11.98687, -12.45398, 7.60156, -58.3438], "stage:30121/2": [-26.12754, 10.35312, 0.21987, 9.33038, 0.41881, 40.74434], "stage:30217/2": [-16.95586, 0.49044, 7.91179, 1.55959, -2.17509, -44.29681], "stage:30003/3": [-17.33081, 12.23274, 8.19595, 12.5666, -1.49003, -52.21562], "stage:30250/0": [-8.66078, 2.17473, 0.77691, 1.18822, 6.90951, -54.68968], "stage:30139/1": [4.14257, -7.19856, -6.79805, 2.11116, 1.25612, 65.41275], "stage:30054/1": [-9.12769, 15.25156, -2.29585, 17.19201, -12.33469, 3.63815], "stage:30069/1": [-12.86791, -5.90181, 9.36109, 3.67996, 3.15737, -2.50073], "stage:30297/3": [20.17914, -3.88096, 1.95028, 6.19827, -4.92789, -1.02063], "stage:30199/0": [-3.64224, -12.79109, -4.85799, 10.43002, -6.60203, 0.88609], "stage:30180/1": [4.12748, -17.72876, 15.86539, 5.86869, 2.52211, 45.16131], "stage:30296/2": [-4.45097, -2.12462, -3.93222, 13.51844, -3.72254, -11.86342], "policy:medium": [-83.00527, 47.17304, -40.06936, 2.90028, 11.20096, 38.62732], "stage:30103/0": [-8.63503, -1.53748, -15.41558, 19.01082, -2.35283, 25.21684], "stage:30204/0": [8.35901, -3.08291, -2.15781, 7.17683, 9.88242, 28.46438], "stage:30311/2": [-0.57112, -6.48096, -2.05487, 3.25347, 1.97631, 9.10123], "stage:30259/0": [-2.75939, -0.90243, 7.31581, -5.33966, -7.42001, 6.68973], "stage:30061/3": [-5.25318, 2.49597, 1.95901, 7.82101, -20.06386, 35.50956], "stage:30275/1": [-0.49352, -18.37456, 9.48513, 1.12119, 2.37887, 5.0087], "Stamina/lb2:4": [16.2458, 9.91713, 19.31817, 7.49254, -32.21643, 0.6556], "Stamina/lb3:4": [46.5295, -63.55365, -9.84228, -4.61997, 2.10843, -60.21521], "Stamina/lb4:4": [31.06222, -81.60318, 2.87916, 13.04144, 11.00935, 15.17382], "stage:30280/1": [-9.26448, -17.04298, -1.23747, -3.77021, 2.98013, 33.87399], "stage:30166/2": [4.97576, -8.33933, -7.77052, 6.30261, -0.73829, 27.87688], "stage:30317/3": [1.93158, -3.78981, -4.4723, 5.98826, -0.23683, 44.41664], "stage:30146/2": [-8.94314, 5.94822, 5.68701, 0.58678, -12.89477, 32.53577], "stage:30206/2": [-22.24102, 0.71623, -3.6543, 4.35739, 1.04499, 22.59676], "stage:30235/1": [0.40441, -23.90804, -6.74527, 10.32367, -0.24338, -12.41968], "stage:30141/3": [15.28581, -13.93585, 1.82403, -5.26866, -8.20159, 0.56259], "stage:30240/1": [-37.42501, 6.5891, -7.3998, 20.54837, 3.08744, 29.2532], "stage:30160/1": [-5.38685, -1.66857, -1.12366, 8.97732, 5.18288, 43.50714], "stage:30295/1": [16.95764, -4.99739, -1.27652, 1.99091, 0.52598, 46.93123], "stage:30115/2": [-26.63462, 11.96363, -10.90802, 5.88031, 14.75287, 9.05614], "stage:30032/4": [-11.1108, -8.16613, 2.01789, 2.52958, 3.34172, -18.10095], "stage:30113/0": [2.55972, 6.15181, -5.84114, 4.01979, -3.72728, -52.43235], "stage:30041/1": [-0.26913, 13.71768, -11.19685, 1.74006, -9.58708, -21.48247], "stage:30205/1": [-5.91816, 7.08562, -9.64077, -1.80842, 13.37698, -18.01811], "stage:30271/2": [7.00332, -13.3238, 2.38558, -2.23182, 5.60677, 43.82102], "stage:30289/0": [-8.28953, 0.56619, -39.15393, 34.80029, -23.55692, -71.80857], "stage:30089/1": [3.68291, -4.61614, -12.2067, 22.62146, -1.11833, 74.95826], "stage:30252/3": [-0.42292, -8.19361, -7.70503, 19.77526, -12.40955, -36.16105], "stage:30292/3": [0.23871, -3.48765, -12.63713, 0.41953, 0.77265, 22.76702], "stage:30307/3": [22.98143, -8.0945, -3.57351, 2.33253, -0.49604, 29.70068], "stage:30169/0": [15.22986, -1.76631, -10.73737, 5.44978, 9.90379, 21.65325], "stage:30152/3": [20.98157, -18.88113, 2.6156, 4.72715, 1.45932, 47.41636], "stage:30222/3": [-5.72785, -3.92044, -2.34124, -3.72484, -7.6761, 18.79655], "stage:30260/1": [6.78974, -3.81386, 5.52797, -5.63314, -6.26479, 14.70014], "stage:30231/2": [5.24573, -0.94661, -3.87435, 4.85442, 1.87521, 41.44505], "stage:30288/4": [2.39834, 8.25205, 16.14934, -2.30575, -17.27337, -3.75891], "stage:30022/3": [-4.47799, -11.48306, -11.64672, 11.69139, 10.22801, 3.62662], "stage:30185/1": [-6.78103, -10.38763, -8.0648, 11.38682, -4.6248, 4.76074], "stage:30304/0": [4.44732, -15.61187, 1.32891, 17.4649, -7.27915, -58.5092], "stage:30079/1": [8.03868, 1.73579, -0.99807, -10.3833, -7.25084, 13.88135], "stage:30322/3": [-4.45915, 4.04654, 3.11338, -0.7969, -4.17484, 18.38965], "stage:30287/3": [0.41833, 8.54948, 2.87404, 2.96449, -9.29957, 51.97331], "stage:30306/2": [-12.89415, 7.7715, 1.62529, 14.63064, -11.20106, 52.82911], "stage:30066/3": [2.40915, 2.20704, -5.0621, -2.44162, 12.31267, 43.42386], "stage:30036/1": [2.17103, 4.51872, -5.77901, -1.05541, 1.9296, 31.75338], "stage:30010/1": [16.49578, -7.52461, -9.41724, 6.1567, 8.40921, 9.62992], "stage:30282/3": [-2.42849, -8.84434, -13.70493, -0.11102, 2.42419, -36.91339], "stage:30027/3": [5.35701, -1.14494, -6.43675, 5.48021, -14.35675, 56.80758], "stage:30267/3": [-8.82762, -0.68492, -5.57784, 6.57776, 6.09391, 17.58424], "stage:30155/1": [13.21028, -4.54707, -0.55043, 1.40161, 6.8021, 14.22965], "stage:30111/3": [0.4101, 5.17614, 5.58565, 12.1673, -5.55168, -12.74653], "stage:30326/2": [-12.22179, 3.89, 6.65177, 6.9547, 10.4907, 7.19141], "stage:30048/3": [0.82766, 0.92459, -5.01166, 6.56097, -6.36937, -26.62611], "stage:30277/3": [6.79385, -8.68686, 11.76828, -1.80381, 2.07704, 78.35325], "stage:30300/1": [7.52398, -13.56974, 1.47759, 12.16461, -3.29133, 14.17826], "stage:30025/1": [5.77827, 6.9923, -0.84842, 3.18394, 1.84859, 32.83811], "stage:30265/1": [-10.14105, -13.61202, -6.02575, -3.29022, 11.07415, -34.20497], "stage:30043/3": [-3.19292, 0.69546, -25.14653, 1.00574, 7.28065, -23.6024], "stage:30327/3": [0.72474, 2.74063, -3.64574, 6.26694, 6.41599, -1.11638], "stage:30225/1": [-5.97543, -3.2107, 2.95621, 5.62301, -5.76938, -7.15032], "stage:30021/2": [-11.68277, 14.4261, -4.92011, 4.22943, 21.28539, 41.2245], "stage:30269/0": [12.34143, 2.92395, -7.16784, -0.67975, 3.59959, 8.49626], "stage:30110/2": [-8.04896, 5.00941, -19.41197, 2.03403, 21.81407, 34.56415], "stage:30116/3": [0.40441, -22.65721, -10.6063, -2.03327, 0.29103, -13.29237], "stage:30302/3": [0.02041, -18.23, -12.65591, 11.4388, 5.4862, -17.50195], "stage:30177/3": [-8.70679, -17.83576, -5.26718, -2.36678, 13.15147, 17.56894], "stage:30083/0": [16.77788, -19.77977, 4.15655, -0.17489, -6.71893, -19.63437], "stage:30135/2": [-11.45727, -14.15002, -5.6015, 5.79414, 4.34275, 0.13336], "stage:30042/2": [5.05863, -0.77514, -4.27553, -1.09684, -4.38108, 32.67384], "stage:30242/3": [0.72306, -6.75153, 5.62481, -2.17816, 7.80452, 58.46721], "stage:30309/0": [-6.00658, -15.57737, -3.11383, 5.82814, -5.50869, 1.68567], "stage:30286/2": [9.22699, 0.40983, -6.91948, 6.77823, 1.0321, 37.78613], "stage:30109/1": [19.75097, 1.38653, -1.35623, 3.1644, 0.11046, 20.15864], "stage:30247/3": [-16.02886, 3.56264, 7.80768, -2.34045, 0.30468, 2.87613], "stage:30029/0": [-1.94634, -1.76003, 2.28017, -5.52689, 5.61556, 21.06954], "stage:30236/2": [-19.86251, -13.54924, 5.27885, 0.8273, -1.83226, -0.25909], "stage:30184/0": [-15.02678, 3.80407, -20.77622, 6.442, 10.81878, 55.04236], "stage:30175/1": [10.21835, -16.8047, 2.50667, 9.01318, -16.21384, -13.56083], "stage:30056/3": [4.49211, -5.01983, -5.98148, -0.36596, -7.60236, 3.5765], "stage:30001/2": [-17.01476, 12.06625, -17.36111, 3.55171, -15.65358, -23.8281], "stage:30011/2": [-11.25295, -1.82992, -4.00396, -6.25921, 6.72476, -15.68663], "stage:30015/4": [-1.90464, -9.89463, -3.57667, 0.90785, 16.72687, 29.61749], "stage:30207/3": [15.0106, -8.61379, 4.61594, 0.17981, -12.6963, -11.05227], "stage:30064/1": [-1.20125, -5.95489, -16.96875, 15.30502, -5.43692, 20.96611], "stage:30320/1": [2.24161, -5.78893, 2.95061, -2.99944, 1.25063, -19.75314], "stage:30257/3": [5.20853, -0.5478, -12.57376, -6.08249, 1.76243, 27.3067], "stage:30086/3": [7.34314, 6.79975, 0.44819, -5.79062, 0.5904, 6.21957], "stage:30053/0": [3.83932, -6.1175, -6.93123, 5.19069, -0.163, -43.22668], "stage:30032/3": [3.16537, 0.08234, -2.63645, 6.19018, 0.79416, -0.50071], "stage:30095/2": [-1.10375, 13.49954, -0.24017, -9.73197, -1.46264, 42.63912], "stage:30237/3": [-8.89392, 3.77245, -14.29121, 13.78285, -15.65087, 31.27078], "stage:30075/2": [12.91209, 3.67014, -17.80116, -8.0234, 4.0273, 56.55648], "stage:30114/1": [-3.6023, 1.06208, 1.01698, -6.44506, 3.52589, 45.33713], "stage:30224/0": [19.68424, -6.44713, -0.05574, -7.35335, 1.04697, 55.80562], "stage:30020/1": [4.73264, -11.06965, -4.76091, 8.1691, 10.2054, -29.24726], "stage:30090/2": [-21.26049, 12.30387, -5.10991, 1.99688, 14.45114, 34.783], "stage:30174/0": [12.581, -4.62743, 10.55273, -3.2806, 2.73945, 26.24295], "stage:30031/2": [10.81391, -0.72851, -3.42315, -1.16672, 6.85569, 55.08811], "stage:30140/2": [4.83189, -1.0955, -16.29907, 11.12038, 5.91823, 22.08273], "stage:30310/1": [-3.73123, 7.1421, -13.45815, 9.55682, 1.68433, 19.77318], "stage:30134/1": [-0.42701, -0.96971, 2.14079, 0.23804, -9.4943, 10.43194], "stage:30165/1": [17.36133, -7.51706, 14.12206, 2.90156, -9.51038, 22.94426], "stage:30299/0": [13.16982, -13.47592, 4.35169, -1.38444, -6.21082, 34.955], "stage:30149/0": [-1.21433, -22.25229, 1.04834, 7.92714, 5.6118, -7.30246], "stage:30196/2": [4.77908, -22.74606, -3.54743, -1.13565, -3.54006, 47.64575], "stage:30170/1": [2.42348, 6.04276, -1.59112, -13.91109, 6.45662, -14.86178], "stage:30100/2": [11.58147, 1.74767, -3.05582, -2.95094, -5.29168, 44.25127], "stage:30127/4": [19.06137, -1.9001, 21.94644, -6.19961, -14.78849, 4.67238], "stage:30088/0": [-0.95762, -11.40702, -24.44111, 15.10468, 5.67352, 14.40434], "stage:30312/3": [12.273, -6.222, 2.09097, 2.88921, 6.24941, 22.41953], "stage:30212/3": [7.35119, -24.54057, 13.55218, 2.95078, -4.83609, 29.9767], "stage:30065/2": [-3.00391, -13.30062, 8.01418, -4.59822, -6.21096, -26.46232], "stage:30060/2": [6.67795, 1.79698, 4.37278, 2.01482, -8.71892, 70.37577], "stage:30230/1": [8.76559, -9.55087, -10.13019, 7.75381, 5.94841, -4.75312], "stage:30120/2": [17.13864, -14.259, -12.9388, -4.49961, -0.77123, 27.60639], "stage:30101/3": [14.7518, -15.21644, 5.55807, -10.52078, -3.88066, -3.94788], "stage:30261/2": [1.77415, -6.21912, 6.83447, 15.07695, -4.59561, 21.85196], "stage:30251/2": [14.62932, -4.36273, 5.89333, -0.91881, -1.12133, 40.27931], "stage:30078/0": [-10.92708, -17.24811, -4.07627, -4.5857, -1.05732, 27.92655], "stage:30099/1": [0.96123, 13.11471, -19.88449, 14.35721, 1.89324, 21.4488], "stage:30098/4": [0.34528, 0.65312, 14.7404, 4.02007, 7.40182, -11.9438], "stage:30202/3": [1.9055, 3.17297, -1.6113, 4.60407, -0.58052, 19.7343], "stage:30085/2": [-11.69434, 0.15174, 0.11163, 13.13616, -6.1889, -36.85629], "stage:30254/0": [-9.94063, -5.1425, -21.43601, 13.44006, -4.95183, 9.58937], "stage:30014/0": [11.13468, -20.60072, 10.46941, 1.27696, -7.7139, -41.70808], "stage:30143/0": [18.60031, 2.55769, -21.64039, -8.62513, 0.89206, 63.77043], "stage:30004/0": [2.20166, -8.74608, -5.71616, -1.39916, -1.02378, -9.73093], "stage:30121/3": [-19.80538, 2.13614, -6.28292, 5.23504, 1.63887, 14.46904], "stage:30181/2": [-1.91607, 15.57615, -8.60052, 14.55469, 0.67175, 44.95234], "stage:30157/3": [-16.17969, 17.59205, -12.45269, 9.45044, -1.45868, 23.4443], "stage:30161/2": [-26.15051, -0.92391, -8.60667, 10.56906, 9.90802, -3.8423], "stage:30189/0": [-6.46769, 6.57995, 3.55353, 1.70079, -8.11816, 9.01459], "stage:30084/1": [-6.51997, -6.61616, -21.12106, 3.19701, -3.40342, -25.94227], "stage:30133/0": [-3.13388, -14.44548, -14.48331, 5.08943, 7.01216, -38.71241], "stage:30167/3": [-14.67449, 3.85531, -17.48646, 0.14678, -1.04939, -16.68862], "stage:30136/3": [-8.2826, -6.29183, -17.7227, 15.84569, 3.0856, -17.17317], "stage:30226/2": [8.64058, 10.54338, -10.44702, 0.62944, -9.82738, 50.99834], "stage:30216/2": [20.30118, -10.68028, -0.73989, 9.12592, -8.23644, 53.95203], "stage:30030/1": [-8.19506, 14.15109, 5.92921, -0.24241, -8.40517, 19.93575], "stage:30037/2": [1.97457, 3.87548, -8.98582, 1.1211, 1.91836, 20.59056], "stage:30068/0": [1.17129, -21.29291, -11.99278, -4.45933, 4.7998, -51.75736], "stage:30191/2": [10.42143, 2.79085, -15.6053, 4.42379, 13.46172, 17.33641], "stage:30190/1": [-6.6878, 2.37664, -15.34656, 9.63577, 0.15837, 27.48366], "stage:30316/2": [-8.62331, -14.13146, -5.35013, 9.28684, -5.63453, 11.23946], "stage:30241/2": [12.30072, -20.09212, 0.87694, 1.39834, -5.22883, 7.79379], "stage:30046/1": [5.62509, -13.02275, -9.09116, 9.27675, -1.60786, 33.18488], "stage:30187/3": [-8.07109, -9.78463, 2.95539, -3.32252, 1.0758, 28.21986], "stage:30321/2": [-4.10754, 11.47036, -14.95748, -1.86201, 6.01594, 32.79971], "stage:30250/1": [4.0287, 5.06064, -11.06159, -11.41882, 19.60202, -5.1305], "stage:30125/2": [8.91257, 1.87921, -14.45612, 5.86846, 7.05842, 57.15099], "stage:30098/0": [17.95387, 2.93845, -16.10436, -4.94139, 22.11629, 17.41814], "stage:30255/1": [6.58206, -4.5208, -4.18756, -10.28906, 2.3229, -12.83041], "stage:30201/2": [9.92007, -15.02635, 2.5795, -14.64588, -4.73195, -19.7403], "stage:30038/3": [4.04705, 5.18831, 3.24425, -12.86764, 0.60245, -8.67807], "stage:30182/3": [4.72549, 2.31329, -2.60463, 2.6223, -4.78755, 72.30338], "stage:30002/3": [1.12994, -11.2188, -6.68795, -10.50994, 0.8526, -1.12836], "stage:30186/2": [2.38218, -11.06652, -1.5566, -4.36654, 5.10027, 20.53543], "stage:30229/0": [12.85132, -15.17046, -18.62337, -1.5357, 1.21767, -27.70327], "stage:30244/0": [1.0016, -17.13939, 8.94347, -10.68292, 7.39086, -29.6415], "stage:30147/3": [-12.4967, -11.37292, 2.27654, -3.67292, 5.19536, -4.9626], "stage:30105/2": [6.2927, -9.62864, -0.54669, 2.53297, 4.04761, 61.40939], "stage:30272/3": [10.09899, -11.28172, 13.14542, -7.29042, -1.52481, 54.70865], "stage:30040/0": [20.10277, 1.71816, 4.33777, -0.25784, -2.52768, 28.90607], "stage:30162/3": [-31.41731, 23.19367, -12.35625, -0.15479, -3.65905, 20.30792], "stage:30124/1": [-7.58433, -0.29919, 2.40853, 3.15414, -14.09544, 7.48229], "stage:30009/0": [-11.01192, 0.78781, -2.73151, 6.63412, 4.35606, -0.30254], "stage:30015/1": [0.38975, 8.11538, 2.24492, -3.82357, -1.10684, -26.77717], "stage:30059/1": [-4.63456, -2.65822, -1.28395, -3.22889, 0.20931, 8.17667], "stage:30045/0": [-8.82596, -1.22156, 3.5907, 7.99754, 4.66588, 61.26551], "stage:30118/0": [-20.68109, 16.28573, 1.85241, 23.2617, -4.99172, 39.43765], "stage:30130/2": [19.94697, -1.78975, -4.8681, 0.42571, 9.38897, 32.93313], "stage:30324/0": [-13.53665, -5.30292, -3.82844, -4.34787, -3.81306, 1.74334], "stage:30071/3": [9.00542, -0.70315, -9.85939, 2.31978, 9.53275, 50.19838], "stage:30245/1": [14.45682, -34.52724, 12.7498, -5.52112, 4.60733, 8.75615], "stage:30291/2": [2.11088, 5.61773, -1.60735, 12.89433, -17.8398, 60.23645], "stage:30239/0": [2.31498, -9.34982, -15.23746, 14.97042, -14.85888, -6.08239], "stage:30176/2": [1.45516, 0.29618, -14.54675, 9.89114, -8.52161, 3.33622], "stage:30232/3": [-16.78673, -23.99858, 4.23446, -12.19963, 4.89515, -9.12669], "stage:30006/2": [4.69199, -13.11346, -7.75188, 3.22396, 4.0213, 14.05546], "stage:30129/1": [2.54044, 8.07042, 4.01214, 0.69993, 0.79193, 10.23303], "stage:30270/1": [-6.15079, -10.34779, 3.26823, 17.44022, 4.57016, -8.01638], "stage:30172/3": [7.21988, -9.06073, -3.22944, -6.05901, 0.81108, 21.99208], "stage:30019/0": [16.55726, -8.73637, -6.52754, 0.13109, 1.95213, -9.81501], "stage:30219/0": [35.62131, -3.41017, 4.61372, -17.51777, 3.9575, 31.73212], "stage:30192/3": [5.9654, -13.18786, -5.00887, -5.28066, 8.53454, 5.50104], "stage:30138/0": [7.60865, -16.87339, -7.34243, -14.38262, -3.97601, -8.06801], "stage:30005/1": [0.28077, 20.01437, 4.58796, -2.84307, -2.91539, 49.11352], "stage:30194/0": [16.29517, -8.504, -20.96833, 8.62509, 19.95728, -6.34995], "stage:30026/2": [-33.51008, 17.2691, -7.72789, 1.58068, -1.38659, 10.83975], "stage:30104/1": [-18.55397, 11.45394, -10.89718, 5.21869, 5.49176, 23.4096], "stage:30314/0": [7.12681, 7.84208, 30.08659, 5.93682, -4.99836, 88.08348], "stage:30210/1": [-6.2568, -0.30701, 1.66663, 0.70321, 9.10629, 59.58738], "stage:30058/0": [-6.97626, 3.2944, -1.8091, -0.94639, 0.69993, -3.9808], "stage:30012/3": [-0.05383, -0.90303, 8.33941, 10.45004, -10.17109, 32.41721], "stage:30156/2": [13.97851, -18.31672, 3.32588, -8.78525, 6.81358, 25.71241], "stage:30234/0": [-17.28853, 6.97156, 2.48354, -1.14605, -6.55973, -1.51204], "stage:30319/0": [-5.64112, -4.63779, -20.46637, 3.63392, -3.81681, -48.67478], "stage:30128/0": [3.49756, -4.36785, -9.89764, 16.26713, -9.81753, 32.3553], "stage:30074/1": [1.5509, -0.95588, -7.75284, -11.31429, 10.66711, 43.36984], "stage:30159/0": [-3.78004, 5.08631, 11.14709, -7.16357, -7.32525, 20.49909], "stage:30281/2": [-34.91135, 26.14692, -15.52901, 22.78037, 9.30832, 58.20716], "stage:30256/2": [-2.24198, -6.17766, -1.12814, -12.88743, -2.04741, 11.15702], "stage:30200/1": [-15.06776, -10.63538, -2.42479, 8.95864, 8.42361, 12.85611], "stage:30209/0": [21.8038, -36.11319, 5.97974, -1.49204, -4.3745, -32.19163], "stage:30249/0": [4.24871, -13.22389, 12.45463, -2.41575, -13.71151, 11.62028], "stage:30141/4": [20.14635, -8.83733, 18.80533, -1.79733, 11.50698, -31.08675], "stage:30274/0": [-16.43472, 2.22157, 5.01609, 11.32056, -11.58178, 40.15122], "stage:30007/3": [-12.0587, 5.73133, 0.85782, -1.17169, -12.08734, -14.07926], "stage:30215/1": [16.31642, 2.37678, -2.99198, 5.41266, -5.77882, 70.58221], "stage:30197/3": [-0.44963, 9.57253, -4.00815, -2.97021, 1.48108, 14.1685], "stage:30091/3": [3.82327, 10.54764, -1.32352, -6.79825, 4.54179, 33.171], "stage:30221/2": [-17.54552, 15.12484, -4.12434, 0.08744, -7.93657, 32.19802], "stage:30315/1": [-2.39085, -7.36132, 1.19115, -10.45064, 2.3443, -1.23332], "stage:30266/2": [15.02715, -4.12791, 11.55721, -9.41916, -5.53087, 14.73857], "stage:30108/0": [-5.23742, -24.04661, -10.69376, 15.75073, 2.26426, 8.196], "stage:30183/4": [-16.37081, -3.8989, -3.0811, -4.77749, 4.64812, -35.14605], "stage:30264/0": [-9.94321, -10.02908, 7.40161, -3.62913, 12.89071, -19.06751], "stage:30217/3": [-3.65801, 5.94205, 10.86646, -5.88862, -4.26195, -6.03392], "stage:30034/0": [12.54408, 1.71426, -18.17991, 0.17094, 13.7809, 58.35141], "stage:30119/1": [6.4497, -8.3727, -13.50108, 16.00094, -2.08596, 0.86913], "stage:30211/2": [3.28213, -4.73219, 14.21633, -7.33893, 1.94555, 51.62138], "stage:30126/3": [-4.74158, -13.51358, -5.33751, 14.24438, -8.92712, -9.4379], "stage:30220/1": [-13.8249, 1.46616, 15.24633, 7.57945, -16.76706, 30.82098], "stage:30150/1": [-7.60444, 7.9214, -10.63844, 2.19041, 4.40908, 31.66526], "stage:30151/2": [9.55498, -1.00573, 3.81202, -8.01982, 11.08291, 17.37911], "stage:30285/1": [0.65166, 3.54565, -6.17615, -8.77388, 8.43708, 54.73651], "stage:30063/0": [8.65471, -0.09983, 3.20074, 12.33246, -2.00002, 28.77686], "stage:30096/3": [2.57014, -12.61776, 0.13006, -23.79512, -1.11656, -53.75644], "stage:30069/2": [-22.08263, 4.89714, -5.254, -3.35548, 20.0645, 19.08829], "stage:30067/0": [9.82969, -2.71, 6.64762, -11.53746, -2.25712, 39.02509], "stage:30203/0": [-15.68391, 4.89941, -5.15999, -6.59792, 5.97884, -12.67167], "policy:long": [-159.9519, 134.91775, -53.03684, -14.1482, -4.84187, -98.88092], "stage:30160/2": [-12.86933, 5.77804, -6.11948, -3.81806, 7.96668, 27.59777], "stage:30296/3": [-2.79754, -2.41857, 1.77803, -8.6734, 1.0109, -20.85886], "stage:30319/1": [-10.94744, 4.67744, 2.75619, -11.01932, -6.41186, -58.17132], "stage:30174/1": [5.52791, 1.84728, 1.25627, -0.77588, 5.876, 47.77263], "stage:30189/1": [-4.68236, -12.97834, 8.32413, -8.46057, 19.70555, -2.53424], "stage:30036/2": [-20.76166, 9.83909, 11.21054, -9.32316, 13.29908, 11.94564], "stage:30150/2": [-6.35672, -1.0969, -6.50333, 17.49857, 11.92172, 92.24714], "stage:30249/1": [-8.49182, 5.79949, -16.74257, -12.17262, 12.61628, -10.61297], "stage:30045/1": [-1.58617, -15.48721, 13.48898, 0.34807, 5.87606, -73.65893], "stage:30205/2": [616e-5, 7.21247, 4.2358, -2.54498, -3.30868, 46.29609], "stage:30313/0": [13.47122, -7.6666, 0.25949, 3.43974, -12.32552, 64.93597], "stage:30025/2": [-17.24381, -1.04032, 0.83498, 13.66177, -1.5256, 64.25155], "stage:30213/0": [-7.7945, 20.24767, 5.44484, 15.32899, -6.13552, 45.09649], "stage:30255/2": [-8.93173, 5.05649, 4.87477, 7.75539, 1.55475, -5.10421], "stage:30158/0": [-2.12265, -3.34103, 6.74721, 5.56962, -2.84654, 78.32918], "stage:30215/2": [3.21197, -4.13889, 8.48364, -4.73881, -15.18719, 15.16387], "stage:30100/3": [-4.18157, 7.03325, 13.86952, -12.44352, -8.01651, -6.49919], "stage:30084/2": [-2.53874, 6.55286, 2.62093, -3.37034, 11.73707, 57.42933], "stage:30164/1": [-19.76754, 2.69112, -2.07485, 3.53118, -0.52034, -3.4133], "stage:30011/3": [2.17806, -17.37443, -11.97989, 9.62875, 2.45336, -1.40935], "stage:30226/3": [-26.40779, 15.674, -4.08399, 4.16007, -0.60273, 28.14856], "stage:30284/1": [-14.7079, 7.85385, -4.22558, 5.18441, -1.60105, -30.17241], "stage:30274/1": [-6.35828, -5.67801, 7.42295, 11.03551, 10.56073, -15.33522], "stage:30188/0": [-10.42788, 0.35276, 8.48731, -12.44181, -5.13857, 18.23052], "stage:30089/2": [7.77777, -18.68303, -6.41517, -20.03677, 6.80928, 3.92569], "stage:30129/2": [4.03484, -6.66253, -3.6395, 3.35501, 5.78116, 33.2488], "stage:30093/1": [13.94877, 1.22735, 3.32657, 1.4451, -16.74899, -15.94405], "stage:30306/3": [-3.01649, -5.594, 8.77511, -5.4037, 2.96761, 11.91441], "stage:30218/0": [-1.51122, -0.59546, -3.24996, 6.25919, 13.21168, 7.02375], "stage:30137/0": [11.365, -21.12486, 2.11327, 2.22641, -0.36674, 20.85325], "stage:30264/1": [2.73789, 1.01132, -14.17282, 4.01163, 12.15449, 24.69834], "stage:30216/3": [-8.50449, 9.40179, -11.34479, 10.96943, -8.94571, 13.18678], "stage:30271/3": [-9.52151, -14.72663, 7.13563, 13.47794, -12.21387, 17.7679], "stage:30021/3": [11.80853, -16.10941, 5.92696, -11.55306, -3.57467, 28.27525], "stage:30065/3": [-18.47826, 9.24472, -5.82783, 14.70404, 3.62709, 20.0328], "stage:30304/1": [17.47629, -27.66109, 21.64529, -15.32526, 8.98151, -6.51867], "stage:30180/2": [5.92043, -0.52628, 5.46869, -11.35284, 5.51737, -1.73998], "stage:30161/3": [-1.06927, 10.57637, -2.91613, 2.41972, -6.07692, 32.53256], "stage:30099/2": [-13.03384, 17.14149, -16.31369, 6.35271, 12.98014, 46.7712], "stage:30109/2": [-4.17107, 1.40392, -7.47082, 0.98521, 7.94621, 22.02934], "stage:30185/2": [-3.23118, -0.55665, 8.13585, -4.3932, 1.7109, 37.69671], "stage:30285/2": [-4.35052, -2.31854, 10.40372, -22.49808, 9.78016, -12.61787], "stage:30281/3": [6.71566, -0.51504, -4.64335, -9.50452, 4.4153, 11.28105], "stage:30298/0": [-8.0436, -10.42683, 4.76434, -0.94861, -13.80714, 32.70747], "stage:30280/2": [-11.71922, 17.2914, -8.06187, 11.05682, -0.66145, 8.0363], "stage:30241/3": [-5.55453, 12.76921, 4.44389, -8.81363, -1.19735, 2.44724], "stage:30068/1": [12.36461, -6.7594, 2.0862, -5.3417, 4.82198, 21.06188], "stage:30250/2": [-6.80006, 8.73465, 9.93067, 7.07542, -14.84842, 29.05436], "stage:30073/1": [-13.53639, 11.80083, -21.15102, 2.83611, 3.57465, -32.09638], "stage:30092/0": [2.21072, -2.86092, 4.0864, -9.35091, -11.57231, -23.98358], "stage:30029/1": [9.26264, -25.57751, -6.13344, -6.50531, 6.2778, 21.15269], "stage:30005/2": [6.06936, -12.90536, -10.08029, 2.49857, 10.27895, -0.57112], "stage:30031/3": [-3.23204, -17.21517, 18.08952, -0.62914, -19.08532, -29.29123], "stage:30326/3": [-10.76863, -2.52338, -12.44089, -4.96734, 16.76403, -15.969], "stage:30320/2": [-12.03929, -1.49449, 6.2649, -3.86232, -5.7018, 86.59621], "stage:30286/3": [-4.82286, 3.73556, 17.78411, -8.37757, 9.37719, 53.66904], "stage:30020/2": [5.86348, 2.28247, -5.36138, 8.88633, -9.91869, 36.75323], "stage:30211/3": [-24.34156, 0.01939, -6.26427, 4.8907, -9.86026, 2.82794], "stage:30291/3": [-15.63566, -11.38598, 3.62234, -6.72433, 17.99615, -52.21839], "stage:30154/1": [15.34264, -4.53196, -6.34949, 9.28924, -3.39143, 27.97442], "stage:30195/2": [-4.41095, 7.90069, -0.20437, -7.54996, 1.27829, 9.70646], "stage:30294/1": [14.45745, 12.44669, 6.31451, -8.04113, -3.93067, 3.1692], "stage:30128/1": [3.47403, -7.51017, 8.16632, -1.22114, -0.63811, -12.46328], "stage:30040/1": [8.16055, 0.94646, 4.08853, -8.08726, -6.33554, -4.88531], "stage:30240/2": [16.09993, 3.79828, -15.22882, -8.9723, 3.14798, 64.87857], "stage:30270/2": [2.0781, -0.88972, 9.68944, -0.66488, -4.86702, -48.54811], "stage:30079/2": [2.74308, -5.4603, -4.52879, 6.17188, 4.1222, 16.05191], "stage:30295/2": [3.66977, -6.04656, -9.22003, -5.14401, 3.69049, 42.00826], "stage:30163/0": [-3.09475, 0.78135, -3.42115, 13.30621, -11.48865, -1.20754], "stage:30256/3": [8.82391, -4.0744, -4.18961, -8.22864, 7.55798, 25.12962], "stage:30078/1": [9.40728, -14.55091, -4.0539, 1.5598, 3.80153, -60.31571], "stage:30001/3": [0.05206, -6.81128, -1.22891, -3.25903, -0.37285, 11.97857], "stage:30042/3": [0.71399, -0.86834, -5.60168, 3.13659, 10.64379, 27.88597], "stage:30054/2": [4.31835, -22.9554, 3.73763, -10.18927, 6.24036, 9.25538], "stage:30095/3": [11.54763, -5.91436, 8.65509, -13.49649, -8.78726, -59.32668], "stage:30231/3": [-8.26726, 4.72857, 5.75099, -0.49464, -0.40685, -21.63538], "stage:30010/2": [-14.57962, 2.9581, 9.19875, -8.32613, -1.73583, -35.25078], "stage:30196/3": [0.11931, 11.65291, 3.12365, -11.0613, -4.11357, 15.35779], "stage:30015/2": [-9.12086, -3.28071, -14.71783, -2.48528, 4.75625, 40.00342], "stage:30228/0": [-5.34602, -7.35861, 4.58606, 2.2587, -8.51092, -24.32393], "stage:30135/3": [-7.54455, 0.62479, -8.76827, 3.79583, -2.10585, -28.85745], "stage:30314/1": [-0.25187, 1.27053, 2.71445, 3.8705, -3.455, -19.28523], "stage:30143/1": [-16.26811, 11.22264, 2.70385, 0.37375, 12.89846, -7.77076], "stage:30053/1": [-15.89535, 11.70307, 9.21534, -4.38301, -4.21062, 7.17425], "stage:30260/2": [7.16536, 3.54217, 5.03967, -3.56236, -2.67812, -40.84442], "stage:30324/1": [-0.70803, 5.5872, -4.60772, -12.04563, -13.68354, -21.83468], "stage:30311/3": [-0.28274, 13.46702, -7.26977, 8.90257, 2.50262, 19.15848], "stage:30064/2": [-10.78403, 12.7108, 3.42633, -6.09592, 9.23269, -14.37772], "stage:30175/2": [-4.63556, 4.32364, -0.7271, 10.9031, -6.59703, -55.60411], "stage:30105/3": [-14.66886, -8.63425, 3.96576, 10.38632, -5.73746, -31.324], "stage:30151/3": [-7.05902, -1.18729, 6.91236, -8.33598, -9.78878, 16.74143], "stage:30103/1": [27.26098, -3.52543, 2.77312, -2.06615, 5.62919, 62.00883], "stage:30139/2": [-5.60753, 26.67888, -7.61243, 0.29152, -5.67874, 82.70626], "stage:30214/1": [4.57299, -11.23487, 0.80647, 2.26241, -8.57009, 15.74625], "stage:30165/2": [-10.80364, 13.10173, -11.50861, 10.72161, -1.97947, 51.94401], "stage:30130/3": [-9.07837, 1.36395, -5.05153, 3.10398, 7.79619, 2.83658], "stage:30245/2": [-5.3399, 12.77588, 15.41234, 3.4261, -16.71091, -8.06484], "stage:30220/2": [2.165, 7.24805, 6.74178, 12.06595, 5.27945, 18.00717], "stage:30019/1": [1.51703, -3.39533, 2.92414, 1.87919, -6.53374, -7.79542], "stage:30087/0": [-3.24812, -20.88777, 3.77018, -6.84093, -0.10014, -44.02464], "stage:30194/1": [-1.5548, 1.28238, 1.2493, -2.04154, 6.13521, 14.46412], "stage:30308/0": [-22.66713, -3.76462, 1.31396, 1.82539, 0.90197, -22.01855], "stage:30289/1": [6.8065, -6.25327, 20.35873, -5.30897, -14.05276, -28.17547], "stage:30075/3": [-20.68132, -0.55418, 11.56619, -4.96234, 10.04152, 8.05309], "stage:30070/3": [-6.83052, -1.62575, -15.95025, 12.27838, 5.76998, -23.36676], "stage:30052/0": [4.57093, 0.91144, 10.26772, 5.75857, -8.63619, 17.58351], "stage:30230/2": [-9.77687, 1.56675, -12.44992, -6.14131, 3.38109, -0.5683], "stage:30229/1": [-20.66784, -4.64742, 6.90803, -5.90035, 2.44391, -18.27393], "stage:30166/3": [-10.71789, -1.25085, -6.80583, 5.77478, -10.30581, 44.28347], "stage:30041/2": [-18.94797, -7.70003, 0.65065, -4.59149, 12.83601, -28.01931], "stage:30278/0": [23.53555, -35.00311, 29.8923, -4.94569, -9.48364, 13.93793], "stage:30248/0": [-4.39893, -16.31948, -5.02727, 5.55554, 10.07851, -44.53662], "stage:30098/1": [-16.69574, -1.76923, -23.01304, 6.62577, -1.00772, 48.9836], "stage:30199/1": [-1.85411, -9.048, -3.46198, -20.28001, -2.97425, 39.72066], "stage:30006/3": [-10.16014, -3.10379, 7.87082, -7.53492, -11.37347, -31.0186], "stage:30115/3": [5.23752, -4.08972, 1.55917, 9.51453, -8.61513, 9.06087], "stage:30234/1": [-7.63248, -20.39095, -3.92686, 9.76148, 0.09008, -5.66934], "stage:30258/0": [11.66317, -10.77337, -7.60926, 13.53378, -1.04718, 17.06395], "stage:30176/3": [-2.46381, -1.82342, 6.20875, -8.5499, 3.88591, -3.65743], "stage:30085/3": [-2.82182, 8.55251, 6.41583, -3.54109, 2.65071, 35.45585], "stage:30127/0": [-12.54944, -16.42874, 3.13353, -3.1493, 22.78919, 15.2488], "stage:30118/1": [0.70446, -5.41949, -6.82604, -14.16073, 26.75338, -37.98062], "stage:30279/1": [5.51181, 11.05382, 2.69464, -5.03006, -0.22593, -28.1298], "stage:30193/0": [7.05115, -25.20208, 6.35042, 5.79637, -12.73183, 49.00892], "stage:30074/2": [-2.41864, 13.33616, 7.07865, -0.38738, -2.0272, -4.32641], "stage:30097/0": [-8.74297, -8.38433, -5.96953, 8.80085, 14.05873, 0.09989], "stage:30275/2": [-4.15203, -7.74166, 12.09366, -6.3408, -14.83995, 38.93978], "stage:30243/0": [-19.96089, 29.28406, 19.97112, -7.609, -14.60911, 31.50227], "stage:30178/0": [19.19459, -8.97939, -12.56377, -7.40091, 9.59317, 20.48153], "stage:30009/1": [-7.49235, 0.73597, -17.12336, -3.35003, 1.65345, -35.67836], "stage:30058/1": [2.52179, 5.3959, -5.80475, -10.85668, 13.68592, 15.94109], "stage:30273/0": [0.78276, -0.37594, -2.41047, 1.84307, 7.70225, 46.72373], "stage:30004/1": [-7.79468, 3.85489, 4.90395, 6.39093, -0.84547, -29.17256], "stage:30268/0": [12.67344, -21.25281, -4.57673, 2.40791, 14.27797, 21.44584], "stage:30301/3": [5.97278, 4.70891, 9.58211, -4.82811, 5.52558, -13.76097], "stage:30119/2": [-14.0659, 2.33419, 21.98402, -7.27033, -11.96418, -7.18079], "stage:30138/1": [7.29308, -5.10676, -11.55569, -0.88037, 18.22546, 9.35167], "stage:30239/1": [15.97509, 1.3054, 1.71612, -6.61996, 1.16943, -0.39972], "stage:30026/3": [5.57624, -20.75742, -6.77704, 14.13376, 4.54159, -6.26847], "stage:30122/0": [-18.71611, -3.06621, -1.65714, -1.91847, -8.72774, -19.03732], "stage:30142/0": [-14.98168, 6.61763, 7.93162, 1.77286, -7.17305, -42.27272], "stage:30266/3": [0.98261, 24.46191, 0.63686, -4.15748, -5.20226, -1.54278], "stage:30102/0": [-10.89, -4.11263, -0.66269, 8.05374, 3.1857, -11.83054], "stage:30047/3": [-39.32297, 0.73869, -5.63039, 2.83713, 6.73803, -38.4309], "stage:30261/3": [-8.98432, 18.31744, 8.5621, -7.44901, 8.40554, 21.40953], "stage:30024/1": [-3.93744, -3.69204, 7.6849, -9.30309, -5.73201, -9.05768], "stage:30253/0": [-10.89935, -11.53044, 7.51147, 0.81523, 0.5924, 32.3945], "stage:30309/1": [5.14335, -10.22337, -6.79723, -3.01017, 8.52928, 69.74574], "stage:30107/0": [13.40529, -9.77191, 7.41149, -7.25615, -4.91891, 11.42373], "stage:30153/0": [7.0886, -12.2186, -8.18108, 11.77407, -7.99437, -6.01077], "stage:30219/1": [-3.75422, -1.2177, -5.86344, -3.10761, 9.13445, 4.69893], "stage:30184/1": [-14.24645, 14.28525, -2.69568, 1.30892, -4.83852, 29.90187], "stage:30168/0": [-15.95279, -0.27044, 8.32573, -8.58993, -3.27937, -0.91152], "stage:30201/3": [2.11922, -4.85929, -10.08389, 2.0147, -4.04411, -18.01225], "stage:30123/1": [5.75267, -2.50567, 2.74382, 3.71261, -5.0993, -19.23443], "stage:30155/2": [-8.41217, -0.84474, 2.20737, 0.06178, 1.05435, -7.8124], "stage:30088/1": [24.29491, -1.19976, -1.66604, -5.36431, -5.26803, 37.68607], "stage:30090/3": [2.39884, 4.38017, -5.25757, -3.85399, 12.35399, -8.63666], "stage:30208/0": [5.88587, -4.41395, 7.461, -4.16589, 7.37954, -16.49567], "stage:30288/0": [-0.24128, -22.52776, -3.19333, 6.69618, 7.40526, 5.96314], "stage:30210/2": [19.06744, -9.51788, -3.50528, -6.1258, 8.99781, 15.51403], "stage:30318/0": [-4.412, 6.6847, -1.81068, -6.58671, -5.53833, 34.15515], "stage:30117/0": [7.68394, 6.81445, -5.17735, -0.95527, 9.40332, 56.00769], "stage:30046/2": [11.88515, -6.6915, -20.71496, 8.70147, 1.65459, 76.2583], "stage:30140/3": [-13.3113, 3.86552, 0.19974, -6.15979, -4.61243, -23.65524], "stage:30149/1": [5.3719, 6.2918, 4.21993, 6.50674, -9.2956, 30.2476], "stage:30023/0": [0.4276, 0.71739, 0.91424, -5.95818, 5.22514, 16.98985], "stage:30060/3": [-20.54149, -3.18068, 4.75044, 5.21804, -19.30345, -80.88495], "stage:30223/0": [-5.82063, -4.49776, 1.8466, 11.13316, 1.0277, 35.68487], "stage:30300/2": [-7.39956, -2.83476, 6.76168, -8.21578, -2.11335, -21.68428], "stage:30169/1": [-3.29108, -6.71417, 5.68478, -3.1653, -4.53919, -22.97639], "stage:30018/0": [-20.23429, -1.02504, 4.27599, -4.52456, -0.40772, -5.82074], "stage:30186/3": [-12.47315, 3.34596, -1.42012, -2.64795, -3.47586, -62.62226], "stage:30171/3": [-3.6452, -15.04018, -0.23146, 6.82339, -5.23425, -39.11223], "stage:30173/0": [18.24897, -20.91981, -0.73972, 2.3365, 2.10476, -5.51529], "stage:30303/0": [0.97734, -14.17957, 13.4895, -2.92816, 24.08272, 53.24188], "stage:30259/1": [-6.97738, -5.084, 3.92138, 14.2076, -4.09819, -13.50687], "stage:30254/1": [-2.82167, -5.56144, 11.23233, -5.71184, -12.21406, 5.49696], "stage:30108/1": [-7.67376, -7.99788, 14.79421, -5.23431, 7.89031, -15.31264], "stage:30233/0": [-1.43817, -15.80476, -11.17922, 5.82813, -2.58789, 2.40949], "stage:30251/3": [9.05506, -11.23808, -3.55696, -7.60604, -5.00111, 5.24882], "stage:30059/2": [-10.54013, -7.2696, -12.58465, 6.29898, -1.35754, 14.78627], "stage:30315/2": [11.43886, -4.0756, 5.12403, 1.66936, 16.20752, -20.71032], "stage:30200/2": [0.50935, -12.84355, 4.6562, -5.45896, -10.2539, 24.3352], "stage:30321/3": [12.09282, -15.38853, 3.4925, -7.49125, -14.26447, 1.95745], "stage:30112/0": [-6.66157, -8.13219, 13.05098, -3.15139, 9.85541, 2.94618], "stage:30039/0": [20.85372, -1.91401, -5.96813, 10.17815, -10.61607, 33.79406], "stage:30221/3": [3.93045, 1.61101, 2.70031, -11.112, -4.87716, -32.38449], "stage:30110/3": [2.18088, -11.89542, 13.16855, 3.18362, -5.72106, -0.64001], "stage:30323/0": [13.95051, -18.73035, 2.38339, 6.7023, -5.7699, 63.21282], "stage:30134/2": [-5.24516, 4.53668, 12.61432, -2.61703, -11.16394, -9.99719], "stage:30283/0": [-3.78109, -12.30197, 8.40065, -4.80099, -3.42828, -81.66893], "stage:30083/1": [3.89892, 9.08217, -5.99168, -0.96799, 1.93134, 21.50925], "stage:30191/3": [9.91557, 10.36646, 3.32872, -17.10514, 1.52517, 31.79665], "stage:30244/1": [11.22753, 0.13136, -3.53507, 3.26258, 15.52988, 35.00908], "stage:30104/2": [-26.3139, 8.38852, 1.19962, 0.87761, 15.79113, 22.71897], "stage:30316/3": [8.70313, -3.68495, -4.07253, 5.34183, -0.44907, -4.54593], "stage:30156/3": [8.80638, 5.12497, 1.39673, 11.63495, -10.24861, -13.53282], "stage:30124/2": [-0.50589, -6.39729, 12.92405, 7.06378, -9.38999, 19.31227], "stage:30133/1": [-11.8175, 19.55675, -2.11106, -11.03353, -6.5834, -3.97679], "stage:30014/1": [-17.11329, 12.48251, 16.65921, 6.19236, -4.59676, -25.19381], "stage:30113/1": [-1.50037, -12.16546, -5.19163, -7.39363, 1.58864, 7.33624], "stage:30077/0": [-3.33858, 8.75398, -8.67388, 3.5657, 10.7325, -1.12929], "stage:30293/0": [-2.57625, 1.88186, 2.76616, -3.60144, 8.06404, 18.54059], "stage:30120/3": [-27.23889, -6.12156, 4.45067, 18.563, -20.39546, 10.13884], "stage:30003/0": [10.21615, -7.79232, -0.52462, 1.33117, 2.12541, 6.34918], "stage:30044/0": [8.38127, -8.4836, 8.19103, -0.32429, -2.87387, 44.21141], "stage:30063/1": [-14.98248, 1.01061, -1.14566, -10.17606, 10.53293, -11.92467], "stage:30013/0": [-18.48827, -5.17308, -0.63091, -3.07307, 0.75265, -30.39685], "stage:30057/0": [-6.94674, 14.78293, 10.05074, 2.02429, 3.98602, 1.48656], "stage:30179/1": [-1.92274, 4.48461, 11.51804, -13.77948, -8.79828, 26.79491], "stage:30262/0": [2.59558, 23.33937, -8.73139, -3.93488, 3.52271, 29.84925], "stage:30102/1": [-7.94734, 10.43875, -0.01169, 1.81911, -2.77824, -10.52417], "stage:30153/1": [4.97831, -6.88837, -3.09091, -2.75956, 2.29037, 2.54141], "stage:30180/3": [1.20568, -8.86513, -8.72963, -3.32171, -5.58059, -12.44476], "stage:30152/0": [-11.49558, -5.63939, -20.36755, -2.81378, 3.18509, -35.86256], "stage:30086/0": [-8.68928, 1.56388, -10.9712, -0.65495, -1.49155, -19.26604], "stage:30073/2": [10.13067, -8.4734, 4.46252, 1.95393, -4.28422, -30.60891], "stage:30215/3": [11.063, 1.93452, -12.78314, -7.76439, 17.94298, 36.30937], "stage:30008/1": [6.3704, -9.10339, -10.40612, 2.45835, 8.14644, 20.00143], "stage:30327/0": [-18.78474, -5.80009, -12.25886, 3.12456, 0.45655, 15.20714], "stage:30324/2": [-4.35754, 22.35721, -20.2079, 0.18248, 22.95398, 61.81396], "stage:30128/2": [-2.7189, 18.13888, 4.08865, -11.49856, -0.37198, -8.71658], "stage:30200/3": [-2.4041, 12.2802, -17.42479, 7.14546, -7.15141, -0.31579], "stage:30288/1": [7.92885, -6.46716, -15.87695, -2.31998, 6.62868, 24.81223], "stage:30247/0": [-13.60051, -4.23758, -0.82786, -0.70832, 7.87779, 13.37745], "stage:30117/1": [-1.42157, -16.07279, 8.26394, 0.50834, -2.64761, 16.85939], "stage:30252/0": [-11.33772, 7.31949, -7.27039, -1.60876, 4.36997, -13.36733], "stage:30315/3": [-3.82877, -5.63143, -12.1757, 20.66956, -17.91422, -38.99141], "stage:30243/1": [9.75815, -7.95181, 2.38906, -11.92708, 16.77847, -43.5184], "stage:30325/3": [0.40406, -8.97107, -14.38347, 4.64169, -7.87191, -40.42472], "stage:30012/0": [-5.53222, -2.68366, -25.29252, 2.74278, 6.53708, 2.75158], "stage:30298/1": [7.27915, -16.79923, 3.67589, -0.75359, 17.81457, -67.26109], "stage:30098/2": [15.91875, 1.26259, -7.40258, -10.55915, 2.0249, -12.36514], "stage:30194/2": [-19.93995, 32.77204, 13.12521, -3.89441, -5.06757, 65.55653], "stage:30192/0": [-7.41079, 17.24357, -5.11562, -1.67286, 0.22115, -15.87237], "stage:30254/2": [14.79202, 5.10573, -14.81332, -1.20552, -3.10204, 20.916], "stage:30219/2": [-16.22005, -12.80082, 6.21747, 16.91242, 3.55529, -7.58483], "stage:30024/2": [-8.98388, 5.48414, -6.60438, 2.16815, -13.66593, 7.94845], "stage:30263/1": [-9.66267, 5.6748, -8.49655, 9.16315, 10.37518, 0.3609], "stage:30175/3": [-2.71747, 22.51635, 0.36869, -10.13045, 7.39355, 16.6381], "stage:30297/0": [-9.6921, 2.6845, 19.08888, -11.24219, 10.05526, -76.41231], "stage:30228/1": [-13.15835, 3.16971, -10.01086, -3.65105, -2.28684, -15.23206], "stage:30104/3": [17.23696, 6.09131, -11.11586, -9.56146, -2.48777, -43.947], "stage:30114/3": [21.33375, -22.52979, -7.31886, 11.23589, 9.39198, -18.71173], "stage:30289/2": [2.53858, -2.18973, 13.12196, -2.86119, 3.36741, 11.34555], "stage:30300/3": [16.16881, -20.89635, 2.34815, -10.34308, 4.25064, -8.89468], "stage:30304/2": [-2.1842, 9.79841, -25.07774, 12.51027, 7.35287, 45.91919], "stage:30265/3": [-12.18329, 7.03451, 10.18175, -1.19671, -1.87568, -7.82953], "stage:30270/3": [-5.86132, -21.53603, -13.50152, 16.46796, -2.16819, -34.16432], "stage:30278/1": [1.53965, 4.5986, -23.68452, -4.61458, 12.54557, -26.18528], "stage:30253/1": [-15.7964, -4.603, -8.68219, -0.22298, -0.77256, -54.39675], "stage:30096/0": [3.77272, 8.78032, -7.02323, 3.50193, -3.12957, 13.37982], "stage:30067/1": [-2.65619, 10.00091, -1.26603, 4.54665, -1.33553, -42.72135], "stage:30123/2": [-10.21044, 5.01453, -12.69949, 5.44252, 9.02348, 32.60872], "stage:30323/1": [-15.49856, 11.22377, 4.39585, 5.28841, 0.3333, 25.7125], "stage:30010/3": [-17.08899, 1.3453, -2.35373, 7.81137, -6.97303, 4.77759], "stage:30193/1": [5.86928, -13.03257, -1.1283, 3.13517, -1.22303, -25.50051], "stage:30319/2": [-7.1017, 2.84639, -3.06201, 6.50124, -2.58793, 13.71441], "stage:30267/0": [29.09033, -18.18727, 3.13907, -4.791, 10.45562, -59.32322], "stage:30230/3": [13.17612, 9.09666, 11.68555, 3.16164, -12.25362, 7.19627], "stage:30235/3": [-12.66316, 15.28061, -7.16437, 0.68256, 6.34324, -18.97332], "stage:30188/1": [-0.19555, 15.03398, -3.23299, -1.52458, 7.43952, -18.81449], "stage:30082/1": [0.5417, 1.96146, 10.59716, 2.58856, -4.47929, 8.78914], "stage:30248/1": [5.63967, 11.70028, -9.24013, -11.04934, -0.30996, -82.1201], "stage:30207/0": [1.90878, -0.3003, -7.24241, 1.79257, 2.24774, -23.20447], "stage:30294/2": [-11.32137, 4.63373, -6.50325, 6.17451, 7.10998, 24.57974], "stage:30234/2": [6.30742, 4.4852, 5.25345, -7.33397, -0.37049, -51.2538], "stage:30160/3": [-8.22085, -13.4788, 7.86014, 1.27829, 0.58792, -54.19522], "stage:30087/1": [-5.37744, -9.86265, -4.58802, 25.08325, 3.17133, -0.68874], "stage:30064/3": [6.22627, -3.58486, 0.32402, -3.08186, 5.27882, -6.49365], "stage:30168/1": [7.24995, 4.31336, -9.95657, -4.6913, 1.05165, 28.79466], "stage:30217/0": [11.53656, -4.42174, -10.74757, 4.4579, -1.15698, 2.18696], "stage:30148/1": [-9.81059, 7.36119, -0.3251, 8.99722, 5.54454, 20.10866], "stage:30029/2": [10.12258, 3.12743, -38.70171, 12.22457, 6.19918, -25.73783], "stage:30158/1": [-1.68192, -11.95798, 1.53251, -2.93661, -2.30259, -29.98826], "stage:30237/0": [-14.54987, -11.46158, -5.36424, 5.08404, 8.15452, -34.22017], "stage:30259/2": [-4.61594, -5.98306, -9.03948, 1.32099, 10.41338, -23.68729], "stage:30275/3": [8.26477, -4.86914, -4.68491, -0.49404, 0.65846, -28.77813], "stage:30101/0": [-11.31151, 16.6649, -10.24692, -0.29059, 3.93744, -12.01148], "stage:30198/1": [-1.68774, 9.5074, -4.87638, -5.59709, -11.70339, -15.98749], "stage:30083/2": [-14.79319, 13.66118, -10.02346, -3.99976, 0.2643, -30.41637], "stage:30139/3": [-10.70073, 0.31486, -0.75027, 6.78994, 3.13212, 27.53188], "stage:30307/0": [-16.22939, 12.37929, 0.30416, -3.46458, -14.95493, -23.25495], "stage:30264/2": [-16.38842, 15.342, 2.2538, 10.21801, 0.95247, -18.02717], "stage:30019/2": [-20.98965, 2.02564, -18.6803, -7.50953, -3.34157, -26.74367], "stage:30268/1": [-20.75187, -5.40822, -2.16712, 14.31497, 3.27517, 31.84837], "stage:30137/1": [-16.42119, 5.90351, -0.98489, -2.68398, -8.39816, -41.32206], "stage:30212/0": [16.63075, -9.62739, 2.92765, 2.32928, -9.34031, 5.95882], "stage:30309/2": [-14.06465, 5.15216, 2.21689, 6.23848, 2.42457, -21.90395], "stage:30314/2": [-0.97885, 0.07371, 4.29201, -19.8225, -3.54198, -43.18034], "stage:30318/1": [-8.97278, -8.51742, 3.09295, -3.68764, 10.94165, -4.41745], "stage:30054/3": [-1.18368, 18.15354, -2.4973, -8.29141, -6.40933, -21.07136], "stage:30030/3": [-13.86077, 10.10495, -7.638, -15.92941, 6.84166, -38.46214], "stage:30052/1": [-5.59276, 11.90393, 9.77834, -12.00522, -0.36315, -8.53], "stage:30238/1": [-10.09882, 18.73707, -7.79202, -5.44113, -16.31233, 22.68978], "stage:30182/0": [-1.66475, 17.20704, 1.4303, -1.1364, -5.85537, -18.18015], "stage:30089/3": [-24.63711, 14.05526, 5.55802, 6.59132, -12.9393, -21.54114], "stage:30036/3": [-7.55153, -638e-5, -1.40459, -3.65863, 3.39192, -33.78854], "stage:30131/0": [-18.11632, 8.17679, -6.43504, 13.63566, -6.04418, -13.83331], "stage:30308/1": [-5.49567, 7.49918, 9.65441, 4.64216, -4.38576, 24.3056], "stage:30014/2": [11.61078, 4.7135, -11.98687, -1.54254, 6.48783, 11.94691], "stage:30242/0": [-4.42727, 18.36854, -6.21493, -7.00721, -4.85058, -34.23113], "stage:30059/3": [7.07945, 4.48402, -9.63334, -6.36522, 4.44901, -21.6448], "stage:30142/1": [11.99107, -0.89956, 0.70819, -6.1534, 7.55148, 52.97303], "stage:30258/1": [-1.53884, 33.81541, -6.42802, -4.46496, -15.12679, 27.06369], "stage:30124/3": [26.78282, -11.71305, -1.73218, -3.60623, -1.42009, -16.77719], "stage:30129/3": [9.45873, -10.87143, 0.46289, -1.61788, 9.1418, -38.31432], "stage:30250/3": [-8.55728, 4.10474, 6.53836, -4.10542, 0.15838, 53.15362], "stage:30076/0": [-6.20277, 7.98107, 0.31217, 6.36003, 3.16338, -21.34727], "stage:30084/3": [-10.5821, 6.69123, 2.03566, 3.20872, 2.36582, -15.63181], "stage:30272/0": [-18.1769, 0.06168, -14.48226, 6.4553, 5.58036, -4.89185], "stage:30150/3": [17.25387, -7.33629, 5.55014, -8.18486, -0.46963, -16.48391], "stage:30032/0": [0.10548, 16.7429, -3.63057, -11.05493, 3.27703, 44.60606], "stage:30199/2": [-20.29107, 1.93967, -14.94161, 17.42935, 7.95125, 29.3901], "stage:30189/2": [-14.27422, 2.97179, -6.74157, -9.31351, -4.5602, -24.12079], "stage:30284/2": [-1.10251, 8.9909, -19.79164, 5.71271, -12.8146, -34.34138], "stage:30045/2": [-15.58931, 16.33487, -12.78101, -4.14797, -6.65836, 4.60076], "stage:30058/2": [-4.62085, -4.27363, 0.24506, 0.35717, -8.74466, -32.4495], "stage:30108/2": [11.61041, 4.05349, -2.90215, 1.36918, 0.16278, 12.52357], "stage:30057/1": [3.14634, -10.09727, -6.16133, -0.94096, 5.11282, -21.46892], "stage:30079/3": [7.56744, -9.18252, -11.5312, -0.87555, 7.89197, -3.92926], "stage:30320/3": [2.46461, 3.41185, -4.68935, -10.91274, -3.18666, 19.82158], "stage:30111/0": [-0.81385, 1.65075, 7.24024, 2.23447, 7.20471, 48.02589], "stage:30164/2": [15.83131, 0.8323, -4.56993, -13.61784, -0.78225, -48.12097], "stage:30013/1": [-11.05431, 6.05692, -4.6468, 9.19486, 0.88543, 37.22996], "stage:30277/0": [0.10573, -1.11795, -6.7571, 3.81572, 3.98692, -46.55681], "stage:30122/1": [-41.31087, -1.26193, 5.28566, 13.78873, -4.35312, 51.33818], "stage:30061/0": [10.00001, -11.96594, -6.25019, -0.14692, 17.18176, -2.50483], "stage:30062/1": [14.04395, -9.96041, 10.21344, 3.46122, -5.0899, 16.5163], "stage:30257/0": [8.91487, 3.56703, 6.87302, -3.87256, 2.72942, -32.77476], "stage:30202/0": [2.50507, -8.18333, 4.18387, -1.2542, 4.84103, -16.43836], "stage:30147/0": [-8.75751, -0.42438, -15.85675, 4.41822, 13.61611, 28.16876], "stage:30177/0": [-10.07858, 5.42179, -13.57422, 0.83097, -8.54998, -55.78241], "stage:30071/0": [13.63601, 9.28258, 10.18801, 9.32348, -17.22445, -10.18783], "stage:30002/0": [2.84253, -15.97047, -2.82462, 13.44087, 11.29214, 4.80373], "stage:30233/1": [-10.77738, 2.2158, 1.1156, 1.64994, 3.19354, -33.32959], "stage:30023/1": [-0.44217, -0.12713, -13.61313, 12.24377, -5.02726, 12.60925], "stage:30178/1": [-2.72554, 12.33552, 10.92727, -0.78864, -3.94622, 45.2457], "stage:30229/2": [8.06633, 0.5665, -6.55508, -1.49232, 3.79332, 7.25124], "stage:30149/2": [-20.11635, 18.63504, -15.70602, -1.06399, 16.90453, 5.38327], "stage:30154/2": [6.94808, -8.92085, 7.30907, -0.40127, -6.08703, -34.8024], "stage:30119/3": [-10.64551, 13.201, 6.91986, -11.85184, 9.15556, -28.29443], "stage:30088/2": [5.75376, -1.72906, 2.19834, -7.64019, -4.51566, -22.43803], "stage:30112/1": [-0.47034, 1.4696, -4.10189, -2.10091, -10.7947, 19.92879], "stage:30009/2": [5.21393, 5.28726, 8.4595, 3.44686, -4.97936, 60.99016], "stage:30224/2": [0.33604, 6.58229, -15.28581, 4.36859, 7.03263, -35.16693], "stage:30078/2": [-18.39741, 6.4146, 2.22886, 0.83557, 9.89749, -47.58846], "stage:30220/3": [3.50964, -7.96138, -12.22075, -0.99696, -1.2106, 17.64532], "stage:30282/0": [-29.24037, 14.472, -6.86195, 3.42089, 0.6273, -9.47049], "stage:30255/3": [9.99153, -10.72115, -12.30401, -8.35357, -1.17906, -19.97243], "stage:30027/0": [-10.43939, 23.64056, -16.23464, 4.44202, -7.30687, -15.02154], "stage:30093/2": [-20.69803, 8.10335, 2.00945, 6.54687, -17.96805, 9.01791], "stage:30244/2": [7.69386, 7.75015, -10.45861, -2.79284, -2.67743, 31.45656], "stage:30038/0": [12.74531, -15.98341, 1.5902, 8.64289, -10.47605, 5.30967], "stage:30141/0": [-43.97478, 11.02109, -15.51598, 19.55917, 8.27143, -13.17216], "stage:30204/2": [-9.58311, 7.24178, -12.95343, 8.10946, 0.31336, 31.01421], "stage:30162/0": [5.08257, -6.04965, 4.7591, 3.69014, -9.37364, -64.22372], "stage:30223/1": [12.62059, -0.83644, -6.17977, -7.72995, -3.61287, -53.6598], "stage:30213/1": [-1.57598, 8.28228, 10.86856, -12.489, -5.76815, -16.0625], "stage:30069/3": [5.65128, 1.25338, 0.35586, 8.99822, 1.63214, 37.6367], "stage:30118/2": [1.7069, -6.66748, -9.83594, -0.09778, -10.07171, 28.49822], "stage:30205/3": [-2.93334, -16.90333, 9.49502, 0.3427, -3.10254, -21.33951], "stage:30197/0": [7.9747, -3.90453, 3.49735, -0.85822, 0.87884, 24.29363], "stage:30133/2": [-6.77665, 16.96896, 5.8081, 3.65199, 1.31213, 12.46172], "stage:30313/1": [1.5186, 2.484, -20.55337, 10.2148, 10.73321, -3.7108], "stage:30167/0": [22.39652, -4.61926, 15.62182, 4.38278, -3.0786, -1.46308], "stage:30203/1": [-4.87141, -6.07376, 0.64836, 8.25021, 8.82004, 2.45576], "stage:30048/0": [-30.41212, 2.89769, 5.12034, -7.05483, -4.17909, -6.99067], "stage:30046/3": [-5.09625, -0.61729, -5.08983, 4.4149, 8.66891, -51.93435], "stage:30317/0": [8.15183, -12.27869, 15.7858, 5.95816, 2.65967, -66.77935], "stage:30285/3": [-10.96236, 4.22548, -13.04296, 8.0576, -26.00801, -30.34119], "stage:30063/2": [16.40703, 16.01193, -14.63624, -6.27278, 6.57732, 34.45532], "stage:30240/3": [-5.21055, 4.99316, -0.66875, 4.26773, 1.14913, -32.81178], "stage:30312/0": [-39.12581, 1.82968, 3.10798, -6.40508, 11.85725, -74.41683], "stage:30274/2": [-18.68747, 30.38244, -28.25052, 12.21975, -2.88052, 47.6337], "stage:30209/2": [-6.62009, 27.49314, -16.18599, 2.10712, 6.18659, -3.95937], "stage:30072/1": [6.68875, -20.63814, 1.39858, 9.53213, -7.22727, -18.40725], "stage:30174/2": [3.89923, 10.0443, -2.00078, 11.81783, 5.86158, 32.14048], "stage:30121/0": [-0.83617, -2.22379, 7.43657, -13.21357, 11.23299, -31.33651], "stage:30283/1": [16.79398, 6.17456, 3.96634, 0.75109, 3.10767, -56.6685], "stage:30299/2": [3.79163, -3.38202, 7.84967, -1.30114, 2.67287, -17.72673], "stage:30173/1": [-35.54393, 8.99959, -1.73333, 13.17018, -0.28608, -15.311], "stage:30099/3": [10.08832, -1.33307, 4.89093, 8.0751, -6.37776, -28.06046], "stage:30303/1": [20.25006, -8.70992, -6.19419, 6.13396, 1.47113, 38.14437], "stage:30293/1": [-26.84468, 1.61045, -5.10499, 20.31488, -6.29941, 11.54545], "stage:30169/2": [-10.61852, 7.28176, -6.7993, -0.67348, 3.38841, 29.28083], "stage:30239/2": [-34.32135, 10.09443, -4.9439, 11.45974, 7.91175, 10.20312], "stage:30094/3": [-23.41197, 13.81042, -20.92413, 10.71873, 6.00211, -37.44393], "stage:30190/3": [21.05391, -8.5151, 1.4227, -16.63707, 3.59171, 9.18216], "stage:30004/2": [-4.05276, -1.11692, -15.10487, 5.84135, 9.53454, 21.5399], "stage:30126/0": [-13.47038, 23.84128, -1.74631, -7.47711, -5.19279, -35.94558], "stage:30143/2": [2.08385, -19.0637, -11.60129, 3.31167, -7.05216, -34.51348], "stage:30260/3": [-22.2824, -10.97693, -13.79843, 5.96988, 16.46594, 20.47247], "stage:30170/3": [-18.41917, 3.77714, -4.66159, 16.9263, -5.96121, 28.9925], "stage:30106/0": [-5.60236, -16.87196, -4.47165, -8.28764, 14.79672, 2.85383], "stage:30116/0": [-20.72774, 5.55717, -4.45208, 10.65792, -11.32698, -3.63588], "stage:30187/0": [-24.9694, -0.59172, 0.20706, 13.40016, -7.29987, -6.53895], "stage:30172/0": [12.62896, -4.45729, -5.88195, 19.19276, -2.85543, -21.96786], "stage:30210/3": [1.09348, 9.74283, -19.14173, -7.8664, -6.51242, 6.10988], "stage:30015/3": [17.33968, -7.62554, -0.93905, -9.98845, -2.63175, -25.98435], "stage:30020/3": [-18.82978, 16.37976, -15.2049, 8.22454, 11.90915, 30.2573], "stage:30044/1": [5.89372, -7.29297, 12.23599, -2.35339, -1.49626, 11.88313], "stage:30322/0": [-11.30519, -2.04922, 12.25721, -1.64147, 3.02778, -30.2212], "stage:30043/0": [10.45993, -19.25364, -2.39223, 0.78314, -4.48793, -24.38428], "stage:30041/3": [8.57079, 8.68842, 7.3072, -1.18869, -7.82714, 14.0563], "stage:30066/0": [-25.6793, 14.68607, -20.35999, 16.53114, -1.44725, 8.43646], "stage:30159/2": [-0.92969, -1.19103, -0.87699, 4.14577, 0.44541, -6.02901], "stage:30138/2": [-12.16572, 3.76987, 15.05101, -0.31844, -11.67674, 15.29434], "stage:30184/2": [-17.38455, -2.7692, 4.23681, 2.24337, -10.13046, -50.29504], "stage:30134/3": [0.13079, 3.89759, 2.29863, 3.97018, -0.43092, -20.32718], "stage:30295/3": [6.1368, -0.28107, -2.03556, -2.47888, 8.40261, 0.37962], "stage:30103/2": [-18.00359, 5.71992, 11.86005, -0.01323, -13.45014, -2.81621], "stage:30222/0": [-14.48909, 6.52037, -8.36647, 1.32186, 9.37882, -3.99632], "stage:30109/3": [-12.90734, 3.45604, -2.71724, -0.51351, 4.89195, -30.73849], "stage:30028/1": [-15.81801, 1.33782, 9.18405, 14.10037, -5.87621, -37.56534], "stage:30165/3": [9.90901, -8.08697, -6.0948, -0.98057, 11.29856, 0.80412], "stage:30280/3": [2.38231, 6.42722, -2.99804, -4.57928, -5.23503, 5.78411], "stage:30092/1": [-11.40776, 4.50002, -1.81112, -10.66356, 1.74307, 3.28294], "stage:30292/0": [12.56749, -12.72788, 27.54939, 1.9391, -18.07031, -13.24798], "stage:30025/3": [-14.41437, -4.14947, 2.22964, -0.13001, -0.07636, -22.5507], "stage:30196/0": [1.7721, 8.0398, 2.53139, -7.2773, -9.60617, -18.18963], "stage:30060/0": [9.24549, -11.5093, 0.87839, 0.41454, 21.65473, 34.63635], "stage:30115/0": [4.2541, -9.88028, 15.56822, -24.89504, -6.52107, -41.45293], "stage:30266/0": [-18.11176, -0.52098, -14.25932, 10.35851, -0.07937, 16.02488], "stage:30228/2": [-5.79092, -10.26746, 1.81857, -1.63078, 8.16923, -40.92579], "stage:30086/1": [11.70889, -23.23411, 14.10803, -2.04312, 2.20652, 1.16194], "stage:30029/3": [-9.92267, -11.17722, 16.25191, -4.72987, 4.67161, 7.16628], "stage:30038/1": [-12.21292, 3.59547, -7.8779, 8.69582, 2.73164, -48.35245], "stage:30204/3": [-7.37258, -1.88309, -5.96318, -15.53198, -0.52101, -14.15963], "stage:30083/3": [-2.27039, -6.54852, -1.48741, 3.29541, 4.20317, 7.57567], "stage:30168/2": [-9.5341, 8.37556, 15.69009, -0.84104, -4.65613, -33.49489], "stage:30176/0": [11.18394, -14.90484, 2.4726, -1.86771, 9.88155, -23.54123], "stage:30022/1": [-9.52363, 13.99118, -0.348, 2.82081, -0.81365, 60.05195], "stage:30121/1": [-3.59818, -0.78678, 19.49746, -5.7782, -7.74587, -69.357], "stage:30092/2": [-11.75583, -7.04277, 14.74809, 7.73368, 8.99898, -39.51873], "stage:30184/3": [31.35985, 5.3292, 21.1058, -3.66244, -11.97455, -4.33887], "stage:30063/3": [-12.16677, -6.88264, -1.46096, -6.39317, -17.63288, -44.55452], "stage:30130/0": [6.07256, 7.31133, -7.39965, -7.02839, -3.85333, -55.62435], "stage:30100/0": [-16.89022, 1.62715, -12.39414, 7.48383, -1.87635, -12.22726], "stage:30108/3": [-8.15642, 2.8918, 2.53075, 2.7563, -16.69641, -23.08702], "stage:30236/0": [24.2598, 8.36605, 18.61309, -8.35928, -1.23228, -6.32492], "stage:30055/0": [-12.61946, -17.07197, 4.76007, 1.23415, 6.11013, -20.82459], "stage:30116/1": [-9.58563, -0.42583, 8.57529, -2.35632, 22.00909, 33.42467], "stage:30306/0": [3.47493, -27.07167, 4.12368, -5.97023, 20.60428, -51.29225], "stage:30157/1": [19.43948, -15.81186, 10.4588, -5.0166, -10.67378, -17.80342], "stage:30107/2": [-2.51299, -7.53414, 5.2501, -6.93137, 3.89543, -26.98417], "stage:30048/2": [5.35028, 5.35281, 7.67883, -8.70539, 10.44973, 11.67361], "stage:30072/3": [-37.02718, 25.76396, 24.62807, -1.99514, 6.90042, -51.34909], "stage:30094/0": [1.2638, 3.2872, 11.59321, -7.72995, 0.49024, -39.13899], "stage:30288/3": [-7.66297, 20.20931, -2.51567, 3.54595, -5.58421, -49.74869], "stage:30225/0": [-5.23638, 1.67532, -4.67484, -0.36848, 2.0628, -24.14569], "stage:30258/3": [-12.58232, -10.29141, 3.22128, 3.04132, 2.11965, -60.97473], "stage:30060/1": [2.32546, 1.68926, 1.11788, -11.96852, 1.94794, -41.25931], "stage:30220/0": [-10.47532, 3.06775, -9.26352, -11.04218, 5.94717, -94.57965], "stage:30065/1": [-4.57344, 7.54782, -10.87739, -6.31774, 2.87268, -28.24478], "stage:30109/0": [-12.57545, -2.73157, 7.63926, -5.93006, -12.05116, -56.22164], "stage:30325/0": [5.03093, 6.72417, 14.16862, -16.08391, 5.66819, -19.25982], "stage:30231/1": [-1.84162, -9.49266, -10.70982, 2.84142, 5.27366, -21.69868], "stage:30252/2": [8.48343, 7.49507, 9.86143, -13.25031, -1.39427, -40.99969], "stage:30076/2": [-16.49592, -1.38401, -12.51196, 7.54073, 6.48793, -7.33396], "stage:30270/0": [-23.68463, 25.2527, 5.98385, -2.85769, -3.62815, 20.00418], "stage:30263/3": [-5.82993, -7.60137, -4.27985, -3.11815, 5.53767, 12.85427], "stage:30077/3": [0.40591, -2.39475, 6.90884, -9.72925, -6.44596, -10.0089], "stage:30056/2": [-6.24647, 4.9423, 6.34524, 0.61911, 4.44996, -66.15779], "stage:30131/2": [-8.26469, 8.88543, -3.79372, -0.48772, 3.75433, -14.28967], "stage:30005/0": [-0.01426, -5.07317, 11.54511, 0.01792, -2.38242, 2.53054], "stage:30032/2": [-8.60806, 7.0012, -0.01491, 12.26577, -3.7823, -13.33057], "stage:30107/3": [1.62696, 14.03522, 3.83083, 6.39144, -6.3299, 9.6304], "stage:30062/3": [-17.12496, 15.42323, -3.60174, 1.75367, 0.12178, -20.75987], "stage:30079/0": [-24.96154, -1.65545, 7.50611, 10.74544, -3.95053, -15.36292], "stage:30185/0": [-13.22254, 17.96276, -11.15194, 7.42929, -1.93835, -12.98063], "stage:30106/2": [-18.79537, 1.15845, 7.88794, 10.55058, -4.05592, -39.74379], "stage:30303/3": [8.46836, -12.21925, -1.75455, -5.40014, 10.62733, -9.55642], "stage:30186/1": [2.61252, 2.66997, 6.79274, 14.47258, -1.67284, 23.9331], "stage:30315/0": [5.85191, 4.63202, -1.30358, -1.10948, -0.85723, -19.57035], "stage:30136/2": [-10.06036, 6.08622, 11.64718, -12.77683, -13.46538, -58.37057], "stage:30002/2": [-12.14831, 2.54111, 3.51737, -4.07751, -9.53991, -50.80258], "stage:30301/2": [9.32103, -19.48685, 1.26445, -3.26592, -7.63851, 32.27183], "stage:30164/0": [-8.18815, 3.40804, -15.05208, -1.57071, 1.9696, 16.39523], "stage:30145/1": [6.06856, 14.9742, 658e-5, -7.91902, -3.87921, -4.42543], "stage:30227/3": [33.1892, -2.84712, 0.10938, -10.04604, -5.2369, 57.3345], "stage:30279/0": [17.22906, -7.13775, -14.69777, -9.7216, 2.27194, 5.61022], "stage:30094/1": [6.5941, 2.71404, 2.89805, -24.13852, 3.76212, 13.42095], "stage:30016/2": [8.96632, -1.66261, -10.05207, -1.69752, 8.34329, 38.59379], "stage:30214/0": [-4.30456, -0.86888, -13.78042, -4.0108, 7.42808, 29.27318], "stage:30154/0": [-1.05068, 1.75238, -15.07132, 4.4269, -0.55473, 20.82287], "stage:30024/0": [11.32827, -2.82929, -18.51167, -2.94002, 12.69996, 44.31449], "stage:30195/1": [12.89197, -11.28253, -0.27594, 3.88421, 1.89069, 1.09843], "stage:30123/0": [5.34836, 2.10795, 8.43565, 7.29712, 4.42157, -3.17697], "stage:30055/2": [16.28502, 0.32838, 8.95311, 1.14717, 2.34173, 11.15062], "stage:30179/0": [3.388, -3.16659, 7.48246, -0.38882, -7.98175, 20.35902], "stage:30262/3": [19.41758, -29.88938, 0.88941, -0.66683, 6.0334, 14.48053], "stage:30047/2": [8.18334, -6.24102, -15.93581, 1.6542, 16.83232, 56.09043], "stage:30246/2": [-0.17616, 3.88604, 17.08154, -7.68643, 9.00472, 23.06795], "Stamina:5": [-43.33727, 44.23458, -44.23977, 12.01806, -20.86371, 23.13226], "Stamina/lb1:5": [-32.84844, -33.3998, -2.49805, -3.43978, -13.58135, 54.87808], "Stamina/lb2:5": [-0.61918, 8.02176, -6.86761, -7.8921, 4.79955, -39.32047], "stage:30325/1": [2.7294, -2.25536, 1.72597, -15.10274, -4.29887, 35.28827], "stage:30017/3": [-23.03113, 17.21168, 7.03548, -0.03941, 3.09472, 8.74291], "stage:30093/0": [8.0086, -2.87151, 2.63805, -6.59406, 11.70813, 21.8791], "stage:30076/3": [1.65199, -16.93175, 6.78248, -4.17808, 4.11007, -19.94848], "stage:30131/3": [-5.0913, -2.26581, 2.96413, 4.66349, 1.0373, 9.65714], "stage:30225/2": [7.0383, 1.68389, 4.54575, -4.11888, 4.58422, 46.13587], "stage:30209/1": [11.78114, -14.6428, 3.62831, 1.65359, -4.02874, -37.42565], "stage:30082/0": [-2.67104, -15.25003, -3.44687, -1.35399, 17.21097, -21.1957], "stage:30269/1": [10.87063, -20.45443, 6.97254, -0.96501, -3.32778, -12.26979], "stage:30034/1": [-9.26179, 0.50608, 16.44152, -3.8658, -5.09374, 24.71607], "stage:30224/1": [-1.3883, -8.27959, 5.12647, -0.378, -3.79294, 42.34706], "stage:30181/3": [1.75099, -4.82495, 2.39587, 16.71482, -1.68645, 41.16711], "stage:30263/0": [-14.69484, 1.67897, 3.95804, 1.46045, -10.05537, -33.19354], "stage:30033/0": [5.65805, -2.70731, 1.92555, -4.81598, -6.36419, 14.9028], "stage:30114/2": [-3.10842, 1.9246, 5.74241, -5.04289, -6.74861, 3.6873], "stage:30265/2": [-25.48059, -8.41012, -19.94308, -3.68329, -3.43611, -22.08422], "stage:30246/3": [9.42827, -17.09682, -0.15885, 5.32936, 0.09727, 18.644], "stage:30132/0": [13.45088, 8.91856, -7.66298, -0.98663, -5.41969, 2.13151], "stage:30145/2": [-1.23774, -16.28676, 3.32165, -7.16382, 0.91431, 20.62208], "stage:30037/3": [-2.27123, -11.11862, 8.901, 2.06952, -9.99632, 7.63046], "stage:30310/2": [-6.02029, 4.41973, 19.89136, 14.8923, -5.31717, 25.65813], "stage:30008/0": [3.32807, 1.31414, 12.52348, 15.46054, 3.99254, 41.86706], "stage:30170/2": [16.26408, -18.51669, 4.22536, -7.06105, -10.85525, 21.91105], "stage:30206/3": [-14.52303, 4.50853, 6.90142, 9.03951, -11.0659, 17.44757], "stage:30204/1": [5.70405, -22.96931, 21.84836, 0.26914, -19.79011, -26.1072], "stage:30030/2": [7.56033, -7.24053, 0.47325, 3.07169, 7.72631, 24.74417], "stage:30028/0": [-11.15725, 3.61121, -3.67369, 2.17386, -7.82163, 21.52653], "stage:30238/0": [6.12254, -10.13375, -5.4558, 12.18389, -9.24643, 18.27443], "stage:30299/1": [5.01672, 10.9667, -5.22965, 8.62741, -4.13204, 22.28221], "stage:30159/1": [-12.91783, 13.05654, 8.07552, 10.04622, -1.81549, 40.10836], "stage:30198/0": [-1.94943, -8.25925, 1.20807, -2.57734, -8.64975, -82.88253], "stage:30183/0": [1.41666, -9.769, 7.16815, 2.0531, 2.78691, 40.31312], "stage:30190/2": [-3.23215, -11.69872, 4.55699, 6.22221, 6.02939, -6.55707], "stage:30146/3": [-5.80468, -2.83796, 11.51342, -4.32694, -11.53378, -8.60832], "stage:30125/3": [0.09866, 3.99617, -3.57413, 3.75678, 2.60369, -16.16567], "stage:30062/0": [7.84679, 3.57845, -13.06922, -1.65448, -1.22835, -6.40271], "stage:30148/0": [-20.55962, 5.69937, 5.48137, -0.03888, -3.91656, 30.86647], "stage:30235/2": [12.23257, -12.30139, 7.33793, -15.02738, -9.34472, 3.71412], "stage:30055/3": [-1.75135, -4.85807, 9.3068, -4.57934, -17.19661, 2.08384], "stage:30072/0": [27.18892, -5.90234, -2.54775, -2.64858, -2.6963, -10.01518], "stage:30225/3": [-16.80509, -0.59455, -0.057, 4.98006, -16.41746, -67.92045], "stage:30249/2": [-7.91111, 2.14127, -4.16132, 5.01017, -2.93243, -9.40459], "stage:30185/3": [4.97137, -9.40085, -13.90697, 4.93959, 14.49989, -33.7697], "stage:30214/2": [2.56989, -8.79021, 6.81823, 5.04303, -4.01215, -19.08335], "stage:30097/1": [-5.93295, 11.76897, -1.29858, -0.49534, 14.59493, 54.23764], "stage:30208/1": [-7.93169, 4.97863, 6.83509, -10.47071, -4.59552, -54.61462], "stage:30132/1": [-12.02403, -3.98509, -5.87177, 5.46222, 0.45147, 12.96315], "stage:30039/1": [-6.66273, 28.63405, -8.99065, -3.43231, -6.69124, 7.88275], "stage:30302/0": [-3.76954, 8.7969, -0.25545, -8.17252, 4.87325, 25.13199], "stage:30056/0": [4.86855, -1.56338, 0.74922, -5.5573, 4.76903, 12.34054], "stage:30074/3": [-5.00102, 3.8207, -4.64806, 8.24108, -2.47168, 4.25743], "stage:30310/3": [-17.25201, -12.89063, -9.45369, -12.94436, 3.04331, -28.05575], "stage:30091/0": [3.46419, -11.07214, 13.17308, 7.90287, -0.25919, 1.27678], "stage:30195/3": [-21.87311, 10.33487, 6.31149, -2.24024, -2.21572, 1.42568], "stage:30136/0": [-3.17467, 1.56095, 3.56335, -12.93456, -7.05308, -58.1847], "stage:30269/2": [-8.78285, -5.53702, 0.24268, -4.77467, -1.59228, 12.24096], "stage:30007/0": [-2.93637, -4.16197, -5.82893, 3.85759, -5.40826, 9.86372], "stage:30053/2": [-6.11638, 4.57129, -4.89874, 7.74256, 1.89244, 58.39055], "stage:30127/1": [20.57292, -14.94503, -4.41211, -0.25453, -8.97066, -27.65113], "stage:30034/2": [3.4971, 1.62555, -1.58274, 5.39865, -11.04444, 7.38958], "stage:30040/2": [-18.23046, 7.14714, 1.25913, -0.8644, -1.25786, -19.39361], "stage:30273/1": [0.86611, 11.85937, -2.38283, 6.40471, -10.00999, 8.22759], "Power:5": [-30.01565, 18.96917, -35.04604, -21.67591, 25.51244, 129.87262], "stage:30113/2": [1.68353, -1.68383, -21.23725, 20.2309, 6.93203, 50.65121], "stage:30157/0": [6.63096, 0.68473, 3.73433, 2.071, 7.00359, -27.94768], "stage:30227/0": [-38.44636, 1.01509, -2.85172, 22.76142, 1.86658, -25.54181], "stage:30017/0": [7.55924, -19.22706, 6.64367, 6.86781, -5.4141, 0.02322], "stage:30155/3": [-5.35846, 23.85976, -0.19515, 7.18901, -10.86302, 15.22122], "stage:30003/1": [-1.64368, 17.75655, -13.94156, -3.33412, -2.58338, 6.61413], "stage:30279/2": [-28.2391, 17.11978, -19.80392, 21.34586, -4.67412, 6.99905], "stage:30077/1": [11.46188, -4.62458, 3.4556, -2.07112, -7.73258, -9.21603], "stage:30245/3": [-1.73079, -17.30424, 1.31539, 4.76583, -7.80844, -8.89431], "stage:30068/2": [-18.02471, 9.24486, -3.18437, 10.16046, -12.34935, -1.5865], "stage:30232/0": [3.94274, -3.13943, -5.71664, 8.17043, 0.22275, -46.08908], "stage:30179/2": [-4.49434, -3.64925, -10.53556, 2.42741, 3.49654, -21.01129], "stage:30183/1": [-6.18687, 9.32743, 0.20545, -4.25919, -10.35088, -45.78998], "stage:30082/2": [-0.48867, 5.62712, 5.12266, -2.99928, -1.89669, -15.28739], "stage:30263/2": [-5.98622, 7.16523, 8.82354, 0.90454, -4.17155, -62.18994], "stage:30193/2": [11.22223, -5.07293, 0.91836, -1.94955, 1.16021, 11.23558], "Stamina/lb3:5": [31.03552, -52.16301, 3.34668, 1.34972, -43.15834, -33.1545], "stage:30309/3": [-1.45982, 3.32957, 17.63202, -10.58909, -4.50346, -17.36742], "Guts:5": [-10.39123, -67.40313, 7.074, -12.66587, 26.57805, -88.98578], "stage:30262/1": [-26.05521, 27.89444, -6.94406, 5.25026, -17.30137, -82.09787], "stage:30001/0": [17.63268, 10.31187, 2.63407, -15.0697, 0.15252, -17.40395], "stage:30219/3": [-4.20044, 5.26667, -5.53399, 6.30037, -17.75129, -54.32622], "stage:30010/0": [6.54287, -4.37436, -8.41659, -3.06299, 11.68557, 0.35354], "Wit:5": [4.99244, -20.99242, 4.54304, -32.13625, -73.32856, -18.5418], "stage:30256/1": [16.52651, -11.21088, 20.09388, -3.49235, -19.17659, 4.04177], "stage:30020/0": [-4.76632, -6.45591, 1.67787, -6.62931, 2.5455, -67.26023], "stage:30001/1": [-0.31957, -0.73441, 3.61678, 3.91797, -6.64818, -2.6977], "Speed:6": [-48.42834, -27.22494, -5.56358, -33.80623, -47.44793, -56.66965], "Speed/lb1:6": [-21.71493, -47.10199, -7.03798, -28.34424, -17.57815, 4.19739], "Speed/lb2:6": [-8.73428, -16.75532, 9.07306, -8.95349, -10.6631, 15.8791], "stage:30147/2": [6.53209, 2.53451, 3.37305, -6.81728, -11.25719, -58.38425], "stage:30105/1": [-14.40283, 6.9538, -0.92022, -5.29957, 7.13478, -25.44697], "stage:30284/0": [14.84414, -6.88022, 9.64561, -11.54869, 11.59043, 36.51432], "stage:30294/0": [12.07634, -18.10195, -1.0065, 4.62103, -4.24574, -26.24575], "stage:30070/2": [7.09494, -16.60143, 1.1599, -18.59068, -4.10499, -19.81321], "stage:30106/3": [20.17169, 1.5364, -5.35332, 5.4181, -1.83728, 46.21153], "stage:30171/2": [18.74395, 4.07335, -4.22335, 4.14371, 5.77185, 68.62423], "stage:30016/3": [-16.92259, 8.55127, 10.37186, 4.41647, -14.79397, -37.76405], "stage:30325/2": [-15.72, -11.67122, -6.24796, 3.92805, 10.87594, -25.34363], "stage:30236/3": [4.1493, 0.36926, -1.61011, 2.52094, -2.90805, -16.52824], "Guts/lb1:5": [-14.66055, -14.01513, 1.90744, 24.57511, 10.09781, 45.3567], "stage:30094/2": [-7.84003, -6.13607, 0.29059, 9.53187, -11.77752, 4.8806], "stage:30107/1": [-17.28479, 1.43602, 0.22011, 7.99611, 5.03946, 20.90222], "stage:30005/3": [-14.81257, 0.97385, -8.91735, 8.43234, -0.917, -4.59646], "stage:30022/0": [-8.02541, 10.23857, 8.58457, -2.72395, -6.00479, -34.72696], "stage:30033/1": [-20.34496, 17.75715, 2.39601, -6.87764, -4.78353, -10.50921], "stage:30287/0": [-18.92924, 10.59096, -19.62024, 10.55951, 10.00681, -31.79465], "stage:30218/1": [-12.00373, -8.55147, -5.82539, 7.1583, -1.72242, 31.85247], "stage:30018/1": [-7.70399, 2.87379, -16.87446, 8.10068, -2.9162, 16.34249], "Guts:6": [-11.80926, -6.79148, -9.01867, 35.2439, 33.9672, -41.86857], "Guts/lb2:5": [3.37432, 5.49513, 6.43358, -23.01647, 10.79521, 65.07581], "Guts/lb3:5": [0.9336, -11.1963, -7.23931, -22.05484, 34.2161, -51.07027], "stage:30043/2": [-11.60931, 7.98233, -7.4696, 11.47747, 8.59588, 49.64252], "Power/lb1:5": [-24.76212, -5.86789, -9.14592, 1.45397, -3.45432, -29.14968], "Power/lb2:5": [-9.93086, -4.90945, 7.93492, -2.13239, -9.30849, 9.63362], "Power/lb3:5": [-9.95722, -4.9074, 7.91769, -2.1335, -9.27684, 9.65089], "Power/lb4:5": [-9.98357, -4.9056, 7.90054, -2.1347, -9.24511, 9.66695], "Power:6": [-10.00992, -4.90407, 7.88348, -2.136, -9.2133, 9.68173], "Power/lb1:6": [-10.03625, -4.90282, 7.86649, -2.13739, -9.18144, 9.69518], "Power/lb2:6": [-10.06256, -4.90185, 7.8496, -2.13889, -9.14952, 9.70725], "Power/lb3:6": [-10.08885, -4.90118, 7.8328, -2.1405, -9.11757, 9.71788], "Power/lb4:6": [-10.1151, -4.90082, 7.8161, -2.14223, -9.08559, 9.72701], "stage:30127/3": [-1.98382, 22.25155, -12.16214, 1.5137, 7.67987, 1.31119], "stage:30073/0": [-3.97116, -4.42347, -0.99539, -8.93173, -7.11308, 28.92615], "stage:30163/1": [-13.97615, 2.47671, 13.99773, -3.69694, -1.87243, 63.09264], "stage:30145/3": [-10.12744, 4.82171, -1.88818, 15.17296, 10.30819, -13.36139], "Guts/lb4:5": [12.7366, -4.39021, 1.7689, -57.287, 0.22922, -9.19689], "stage:30007/1": [-5.40775, -6.09136, -0.55177, 3.39767, 2.58206, -6.18413], "Wit/lb1:5": [-1.61539, -12.65798, 7.12408, 13.01211, -12.92684, -6.21206] } };
+var corpusEvidence = {
+  "summary": {
+    "decks": 15360,
+    "careers": 184320,
+    "characters": 64,
+    "cards": 317,
+    "copies": 1585,
+    "shapes": 448,
+    "counts": {
+      "fit": {
+        "decks": 11520,
+        "careers": 138240,
+        "contexts": {
+          "sprint/front/turf": 360,
+          "mile/front/turf": 360,
+          "medium/front/turf": 360,
+          "long/front/turf": 360,
+          "sprint/pace/turf": 360,
+          "mile/pace/turf": 360,
+          "medium/pace/turf": 360,
+          "long/pace/turf": 360,
+          "sprint/late/turf": 360,
+          "mile/late/turf": 360,
+          "medium/late/turf": 360,
+          "long/late/turf": 360,
+          "sprint/end/turf": 360,
+          "mile/end/turf": 360,
+          "medium/end/turf": 360,
+          "long/end/turf": 360,
+          "sprint/front/dirt": 360,
+          "mile/front/dirt": 360,
+          "medium/front/dirt": 360,
+          "long/front/dirt": 360,
+          "sprint/pace/dirt": 360,
+          "mile/pace/dirt": 360,
+          "medium/pace/dirt": 360,
+          "long/pace/dirt": 360,
+          "sprint/late/dirt": 360,
+          "mile/late/dirt": 360,
+          "medium/late/dirt": 360,
+          "long/late/dirt": 360,
+          "sprint/end/dirt": 360,
+          "mile/end/dirt": 360,
+          "medium/end/dirt": 360,
+          "long/end/dirt": 360
+        },
+        "types": {
+          "Guts": 11638,
+          "Wit": 10725,
+          "Speed": 17712,
+          "Stamina": 10765,
+          "Power": 11801,
+          "Pal": 4387,
+          "Group": 2092
+        },
+        "stages": {
+          "0": 4621,
+          "1": 5245,
+          "2": 5880,
+          "3": 6735,
+          "4": 46639
+        },
+        "policies": {
+          "rating": 2880,
+          "sprint": 720,
+          "team_trials": 2880,
+          "default": 2880,
+          "mile": 720,
+          "medium": 720,
+          "long": 720
+        }
+      },
+      "test": {
+        "decks": 3840,
+        "careers": 46080,
+        "contexts": {
+          "sprint/front/turf": 120,
+          "mile/front/turf": 120,
+          "medium/front/turf": 120,
+          "long/front/turf": 120,
+          "sprint/pace/turf": 120,
+          "mile/pace/turf": 120,
+          "medium/pace/turf": 120,
+          "long/pace/turf": 120,
+          "sprint/late/turf": 120,
+          "mile/late/turf": 120,
+          "medium/late/turf": 120,
+          "long/late/turf": 120,
+          "sprint/end/turf": 120,
+          "mile/end/turf": 120,
+          "medium/end/turf": 120,
+          "long/end/turf": 120,
+          "sprint/front/dirt": 120,
+          "mile/front/dirt": 120,
+          "medium/front/dirt": 120,
+          "long/front/dirt": 120,
+          "sprint/pace/dirt": 120,
+          "mile/pace/dirt": 120,
+          "medium/pace/dirt": 120,
+          "long/pace/dirt": 120,
+          "sprint/late/dirt": 120,
+          "mile/late/dirt": 120,
+          "medium/late/dirt": 120,
+          "long/late/dirt": 120,
+          "sprint/end/dirt": 120,
+          "mile/end/dirt": 120,
+          "medium/end/dirt": 120,
+          "long/end/dirt": 120
+        },
+        "types": {
+          "Speed": 5764,
+          "Power": 4058,
+          "Stamina": 3507,
+          "Wit": 3730,
+          "Guts": 3850,
+          "Pal": 1405,
+          "Group": 726
+        },
+        "stages": {
+          "0": 1580,
+          "1": 1732,
+          "2": 1957,
+          "3": 2331,
+          "4": 15440
+        },
+        "policies": {
+          "rating": 960,
+          "sprint": 240,
+          "team_trials": 960,
+          "default": 960,
+          "mile": 240,
+          "medium": 240,
+          "long": 240
+        }
+      }
+    }
+  },
+  "errors": [
+    {
+      "metric": "speed",
+      "rmse": 110.00509,
+      "baseline_rmse": 154.86798
+    },
+    {
+      "metric": "stamina",
+      "rmse": 100.84048,
+      "baseline_rmse": 125.03057
+    },
+    {
+      "metric": "power",
+      "rmse": 89.57169,
+      "baseline_rmse": 115.35541
+    },
+    {
+      "metric": "guts",
+      "rmse": 72.32841,
+      "baseline_rmse": 100.01542
+    },
+    {
+      "metric": "wit",
+      "rmse": 86.77197,
+      "baseline_rmse": 111.04583
+    },
+    {
+      "metric": "gross_sp",
+      "rmse": 310.19498,
+      "baseline_rmse": 558.28899
+    }
+  ],
+  "revision": "4d7a028f823f93f5a217fec3ff832d0eaeb447e7a0e89eb49fa881a29d64993e",
+  "source": {
+    "server": "ja",
+    "scenario": "15",
+    "master": "8fbf792a885567f616c553f2389386336703aa5a8731a33b5098d2d3f915b6dd",
+    "events": "23b3caec47c8f8afb22b1cfb3d47344e25a613daa6ef90d99de1b5935d0fdd8c",
+    "engine": "jp-rust-target-v3",
+    "binary": "8bdd036950e7e07ef39fe006b4223dfc22267030140a5386ddb596ddafcf99ca",
+    "sources": {
+      "chara": "f3784ce705306fd7a7a48300c98baa038e70a4fa199379dff435f383ab1c8bc1",
+      "goal_race": "53ec47c81b92d852607d8839e66ff1bf6b9d5e99c32cc595235131b679cf3e46",
+      "race": "b78d86aac90b46b72de366cf33dc76b3602d05ac04142f8248d108939363953b",
+      "support_card": "fa7dee8fd5d898c7dbf4d399d735ad91341c7a59f213ded2b44466a5cec34616",
+      "team_member": "1c61ff6d7e7e36ed80cb1ba5b014c495871e57ff269ba5fce3d83742e4a17d10"
+    }
+  }
+};
+
+// src/tools/corpus.ts
+var { source, summary, revision, errors } = corpusEvidence;
+var cache2 = /* @__PURE__ */ new Map();
+function matches(path10, hash3) {
+  const f = statSync3(path10, { throwIfNoEntry: false });
+  if (!f) return false;
+  const key2 = [f.dev, f.ino, f.size, f.ctimeMs].join("/");
+  if (cache2.get(path10)?.key !== key2)
+    cache2.set(path10, { key: key2, hash: createHash4("sha256").update(readFileSync(path10)).digest("hex") });
+  return cache2.get(path10)?.hash === hash3;
+}
+function compatibleEngine() {
+  const dir2 = join5(homedir5(), ".local/share/uma-build-advisor/career-0.15.0");
+  return matches(join5(dir2, "uma-career"), source.binary) && Object.entries(source.sources).every(([name2, hash3]) => matches(join5(dir2, "data", name2 + ".txt"), hash3));
+}
+function corpusFor(s, compatible2 = compatibleEngine) {
+  const active2 = s.setup.server === source.server && s.setup.scenario_id === source.scenario && source.master === s.modelSource.master && source.events === s.modelSource.events && source.engine === eventModel && compatible2();
+  return {
+    active: active2,
+    revision,
+    careers: summary.careers,
+    decks: summary.decks,
+    characters: summary.characters,
+    cards: summary.cards,
+    shapes: summary.shapes,
+    copies: summary.copies,
+    training_decks: summary.counts.fit.decks,
+    validation_decks: summary.counts.test.decks,
+    errors,
+    scope: active2 ? "JP scenario 15 synthetic career means. Shared training features only. Finalists use independent simulations." : "Source or simulator mismatch. Only current study measurements are used."
+  };
+}
+function prior(d, s) {
+  const policy = s.setup.objective === "competitive" ? s.setup.race_target.distance : s.setup.objective;
+  return predict(corpusModel, {
+    ids: d.map((c) => Number(c.id)),
+    lbs: d.map((c) => c.lb),
+    types: d.map((c) => c.type),
+    policy
+  });
 }
 
 // src/tools/exploration.ts
@@ -40666,6 +40964,7 @@ function resolveDeck(s, cards) {
   });
 }
 function explore(s, count, history = [], metric = "rating") {
+  const corpus = corpusFor(s);
   const q = search(s, !!history.length);
   for (const row of history.slice(0, 4)) q.review(resolveDeck(s, row.cards));
   const possible = (d) => d.every((c) => !["Pal", "Group"].includes(c.type) || nativeOuting(c.id));
@@ -40673,9 +40972,13 @@ function explore(s, count, history = [], metric = "rating") {
   const model = calibrate(history, metric);
   const candidates = pool.filter((x) => !seen.has(key(x.deck))).map((x) => {
     const f = features(x.deck, x.score);
+    const projection = corpus.active ? prior(x.deck, s) : [];
+    f.push(...projection);
     return {
       ...x,
       f,
+      projectedTraining: projection.slice(0, 5).reduce((a, v, i) => a + s.weights[i] * v, 0),
+      projectedSP: projection[5],
       prediction: model?.predict(f) ?? x.score,
       shape: shape(x.deck),
       training: f[8],
@@ -40696,6 +40999,13 @@ function explore(s, count, history = [], metric = "rating") {
     );
   const ranked = candidates.slice().sort((a, b) => b.prediction - a.prediction);
   add(ranked[0]);
+  if (corpus.active) {
+    add(
+      [...ranked].sort((a, b) => b.projectedTraining - a.projectedTraining)[0],
+      "corpus training challenger"
+    );
+    add([...ranked].sort((a, b) => b.projectedSP - a.projectedSP)[0], "corpus gross SP challenger");
+  }
   if (history.length) {
     const leader = resolveDeck(s, history[0].cards);
     const singles = ranked.filter((x) => x.deck.filter((c) => leader.includes(c)).length === 5);
@@ -40753,7 +41063,8 @@ function explore(s, count, history = [], metric = "rating") {
     calibration: model && {
       rmse: model.rmse,
       held_out: model.held_out,
-      training_decks: model.training_decks
+      training_decks: model.training_decks,
+      distinct_decks: model.distinct_decks
     }
   };
 }
@@ -40930,17 +41241,17 @@ async function planSkills(config2, input2, base2, statCaps) {
   const overrides = new Map(scoring?.skill_probabilities?.map((x) => [Number(x.id), x.probability]));
   if (overrides.size !== (scoring?.skill_probabilities?.length ?? 0))
     throw Error("Duplicate skill probability.");
-  const cache2 = /* @__PURE__ */ new Map();
+  const cache3 = /* @__PURE__ */ new Map();
   const get = (id) => {
-    if (!cache2.has(id))
-      cache2.set(
+    if (!cache3.has(id))
+      cache3.set(
         id,
         getRecord(config2, "ja", "skill", String(id)).then((s) => {
           if (!s) throw Error("Unknown JP skill #" + id);
           return s;
         })
       );
-    return cache2.get(id);
+    return cache3.get(id);
   };
   const priorities = new Set(t.priority_skill_ids?.map(Number));
   await Promise.all([...priorities, ...overrides.keys()].map(get));
@@ -41220,8 +41531,8 @@ function trialsSummary(rows, plan) {
 
 // src/tools/career.ts
 import { spawn } from "node:child_process";
-import { homedir as homedir5 } from "node:os";
-import { join as join5 } from "node:path";
+import { homedir as homedir6 } from "node:os";
+import { join as join6 } from "node:path";
 
 // src/tools/evolution-fit.ts
 var aptitudeKeys = ["nige", "senko", "sashi", "oikomi"];
@@ -41408,29 +41719,29 @@ async function reviewStyle(config2, build) {
 // src/tools/ownership-validation.ts
 function validateOwnedSupports(value2, result2) {
   const supports = result2.status === "available" ? result2.profile.supports : null;
-  const errors = [];
+  const errors2 = [];
   for (const slot of value2.deck) {
     if (slot.owned === false) continue;
     if (slot.borrowed_from?.trim()) {
-      errors.push(`Support ${slot.support_id}: a rental must be marked owned: false.`);
+      errors2.push(`Support ${slot.support_id}: a rental must be marked owned: false.`);
       continue;
     }
     if (slot.owned === null) continue;
     if (supports == null) {
-      errors.push(`Support ${slot.support_id}: saved ownership is unknown; use owned: null.`);
+      errors2.push(`Support ${slot.support_id}: saved ownership is unknown; use owned: null.`);
       continue;
     }
-    const matches2 = supports.filter((item) => item && typeof item === "object" && String(item.support_id) === slot.support_id);
-    if (matches2.length !== 1 || matches2[0].owned !== true) {
-      errors.push(`Support ${slot.support_id}: no unique owned copy exists in the selected server's saved profile. Query this exact ID and revise the deck.`);
+    const matches3 = supports.filter((item) => item && typeof item === "object" && String(item.support_id) === slot.support_id);
+    if (matches3.length !== 1 || matches3[0].owned !== true) {
+      errors2.push(`Support ${slot.support_id}: no unique owned copy exists in the selected server's saved profile. Query this exact ID and revise the deck.`);
       continue;
     }
-    const stored = matches2[0].limit_break;
+    const stored = matches3[0].limit_break;
     if (slot.limit_break !== null && (typeof stored !== "number" || stored !== slot.limit_break)) {
-      errors.push(`Support ${slot.support_id}: claimed limit break ${slot.limit_break}, saved limit break ${typeof stored === "number" ? stored : "unknown"}. Use the saved value (or null when unknown), or explicitly select a rental.`);
+      errors2.push(`Support ${slot.support_id}: claimed limit break ${slot.limit_break}, saved limit break ${typeof stored === "number" ? stored : "unknown"}. Use the saved value (or null when unknown), or explicitly select a rental.`);
     }
   }
-  return errors;
+  return errors2;
 }
 
 // src/tools/assemble-build.ts
@@ -41512,30 +41823,30 @@ async function resolver(config2, request2, ids) {
     };
   }
   function validate2(deck2, context) {
-    const errors = validateOwnedSupports({ deck: deck2 }, profile);
+    const errors2 = validateOwnedSupports({ deck: deck2 }, profile);
     const ids2 = new Set(deck2.map((s) => s.support_id));
-    if (ids2.size !== 6) errors.push("Supply six distinct support IDs.");
+    if (ids2.size !== 6) errors2.push("Supply six distinct support IDs.");
     const rentals = deck2.filter((s) => s.owned === false);
     if (rules?.rental_count === 0 && !rules.exception_reason)
-      errors.push("Zero rentals requires an explicit exception_reason.");
+      errors2.push("Zero rentals requires an explicit exception_reason.");
     if (rentals.length !== (rules?.rental_count ?? 1))
-      errors.push("Expected " + (rules?.rental_count ?? 1) + " rental(s). Mark each rental owned:false.");
+      errors2.push("Expected " + (rules?.rental_count ?? 1) + " rental(s). Mark each rental owned:false.");
     if (rules?.rental_id && rentals[0]?.support_id !== rules.rental_id)
-      errors.push("Required rental #" + rules.rental_id);
-    for (const id of rules?.fixed_ids ?? []) if (!ids2.has(id)) errors.push("Missing fixed #" + id);
+      errors2.push("Required rental #" + rules.rental_id);
+    for (const id of rules?.fixed_ids ?? []) if (!ids2.has(id)) errors2.push("Missing fixed #" + id);
     const seen = /* @__PURE__ */ new Set();
     for (const id of ids2) {
-      if (rules?.excluded_ids?.includes(id)) errors.push("Excluded #" + id);
+      if (rules?.excluded_ids?.includes(id)) errors2.push("Excluded #" + id);
       const card = records.get(id);
       const characters = card.support_type === "Group" ? (card.group_members ?? []).map((m) => m.character_id) : [card.character_id];
       for (const char of new Set(characters)) {
         if (!char) continue;
-        if (char === trainee.chara_id) errors.push("Support #" + id + " conflicts with trainee.");
-        if (seen.has(char)) errors.push("Support #" + id + " repeats character " + char + ".");
+        if (char === trainee.chara_id) errors2.push("Support #" + id + " conflicts with trainee.");
+        if (seen.has(char)) errors2.push("Support #" + id + " repeats character " + char + ".");
         seen.add(char);
       }
     }
-    if (errors.length) throw Error(context + ": " + errors.join(" "));
+    if (errors2.length) throw Error(context + ": " + errors2.join(" "));
   }
   return { resolve: resolve2, validate: validate2, details, trainee };
 }
@@ -41572,19 +41883,19 @@ async function assembleBuild(config2, input2) {
     evidence_checked_at,
     ...guide
   } = input2;
-  const prior = _simulation && "job_id" in _simulation ? await completed(_simulation.job_id) : void 0;
-  const study = prior?.optimization ? prior.request : void 0;
-  const experiment2 = prior ?? (_simulation && !("job_id" in _simulation) ? _simulation : void 0);
+  const prior2 = _simulation && "job_id" in _simulation ? await completed(_simulation.job_id) : void 0;
+  const study = prior2?.optimization ? prior2.request : void 0;
+  const experiment2 = prior2 ?? (_simulation && !("job_id" in _simulation) ? _simulation : void 0);
   const targetFields = {
     ...fromLabel(target2),
-    ...study?.race_target ?? prior?.event_model?.race_target ?? (_simulation && "race_target" in _simulation ? _simulation.race_target : void 0),
+    ...study?.race_target ?? prior2?.event_model?.race_target ?? (_simulation && "race_target" in _simulation ? _simulation.race_target : void 0),
     ...race_target
   };
   const inferred = /team trials/i.test(target2) ? "team_trials" : /rating|評価点/i.test(target2) ? "rating" : "competitive";
   const objective = Screen.shape.objective.parse(
     screening?.objective ?? study?.objective ?? experiment2?.objective ?? inferred
   );
-  const scenario_id = screening?.scenario_id ?? prior?.scenario_id ?? (/駿大祭|shuntaisai/i.test(scenario) ? "15" : /\bURA\b/i.test(scenario) ? "1" : /^\d+$/.test(scenario) ? scenario : "0");
+  const scenario_id = screening?.scenario_id ?? prior2?.scenario_id ?? (/駿大祭|shuntaisai/i.test(scenario) ? "15" : /\bURA\b/i.test(scenario) ? "1" : /^\d+$/.test(scenario) ? scenario : "0");
   const scanned = await screen(config2, {
     server: server3,
     trainee_id: trainee.id,
@@ -41672,14 +41983,14 @@ async function assembleBuild(config2, input2) {
     };
   }
   const main = plan("Primary", picks, guide);
-  if (prior?.optimization)
+  if (prior2?.optimization)
     matchEvidence(
       config2,
-      prior.optimization,
+      prior2.optimization,
       scanned,
       main.deck.map((c) => c.support_id + (c.owned === false ? "R" : "O") + "/" + c.limit_break)
     );
-  const optimization = prior?.optimization && _simulation && "job_id" in _simulation ? OptimizationEvidence.parse({ ...prior.optimization, job_id: _simulation.job_id }) : void 0;
+  const optimization = prior2?.optimization && _simulation && "job_id" in _simulation ? OptimizationEvidence.parse({ ...prior2.optimization, job_id: _simulation.job_id }) : void 0;
   if (optimization?.level !== "confirmed" && /statistically confirmed|confirmed (?:optimal|winner|best)/i.test(JSON.stringify(input2)))
     throw Error("Confirmation claim requires current decisive finalist evidence.");
   const recommendation = {
@@ -41732,7 +42043,7 @@ async function assembleBuild(config2, input2) {
 }
 
 // src/tools/career.ts
-var revision = "c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956";
+var revision2 = "c4a32d50ea0bb03dc75ff3ea93e81a80fd6f8956";
 var policies = {
   default: [1, 1, 1, 1, 1, 1, 1],
   sprint: [1.22, 0.42, 1.28, 1.15, 1.05, 1, 1],
@@ -41795,7 +42106,7 @@ async function engine(payload, background = false) {
   busy = true;
   try {
     const raw = await new Promise((resolve2, reject) => {
-      const cwd = join5(homedir5(), ".local", "share", "uma-build-advisor", "career-0.15.0");
+      const cwd = join6(homedir6(), ".local", "share", "uma-build-advisor", "career-0.15.0");
       const native = !("session" in payload) && !("legacy" in payload && payload.legacy);
       const proc = spawn(
         "/usr/bin/flock",
@@ -42103,7 +42414,7 @@ function report({ input: input2, decks, caps, eventPlan }, result2) {
     policy_multipliers: Object.fromEntries(
       [...metrics, "hint"].map((k, i) => [k, policies[input2.objective ?? "default"][i]])
     ),
-    source: "https://github.com/mee1080/umasim/tree/" + revision,
+    source: "https://github.com/mee1080/umasim/tree/" + revision2,
     adapter: "https://github.com/Wayzer107/uma-jp-build-advisor/tree/main/simulator",
     base_caps: Object.fromEntries(stats.map((s, i) => [s, caps[i]])),
     interpretation: [
@@ -42114,10 +42425,10 @@ function report({ input: input2, decks, caps, eventPlan }, result2) {
       "Pinned community data, automated choices and approximate events. Only supplied blue factors. Purchases modeled only for explicit Team Trials estimates. No full inheritance, race outcomes or win rates."
     ],
     decks: result2.map((rows, i) => {
-      const { attendance, ...summary } = summarize(rows, i ? result2[0] : void 0, caps);
+      const { attendance, ...summary2 } = summarize(rows, i ? result2[0] : void 0, caps);
       return {
         label: input2.decks[i].label,
-        ...summary,
+        ...summary2,
         team_trials_points: scores[i] ? { ...distribution2(scores[i].values, i ? scores[0]?.values : void 0), ...scores[i].detail } : void 0,
         event_golds: eventPlan.legacy ? void 0 : { ...golds[i].detail, ...distribution2(golds[i].counts, i ? golds[0].counts : void 0) },
         cards: decks[i].map((c, j2) => ({
@@ -42143,8 +42454,8 @@ function report({ input: input2, decks, caps, eventPlan }, result2) {
 
 // src/tools/racing.ts
 import { readFile as readFile4 } from "node:fs/promises";
-import { homedir as homedir6 } from "node:os";
-import { join as join6 } from "node:path";
+import { homedir as homedir7 } from "node:os";
+import { join as join7 } from "node:path";
 var dynamic = /* @__PURE__ */ new Set([
   "order",
   "order_rate",
@@ -42290,12 +42601,12 @@ function simulateField(track, style, conditions, mode, aptitudes = {}) {
     (_, i) => track.slopes.find((k) => i + 0.5 >= k.start && i + 0.5 < k.start + k.length)?.slope ?? 0
   );
   const mood = { awful: 0.96, bad: 0.98, normal: 1, good: 1.02, great: 1.04 }[conditions.mood ?? "normal"];
-  const cache2 = /* @__PURE__ */ new WeakMap();
+  const cache3 = /* @__PURE__ */ new WeakMap();
   return (stats2, skills3, seed) => {
     const unknown_skills = [];
     const plans = skills3.map((skill) => {
-      if (!cache2.has(skill)) cache2.set(skill, compile2(skill, grid, size));
-      const plan = cache2.get(skill);
+      if (!cache3.has(skill)) cache3.set(skill, compile2(skill, grid, size));
+      const plan = cache3.get(skill);
       if (plan.unknown) unknown_skills.push(Number(skill.id));
       return plan;
     });
@@ -42412,7 +42723,7 @@ async function prepareRace(config2, scan, mode, caps = scan.caps) {
   if (server3 !== "ja") throw Error("Race simulation requires JP.");
   if (!target2.course_id) throw Error("Competitive simulation requires course_id.");
   const c = scan.context;
-  const file2 = join6(homedir6(), ".local/share/uma-build-advisor/career-0.15.0/data/geometry.json");
+  const file2 = join7(homedir7(), ".local/share/uma-build-advisor/career-0.15.0/data/geometry.json");
   const track = JSON.parse(await readFile4(file2, "utf8"))[c.track_id]?.courses?.[target2.course_id];
   if (!track || track.distance !== c.course_distance || track.turn !== c.rotation || track.surface !== c.ground_type || track.raceTrackId !== c.track_id || track.distanceType !== c.distance_type)
     throw Error("No matching JP course geometry for competitive simulation.");
@@ -42608,7 +42919,7 @@ var trial = ({ cards, features: features2, shape: shape2, reason }, family = 0) 
   gross: 0,
   details: {}
 });
-var hash2 = (v) => createHash4("sha256").update(
+var hash2 = (v) => createHash5("sha256").update(
   JSON.stringify(
     v,
     (_, o) => o && typeof o === "object" && !Array.isArray(o) ? Object.fromEntries(
@@ -42618,7 +42929,7 @@ var hash2 = (v) => createHash4("sha256").update(
 ).digest("hex");
 function fingerprint2(config2, s) {
   const { inspect_ids, simulation_budget, runs_per_deck, ...setup } = s.setup;
-  const root = join7(homedir7(), ".local/share/uma-build-advisor/career-0.15.0");
+  const root = join8(homedir8(), ".local/share/uma-build-advisor/career-0.15.0");
   const files = [
     "uma-career",
     "data/geometry.json",
@@ -42629,16 +42940,27 @@ function fingerprint2(config2, s) {
     "data/team_member.txt"
   ];
   const mechanics = files.map((name2) => {
-    const f = statSync3(join7(root, name2), { throwIfNoEntry: false });
+    const f = statSync4(join8(root, name2), { throwIfNoEntry: false });
     return [f?.ctimeMs, f?.size];
   });
-  const factors = statSync3(join7(config2.publicRepoRoot, "data", setup.server, "indexes", "factors.json"), {
+  const factors = statSync4(join8(config2.publicRepoRoot, "data", setup.server, "indexes", "factors.json"), {
     throwIfNoEntry: false
   });
-  const profile = statSync3(join7(config2.privateRepoRoot, "profiles", setup.server, "current.json"), {
+  const profile = statSync4(join8(config2.privateRepoRoot, "profiles", setup.server, "current.json"), {
     throwIfNoEntry: false
   });
-  return hash2([version, s.revision, profile?.ctimeMs, profile?.size, setup, mechanics, factors?.ctimeMs]);
+  const corpus = corpusFor(s);
+  return hash2([
+    version,
+    corpus.revision,
+    corpus.active,
+    s.revision,
+    profile?.ctimeMs,
+    profile?.size,
+    setup,
+    mechanics,
+    factors?.ctimeMs
+  ]);
 }
 async function scanRequest(config2, r) {
   const s = await screen(config2, Screen.parse({ ...Screen.strip().parse(r), simulation_budget: 40 }));
@@ -42661,6 +42983,7 @@ async function startOptimization(config2, r, online2) {
   const d = await connect(), sizes = budgets[r.budget], now = Date.now();
   const total = sizes.reduce((a, [n, k]) => a + n * k, 0);
   const count = Math.floor(sizes[0][0] * (r.budget === "pilot" ? 0.75 : 0.6));
+  const corpus = corpusFor(s);
   const seeds = explore(s, count);
   const field = seeds.selected.slice(0, Math.max(1, count - Math.max(0, families.length - 1))).map((seed, i) => trial(seed, i < 3 ? 0 : i % Math.max(1, families.length)));
   if (field.length && families.length)
@@ -42679,10 +43002,10 @@ async function startOptimization(config2, r, online2) {
     unsupported: seeds.unsupported
   };
   return transaction(d, () => {
-    const prior = !r.fresh && d.prepare(
+    const prior2 = !r.fresh && d.prepare(
       "SELECT j.id FROM jobs j JOIN experiments e ON j.id=e.id WHERE e.fingerprint=? AND e.owner=? AND (" + active + " OR (state='completed' AND changed>?)) ORDER BY changed DESC LIMIT 1"
     ).get(identity2, owner, now - 7 * 864e5);
-    if (prior) return { job_id: prior.id, reused: true, coverage: s.coverage };
+    if (prior2) return { job_id: prior2.id, reused: true, coverage: s.coverage, corpus };
     if (!online2) throw Error("Background worker offline.");
     if (Number(d.prepare("SELECT count(*) n FROM jobs WHERE " + active).get()?.n) >= 4)
       throw Error("Queue full.");
@@ -42710,6 +43033,7 @@ async function startOptimization(config2, r, online2) {
       job_id: id,
       reused: false,
       coverage: s.coverage,
+      corpus,
       career_ceiling: total,
       stages: sizes,
       analytical: seeds.analytical,
@@ -42799,14 +43123,14 @@ async function design(config2, x) {
 
 // src/tools/career-jobs.ts
 import { randomUUID as randomUUID4 } from "node:crypto";
-import { join as join8 } from "node:path";
-import { writeFileSync, readFileSync } from "node:fs";
+import { join as join9 } from "node:path";
+import { writeFileSync, readFileSync as readFileSync2 } from "node:fs";
 var Queue = Career.extend({ runs_per_deck: external_exports.number().int().min(10).max(5e3) });
 var JobId = external_exports.object({ job_id: external_exports.string().uuid() }).strict();
-var pid = join8(dir, "worker.pid");
+var pid = join9(dir, "worker.pid");
 function online() {
   try {
-    const n = Number(readFileSync(pid, "utf8"));
+    const n = Number(readFileSync2(pid, "utf8"));
     if (!Number.isInteger(n) || n < 2) return false;
     process.kill(n, 0);
     return true;
@@ -42854,8 +43178,8 @@ async function submit(config2, plan, total) {
   const { id, reused } = transaction(d, () => {
     const text2 = JSON.stringify({ ...plan, input: { ...plan.input, constraints: void 0 } });
     if (text2.length > 6e5) throw Error("Request too large.");
-    const prior = match();
-    if (prior) return { id: String(prior.id), reused: true };
+    const prior2 = match();
+    if (prior2) return { id: String(prior2.id), reused: true };
     if (!online()) throw Error("Background worker offline.");
     if (Number(d.prepare("SELECT count(*) AS n FROM jobs WHERE " + active).get()?.n) >= 4)
       throw Error("Queue full. Check active jobs before retrying.");
@@ -42879,9 +43203,9 @@ async function status(id) {
     };
   const row = d.prepare("SELECT " + fields + ",result FROM jobs WHERE id=?" + visible).get(id, owner, Date.now());
   if (!row) throw Error("Unknown or expired job. Completed results last up to 30 days.");
-  const { result: result2, ...summary } = row;
+  const { result: result2, ...summary2 } = row;
   return {
-    ...summary,
+    ...summary2,
     interpretation: "Original inputs and labels. Revalidate against current catalog and collection before applying historical results.",
     worker_online: online(),
     presentation: row.state === "completed" ? PRESENT_BUILD : void 0,
@@ -43002,7 +43326,7 @@ async function completed(id) {
     raw.activation_model?.course_basis
   ];
   const canonical = JSON.stringify(setup, (_, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v);
-  const setup_id = createHash5("sha256").update(canonical).digest("base64url").slice(0, 22);
+  const setup_id = createHash6("sha256").update(canonical).digest("base64url").slice(0, 22);
   return { ...report2.data, optimization: job.result.optimization, request: job.result.request, setup_id, stage: confirmation ? "confirmation" : "batch" };
 }
 function checkGoals(label2, goals) {
@@ -43070,16 +43394,16 @@ function resultResolver() {
     jobs.set(input2.job_id, job);
     if (build.server !== job.server || build.trainee.id !== job.trainee_id)
       throw Error("Career job belongs to a different server or trainee.");
-    const matches2 = job.decks.filter((d) => plan.deck.every((slot) => d.cards.some(
+    const matches3 = job.decks.filter((d) => plan.deck.every((slot) => d.cards.some(
       (c) => c.support_id === slot.support_id && c.limit_break === slot.limit_break && c.borrowed === (slot.owned === false)
     )));
-    if (matches2.length !== 1)
+    if (matches3.length !== 1)
       throw Error("Expected one exact match for all six support IDs, LB stages and rental in the completed job or its confirmation. Screening means alone lack percentiles.");
-    const summary = Summary.safeParse({ runs_per_deck: job.runs_per_deck, estimated_finish: matches2[0].estimated_finish });
-    if (!summary.success) throw Error("Incomplete finish results. Check all five stats, gross SP and ordered P10/P50/P90.");
+    const summary2 = Summary.safeParse({ runs_per_deck: job.runs_per_deck, estimated_finish: matches3[0].estimated_finish });
+    if (!summary2.success) throw Error("Incomplete finish results. Check all five stats, gross SP and ordered P10/P50/P90.");
     return {
-      ...summary.data,
-      ...jobContext(job, matches2[0]),
+      ...summary2.data,
+      ...jobContext(job, matches3[0]),
       job_id: input2.job_id,
       setup_id: job.setup_id,
       objective: job.objective,
@@ -43102,7 +43426,7 @@ function resultResolver() {
 }
 
 // src/tools/game-images.ts
-import { createHash as createHash6 } from "node:crypto";
+import { createHash as createHash7 } from "node:crypto";
 import { readFile as readFile5, realpath, stat as stat2 } from "node:fs/promises";
 import path7 from "node:path";
 
@@ -43244,7 +43568,7 @@ async function resolveImage(request2, assetRoot, manifest) {
   const info = await stat2(fileReal);
   if (!info.isFile() || info.size !== entry2.bytes) return { key: key2, status: "unresolved", reason: "The image file size does not match its manifest." };
   const bytes = await readFile5(fileReal);
-  if (createHash6("sha256").update(bytes).digest("hex") !== entry2.sha256) return { key: key2, status: "unresolved", reason: "The image checksum does not match its manifest." };
+  if (createHash7("sha256").update(bytes).digest("hex") !== entry2.sha256) return { key: key2, status: "unresolved", reason: "The image checksum does not match its manifest." };
   const actualDimensions = webpDimensions(bytes);
   if (!actualDimensions || actualDimensions.width !== entry2.width || actualDimensions.height !== entry2.height || actualDimensions.width > MAX_IMAGE_DIMENSION || actualDimensions.height > MAX_IMAGE_DIMENSION) {
     return { key: key2, status: "unresolved", reason: "The image header dimensions do not match its manifest or exceed the supported limit." };
@@ -43261,14 +43585,14 @@ async function resolveImage(request2, assetRoot, manifest) {
   };
 }
 function result(payload) {
-  const summary = {
+  const summary2 = {
     assets: payload.assets.map(({ key: key2, status: status2, width, height, reason }) => ({ key: key2, status: status2, width, height, reason })),
     next_offset: payload.next_offset,
     has_more: payload.has_more,
     requested: payload.requested
   };
   return {
-    content: [{ type: "text", text: JSON.stringify(summary) }],
+    content: [{ type: "text", text: JSON.stringify(summary2) }],
     structuredContent: payload
   };
 }
@@ -43451,7 +43775,7 @@ function deckDetails(deck2, role, names) {
   }
   return fold([deck2.label, role, p2 && fmt(p2.mean) + " pts", fmt(deck2.estimated_finish.skill_points.mean) + " SP"].filter(Boolean).join(" \xB7 "), html + skills2(deck2));
 }
-function matches(plan, deck2, runs) {
+function matches2(plan, deck2, runs) {
   const sim = plan.simulation;
   return sim.runs_per_deck === runs && (!sim.deck_label || sim.deck_label === deck2.label) && deck2.cards.length === 6 && plan.deck.length === 6 && new Set(plan.deck.map((s) => s.support_id)).size === 6 && plan.deck.every((s) => deck2.cards.some((c) => c.support_id === s.support_id && c.limit_break === s.limit_break && c.borrowed === (s.owned === false))) && metrics.every((key2) => ["mean", "p10", "p50", "p90"].every((k) => deck2.estimated_finish[key2][k] === sim.estimated_finish[key2][k]));
 }
@@ -43463,7 +43787,7 @@ async function batchDetails(id, build, plans, names, rows, totals) {
   if (batch?.server !== build.server || batch.trainee_id !== build.trainee.id || batch.scenario_id !== "15") return "";
   const roles3 = /* @__PURE__ */ new Map();
   for (const plan of plans) {
-    const matched = batch.decks.filter((d) => matches(plan, d, batch.runs_per_deck));
+    const matched = batch.decks.filter((d) => matches2(plan, d, batch.runs_per_deck));
     if (matched.length !== 1) return "";
     roles3.set(matched[0], plan === build ? "Recommended" : "Presented alternative");
   }
@@ -43652,10 +43976,10 @@ function optimizationSections(build) {
     notes: finalists.flatMap((v, i) => {
       const counts3 = /* @__PURE__ */ new Map();
       for (const type of v.shape.split("/")) counts3.set(type, 1 + (counts3.get(type) ?? 0));
-      const rental = v.cards.find((c) => c.endsWith("R"));
+      const rental = v.cards.find((c2) => c2.endsWith("R"));
       return [
         `${i ? "Runner-up" : "Winner"} \xB7 ${[...counts3].map(([k, n]) => n + " " + k).join(" \xB7 ")}`,
-        `${rental ? "Rental #" + rental.slice(0, -1) : "No rental"} \xB7 ${v.cards.filter((c) => c.endsWith("O")).map((c) => "#" + c.slice(0, -1)).join(", ")}`,
+        `${rental ? "Rental #" + rental.slice(0, -1) : "No rental"} \xB7 ${v.cards.filter((c2) => c2.endsWith("O")).map((c2) => "#" + c2.slice(0, -1)).join(", ")}`,
         `${v.reason} \xB7 Mean ${fmt2(v.mean)} \xB7 Mean SP spent ${fmt2(v.spent)} of ${fmt2(v.gross_sp)}.`
       ];
     })
@@ -43676,13 +44000,30 @@ function optimizationSections(build) {
         })
       ])
     });
+  const c = o.corpus;
+  if (c)
+    sections.push({
+      title: c.active ? "Training calibration" : "Training calibration unavailable",
+      notes: [
+        c.scope,
+        ...c.active ? [
+          fmt2(c.careers) + " simulated careers across " + fmt2(c.decks) + " distinct decks, " + fmt2(c.characters) + " characters and " + fmt2(c.cards) + " supports.",
+          fmt2(c.training_decks) + " training decks and " + fmt2(c.validation_decks) + " validation decks with separate characters and cards in different combinations.",
+          "Root mean square error for mean finish values. The baseline uses support types, limit breaks and training policy. Model " + c.revision.slice(0, 12) + "."
+        ] : []
+      ],
+      ...c.active ? {
+        columns: ["Measure", "Model error", "Baseline error"],
+        rows: c.errors.map((r) => [r.metric.replaceAll("_", " "), fmt2(r.rmse), fmt2(r.baseline_rmse)])
+      } : {}
+    });
   const calibration = o.calibration;
   sections.push({
     title: "Search stages",
     notes: [
       "Analytical candidates by pass \xB7 " + o.analytical.map(fmt2).join(" \u2192 ") + ". Counts can overlap.",
       fmt2(o.unsupported) + " candidates lacked simulation support.",
-      calibration ? `Calibration used ${fmt2(calibration.training_decks)} decks. Held-out RMSE ${fmt2(calibration.rmse)} on ${fmt2(calibration.held_out)} decks.` : "No held-out calibration estimate available."
+      calibration ? `Local objective fit used ${fmt2(calibration.training_decks)} observations across ${fmt2(calibration.distinct_decks ?? calibration.training_decks)} decks. Held-out RMSE ${fmt2(calibration.rmse)} on ${fmt2(calibration.held_out)} observations.` : "No held-out calibration estimate available."
     ],
     columns: ["Stage", "Decks", "Careers per deck"],
     rows: o.stages.map((v, i) => [String(i + 1), fmt2(v.decks), fmt2(v.runs)])
@@ -43806,7 +44147,7 @@ function outcomes(plan, primary) {
   const baseline = primary?.simulation;
   const ref = baseline && conditionsMatch(s, baseline) ? baseline : void 0;
   const pts = s.team_trials_points;
-  const source = [
+  const source2 = [
     fmt3(s.runs_per_deck) + " careers",
     s.objective?.replaceAll("_", " "),
     s.engine,
@@ -43814,21 +44155,21 @@ function outcomes(plan, primary) {
     s.deck_label,
     s.job_id ? "Job " + s.job_id : "Supplied summary"
   ].filter(Boolean).join(" \xB7 ");
-  const summary = [];
-  if (pts) summary.push(["Personal points / race", fmt3(pts.mean), fmt3(pts.p10), fmt3(pts.p50), fmt3(pts.p90)]);
+  const summary2 = [];
+  if (pts) summary2.push(["Personal points / race", fmt3(pts.mean), fmt3(pts.p10), fmt3(pts.p50), fmt3(pts.p90)]);
   for (const key2 of metrics) {
     const d = s.estimated_finish[key2];
-    summary.push([labels[key2], fmt3(d.mean), fmt3(d.p10), fmt3(d.p50), fmt3(d.p90)]);
+    summary2.push([labels[key2], fmt3(d.mean), fmt3(d.p10), fmt3(d.p50), fmt3(d.p90)]);
   }
-  const lines = [literal2(source)];
+  const lines = [literal2(source2)];
   const columns = ["Metric", "Mean", "P10", "P50", "P90"];
   if (ref) {
     columns.push("\u0394 mean vs pick");
     const changes = metrics.map((key2) => delta(s.estimated_finish[key2].mean - ref.estimated_finish[key2].mean));
     if (pts) changes.unshift(ref.team_trials_points ? delta(pts.mean - ref.team_trials_points.mean) : "\u2014");
-    summary.forEach((row, i) => row.push(changes[i]));
+    summary2.forEach((row, i) => row.push(changes[i]));
   }
-  lines.push(table2(columns, summary));
+  lines.push(table2(columns, summary2));
   if (pts) {
     lines.push("The middle 80% of modeled careers scored about **" + fmt3(pts.p10) + "\u2013" + fmt3(pts.p90) + "** personal points per race. A lower-tail career at P10 gives " + fmt3(pts.p50 - pts.p10) + " fewer points than the median. The P90 upside over the median is " + fmt3(pts.p90 - pts.p50) + ".");
   } else if (s.objective === "team_trials") {
@@ -44375,6 +44716,7 @@ function registerBuildReports(server3) {
 // src/tools/build-view.ts
 var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v" + version + ".html";
 var BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.23.0.html",
   "ui://uma-build-advisor/build-view-v0.16.0.html",
   "ui://uma-build-advisor/build-view-v0.15.2.html",
   "ui://uma-build-advisor/build-view-v0.15.1.html",
@@ -44441,13 +44783,13 @@ async function present(input2) {
   const legacy = !grouped && input2.constraints?.preferences?.some((p2) => p2.startsWith("additional_builds=") || p2.startsWith("lineup="));
   const assembled = [];
   let context = "";
-  let prior;
+  let prior2;
   try {
     const attachResults = resultResolver();
     const submitted = grouped ? lineupInputs(input2) : presentationInputs(input2);
     const step = grouped ? void 0 : input2.lineup;
-    prior = await previousLineup(config2, submitted, input2.append_to, step);
-    for (const previous of prior?.builds ?? []) await reviewStyle(config2, previous);
+    prior2 = await previousLineup(config2, submitted, input2.append_to, step);
+    for (const previous of prior2?.builds ?? []) await reviewStyle(config2, previous);
     const { rows, stage } = await collectRows(config2, submitted, step);
     if (new Set(rows.map((b) => b.trainee.id)).size !== rows.length)
       throw Error("Use one row per trainee outfit. Place alternate decks under its variants.");
@@ -44479,15 +44821,15 @@ async function present(input2) {
   const [first, ...others] = wire;
   const receipt = builds.map((b) => b.trainee.name + " #" + b.trainee.id).join(" | ");
   const details = Object.assign({}, ...assembled.map((row) => row.details));
-  const all2 = [...prior?.builds ?? [], ...builds];
+  const all2 = [...prior2?.builds ?? [], ...builds];
   let report2;
   try {
-    report2 = await publishReport(config2, all2, { ...prior?.details, ...details });
+    report2 = await publishReport(config2, all2, { ...prior2?.details, ...details });
   } catch (error62) {
     return { isError: true, content: [{ type: "text", text: "Build report unavailable. " + String(error62) }] };
   }
-  const ref = await saveLineup(config2, builds, details, prior?.ref, report2.ref).catch(() => void 0);
-  if (prior && !ref) return { isError: true, content: [{
+  const ref = await saveLineup(config2, builds, details, prior2?.ref, report2.ref).catch(() => void 0);
+  if (prior2 && !ref) return { isError: true, content: [{
     type: "text",
     text: "Cannot save the second group for replay. Shorten repeated guidance and retry the same split."
   }] };
@@ -44495,30 +44837,30 @@ async function present(input2) {
     [
       `Widget roster (${builds.length}): ${receipt}`,
       ...ref ? [viewReceipt(ref)] : [],
-      ...prior ? [
-        viewReceipt(prior.ref, true),
+      ...prior2 ? [
+        viewReceipt(prior2.ref, true),
         "Combined roster (" + all2.length + "): " + all2.map((b) => b.trainee.name + " #" + b.trainee.id).join(" | ")
       ] : []
     ].join("\n"),
-    ...!others.length && !prior ? ["Only one trainee is in this widget. If recommending a team, include every trainee in a grouped call."] : [],
-    ...ref && !prior ? ["To add a second group in this reply use append_to=" + ref.id + " on its first row."] : [],
+    ...!others.length && !prior2 ? ["Only one trainee is in this widget. If recommending a team, include every trainee in a grouped call."] : [],
+    ...ref && !prior2 ? ["To add a second group in this reply use append_to=" + ref.id + " on its first row."] : [],
     report2.message,
     ...all2.filter((b) => b.evolution_review?.length).map((b) => b.trainee.name + " \xB7 " + b.evolution_review[0])
   ].join("\n\n") };
   let earlier;
-  if (prior && ref) {
+  if (prior2 && ref) {
     const pack = (rows) => gzipSync2(JSON.stringify({
       current: ref,
-      earlier: prior.ref,
+      earlier: prior2.ref,
       builds: rows,
-      details: prior.details
+      details: prior2.details
     }), { level: 9 }).toString("base64");
-    const compact = pack(prior.builds);
-    const compatible2 = prior.builds.map(withDisplaySources);
-    earlier = compatible2.every((b, i) => b === prior.builds[i]) ? compact : pack(compatible2);
+    const compact = pack(prior2.builds);
+    const compatible2 = prior2.builds.map(withDisplaySources);
+    earlier = compatible2.every((b, i) => b === prior2.builds[i]) ? compact : pack(compatible2);
     first.trainee = {
       ...first.trainee,
-      lineup: { current: ref, earlier: prior.ref, report_id: report2.ref.report_id, previous_gzip: compact }
+      lineup: { current: ref, earlier: prior2.ref, report_id: report2.ref.report_id, previous_gzip: compact }
     };
   }
   const response = {
@@ -44534,9 +44876,9 @@ async function present(input2) {
       previous_gzip: earlier,
       // Each linked view merges both detail maps. Avoid spending the image
       // budget on an identical second copy of shared supports.
-      card_details: prior ? Object.fromEntries(Object.entries(details).filter(([id, value2]) => JSON.stringify(value2) !== JSON.stringify(prior.details[id]))) : details,
+      card_details: prior2 ? Object.fromEntries(Object.entries(details).filter(([id, value2]) => JSON.stringify(value2) !== JSON.stringify(prior2.details[id]))) : details,
       lineup_ref: ref,
-      previous_lineup: prior?.ref,
+      previous_lineup: prior2?.ref,
       report_ref: report2.ref
     }
   };
@@ -44554,19 +44896,19 @@ async function present(input2) {
     type: "text",
     text: "Builds exceed the reply limit. Keep all trainees, use job references, trim repeated wording and omit optional card comparisons. Keep all five stats, SP, percentiles and requested decks."
   }] };
-  for (const prior2 of builds) {
+  for (const prior3 of builds) {
     await saveEvidence(config2, {
       kind: "proposal",
-      server: prior2.server,
-      trainee_id: prior2.trainee.id,
-      topic: (prior2.scenario + " / " + prior2.target).slice(0, 140),
-      summary: prior2.deck.map((s) => s.support_id + (s.owned === false ? " rental" : "") + " \u2014 " + s.reason.slice(0, 150)).join("\n"),
+      server: prior3.server,
+      trainee_id: prior3.trainee.id,
+      topic: (prior3.scenario + " / " + prior3.target).slice(0, 140),
+      summary: prior3.deck.map((s) => s.support_id + (s.owned === false ? " rental" : "") + " \u2014 " + s.reason.slice(0, 150)).join("\n"),
       basis: "Previous proposal only. Recheck target, event, constraints, evidence and rental before use.",
       urls: [],
-      checked_at: prior2.evidence_checked_at
+      checked_at: prior3.evidence_checked_at
     }).catch(() => void 0);
   }
-  const art = buildArt(prior ? [...builds, ...prior.builds] : builds);
+  const art = buildArt(prior2 ? [...builds, ...prior2.builds] : builds);
   let artwork = budget > 2048 ? await loadGameImages(art, 0, budget) : void 0;
   if (artwork?.has_more && all2.length > 1) {
     const compact = await loadGameImages(art, 0, budget, true);
@@ -44733,18 +45075,18 @@ async function queryInventory(config2, server3, options) {
   const ids = options.ids ? new Set(options.ids) : null;
   const query2 = options.query ? normalize2(options.query) : null;
   const kind = options.section === "supports" ? "support_card" : "trainee_outfit";
-  const [matches2, index] = await Promise.all([
+  const [matches3, index] = await Promise.all([
     query2 && section ? matchingIds(config2, server3, kind, query2).catch(() => null) : null,
     options.section === "supports" && section ? readIndex(config2, server3, kind).catch(() => null) : null
   ]);
-  const ranks = new Map(matches2?.ids.map((id, rank2) => [id, rank2]));
+  const ranks = new Map(matches3?.ids.map((id, rank2) => [id, rank2]));
   const catalogId = (item) => String(kind === "support_card" ? item.support_id : item.trainee_outfit_id);
   const idField = { supports: "support_id", trainees: "trainee_outfit_id", veterans: "veteran_id" }[options.section];
   const matching = section?.filter((value2) => {
     const item = value2;
     if (ids && !ids.has(String(item[idField]))) return false;
     if (query2 && !ranks.has(catalogId(item))) {
-      if (matches2 && index && Object.hasOwn(index.by_id, catalogId(item))) return false;
+      if (matches3 && index && Object.hasOwn(index.by_id, catalogId(item))) return false;
       if (!normalize2(String(item.catalog_match?.name ?? "")).includes(query2)) return false;
     }
     if (options.minimum_limit_break !== void 0 && (typeof item.limit_break !== "number" || item.limit_break < options.minimum_limit_break)) return false;
@@ -44753,16 +45095,16 @@ async function queryInventory(config2, server3, options) {
     if (options.factor_id && !hasFactor(item.factors, options.factor_id)) return false;
     return true;
   }) ?? null;
-  if (query2 && matches2) matching?.sort((a, b) => (ranks.get(catalogId(a)) ?? Infinity) - (ranks.get(catalogId(b)) ?? Infinity));
+  if (query2 && matches3) matching?.sort((a, b) => (ranks.get(catalogId(a)) ?? Infinity) - (ranks.get(catalogId(b)) ?? Infinity));
   const selected = matching?.slice(offset, offset + limit).map((value2) => {
     const card = index?.support_filters?.[catalogId(value2)];
     if (card) return { ...value2, support_type: card.type, rarity_label: card.rarity, character_id: card.character_id };
     if (options.section !== "veterans" || detail === "full") return value2;
     const item = value2;
-    const summary = Object.fromEntries(["veteran_id", "card_tid", "trainee_outfit_id", "score", "stats", "aptitudes", "skills", "factors", "catalog_match"].map((key2) => [key2, item[key2]]));
-    if (detail !== "lineage") return summary;
+    const summary2 = Object.fromEntries(["veteran_id", "card_tid", "trainee_outfit_id", "score", "stats", "aptitudes", "skills", "factors", "catalog_match"].map((key2) => [key2, item[key2]]));
+    if (detail !== "lineage") return summary2;
     const lineage = item.lineage;
-    return { ...summary, lineage: lineage?.succession_chara_array?.map(({ card_id, position_id, factor_info_array }) => ({ card_id, position_id, factor_info_array })) ?? null };
+    return { ...summary2, lineage: lineage?.succession_chara_array?.map(({ card_id, position_id, factor_info_array }) => ({ card_id, position_id, factor_info_array })) ?? null };
   }) ?? [];
   return boundedPage(selected, (page) => ({
     status: "available",
@@ -44903,9 +45245,9 @@ function registerInventoryTools(server3) {
         const inputPath = assertPathWithin(importDir, path8.join(importDir, `${candidateId}.input.json`));
         const outputPath = profileCandidatePath(chosenServer, candidateId);
         await writeFile(inputPath, payload_json, "utf8");
-        let summary;
+        let summary2;
         try {
-          summary = await runPython(config2, "import_gametora.py", [
+          summary2 = await runPython(config2, "import_gametora.py", [
             "--server",
             chosenServer,
             "--input",
@@ -44933,14 +45275,14 @@ function registerInventoryTools(server3) {
           status: "imported_candidate",
           profile_id: candidateId,
           server: chosenServer,
-          source_server_key: summary.source_server_key,
-          source_version: summary.source_version,
-          supports: summary.supports,
-          trainees: summary.trainees,
-          veterans: summary.veterans,
-          partial_sections: summary.partial_sections,
-          unresolved_ids: summary.unresolved_ids,
-          warnings: summary.warnings,
+          source_server_key: summary2.source_server_key,
+          source_version: summary2.source_version,
+          supports: summary2.supports,
+          trainees: summary2.trainees,
+          veterans: summary2.veterans,
+          partial_sections: summary2.partial_sections,
+          unresolved_ids: summary2.unresolved_ids,
+          warnings: summary2.warnings,
           auto_sync_enabled: config2.autoSyncInventory,
           sync
         });
@@ -45032,14 +45374,14 @@ async function git(config2, args, allowFailure = false) {
 async function runValidator(config2, server3, catalogRoot2) {
   const scriptPath = assertPathWithin(config2.publicRepoRoot, path9.join(config2.publicRepoRoot, "scripts", "validate_catalog.py"));
   const result2 = await runCli(config2.pythonPath, [scriptPath, "--server", server3, "--catalog-root", catalogRoot2, "--game-root", config2.gameRoot], config2.publicRepoRoot);
-  const summary = parseSummary(result2.stdout, "Catalog validator");
-  if (result2.code && summary.coverage_status !== "incomplete") {
+  const summary2 = parseSummary(result2.stdout, "Catalog validator");
+  if (result2.code && summary2.coverage_status !== "incomplete") {
     throw new Error(result2.stderr.trim() || `Catalog validation failed with exit code ${result2.code}`);
   }
-  const blocking = summary.blocking_issues || [];
+  const blocking = summary2.blocking_issues || [];
   const unexpected = blocking.filter((issue2) => !/^Event choice\/reward data unavailable for \d+ event records$/.test(issue2));
   if (unexpected.length) throw new Error(`Catalog candidate has blocking issues: ${unexpected.join("; ")}`);
-  return summary;
+  return summary2;
 }
 async function writeJsonAtomic(filePath, value2) {
   await mkdir2(path9.dirname(filePath), { recursive: true });
@@ -45083,10 +45425,10 @@ async function copyGeneratedCatalog(candidateRoot, destinationRoot) {
   let copied = 0;
   for (const relative of newGenerated) {
     if (typeof relative !== "string" || path9.isAbsolute(relative) || relative.split(/[\\/]/).includes("..")) throw new Error("Manifest contains an unsafe generated path");
-    const source = assertPathWithin(candidateRoot, path9.join(candidateRoot, relative));
+    const source2 = assertPathWithin(candidateRoot, path9.join(candidateRoot, relative));
     const destination = assertPathWithin(destinationRoot, path9.join(destinationRoot, relative));
     await mkdir2(path9.dirname(destination), { recursive: true });
-    await copyFile(source, destination);
+    await copyFile(source2, destination);
     copied += 1;
   }
   await copyFile(path9.join(candidateRoot, "manifest.json"), destinationManifestPath);
@@ -45995,7 +46337,7 @@ async function readBuildContext(config2, input2) {
   }
   const cards = [];
   for (let i = 0; i < page.length; i += 10) cards.push(...await Promise.all(page.slice(i, i + 10).map(project)));
-  const prior = offset || outfit_offset ? void 0 : await recall(
+  const prior2 = offset || outfit_offset ? void 0 : await recall(
     config2,
     {
       server: server3,
@@ -46011,7 +46353,7 @@ async function readBuildContext(config2, input2) {
   const result2 = boundedPage(cards, (rows) => ({
     ...status2,
     presentation: PRESENT_BUILD,
-    prior_evidence: prior,
+    prior_evidence: prior2,
     evidence_index: extra ? "matched" : "missing or mismatched",
     trainee: trainee ? {
       query: trainee,
@@ -46168,7 +46510,7 @@ async function withEvolutionReview(config2, response) {
 function registerBuildContext(mcp) {
   mcp.registerTool("build.optimize_deck", {
     title: "Optimize JP decks in the background",
-    description: "Full SSR screening and adaptive JP scenario 15 careers. Use standard for 60 pilots and two fresh 500-career finalists, deep for 150 and five at 1000, pilot for smoke tests only. Choose rating with mean or rating_p90/rating_p95, competitive with course and mean/cm/loh, team_trials with mean, or inheritance farming proxy. saved_parents compares private lineages instead of manual blue factors. Read build.career_status, cancel with build.cancel_careers. Use the completed job_id as primary simulation with its exact screening setup. Never claim global optimality.",
+    description: "Full SSR screening and adaptive JP scenario 15 careers. Check corpus.active and validation errors for the shared training model. Local objective calibration and fresh finalist evidence are separate. Use standard for 60 pilots and two fresh 500-career finalists, deep for 150 and five at 1000, pilot for smoke tests only. Choose rating with mean or rating_p90/rating_p95, competitive with course and mean/cm/loh, team_trials with mean, or inheritance farming proxy. saved_parents compares private lineages instead of manual blue factors. Read build.career_status, cancel with build.cancel_careers. Use the completed job_id as primary simulation with its exact screening setup. Never claim global optimality.",
     annotations: { ...annotations, readOnlyHint: false, idempotentHint: false },
     inputSchema: Optimize
   }, (input2) => reply4((config2) => startOptimization(config2, input2, online())));
