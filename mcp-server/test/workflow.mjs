@@ -241,6 +241,10 @@ test("Summer Bamboo: real activation gates, duplication, scenario upgrade and un
 });
 test("no fabricated swaps for omitted, empty or legacy inputs, or variants alone", async () => {
   const primary = (await ok(present, base)).structuredContent;
+  assert.ok(primary.ssr_screening.total_ssrs>300);
+  assert.equal(primary.ssr_screening.complete,false);
+  assert.match(primary.assumptions.join(" "),/SSR screening incomplete/);
+  assert.ok((await call(present,{...base,target:"Comprehensively optimized Sprint Late"})).isError);
   const legacy = {
     ...base,
     alternatives: [],
@@ -529,4 +533,240 @@ test("partial support section preserves uncertainty and event choices remain mod
   assert.equal(p.deck[0].owned, null);
   assert.equal(p.deck[0].evaluation.level, null);
   assert.deepEqual(p.event_choices, events);
+});
+
+test("SSR scan covers independent copies, matched Speed pairs and every role across targets", async () => {
+  const speed = ["30242", "30265", "30317"];
+  const peers = [
+    ["sprint", "front", "Power", ["30314", "30321", "30322"]],
+    ["mile", "pace", "Wit", ["30310", "30319", "30320"]],
+    ["long", "end", "Stamina", ["30307", "30313", "30324"]],
+    ["medium", "late", "Guts", ["30316", "30318", "30325"]],
+  ];
+  const owned = [
+    ...speed,
+    ...peers.flatMap((p) => p[3]),
+    "30272",
+    "30289",
+    "30315",
+    "30308",
+    "30285",
+    "30323",
+    "30020",
+  ];
+  await writeFile(
+    join(dir, "current.json"),
+    JSON.stringify({
+      ...profile,
+      partial_sections: [],
+      supports: owned.map((support_id) => ({
+        support_id,
+        owned: true,
+        limit_break: support_id === "30272" ? 1 : 4,
+      })),
+    }),
+  );
+  const index = JSON.parse(await readFile("../data/ja/indexes/support_cards.json", "utf8"));
+  const count = Object.values(index.support_filters).filter((x) => x.rarity === "SSR").length;
+  const scan = async (distance, style, extra = {}) =>
+    (
+      await ok("build.screen_ssrs", {
+        server: "ja",
+        trainee_id: "109401",
+        scenario_id: "15",
+        rarity: 3,
+        awakening: 5,
+        factors: [],
+        race_target: { distance, style, surface: "turf" },
+        objective: "rating",
+        simulation_budget: 0,
+        inspect_ids: [...speed, "30272"],
+        ...extra,
+      })
+    ).structuredContent;
+  const r = await scan("medium", "late");
+  assert.equal(r.coverage.complete, true);
+  assert.equal(r.coverage.total_ssrs, count);
+  assert.equal(r.coverage.rental_evaluated + r.coverage.rental_excluded, count);
+  for (const id of speed)
+    assert.deepEqual(
+      r.inspected.filter((c) => c.id === id).map((c) => c.lb),
+      [4, 4],
+    );
+  assert.deepEqual(
+    r.inspected.filter((c) => c.id === "30272").map((c) => c.lb),
+    [1, 4],
+  );
+  assert.ok(r.inspected.find((c) => c.id === "30265").combined > 0);
+  const pairs = r.matched_pairs.filter((p) => p.type === "Speed");
+  for (const id of speed)
+    for (const other of speed.filter((x) => x !== id))
+      assert.ok(pairs.some((p) => p.ids.includes(id) && p.ids.includes(other) && Number.isFinite(p.score)));
+  assert.equal(new Set(pairs.map((p) => p.surrounding.join())).size, 1);
+  assert.ok(r.finalists.every((d) => d.slots.length === 6 && d.slots.every((s) => s.tested > 0)));
+  assert.ok(r.distributions.length > 1 && r.distributions.filter((d) => d.combinations > 1).length > 1);
+  for (const [distance, style, role, ids] of peers) {
+    const next = await scan(distance, style, { objective: "competitive", inspect_ids: ids });
+    assert.equal(next.coverage.complete, true);
+    const matched = next.matched_pairs.filter(
+      (p) => p.type === role && p.ids.every((id) => ids.includes(id)),
+    );
+    assert.equal(matched.length, 3);
+    assert.equal(new Set(matched.map((p) => p.surrounding.join())).size, 1);
+    assert.ok(next.finalists.length > 0 && next.finalists.every((d) => d.pairs > 0));
+    for (const type of ["Speed", "Stamina", "Power", "Guts", "Wit", "Pal", "Group"])
+      assert.ok(next.rankings[type].rental.training.length > 0);
+    if (distance !== "medium")
+      assert.notDeepEqual(next.rankings.Speed.rental.distance, r.rankings.Speed.rental.distance);
+  }
+  const claim = await call(present, {
+    ...base,
+    trainee: { id: "109401", reason: "Fixture" },
+    target: "Globally optimal Medium Late turf",
+    race_target: { distance: "medium", style: "late", surface: "turf" },
+    screening: { scenario_id: "15", objective: "rating" },
+    deck: r.finalists[0].cards.map((k) => ({
+      support_id: k.slice(0, -1),
+      owned: k.endsWith("O"),
+      reason: "Fixture",
+    })),
+  });
+  assert.deepEqual(
+    [
+      !!claim.isError,
+      ...[
+        ["30242", 202742],
+        ["30265", 202082],
+        ["30317", 200831],
+      ].map(([id, hint]) => r.inspected.find((c) => c.id === id).skills.some((s) => s.id === hint)),
+    ],
+    [true, true, true, true],
+  );
+  const auto = await scan("medium", "late", { inspect_ids: [] });
+  assert.ok(auto.matched_pairs.some((p) => p.ids.includes("30265") && p.ids.includes("30317")));
+  assert.ok(auto.matched_pairs.some((p) => p.ids.includes("30242") && p.ids.includes("30317")));
+  // Drive the real MCP adapter with controlled samples in the temporary HOME.
+  // Change the observed advantage, then require a different winner.
+  if (process.platform === "linux") {
+    const home = join(root, ".local/share/uma-build-advisor/career-0.15.0");
+    await mkdir(home, { recursive: true });
+    await writeFile(
+      join(home, "uma-career"),
+      `#!${process.execPath}
+const fs=require("node:fs");
+const input=JSON.parse(fs.readFileSync(0,"utf8"));
+const pair=JSON.parse(fs.readFileSync("advantage.json","utf8"));
+const z=Array(6).fill(0);
+const samples=input.decks.map(deck=>{
+ const best=pair.every(id=>deck.some(c=>String(c.id)===id));
+ return Array.from({length:input.runs},()=>({
+  events:{fixed:0,uncertain:0,gains:Array(9).fill(0),steps:z,picked:[],skipped:[],hints:[]},
+  final:[best?1600:1100,1000,1000,1000,1000,1000],training:z,sessions:z.slice(1),
+  withCard:z,friend:z,failures:0,rainbows:0,rests:0,outings:0,races:0,hints:0
+ }));
+});
+console.log(JSON.stringify({samples}));`,
+      { mode: 0o700 },
+    );
+    // Separate minimal three-Speed fixture. No candidate IDs are supplied to search.
+    await writeFile(
+      join(dir, "current.json"),
+      JSON.stringify({
+        ...profile,
+        partial_sections: [],
+        supports: [...speed, "30304", "30289", "30322", "30323"].map((support_id) => ({
+          support_id,
+          owned: true,
+          limit_break: 4,
+        })),
+      }),
+    );
+    for (const pair of [speed.slice(1), [speed[0], speed[2]]]) {
+      await writeFile(join(home, "advantage.json"), JSON.stringify(pair));
+      const simulated = await scan("medium", "late", {
+        simulation_budget: 3,
+        runs_per_deck: 10,
+        inspect_ids: [],
+      });
+      assert.deepEqual(simulated.failures, []);
+      assert.equal(simulated.simulated.length, 3);
+      assert.equal(simulated.comparisons.length, 3);
+      assert.ok(
+        pair.every((id) => simulated.finalists[0].cards.includes(id + "O")),
+        JSON.stringify(simulated.simulated.map((r) => r.cards)),
+      );
+      const swap = simulated.comparisons.find(
+        (c) => [...c.removed, ...c.added].sort().join() === "30242O,30265O",
+      );
+      assert.ok(swap.delta > 0 && swap.delta_se === 0);
+    }
+  }
+  await writeFile(
+    join(dir, "current.json"),
+    JSON.stringify({
+      ...profile,
+      partial_sections: [],
+      supports: owned.map((support_id) => ({ support_id, owned: true, limit_break: 4 })),
+    }),
+  );
+  const fixed = await scan("medium", "late", {
+    constraints: { fixed_ids: ["30242", "30317"], rental_id: "30323" },
+  });
+  assert.ok(fixed.finalists.length > 0);
+  for (const f of fixed.finalists) {
+    for (const id of ["30242O", "30317O", "30323R"]) assert.ok(f.cards.includes(id));
+    assert.equal(f.slots.find((s) => s.slot === "30242O").tested, 0);
+  }
+  const changed = await scan("medium", "late", { constraints: { excluded_ids: ["30265"] }, rental_lb: 2 });
+  assert.ok(!changed.inspected.some((c) => c.id === "30265"));
+  assert.ok(changed.coverage.exclusions.some((e) => e.id === "30265"));
+  assert.equal(changed.inspected.find((c) => c.rental).lb, 2);
+  await writeFile(join(dir, "current.json"), JSON.stringify({ ...profile, partial_sections: ["supports"] }));
+  const incomplete = await scan("medium", "late");
+  assert.equal(incomplete.coverage.complete, false);
+  assert.equal(incomplete.finalists.length, 0);
+  assert.equal(incomplete.search.comprehensive_optimization, false);
+});
+
+test("Rating uses capped stats, earned hints, group alternatives, discounts and unlocks", async () => {
+  const output = await bundle({
+    entryPoints: ["src/tools/valuation.ts"],
+    bundle: true,
+    platform: "node",
+    format: "esm",
+    write: false,
+  });
+  const { purchased, statValue } = await import(
+    "data:text/javascript;base64," + Buffer.from(output.outputFiles[0].contents).toString("base64")
+  );
+  const skill = { value: 100, compatible: "eligible", steps: [[1, 100]], group: 1 };
+  const scan = {
+    native: new Set([1]),
+    innate: new Set(),
+    setup: { objective: "rating", reserve_sp: 0 },
+    offers: new Map([
+      [1, skill],
+      [
+        2,
+        {
+          ...skill,
+          value: 300,
+          steps: [
+            [1, 100],
+            [2, 100],
+          ],
+        },
+      ],
+    ]),
+  };
+  const score = (levels, sp = 160) =>
+    purchased(scan, { events: { levels }, final: [4000, 0, 0, 0, 0, sp] }, [1600, 1200, 1200, 1200, 1200]);
+  assert.equal(score([]).skills, 100);
+  assert.equal(score([[2, 5]]).skills, 300);
+  assert.equal(score([[2, 5]]).spent, 160);
+  assert.equal(score([[2, 5]], 159).skills, 100);
+  assert.equal(score([[2, 5]]).stat, statValue(1600));
+  assert.ok(statValue(1600) - statValue(1500) > statValue(1100) - statValue(1000));
+  scan.setup.reserve_sp = 10;
+  assert.equal(score([[2, 5]]).skills, 100);
 });

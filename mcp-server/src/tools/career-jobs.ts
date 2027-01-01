@@ -1,3 +1,5 @@
+import { search } from "./deck-search.js";
+import { screen, type Setting } from "./screen.js";
 import { design, advance, Refine, type JobPlan } from "./refine.js";
 import { randomUUID } from "node:crypto";
 import { dir, active, connect, transaction, prune, experiment, ownerKey } from "./reuse.js";
@@ -27,8 +29,40 @@ export async function enqueue(config: AdvisorConfig, input: z.infer<typeof Queue
   return submit(config, await prepare(config, input), input.runs_per_deck * input.decks.length);
 }
 export async function refine(config: AdvisorConfig, x: z.infer<typeof Refine>) {
+  // An explicit legacy study retains its exact sample sizes and proposals.
+  // Independently audit all SSR alternatives before combining its changes.
+  const audit = await screen(config, {
+    server: x.server,
+    trainee_id: x.trainee_id,
+    scenario_id: x.scenario_id,
+    rarity: x.rarity,
+    awakening: x.awakening,
+    objective: x.objective ?? "default",
+    factors: x.factors,
+    constraints: x.constraints,
+    race_target: (x.race_target ?? {}) as Setting["race_target"],
+    rental_lb: x.baseline.cards.find((c) => c.borrowed)?.limit_break ?? 4,
+    inspect_ids: [],
+    simulation_budget: 0,
+    runs_per_deck: 20,
+    reserve_sp: x.race_target?.reserve_sp ?? 0,
+    relevant_only: false,
+  });
   const { plan, total } = await design(config, x);
-  return submit(config, plan, total);
+  const baseline = x.baseline.cards.map((p) =>
+    audit.cards.find((c) => c.id === p.support_id && c.rental === !!p.borrowed),
+  );
+  const alternatives =
+    audit.coverage.complete && baseline.every((c) => c !== undefined)
+      ? search(audit, true).review(baseline)
+      : undefined;
+  return {
+    ...(await submit(config, plan, total)),
+    ssr_screening: audit.coverage,
+    analytical_alternatives: alternatives,
+    scope:
+      "Explicit study only. Analytical alternatives are not simulated by this job. Use build.screen_ssrs for automatic career search.",
+  };
 }
 async function submit(config: AdvisorConfig, plan: JobPlan, total: number) {
   const { d, match, record } = await experiment(config, plan, {

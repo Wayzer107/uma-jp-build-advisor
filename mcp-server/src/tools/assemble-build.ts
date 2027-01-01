@@ -1,3 +1,7 @@
+import { search } from "./deck-search.js";
+import { fromLabel } from "./evolution-presentation.js";
+import { Screen, screen } from "./screen.js";
+import { completed } from "./presentation-results.js";
 import type { CardDetails } from "../types/card-details.js";
 import type { AdvisorConfig } from "../config.js";
 import { getRecord, readManifest, type CatalogRecord, type Server } from "../repositories/catalog-reader.js";
@@ -151,7 +155,11 @@ export function asPick(change: Proposal, reason: string, original?: PickInput): 
 export async function assembleBuild(config: AdvisorConfig, input: BuildInput) {
   const {
     simulation: _simulation,
-    report_jobs, report_tables, race_target, user_requested_style,
+    screening,
+    report_jobs,
+    report_tables,
+    race_target,
+    user_requested_style,
     deck: picks,
     variants = [],
     trainee,
@@ -163,6 +171,81 @@ export async function assembleBuild(config: AdvisorConfig, input: BuildInput) {
     evidence_checked_at,
     ...guide
   } = input;
+  // Legacy hosts can still replay a plan with partial context. Never certify it.
+  const prior = _simulation && "job_id" in _simulation ? await completed(_simulation.job_id) : undefined;
+  const experiment = prior ?? (_simulation && !("job_id" in _simulation) ? _simulation : undefined);
+  const targetFields = {
+    ...fromLabel(target),
+    ...(prior?.event_model?.race_target ??
+      (_simulation && "race_target" in _simulation ? _simulation.race_target : undefined)),
+    ...race_target,
+  };
+  const inferred = /team trials/i.test(target)
+    ? "team_trials"
+    : /rating|評価点/i.test(target)
+      ? "rating"
+      : "competitive";
+  const objective = Screen.shape.objective.parse(screening?.objective ?? experiment?.objective ?? inferred);
+  const scenario_id =
+    screening?.scenario_id ??
+    prior?.scenario_id ??
+    (/駿大祭|shuntaisai/i.test(scenario)
+      ? "15"
+      : /\bURA\b/i.test(scenario)
+        ? "1"
+        : /^\d+$/.test(scenario)
+          ? scenario
+          : "0");
+  const scanned = await screen(config, {
+    server,
+    trainee_id: trainee.id,
+    scenario_id,
+    objective,
+    race_target: targetFields as import("./screen.js").Setting["race_target"],
+    rarity: screening?.rarity ?? experiment?.rarity,
+    awakening: screening?.awakening ?? experiment?.awakening,
+    factors: screening?.factors ?? experiment?.factors ?? [],
+    constraints,
+    rental_lb: picks.find((p) => p.owned === false)?.limit_break ?? 4,
+    inspect_ids: [],
+    reserve_sp: screening?.reserve_sp ?? 0,
+    relevant_only: screening?.relevant_only ?? false,
+    simulation_budget: 0,
+    runs_per_deck: 20,
+  });
+  const { total_ssrs, owned_evaluated, rental_evaluated, excluded, complete, gaps } = scanned.coverage;
+  if (
+    /(?:comprehensive|exhaustive|global)(?:ly)? (?:deck )?optimi[sz]|globally optimal|guaranteed (?:best|optimal)/i.test(
+      JSON.stringify(input),
+    )
+  )
+    throw Error(
+      "A bounded search cannot establish a global optimum. Report the best measured alternative and limitations.",
+    );
+  if (
+    !complete &&
+    /comprehensive(?:ly)? (?:optimi[sz]|screen)|exhaustive(?:ly)? (?:optimi[sz]|screen)|globally optimal|all SSRs (?:evaluated|screened)/i.test(
+      JSON.stringify(input),
+    )
+  )
+    throw Error(
+      "Incomplete SSR screening. Remove unsupported optimization claims and check build.screen_ssrs.",
+    );
+  const note =
+    "SSR screening " +
+    (complete ? "complete" : "incomplete") +
+    " · " +
+    total_ssrs +
+    " catalog, " +
+    owned_evaluated +
+    " owned, " +
+    rental_evaluated +
+    " rentals, " +
+    excluded +
+    " excluded copies. " +
+    (gaps.length ? gaps.slice(0, 3).join(". ") + ". " : "") +
+    "Catalog coverage only. No global optimum established.";
+
   const ids = (p: { support_id: string; comparisons?: Proposal[] }) => [
     p.support_id,
     ...(p.comparisons ?? []).map((c) => c.support_id),
@@ -172,6 +255,7 @@ export async function assembleBuild(config: AdvisorConfig, input: BuildInput) {
     ...variants.flatMap((v) => [...v.changes.flatMap(ids), ...(v.reviews ?? []).flatMap(ids)]),
   ]);
   const signatures = new Set<string>();
+  const analytics = complete ? search(scanned, true) : undefined;
   function plan(label: string, list: PickInput[], guidance: typeof guide): Plan {
     const deck = list.map(api.resolve);
     api.validate(deck, label);
@@ -202,10 +286,45 @@ export async function assembleBuild(config: AdvisorConfig, input: BuildInput) {
         return { ...c, card };
       });
     }
-    return { ...guidance, alternatives: guidance.alternatives ?? [], deck, metrics: deckMetrics(deck) };
+    // Check the actual submitted deck even when an older client skipped search.
+    const candidates = deck.map((slot) =>
+      scanned.cards.find(
+        (c) => c.id === slot.support_id && c.rental === (slot.owned === false) && c.lb === slot.limit_break,
+      ),
+    );
+    const assumptions = [...guidance.assumptions];
+    if (!assumptions.includes(note)) assumptions.push(note);
+    if (analytics && candidates.every((c) => c !== undefined)) {
+      const audit = analytics.review(candidates);
+      assumptions.push(
+        "Analytical substitution checks by slot · " +
+          audit.slots.map((s) => s.tested).join(", ") +
+          ". Coordinated probes · " +
+          audit.pairs +
+          ". These checks do not certify a career search.",
+      );
+    }
+    return {
+      ...guidance,
+      assumptions,
+      alternatives: guidance.alternatives ?? [],
+      deck,
+      metrics: deckMetrics(deck),
+    };
   }
   const main = plan("Primary", picks, guide);
   const recommendation: BuildRecommendation = {
+    ssr_screening: {
+      total_ssrs,
+      owned_evaluated,
+      rental_evaluated,
+      excluded,
+      complete,
+      gaps,
+      objective,
+      scenario_id,
+      comprehensive_optimization: false,
+    },
     server,
     target,
     scenario,
@@ -218,23 +337,28 @@ export async function assembleBuild(config: AdvisorConfig, input: BuildInput) {
     ...(report_jobs ? { report_jobs } : {}),
     ...(report_tables ? { report_tables } : {}),
     ...main,
-    variants: variants.map(({ label, tradeoff, changes, simulation: _simulation, reviews = [], ...overrides }) => {
-      const edits = new Map(changes.map((c) => [c.replace_id, c]));
-      if (edits.size !== changes.length || changes.some((c) => !picks.some((p) => p.support_id === c.replace_id)))
-        throw Error(label + ": replace each original ID at most once.");
-      const next = picks.map(({ comparisons, ...p }) => {
-        const edit = edits.get(p.support_id);
-        return edit ? asPick(edit, edit.reason, p) : p;
-      });
-      if (new Set(reviews.map((r) => r.support_id)).size !== reviews.length)
-        throw Error(label + ": duplicate review.");
-      for (const review of reviews) {
-        const pick = next.find((s) => s.support_id === review.support_id);
-        if (!pick) throw Error(label + ": review a final ID, not #" + review.support_id);
-        Object.assign(pick, review, { reason: review.reason ?? pick.reason });
-      }
-      return { label, tradeoff, ...plan(label, next, { ...guide, alternatives: [], ...overrides }) };
-    }),
+    variants: variants.map(
+      ({ label, tradeoff, changes, simulation: _simulation, reviews = [], ...overrides }) => {
+        const edits = new Map(changes.map((c) => [c.replace_id, c]));
+        if (
+          edits.size !== changes.length ||
+          changes.some((c) => !picks.some((p) => p.support_id === c.replace_id))
+        )
+          throw Error(label + ": replace each original ID at most once.");
+        const next = picks.map(({ comparisons, ...p }) => {
+          const edit = edits.get(p.support_id);
+          return edit ? asPick(edit, edit.reason, p) : p;
+        });
+        if (new Set(reviews.map((r) => r.support_id)).size !== reviews.length)
+          throw Error(label + ": duplicate review.");
+        for (const review of reviews) {
+          const pick = next.find((s) => s.support_id === review.support_id);
+          if (!pick) throw Error(label + ": review a final ID, not #" + review.support_id);
+          Object.assign(pick, review, { reason: review.reason ?? pick.reason });
+        }
+        return { label, tradeoff, ...plan(label, next, { ...guide, alternatives: [], ...overrides }) };
+      },
+    ),
   };
   return { recommendation, details: api.details };
 }

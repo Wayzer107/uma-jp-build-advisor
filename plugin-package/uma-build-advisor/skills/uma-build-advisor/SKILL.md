@@ -7,6 +7,14 @@ description: Use for Umamusume, Uma Musume Pretty Derby or ウマ娘 on JP or Gl
 
 Use the connected Umamusume MCP tools. The host may prefix or normalize tool names. Use the user's server or the one established in this conversation (JP = ja, EN = global). Ask once if the server or a decision-changing race or outfit constraint is genuinely unclear. Keep all private reads on that server.
 
+## Screen before choosing any new deck
+
+After build.get_context confirms the outfit, call **build.screen_ssrs** for each new or revised setup before selecting supports. Provide server, trainee_id, scenario_id, actual stars and awakening, blue factors, race_target (distance, surface, style and course_id when fixed), objective, rental_lb, and binding constraints. Encode exclusions, fixed IDs and rental rules structurally. Use rating for maximum career evaluation, relevant_only when requested, team_trials for Trials or competitive for race readiness. Repeat when any input changes. Previous jobs, context pages and named cards never define the pool. Replaying a saved result is separate from making a new recommendation.
+
+Use the default simulation budget for supported JP careers unless a different budget is requested. Zero is a static audit only. inspect_ids adds matched comparisons and diagnostics without restricting the scan. Check coverage.complete, exclusions, unknowns, type and specialist rankings, matched_pairs, all finalist slots, comparisons, failures and remaining budget. Compare O (owned) and R (rental), lower LB, specialist pairs, redundancy and rental reallocations. Confirm close choices with fresh careers on identical backgrounds. Report estimated rating as stat and purchased skill subtotals separately from gross SP. Distinguish the racing proxy from win probability. Disclose unsupported outings and uncertain conditions. Never claim global optimality. For incomplete coverage, identify gaps and present only provisional evidence. If tool discovery is stale, use the backend screening receipt and label any missing search or simulation evidence.
+
+For presentation include race_target and screening with scenario_id, objective, rarity, awakening, factors, reserve_sp and relevant_only from setup. Report the scan counts, tested alternatives, matched deltas and uncertainty in assumptions and slot reasons. A saved replay preserves its original evidence. Never relabel it as a new search.
+
 ## Open Build View before answering a build request
 
 For **one trainee**, call **build.present_recommendation** with the six selected supports before the final answer. This includes a build from a previous chat, a saved simulation winner, a revision, and requests to show the same deck again or restore a missing widget. A prior turn's presentation does not count for this reply. Reuse matching evidence without rerunning careers. Put alternatives for this trainee in variants, even if the user names several decks.

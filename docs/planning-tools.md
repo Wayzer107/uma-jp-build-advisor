@@ -1,5 +1,9 @@
 # Planning tools · 0.15.0
 
+## Screen before deck selection
+
+After identifying the target, run [build.screen_ssrs](ssr-screening.md) for each setup. Prior evidence can inform a comparison. It must never restrict the search. Use targeted simulation tools for confirmation.
+
 ## Start with prior evidence
 
 A routine build uses the selected catalog, collection, calculators and simulator. Pass the topic, outfit, scenario, course and exact event edition when relevant to build.get_context. Its first page includes up to four notes and four simulation previews for an unambiguous outfit. Use build.recall_evidence for a standalone question or to search other topics by short keyword, alias or ID. It returns up to ten of each per page. Supply all applicable scope fields. Changing a server or private profile root separates the history.

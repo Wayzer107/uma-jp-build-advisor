@@ -2,6 +2,10 @@
 
 This repository is the public, versioned source for static Umamusume game facts used by the private ChatGPT Build Advisor. The advisor keeps user inventory and training progress in a separate private repository.
 
+## SSR screening · 0.16.0
+
+Before choosing supports, use [build.screen_ssrs](docs/ssr-screening.md) to evaluate every eligible SSR in both owned and rental configurations. Inspect specialist rankings, slot alternatives and controlled career comparisons. Coverage and search limits travel with the evidence.
+
 ## Build View checks · 0.15.2
 
 The [release checks](docs/build-view-testing.md) exercise the interactive widget in Chromium and WebKit with synthetic MCP responses, including six trainees, 24 decks, interrupted deliveries and older cached readers. From `mcp-server/`, run `corepack pnpm test` for development or `corepack pnpm release:stage` to refresh the packaged bundles after both browser suites pass.

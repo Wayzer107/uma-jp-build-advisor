@@ -1,3 +1,5 @@
+import { Screen } from "./screen.js";
+import { optimize } from "./search.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { loadConfig, type AdvisorConfig } from "../config.js";
@@ -580,6 +582,17 @@ async function withEvolutionReview(config: AdvisorConfig, response: Record<strin
 
 export function registerBuildContext(mcp: McpServer) {
   mcp.registerTool(
+    "build.screen_ssrs",
+    {
+      title: "Screen the entire SSR catalog and refine decks",
+      description:
+        "Required before every new deck. Scan all owned and rental SSRs. Return type and specialist rankings, slot challengers, matched pairs and bounded JP scenario 15 careers. inspect_ids adds diagnostics only. Never claim comprehensive optimization. Check coverage, failures, remaining and uncertainty.",
+      annotations,
+      inputSchema: Screen,
+    },
+    (input) => reply((config) => optimize(config, input)),
+  );
+  mcp.registerTool(
     "build.recall_evidence",
     {
       title: "Recall prior answers, research and simulation jobs",
@@ -606,7 +619,7 @@ export function registerBuildContext(mcp: McpServer) {
     {
       title: "Queue a JP deck refinement",
       description:
-        "Reuse or start a JP Shuntaisai study. Check reused and state. Supply a legal baseline, individual substitutions across slots and optionally up to three other complete decks. Use metric team_trials_points with a complete Team Trials race_target, or event_golds with a race_target. Screen marginal changes, automatically combine compatible swaps against stated floors and metric, then confirm a finalist on fresh runs. Returns job_id for build.career_status.",
+        "Targeted comparisons only. Run build.screen_ssrs first for new builds. Reuse or start a JP Shuntaisai study. Check reused and state. Supply a legal baseline, individual substitutions across slots and optionally up to three other complete decks. Use metric team_trials_points with a complete Team Trials race_target, or event_golds with a race_target. Screen marginal changes, automatically combine compatible swaps against stated floors and metric, then confirm a finalist on fresh runs. Returns job_id for build.career_status.",
       annotations: { ...annotations, readOnlyHint: false, idempotentHint: false },
       inputSchema: Refine,
     },

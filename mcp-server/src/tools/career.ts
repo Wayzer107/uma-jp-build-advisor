@@ -237,7 +237,7 @@ function eventSummary(rows: Sample[]) {
   };
 }
 
-function summarize(rows: Sample[], base: Sample[] | undefined, caps: number[]) {
+export function summarize(rows: Sample[], base: Sample[] | undefined, caps: number[]) {
   const avg = (select: (r: Sample) => number) => average(rows.map(select));
   const display = (x: number, i: number) =>
     i === 5 ? x : Math.min(caps[i], x <= 1200 ? x : 1200 + Math.floor((x - 1200) / 2));

@@ -141,6 +141,7 @@ export const BuildRecommendationSchema = Common.merge(Plan)
   .extend({
     generated_at: z.string().datetime(),
     evolution_review: strings.optional(),
+    ssr_screening: z.object({total_ssrs:z.number(),owned_evaluated:z.number(),rental_evaluated:z.number(),excluded:z.number(),complete:z.boolean(),gaps:strings,objective:z.string(),scenario_id:z.string(),comprehensive_optimization:z.literal(false)}).optional(),
     trainee: Trainee.extend({ lineup: Membership.optional() }),
     variants: z.array(Variant.merge(Plan)).optional(),
   })
@@ -149,9 +150,45 @@ const StatGoals = z.array(z.object({
   name: text, target: text.nullable(), reason: text,
 }).strict()).length(5).describe("Exactly Speed, Stamina, Power, Guts and Wit once each. Give a training target or null and a reason. Keep measured results in simulation.");
 export const BuildInputSchema = Common.extend({
+  screening: z
+    .object({
+      scenario_id: ID,
+      objective: z.enum([
+        "rating",
+        "team_trials",
+        "competitive",
+        "default",
+        "sprint",
+        "mile",
+        "medium",
+        "long",
+      ]),
+      relevant_only: z.boolean().optional(),
+      reserve_sp: z.number().int().min(0).optional(),
+      rarity: z.number().int().min(1).max(5).optional(),
+      awakening: z.number().int().min(1).max(5).optional(),
+      factors: z
+        .array(
+          z.object({
+            stat: z.enum(["speed", "stamina", "power", "guts", "wit"]),
+            stars: z.number().int().min(1).max(3),
+          }),
+        )
+        .max(6)
+        .optional(),
+    })
+    .strict()
+    .optional()
+    .describe(
+      "For new recommendations copy the setup from build.screen_ssrs here and provide the complete race_target. Catalog and profile are rechecked.",
+    ),
   stat_priorities: StatGoals,
   simulation: SimulationInput.optional(),
-  unsimulated_reason: text.optional().describe("Only for an entirely unsimulated build and its variants. Explain why no simulation applies. Otherwise supply simulation on each deck."),
+  unsimulated_reason: text
+    .optional()
+    .describe(
+      "Only for an entirely unsimulated build and its variants. Explain why no simulation applies. Otherwise supply simulation on each deck.",
+    ),
   generated_at: z.string().datetime().optional(),
   trainee: Trainee.partial().required({ id: true, reason: true }),
   deck: z
@@ -162,9 +199,13 @@ export const BuildInputSchema = Common.extend({
     .array(
       Variant.merge(Guidance.partial())
         .extend({
-          stat_priorities: StatGoals.optional().describe("Omit to share all five training goals or supply all five. Results never inherit."),
+          stat_priorities: StatGoals.optional().describe(
+            "Omit to share all five training goals or supply all five. Results never inherit.",
+          ),
           simulation: SimulationInput.optional(),
-          unsimulated_reason: text.optional().describe("For an explicitly untested alternative only. Never copy another deck’s results."),
+          unsimulated_reason: text
+            .optional()
+            .describe("For an explicitly untested alternative only. Never copy another deck’s results."),
           changes: z
             .array(Proposal.extend({ replace_id: ID, reason: text }).strict())
             .min(1)

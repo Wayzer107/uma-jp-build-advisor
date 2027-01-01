@@ -1,6 +1,6 @@
 # Current handoff status
 
-Updated 2026-12-30
+Updated 2027-01-01
 
 This is the canonical project progress record. Other handoff files should link here rather than maintain competing status or task lists. Private deployment identifiers belong only in the private repository's deployment reference.
 
@@ -9,6 +9,14 @@ This is the canonical project progress record. Other handoff files should link h
 Run Umamusume Build Advisor on the Raspberry Pi through the existing private OpenAI Secure MCP Tunnel. Verify tools and the Build View separately in ordinary ChatGPT web conversations and the target native mobile client. Preserve the existing plugin, tunnel, and separate public catalogs/private profiles. Do not deploy the optional Actions API or public ingress for this workflow.
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
+
+## Release 0.16.0 · Full SSR screening
+
+[Screening and search](../ssr-screening.md) covers the selected server before candidate selection. Submission and targeted refinement rerun the scan. Use build.screen_ssrs for automatic search. Coverage is distinct from optimization and only JP scenario 15 has supported targeted careers. Rating remains a modeled subtotal. Keep inventory audits out of Git.
+
+Regression coverage includes independent owned and rental stages, fixed IDs, exclusions, partial profiles, common-event skills, matched pairs on five types, simulated advantage reversals without named candidates, and the nonlinear purchase budget. Native ChatGPT rendering still needs direct client verification.
+
+Both the staged and packaged servers passed the workflow and replay suites. The staged UI passed Chromium and WebKit and the packaged UI passed Chromium. The tunnel reported 0.16.0 on both servers and the private plugin source matched the released skill. The existing session still advertised an older tool list. The packaged MCP tool itself was verified directly over stdio.
 
 ## Release 0.15.2 · Automated Build View release checks
 

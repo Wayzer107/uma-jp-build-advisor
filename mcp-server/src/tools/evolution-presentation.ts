@@ -25,7 +25,7 @@ export function readStyleInput(row: BuildInput) {
   row.constraints = { ...row.constraints, preferences: prefs.filter(p => !targets.includes(p) && !overrides.includes(p)) };
 }
 
-function fromLabel(label: string): Target {
+export function fromLabel(label: string): Target {
   const single = <T>(a: T[]) => a.length === 1 ? a[0] : undefined;
   const patterns = [
     /\bfront(?:[ -]?runner)?\b|\bnige\b|逃げ/i,
