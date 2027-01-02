@@ -7199,7 +7199,7 @@ var require_dist = __commonJS({
 });
 
 // src/version.ts
-var version = "0.24.0";
+var version = "0.24.1";
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/helpers/util.js
 var util;
@@ -40077,8 +40077,8 @@ async function compute(config2, x, who, scenario, manifest, index, saved, extra,
     const id = String(c.id), copy2 = copies.get(id), type = c.support_type;
     const chars = type === "Group" ? (c.group_members ?? []).map((m) => m.character_id) : [c.character_id];
     const chain = eventPlan?.supports[id]?.chain ?? [], sources2 = new Set(hints(c).map((h) => Number(h.skill_id)));
-    const common = eventPlan?.supports[id]?.common ?? [];
-    for (const k of common)
+    const common2 = eventPlan?.supports[id]?.common ?? [];
+    for (const k of common2)
       for (const o of eventPlan.events[k] ?? [])
         for (const b of o.branches) for (const h of b.hints) sources2.add(h.id);
     let eventValue = 0, knownEvents = 0;
@@ -40100,7 +40100,7 @@ async function compute(config2, x, who, scenario, manifest, index, saved, extra,
     if (c.unresolved_hint_skill_ids?.length) unknown2.push("Unresolved hints");
     if (server3 === "ja" && id === "30323" && x.scenario_id === "15")
       for (const k of [202551, 202552, 204812]) sources2.add(k);
-    if (common.length) unknown2.push("Common event hints conditional on scheduling and branch");
+    if (common2.length) unknown2.push("Common event hints conditional on scheduling and branch");
     if (knownEvents !== chain.length || !chain.length) unknown2.push("Incomplete event chain");
     if (events(c).some((e) => !sources2.has(Number(e.skill_id)))) unknown2.push("Unverified event leads");
     const skills3 = [];
@@ -44716,6 +44716,7 @@ function registerBuildReports(server3) {
 // src/tools/build-view.ts
 var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v" + version + ".html";
 var BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.24.0.html",
   "ui://uma-build-advisor/build-view-v0.23.0.html",
   "ui://uma-build-advisor/build-view-v0.16.0.html",
   "ui://uma-build-advisor/build-view-v0.15.2.html",
@@ -45813,12 +45814,12 @@ async function optimize(config2, x) {
     for (const type of typesToMatch) {
       const group = pairs.filter((p2) => p2[0].type === type);
       const choices = [...first.filter((v) => v.deck.some((c) => c.type === "Pal")), ...first];
-      const common = choices.map((v) => v.deck.filter((c) => c.type !== type || c.rental)).find(
+      const common2 = choices.map((v) => v.deck.filter((c) => c.type !== type || c.rental)).find(
         (rest) => rest.length === 4 && group.every(
           (pair) => pair.every((c) => compatible(rest, c)) && (x.constraints?.fixed_ids ?? []).every((id) => [...rest, ...pair].some((c) => c.id === id))
         )
       );
-      if (common) for (const pair of group) counterfactuals.push([...pair, ...common]);
+      if (common2) for (const pair of group) counterfactuals.push([...pair, ...common2]);
       else counterfactuals.push(...q.matched.filter((d) => d[0].type === type && possible(d)));
     }
   }
@@ -45911,6 +45912,49 @@ async function optimize(config2, x) {
       x.objective === "rating" ? "Estimated rating subtotal. Community stat curve, known native and earned offers, aptitude estimates and conditional evolution checks. Unobserved skill access remains unknown." : x.objective === "team_trials" ? "JP simulated personal Team Trials points use existing activation and purchase model. Analytical rankings approximate access." : race ? "Estimated field beaten against synthetic opponents. See race assumptions." : "Distance-weighted capped stats and affordable compatible skill coverage proxy, not a race win probability."
     ]
   };
+}
+
+// src/tools/automatic-search.ts
+var automaticSearch = {
+  queue_tool: "build.queue_careers",
+  instructions: "If build.screen_ssrs or build.optimize_deck is missing, use this queue tool with the same trainee_id, server, scenario_id, rarity, awakening, factors and constraints. Omit outer objective and race_target. Add one constraints.preferences string per call. First screen_ssrs= followed by JSON with objective and race_target, then optimize_deck= followed by that JSON plus budget and metric. Include course_id inside race_target for competitive. Use runs_per_deck 15 for standard, 10 for pilot or 20 for deep. Poll build.career_status. Missing tool names do not indicate an offline optimizer.",
+  decks: [{ label: "AUTO", cards: Array.from({ length: 6 }, () => ({ support_id: "0" })) }]
+};
+var common = {
+  server: true,
+  scenario_id: true,
+  trainee_id: true,
+  rarity: true,
+  awakening: true,
+  factors: true,
+  constraints: true
+};
+var scanOptions = Screen.omit({ ...common, simulation_budget: true, runs_per_deck: true });
+var jobOptions = Optimize.omit({ ...common, fresh: true });
+function automaticRequest(config2, input2) {
+  const { decks, runs_per_deck, constraints, objective, race_target, fresh, ...setup } = input2;
+  const preferences = constraints?.preferences ?? [];
+  const commands = preferences.filter((p2) => /^(screen_ssrs|optimize_deck)=/.test(p2));
+  if (!commands.length) return;
+  if (commands.length !== 1) throw Error("Supply exactly one automatic search preference.");
+  const [deck2] = decks;
+  if (decks.length !== 1 || deck2.label !== "AUTO" || !deck2.cards.every((c) => c.support_id === "0" && Object.keys(c).length === 1))
+    throw Error("Automatic search requires a single AUTO deck with six empty slots (support_id 0).");
+  if (objective || race_target || preferences.some((p2) => p2.startsWith("race_target=")))
+    throw Error("Put objective and race_target only inside the automatic search preference.");
+  const { preferences: _, ...rules } = constraints;
+  const rest = preferences.filter((p2) => p2 !== commands[0]);
+  const binding = rest.length ? { ...rules, preferences: rest } : rules;
+  const base2 = Object.keys(binding).length ? { ...setup, constraints: binding } : setup;
+  const command = commands[0];
+  const options = JSON.parse(command.slice(command.indexOf("=") + 1));
+  if (command.startsWith("screen_ssrs=")) {
+    return optimize(config2, Screen.parse({ ...base2, ...scanOptions.parse(options), simulation_budget: 0 }));
+  }
+  const request2 = Optimize.parse({ ...base2, ...jobOptions.parse(options), fresh });
+  if (runs_per_deck !== { pilot: 10, standard: 15, deep: 20 }[request2.budget])
+    throw Error("Match runs_per_deck to the first stage of the budget (pilot 10, standard 15, deep 20).");
+  return startOptimization(config2, request2, online());
 }
 
 // src/tools/session.ts
@@ -46352,6 +46396,7 @@ async function readBuildContext(config2, input2) {
   ).catch(() => ({ unavailable: true }));
   const result2 = boundedPage(cards, (rows) => ({
     ...status2,
+    automatic_search: server3 === "ja" && (!scenario_id || scenario_id === "15") ? automaticSearch : void 0,
     presentation: PRESENT_BUILD,
     prior_evidence: prior2,
     evidence_index: extra ? "matched" : "missing or mismatched",
@@ -46598,11 +46643,11 @@ function registerBuildContext(mcp) {
     "build.queue_careers",
     {
       title: "Queue JP career simulations",
-      description: "Start a private JP scenario 15 background job for 10\u20135000 careers per deck, one to three decks. Same inputs as build.simulate_career. Returns a job_id for build.career_status. Reuse active and completed matching experiments across chats. Check reused and job state before polling.",
+      description: "For automatic JP search through older tool lists, follow build.get_context automatic_search. Start a private JP scenario 15 background job for 10\u20135000 careers per deck, one to three decks. Same inputs as build.simulate_career. Returns a job_id for build.career_status. Reuse active and completed matching experiments across chats. Check reused and job state before polling.",
       annotations: { ...annotations, readOnlyHint: false, idempotentHint: false },
       inputSchema: Queue
     },
-    (input2) => reply4(async (config2) => withEvolutionReview(config2, await enqueue(config2, input2)))
+    (input2) => reply4(async (config2) => automaticRequest(config2, input2) ?? withEvolutionReview(config2, await enqueue(config2, input2)))
   );
   mcp.registerTool(
     "build.career_status",

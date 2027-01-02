@@ -146,9 +146,34 @@ rich.variants = [
   },
 ];
 
+const automatic = (action, options) => ({
+  server: "ja", scenario_id: "15", trainee_id: "109401", rarity: 3, awakening: 5,
+  factors: [], runs_per_deck: 10,
+  decks: [{ label: "AUTO", cards: Array.from({length:6}, () => ({support_id:"0"})) }],
+  constraints: {preferences: [action + "=" + JSON.stringify(options)]},
+});
+test("cached queue schema reaches competitive search and refuses ambiguous requests", async () => {
+  const request = automatic("optimize_deck", {
+    objective:"competitive", metric:"cm", budget:"pilot",
+    race_target:{distance:"mile",style:"front",surface:"dirt"}
+  });
+  const reject = async (args, reason) => {
+    const response = await call("build.queue_careers", args);
+    assert.ok(response.isError);
+    assert.match(response.content[0].text, reason);
+  };
+  await reject(request, /Competitive simulation requires a course ID/);
+  await reject({...request,decks:[{label:"actual", cards:ids.map(support_id=>({support_id}))}]}, /AUTO/);
+  await reject({...request,constraints:{preferences:Array(2).fill(request.constraints.preferences[0])}}, /exactly one/);
+  await reject({...request,objective:"rating"}, /objective/);
+  await reject(automatic("optimize_deck",{server:"global"}), /server/);
+  const info = await context({trainee:"109401",scenario_id:"15"});
+  assert.equal(info.automatic_search.queue_tool, "build.queue_careers");
+});
+
 test("discovery, current and cached resource aliases", async () => {
   const { tools } = await client.listTools();
-  for (const name of ["build.get_context", "build.compare_decks", present])
+  for (const name of ["build.get_context", "build.compare_decks", "build.screen_ssrs", "build.optimize_deck", "build.queue_careers", present])
     assert.ok(tools.some((t) => t.name === name));
   const descriptor = tools.find((t) => t.name === present);
   assert.ok(descriptor.inputSchema.properties.variants);
@@ -168,7 +193,7 @@ test("discovery, current and cached resource aliases", async () => {
   const views = new Set(resources.map(r => r.uri).filter(uri => uri.startsWith(baseUri)));
   // Removing a registered address breaks a client with a cached descriptor.
   const aliases = ["0.4.1", "0.4.2", "0.4.3", "0.4.4", "0.4.5", "0.4.6", "0.5.0", "0.6.0", "0.7.0", "0.8.0",
-    "0.9.0", "0.10.0", "0.10.1", "0.11.0", "0.12.0", "0.12.1", "0.13.0", "0.14.0", "0.14.1", "0.14.2", "0.15.0", "0.15.1", "0.15.2", "0.16.0", "0.23.0"];
+    "0.9.0", "0.10.0", "0.10.1", "0.11.0", "0.12.0", "0.12.1", "0.13.0", "0.14.0", "0.14.1", "0.14.2", "0.15.0", "0.15.1", "0.15.2", "0.16.0", "0.23.0", "0.24.0"];
   for (const uri of [active, baseUri + ".html", ...aliases.map(v => baseUri + "-v" + v + ".html")])
     assert.ok(views.has(uri), "Missing registered widget " + uri);
   const widget = (await client.readResource({ uri: active })).contents[0].text;
@@ -707,6 +732,13 @@ console.log(JSON.stringify({model:"jp-rust-target-v3",samples}));`,
       const request={server:"ja",trainee_id:"109401",scenario_id:"15",objective:"rating",race_target:{distance:"medium",style:"late",surface:"turf"},rarity:3,awakening:5,budget:"pilot"};
       for(let i=0;i<80;i++){if((await ok("build.career_status",{})).structuredContent.worker_online)break;await delay(200)}
       const job=(await ok("build.optimize_deck",request)).structuredContent;
+      const opts={objective:request.objective,race_target:request.race_target};
+      const audit=(await ok("build.queue_careers",automatic("screen_ssrs",opts))).structuredContent;
+      assert.equal(audit.coverage.complete,true);
+      assert.equal(audit.simulated.length,0);
+      const bridged=(await ok("build.queue_careers",automatic("optimize_deck",{...opts,budget:"pilot"}))).structuredContent;
+      assert.equal(bridged.job_id,job.job_id);
+      assert.equal(bridged.reused,true);
       const ref={job_id:job.job_id};
       assert.equal((await ok("build.optimize_deck",request)).structuredContent.job_id,job.job_id);
       let result;

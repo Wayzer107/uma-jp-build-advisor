@@ -1,6 +1,6 @@
 # Current handoff status
 
-Updated 2027-01-01
+Updated 2027-01-02
 
 This is the canonical project progress record. Other handoff files should link here rather than maintain competing status or task lists. Private deployment identifiers belong only in the private repository's deployment reference.
 
@@ -9,6 +9,10 @@ This is the canonical project progress record. Other handoff files should link h
 Run Umamusume Build Advisor on the Raspberry Pi through the existing private OpenAI Secure MCP Tunnel. Verify tools and the Build View separately in ordinary ChatGPT web conversations and the target native mobile client. Preserve the existing plugin, tunnel, and separate public catalogs/private profiles. Do not deploy the optional Actions API or public ingress for this workflow.
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
+
+## Automatic search on cached clients · 0.24.1
+
+The connected client omitted both dedicated search tools. JP scenario 15 clients can now follow automatic_search in build.get_context and use build.queue_careers for the same scan and adaptive job. The live client completed the full analytical scan and a 480-career CM pilot. A direct optimizer call reused the exact job. The host tool list remains outside the server's control. Staging passed 88 tests and package verification passed 66. Native mobile rendering remains unverified.
 
 ## Training calibration · 0.24.0
 

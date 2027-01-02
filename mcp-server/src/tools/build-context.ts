@@ -1,3 +1,4 @@
+import { automaticRequest, automaticSearch } from "./automatic-search.js";
 import {Optimize,startOptimization} from "./optimization.js";
 import { Screen } from "./screen.js";
 import { optimize } from "./search.js";
@@ -387,6 +388,7 @@ export async function readBuildContext(config: AdvisorConfig, input: z.infer<typ
         ).catch(() => ({ unavailable: true }));
   const result = boundedPage(cards, (rows) => ({
     ...status,
+    automatic_search: server === "ja" && (!scenario_id || scenario_id === "15") ? automaticSearch : undefined,
     presentation: PRESENT_BUILD,
     prior_evidence: prior,
     evidence_index: extra ? "matched" : "missing or mismatched",
@@ -680,11 +682,11 @@ export function registerBuildContext(mcp: McpServer) {
     {
       title: "Queue JP career simulations",
       description:
-        "Start a private JP scenario 15 background job for 10–5000 careers per deck, one to three decks. Same inputs as build.simulate_career. Returns a job_id for build.career_status. Reuse active and completed matching experiments across chats. Check reused and job state before polling.",
+        "For automatic JP search through older tool lists, follow build.get_context automatic_search. Start a private JP scenario 15 background job for 10–5000 careers per deck, one to three decks. Same inputs as build.simulate_career. Returns a job_id for build.career_status. Reuse active and completed matching experiments across chats. Check reused and job state before polling.",
       annotations: { ...annotations, readOnlyHint: false, idempotentHint: false },
       inputSchema: Queue,
     },
-    (input) => reply(async config => withEvolutionReview(config, await enqueue(config, input))),
+    (input) => reply(async config => automaticRequest(config, input) ?? withEvolutionReview(config, await enqueue(config, input))),
   );
   mcp.registerTool(
     "build.career_status",
