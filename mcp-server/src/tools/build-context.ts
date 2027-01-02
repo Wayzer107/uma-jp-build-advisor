@@ -1,4 +1,5 @@
-import { automaticRequest, automaticSearch } from "./automatic-search.js";
+import { automaticSearch, competitiveSearch } from "./search-guidance.js";
+import { automaticRequest } from "./automatic-search.js";
 import {Optimize,startOptimization} from "./optimization.js";
 import { Screen } from "./screen.js";
 import { optimize } from "./search.js";
@@ -37,7 +38,7 @@ import { Costs, costs } from "./costs.js";
 import { Course, course } from "./course.js";
 import { Trials, trials } from "./trials.js";
 import { online, refine, Queue, JobId, enqueue, status, cancel } from "./career-jobs.js";
-import { Career, simulateCareer } from "./career.js";
+import { Career, readRaceTarget, simulateCareer } from "./career.js";
 import { asPick, resolver } from "./assemble-build.js";
 import { traineeProgress } from "../repositories/trainee-progress.js";
 import { inspectEvolutions, evolutionFor } from "./evolution-fit.js";
@@ -572,7 +573,12 @@ async function reply(read: (config: AdvisorConfig) => Promise<object>) {
   }
 }
 // Annotate reads, never mutate an archived result, its experiment key or its score.
-async function withEvolutionReview(config: AdvisorConfig, response: Record<string, any>) {
+async function withEvolutionReview(config: AdvisorConfig, response: Record<string, any>, input?: z.infer<typeof Career>) {
+  if (!response.result?.optimization && !response.corpus) {
+    const hint = input ? competitiveSearch(readRaceTarget(input)) : automaticSearch;
+    const annotated = { automatic_search: hint, ...response };
+    if (replyBytes(annotated) <= MCP_REPLY_BUDGET) response = annotated;
+  }
   const report = response.result?.confirmation ?? response.result ?? response;
   if (report?.server !== "ja" || !report.trainee_id || !report.event_model?.race_target) return response;
   const target = TargetFields.strip().safeParse(report.event_model.race_target);
@@ -686,7 +692,7 @@ export function registerBuildContext(mcp: McpServer) {
       annotations: { ...annotations, readOnlyHint: false, idempotentHint: false },
       inputSchema: Queue,
     },
-    (input) => reply(async config => automaticRequest(config, input) ?? withEvolutionReview(config, await enqueue(config, input))),
+    (input) => reply(async config => automaticRequest(config, input) ?? withEvolutionReview(config, await enqueue(config, input), input)),
   );
   mcp.registerTool(
     "build.career_status",
@@ -719,7 +725,7 @@ export function registerBuildContext(mcp: McpServer) {
       annotations: { ...annotations, idempotentHint: false },
       inputSchema: Career,
     },
-    (input) => reply(async config => withEvolutionReview(config, await simulateCareer(config, input))),
+    (input) => reply(async config => withEvolutionReview(config, await simulateCareer(config, input), input)),
   );
   mcp.registerTool(
     "build.get_context",

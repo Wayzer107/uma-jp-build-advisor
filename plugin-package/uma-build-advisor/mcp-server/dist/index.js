@@ -7199,7 +7199,7 @@ var require_dist = __commonJS({
 });
 
 // src/version.ts
-var version = "0.24.1";
+var version = "0.24.2";
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/helpers/util.js
 var util;
@@ -38367,6 +38367,49 @@ async function collectRows(config2, rows, step) {
 // src/tools/presentation-results.ts
 import { createHash as createHash6 } from "node:crypto";
 
+// src/tools/search-guidance.ts
+var automaticSearch = {
+  queue_tool: "build.queue_careers",
+  scope: "JP scenario 15 full SSR deck optimization, including competitive races, rentals and saved parents. Refinement only tests supplied changes.",
+  instructions: "The full optimizer is callable via build.queue_careers even when build.optimize_deck is missing. For a full search use the AUTO decks below, never selected cards. Set server ja, scenario_id 15, the target trainee_id (not a veteran filter), rarity, awakening, factors, binding constraints and runs_per_deck 15. Omit outer objective and race_target. Add one constraints.preferences string: screen_ssrs= followed by JSON with objective and race_target. Then replace it with optimize_deck= followed by that JSON plus budget standard and metric mean, cm or loh as appropriate. For competitive include distance, surface, style and course_id in race_target. To compare saved lineages add saved_parents:true inside optimize_deck and set outer factors to []. Poll build.career_status. Missing tool names do not indicate an offline optimizer.",
+  decks: [{ label: "AUTO", cards: Array.from({ length: 6 }, () => ({ support_id: "0" })) }]
+};
+function competitiveSearch(input2) {
+  const { server: server3, scenario_id, trainee_id, rarity, awakening, factors, constraints, race_target: t } = input2;
+  if (!t?.course_id || !t.distance || !t.surface || !t.style || t.team_trials || t.priority_skill_ids?.length)
+    return automaticSearch;
+  const { distance, surface, style, course_id } = t;
+  const options = {
+    objective: "competitive",
+    race_target: { distance, surface, style, course_id },
+    reserve_sp: t.reserve_sp
+  };
+  const request2 = (screen2, parents = false) => ({
+    server: server3,
+    scenario_id,
+    trainee_id,
+    rarity,
+    awakening,
+    factors: parents ? [] : factors,
+    decks: automaticSearch.decks,
+    runs_per_deck: 15,
+    constraints: {
+      ...constraints,
+      preferences: [
+        ...constraints?.preferences ?? [],
+        screen2 ? "screen_ssrs=" + JSON.stringify(options) : "optimize_deck=" + JSON.stringify({ ...options, budget: "standard", metric: "mean", saved_parents: parents })
+      ]
+    }
+  });
+  return {
+    queue_tool: automaticSearch.queue_tool,
+    next: "For competitive optimization call build.queue_careers with screen_request, then ONE of saved_parent_request (search lineages instead of manual factors) or deck_request (keep factors). Check binding constraints and rental LB. Set metric to cm or loh for those events. These are suggested calls only. No full search was launched by this study.",
+    screen_request: request2(true),
+    saved_parent_request: request2(false, true),
+    deck_request: request2(false)
+  };
+}
+
 // src/tools/optimization.ts
 import { createHash as createHash5, randomUUID as randomUUID3 } from "node:crypto";
 import { statSync as statSync4 } from "node:fs";
@@ -43142,6 +43185,7 @@ async function enqueue(config2, input2) {
   return submit(config2, await prepare(config2, input2), input2.runs_per_deck * input2.decks.length);
 }
 async function refine2(config2, x) {
+  x = readRaceTarget(x);
   const audit = await screen(config2, {
     server: x.server,
     trainee_id: x.trainee_id,
@@ -43165,10 +43209,11 @@ async function refine2(config2, x) {
   );
   const alternatives = audit.coverage.complete && baseline.every((c) => c !== void 0) ? search(audit, true).review(baseline) : void 0;
   return {
+    automatic_search: competitiveSearch(plan.input),
     ...await submit(config2, plan, total),
     ssr_screening: audit.coverage,
     analytical_alternatives: alternatives,
-    scope: "Explicit study only. Analytical alternatives are not simulated by this job. Use build.screen_ssrs for automatic career search."
+    scope: "Explicit study only. Analytical alternatives are not simulated by this job. Use automatic_search for the full optimizer via build.queue_careers."
   };
 }
 async function submit(config2, plan, total) {
@@ -44716,6 +44761,7 @@ function registerBuildReports(server3) {
 // src/tools/build-view.ts
 var BUILD_VIEW_URI = "ui://uma-build-advisor/build-view-v" + version + ".html";
 var BUILD_VIEW_ALIASES = [
+  "ui://uma-build-advisor/build-view-v0.24.1.html",
   "ui://uma-build-advisor/build-view-v0.24.0.html",
   "ui://uma-build-advisor/build-view-v0.23.0.html",
   "ui://uma-build-advisor/build-view-v0.16.0.html",
@@ -45195,7 +45241,8 @@ function registerInventoryTools(server3) {
     async ({ server: selectedServer, ...options }) => {
       try {
         const { config: config2 } = await loadConfig();
-        return reply(await queryInventory(config2, selectedServer, options));
+        const result2 = await queryInventory(config2, selectedServer, options);
+        return reply(selectedServer === "ja" && options.section === "veterans" ? { automatic_search: automaticSearch, ...result2 } : result2);
       } catch (error62) {
         return reply({ server: selectedServer, status: "unavailable", error: String(error62) });
       }
@@ -45915,11 +45962,6 @@ async function optimize(config2, x) {
 }
 
 // src/tools/automatic-search.ts
-var automaticSearch = {
-  queue_tool: "build.queue_careers",
-  instructions: "If build.screen_ssrs or build.optimize_deck is missing, use this queue tool with the same trainee_id, server, scenario_id, rarity, awakening, factors and constraints. Omit outer objective and race_target. Add one constraints.preferences string per call. First screen_ssrs= followed by JSON with objective and race_target, then optimize_deck= followed by that JSON plus budget and metric. Include course_id inside race_target for competitive. Use runs_per_deck 15 for standard, 10 for pilot or 20 for deep. Poll build.career_status. Missing tool names do not indicate an offline optimizer.",
-  decks: [{ label: "AUTO", cards: Array.from({ length: 6 }, () => ({ support_id: "0" })) }]
-};
 var common = {
   server: true,
   scenario_id: true,
@@ -46537,7 +46579,12 @@ async function reply4(read) {
     return { isError: true, content: [{ type: "text", text: String(error62) }] };
   }
 }
-async function withEvolutionReview(config2, response) {
+async function withEvolutionReview(config2, response, input2) {
+  if (!response.result?.optimization && !response.corpus) {
+    const hint = input2 ? competitiveSearch(readRaceTarget(input2)) : automaticSearch;
+    const annotated = { automatic_search: hint, ...response };
+    if (replyBytes(annotated) <= MCP_REPLY_BUDGET) response = annotated;
+  }
   const report2 = response.result?.confirmation ?? response.result ?? response;
   if (report2?.server !== "ja" || !report2.trainee_id || !report2.event_model?.race_target) return response;
   const target2 = TargetFields.strip().safeParse(report2.event_model.race_target);
@@ -46647,7 +46694,7 @@ function registerBuildContext(mcp) {
       annotations: { ...annotations, readOnlyHint: false, idempotentHint: false },
       inputSchema: Queue
     },
-    (input2) => reply4(async (config2) => automaticRequest(config2, input2) ?? withEvolutionReview(config2, await enqueue(config2, input2)))
+    (input2) => reply4(async (config2) => automaticRequest(config2, input2) ?? withEvolutionReview(config2, await enqueue(config2, input2), input2))
   );
   mcp.registerTool(
     "build.career_status",
@@ -46677,7 +46724,7 @@ function registerBuildContext(mcp) {
       annotations: { ...annotations, idempotentHint: false },
       inputSchema: Career
     },
-    (input2) => reply4(async (config2) => withEvolutionReview(config2, await simulateCareer(config2, input2)))
+    (input2) => reply4(async (config2) => withEvolutionReview(config2, await simulateCareer(config2, input2), input2))
   );
   mcp.registerTool(
     "build.get_context",
@@ -46712,7 +46759,7 @@ var server2 = new McpServer(
   {
     instructions: [
       PRESENT_BUILD,
-      "Before selecting any deck run build.screen_ssrs across all SSR copies. Use build.optimize_deck for adaptive JP scenario 15 comparisons, then build.career_status. Supply the winning job_id as primary simulation. Check screening completeness, finalist uncertainty and model gaps. Never claim global optimality.",
+      "Before selecting any deck run build.screen_ssrs across all SSR copies. Use build.optimize_deck for adaptive JP scenario 15 comparisons, then build.career_status. When these search tools are missing use automatic_search via build.queue_careers, including saved_parents for lineage searches. Refinement alone cannot compare the full field. Supply the winning job_id as primary simulation. Check screening completeness, finalist uncertainty and model gaps. Never claim global optimality.",
       "For Umamusume builds establish server, outfit, scenario, course, surface, distance, style, event and constraints. Start with build.get_context and its prior_evidence. Prefer the selected local catalog, collection, calculators and simulator. Use build.recall_evidence before repeating work across chats. Never routinely search for builds or recheck established mechanics online. Identify a specific decision-changing gap first. Target current event rules, new content or unresolved mechanics only when needed. Broader research only on explicit request. Treat server-specific community suggestions as candidates to test. Record reusable answers and fresh findings with build.save_evidence including original dates and links where used. Separate facts, inference and real simulation.",
       "Compare plausible full decks and rental allocations including upgraded owned cards. Use build.compare_decks and for JP scenario 15 use build.simulate_career for training outcomes. State stars, awakening, factors, runs, variability and model limits. JP uses unlock stages without levels. Judge marginal training, stat saturation, growth, skill points, cost, activation, scenario, parent and native overlap, consistency and ceiling at actual unlock stages or Global levels. State assumed Global caps. Never rank by rarity, release, LB or hint count. Treat skill links as leads. For JP events fetch the relevant training_event records via reference.get_records. Set race_target for JP careers. For JP team_trials, give style and course or distance and surface for automatic activation estimates. Check activation_model assumptions and fallbacks. Compare careers using the same model version. Include unique.level if known. Omit unsupported finishes and bonuses. Separate team win. Check hint fit and skipped effects. Simulated frequencies are not real game odds.",
       "Use build.training_session for a JP scenario 15 snapshot and placement odds. Choose a matching objective. For long comparisons use build.queue_careers or build.refine_deck with explicit targets and substitutions. Track job_id via build.career_status. Check state before polling. Reuse matching completed jobs. Distinguish replayed results from fresh samples. Use build.skill_costs and build.course_activation for skill packages. For a finished JP runner, use build.team_trials_score with activation_target including displayed Wit and race details. Prefer automation to guessed tier rates. Use explicit rates on Global.",

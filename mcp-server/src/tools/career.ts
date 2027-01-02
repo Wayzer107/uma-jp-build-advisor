@@ -276,7 +276,7 @@ export function summarize(rows: Sample[], base: Sample[] | undefined, caps: numb
 export type CareerInput = z.infer<typeof Career>;
 // A client may still advertise the previous MCP schema. Keep the compatibility
 // encoding explicit, strictly validated and identical in cache identity.
-function readRaceTarget(input: CareerInput): CareerInput {
+export function readRaceTarget<T extends Pick<CareerInput, "constraints" | "race_target">>(input: T): T {
   const prefix = "race_target=";
   const prefs = input.constraints?.preferences ?? [];
   const encoded = prefs.filter((v) => v.startsWith(prefix));

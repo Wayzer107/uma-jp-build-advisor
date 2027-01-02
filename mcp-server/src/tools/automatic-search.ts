@@ -7,13 +7,6 @@ import { optimize } from "./search.js";
 
 // Older connectors require one six-card proposal even when every slot is open.
 // Zero is a reserved empty slot, never a support ID sent to the simulator.
-export const automaticSearch = {
-  queue_tool: "build.queue_careers",
-  instructions:
-    "If build.screen_ssrs or build.optimize_deck is missing, use this queue tool with the same trainee_id, server, scenario_id, rarity, awakening, factors and constraints. Omit outer objective and race_target. Add one constraints.preferences string per call. First screen_ssrs= followed by JSON with objective and race_target, then optimize_deck= followed by that JSON plus budget and metric. Include course_id inside race_target for competitive. Use runs_per_deck 15 for standard, 10 for pilot or 20 for deep. Poll build.career_status. Missing tool names do not indicate an offline optimizer.",
-  decks: [{ label: "AUTO", cards: Array.from({ length: 6 }, () => ({ support_id: "0" })) }],
-};
-
 const common = {
   server: true,
   scenario_id: true,

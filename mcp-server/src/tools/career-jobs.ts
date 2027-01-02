@@ -1,3 +1,4 @@
+import { competitiveSearch } from "./search-guidance.js";
 import { advanceOptimization } from "./optimization.js";
 import { search } from "./deck-search.js";
 import { screen, type Setting } from "./screen.js";
@@ -10,7 +11,7 @@ import { writeFileSync, readFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 import type { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
-import { Career, policies, prepare, runChunk, report, type Sample } from "./career.js";
+import { Career, readRaceTarget, policies, prepare, runChunk, report, type Sample } from "./career.js";
 import { PRESENT_BUILD } from "./presentation-guidance.js";
 
 export const Queue = Career.extend({ runs_per_deck: z.number().int().min(10).max(5000) });
@@ -30,6 +31,7 @@ export async function enqueue(config: AdvisorConfig, input: z.infer<typeof Queue
   return submit(config, await prepare(config, input), input.runs_per_deck * input.decks.length);
 }
 export async function refine(config: AdvisorConfig, x: z.infer<typeof Refine>) {
+  x = readRaceTarget(x);
   // An explicit legacy study retains its exact sample sizes and proposals.
   // Independently audit all SSR alternatives before combining its changes.
   const audit = await screen(config, {
@@ -58,11 +60,12 @@ export async function refine(config: AdvisorConfig, x: z.infer<typeof Refine>) {
       ? search(audit, true).review(baseline)
       : undefined;
   return {
+    automatic_search: competitiveSearch(plan.input),
     ...(await submit(config, plan, total)),
     ssr_screening: audit.coverage,
     analytical_alternatives: alternatives,
     scope:
-      "Explicit study only. Analytical alternatives are not simulated by this job. Use build.screen_ssrs for automatic career search.",
+      "Explicit study only. Analytical alternatives are not simulated by this job. Use automatic_search for the full optimizer via build.queue_careers.",
   };
 }
 async function submit(config: AdvisorConfig, plan: JobPlan, total: number) {

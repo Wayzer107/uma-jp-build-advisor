@@ -9,6 +9,10 @@ Use the connected Umamusume MCP tools. The host may prefix or normalize tool nam
 
 ## Automatic search when tool names are missing
 
+For JP scenario 15 check automatic_search even on follow-ups that start with inventory.query_records, a previous job, or build.refine_deck. A veteran lookup describes a potential parent. Use the runner's outfit as trainee_id. For a full competitive comparison of parents and rentals run the automatic search with saved_parents true and factors [] unless parents or factors are fixed. A skill_points refinement only tests explicit changes and cannot answer which competitive deck and lineage perform best.
+
+When a response supplies automatic_search.screen_request, verify the target, rental and constraints and pass it to build.queue_careers. Then pass saved_parent_request for a parent search or deck_request to keep manual factors, adjusting the metric for the actual event. If only instructions are present, follow them or read build.get_context. Never infer that a full search ran from a suggested request. Require the optimizer job_id and completed result.optimization. If an earlier chat reported the optimizer missing, retry the queue route before repeating that claim.
+
 For JP scenario 15 check build.get_context → automatic_search. Missing build.screen_ssrs or build.optimize_deck in the client does not mean automatic competitive optimization is unavailable. Use the named tools where present. For either missing tool, you must use its build.queue_careers route below before considering manual comparisons. Both routes run the same backend.
 
 - Copy automatic_search.decks exactly. One AUTO deck with six {"support_id":"0"} entries means all slots are open. Never put actual cards there or use those zeros in a recommendation.

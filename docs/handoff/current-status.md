@@ -10,6 +10,10 @@ Run Umamusume Build Advisor on the Raspberry Pi through the existing private Ope
 
 The Japanese catalog remains incomplete for event-choice/reward outcomes. The Global catalog is generated from the installed Global client's own master (see "Global catalog" below) and is `incomplete`. Connected reads confirmed both profiles are available. Missing sections still mean unknown ownership. Each server's sole current inventory is `profiles/<server>/current.json` in the separate private repository. Imports are candidates until deliberately synced; raw exports and history are provenance, not competing current profiles.
 
+## Lineage and refinement follow-ups · 0.24.2
+
+Existing chats can skip build.get_context. JP veteran reads and job status now expose the automatic queue route directly. Complete competitive refinement targets receive separate screening, saved-parent and manual-factor requests. The live lineage-first flow completed a 3,650-career study through the cached connector. Staging passed 89 tests and package checks passed 67. Native mobile agent behavior in an already-open conversation remains unverified.
+
 ## Automatic search on cached clients · 0.24.1
 
 The connected client omitted both dedicated search tools. JP scenario 15 clients can now follow automatic_search in build.get_context and use build.queue_careers for the same scan and adaptive job. The live client completed the full analytical scan and a 480-career CM pilot. A direct optimizer call reused the exact job. The host tool list remains outside the server's control. Staging passed 88 tests and package verification passed 66. Native mobile rendering remains unverified.

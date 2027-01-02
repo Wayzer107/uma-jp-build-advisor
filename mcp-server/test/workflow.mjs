@@ -152,6 +152,15 @@ const automatic = (action, options) => ({
   decks: [{ label: "AUTO", cards: Array.from({length:6}, () => ({support_id:"0"})) }],
   constraints: {preferences: [action + "=" + JSON.stringify(options)]},
 });
+test("lineage-first clients discover competitive parent search without get_context", async () => {
+  const args = {server:"ja", section:"veterans", detail:"lineage", trainee_outfit_id:"105101"};
+  const lookup = (await ok("inventory.query_records",args)).structuredContent;
+  assert.equal(lookup.automatic_search?.queue_tool,"build.queue_careers");
+  assert.match(lookup.automatic_search.instructions,/saved_parents/);
+  assert.equal((await ok("inventory.query_records",{...args,server:"global"})).structuredContent.automatic_search,undefined);
+  assert.equal((await ok("build.career_status",{})).structuredContent.automatic_search.queue_tool,"build.queue_careers");
+});
+
 test("cached queue schema reaches competitive search and refuses ambiguous requests", async () => {
   const request = automatic("optimize_deck", {
     objective:"competitive", metric:"cm", budget:"pilot",
@@ -193,7 +202,7 @@ test("discovery, current and cached resource aliases", async () => {
   const views = new Set(resources.map(r => r.uri).filter(uri => uri.startsWith(baseUri)));
   // Removing a registered address breaks a client with a cached descriptor.
   const aliases = ["0.4.1", "0.4.2", "0.4.3", "0.4.4", "0.4.5", "0.4.6", "0.5.0", "0.6.0", "0.7.0", "0.8.0",
-    "0.9.0", "0.10.0", "0.10.1", "0.11.0", "0.12.0", "0.12.1", "0.13.0", "0.14.0", "0.14.1", "0.14.2", "0.15.0", "0.15.1", "0.15.2", "0.16.0", "0.23.0", "0.24.0"];
+    "0.9.0", "0.10.0", "0.10.1", "0.11.0", "0.12.0", "0.12.1", "0.13.0", "0.14.0", "0.14.1", "0.14.2", "0.15.0", "0.15.1", "0.15.2", "0.16.0", "0.23.0", "0.24.0", "0.24.1"];
   for (const uri of [active, baseUri + ".html", ...aliases.map(v => baseUri + "-v" + v + ".html")])
     assert.ok(views.has(uri), "Missing registered widget " + uri);
   const widget = (await client.readResource({ uri: active })).contents[0].text;
@@ -731,6 +740,29 @@ console.log(JSON.stringify({model:"jp-rust-target-v3",samples}));`,
     try {
       const request={server:"ja",trainee_id:"109401",scenario_id:"15",objective:"rating",race_target:{distance:"medium",style:"late",surface:"turf"},rarity:3,awakening:5,budget:"pilot"};
       for(let i=0;i<80;i++){if((await ok("build.career_status",{})).structuredContent.worker_online)break;await delay(200)}
+      const race={distance:"mile",surface:"dirt",style:"pace",course_id:"10611"};
+      const targeted=(await ok("build.refine_deck",{
+        server:"ja",scenario_id:"15",trainee_id:"108101",rarity:3,awakening:5,factors:[],
+        objective:"mile",metric:"skill_points",screening_runs:10,confirmation_runs:20,
+        constraints:{excluded_ids:["30001"],preferences:["race_target="+JSON.stringify(race)]},
+        baseline:{label:"A",cards:["30242","30317","30304","30289","30322","30323"].map((support_id,i)=>
+          i===5?{support_id,borrowed:true,limit_break:4}:{support_id})},
+        substitutions:[{replace_id:"30242",card:{support_id:"30265"}}],
+      })).structuredContent;
+      const follow=targeted.automatic_search;
+      assert.equal(follow.queue_tool,"build.queue_careers");
+      assert.deepEqual(follow.saved_parent_request.constraints.excluded_ids,["30001"]);
+      assert.deepEqual(follow.saved_parent_request.factors,[]);
+      const command=JSON.parse(follow.saved_parent_request.constraints.preferences[0].slice("optimize_deck=".length));
+      assert.deepEqual(command.race_target,race);
+      assert.equal(command.saved_parents,true);
+      assert.equal(command.objective,"competitive");
+      const parentError=await call(follow.queue_tool,follow.saved_parent_request);
+      assert.match(parentError.content[0].text,/Complete saved veterans required/);
+      const full=(await ok(follow.queue_tool,follow.screen_request)).structuredContent;
+      assert.equal(full.coverage.complete,true);
+      assert.equal(full.setup.trainee_id,"108101");
+      assert.equal(full.setup.race_target.course_id,"10611");
       const job=(await ok("build.optimize_deck",request)).structuredContent;
       const opts={objective:request.objective,race_target:request.race_target};
       const audit=(await ok("build.queue_careers",automatic("screen_ssrs",opts))).structuredContent;

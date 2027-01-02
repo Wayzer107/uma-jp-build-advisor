@@ -1,3 +1,4 @@
+import { automaticSearch } from "./search-guidance.js";
 import { execFile as execFileCallback } from "node:child_process";
 import { promisify } from "node:util";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
@@ -83,7 +84,10 @@ export function registerInventoryTools(server: McpServer): void {
     async ({ server: selectedServer, ...options }) => {
       try {
         const { config } = await loadConfig();
-        return reply(await queryInventory(config, selectedServer, options));
+        const result = await queryInventory(config, selectedServer, options);
+        return reply(selectedServer === "ja" && options.section === "veterans"
+          ? { automatic_search: automaticSearch, ...result }
+          : result);
       } catch (error) {
         return reply({ server: selectedServer, status: "unavailable", error: String(error) });
       }
